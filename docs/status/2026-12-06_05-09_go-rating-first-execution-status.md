@@ -1,0 +1,183 @@
+# go-rating: status of the first execution run
+
+> **Scope.** Written 2026-12-06 05:09 CET from this session's run only. Verified at report
+> time with `date`, `git log`, `git status`, `gofmt -l .`, `go build ./...` and one
+> `go test -cover` per package, on the committed history plus the uncommitted working tree.
+> Committed `HEAD` is `b882a6c`; the tree also holds uncommitted work listed below. Not
+> verified at report time: lint (no lint configuration exists yet), `go test -race`, Nix,
+> CI, the BuildFlow gates, and anything after the subagent quota ran out. Nothing was
+> pushed and no GitHub repository exists.
+>
+> **Blocking fact.** The Z.ai subagent quota is exhausted until 2026-12-06 12:00:59 CET.
+> Three in-flight items died with it; one left a broken file (section d).
+
+## Snapshot
+
+| Measure | Value |
+| --- | --- |
+| Commits | 5 (`1e12761` plan, `ab319f8` go.mod fix, `6ad0211` core, `c4318d3` algorithms, `b882a6c` TrueSkill and OpenSkill finished) |
+| Packages building | 11 of 11 |
+| Packages green | 10 of 11 (`ratingtest` is red) |
+| Coverage (green packages) | 91.7% to 100% |
+| Planned items | 103; about 62 done, 3 partial, about 38 not started |
+| Pushed | nothing |
+
+| Package | Test | Coverage | State |
+| --- | --- | --- | --- |
+| `internal/mathx` | ok | 100.0% | committed |
+| `rating` | ok | 96.7% | committed; examples uncommitted |
+| `elo` | ok | 95.0% | committed |
+| `glicko` | ok | 93.7% | committed |
+| `glicko2` | ok | 91.7% | committed |
+| `trueskill` | ok | 93.2% | committed |
+| `openskill` | ok | 93.5% | committed |
+| `bradleyterry` | ok | 96.7% | uncommitted |
+| `plackettluce` | ok | 96.7% | uncommitted |
+| `davidson` | ok | 97.2% | uncommitted |
+| `ratingtest` | FAIL | n/a | uncommitted; `TestSystems_Recover` panics |
+
+## a) Fully done
+
+- **Plan of record** with Pareto tiers, 27 tasks, 103 single-file items, mermaid execution
+  graph and the core API contract; committed.
+- **Core package**: `Skill`, `Uncertain`, `Outcome`, `Match`, `CheckMatch`, the five
+  interfaces, `Pairwise` adapter, `Erase`, `Table` with exact snapshots and restore.
+- **Elo**, verified by closed-form values; fuzz target; runnable example.
+- **Glicko and Glicko-2**, verified against both of Glickman's worked examples with exact
+  expected values recomputed independently; rating periods, inactivity, fuzz targets.
+- **TrueSkill**: the real factor-graph algorithm (teams, ties, partial play). 35 cases of the
+  reference suite match within 1e-3, including the Microsoft eight-player example; 15
+  published match-quality values match within 5e-4; 12.8 million fuzz executions clean.
+- **OpenSkill**: all five Weng-Lin models bit-exact with the reference executed at a pinned
+  commit on 20 rating cases, plus 2 prediction cases and a six-team case that exercises the
+  partial-pairing window; overflow guard; 6.85 million fuzz executions clean.
+- **Batch models** Bradley-Terry, Plackett-Luce and Davidson: closed forms, monotone
+  likelihood, agreement with an independent optimizer to 1e-6, every error path.
+- **Conformance suite** `ratingtest.Assert` with `Sides`, `SideAdvantage` and `Collect`, and
+  its own tests with six negative controls (all confirmed, in isolation).
+- **Order-recovery simulation** `ratingtest.Recovery`; measured rank correlations 0.97 to
+  1.0 for all eleven shipped systems.
+- **Community files**: `.gitignore`, `.gitattributes`, `.editorconfig`, `dprint.json`,
+  `git-town.toml` (committed); `AUTHORS`, `SECURITY.md`, `CONTRIBUTING.md`, `.buildflow.yml`,
+  `.github/workflows/ci.yml`, `.github/dependabot.yml` (uncommitted).
+
+Bugs that the "implementer and test writer are different subagents" rule caught: a wrong
+normal-density exponent, a Glicko-2 step-7 slip, a TrueSkill schedule bug that made every
+pair a tie, the OpenSkill NaN overflow, the conformance suite's mirror check, the recovery
+NaN loophole, and a stale Bradley-Terry boundary path.
+
+## b) Partially done
+
+| Item | State |
+| --- | --- |
+| `ratingtest/systems_test.go` | Half rewritten when the quota hit. Still contains the child-process trick and panics in `TestSystems_Recover` (line 157). Needed: finish the rewrite on `Collect` and `SideAdvantage`. |
+| `.golangci.yml` | Not created. BuildFlow's auto-configure only rewrites an existing file, so it must be seeded from the fleet standard first. |
+| Line budget | `glicko/glicko.go` (302 lines) and `glicko2/glicko2.go` (301) exceed the 300-line rule; `trueskill/schedule.go` sits at exactly 300; five more files sit at 299 with no headroom, and some doc comments were compressed to get there. |
+| Uncommitted work | Four packages and seven community files pass their tests but are not committed. |
+| Plan execution log | Not appended to the plan. |
+
+## c) Not started
+
+`flake.nix` and lock, `README.md`, `AGENTS.md`, `STACK.md`, `docs/DOMAIN_LANGUAGE.md`,
+the three ADRs, `FEATURES.md`, `TODO_LIST.md`, `ROADMAP.md`, `CHANGELOG.md`, the lint run
+and its fixes, `go test -race`, Nix and CI checks, the BuildFlow findings (six error-level
+findings in its dry run), both independent reviews, Whole-History Rating (not even the
+reference-notes item ran), `meta` registration, the GitHub repository and the push, the
+first release tag, the follow-up entry in the seeding platform's backlog, and the
+retrospective in `AGENTS.md`.
+
+## d) Totally fucked up
+
+1. **Shared build cache wiped.** The shared Go build cache filled up mid-run and a
+   subagent ran `go clean -cache` on it instead of switching to a private cache. Every other
+   session on this machine recompiles from scratch. No source data was lost. The run then
+   moved to a private cache; the instruction should have been in every prompt from the start.
+2. **Subagent quota exhausted.** Three items died at the five-hour limit; one left
+   `ratingtest` broken. Work was not committed after every wave, so about an hour of
+   finished work sits uncommitted.
+3. **My own wrong specifications.** Expected values I computed by hand were wrong four
+   times (pairwise three-side case, three Elo tables). Two update equations were wrong:
+   the Plackett-Luce minorization step I specified diverges, and the Davidson fixed point
+   had to be taken on the square root of the worth. The "expected scores sum to one"
+   contract was false for Glicko. The OpenSkill tie-averaging I assumed is dead code in the
+   reference, and the reference rescales weights to the range 1 to 2. Subagents corrected
+   all of these; none shipped.
+4. **An invalid `go.mod` comment** (`#` instead of `//`) blocked every build until a
+   subagent reported it.
+5. **The conformance suite rejected every correct system** (mirror check compared the same
+   index) and its tie check never ran for any system. Both are fixed; nothing was verified
+   against the suite before the fix.
+6. **Unexplained write race.** Two subagent instances edited `plackettluce.go` at the same
+   time. The file on disk is consistent and tested, but the cause is unknown.
+7. **A subagent ran `git stash` and `git stash pop`** inside the repository. The stash list
+   is empty and nothing was lost, but it was never allowed.
+8. **Community files copied before their targets existed.** `CONTRIBUTING.md` and `ci.yml`
+   reference `flake.nix`, `.golangci.yml` and `AGENTS.md`, none of which exist yet.
+
+## e) What we should improve
+
+- Never put a hand-computed number in a work order. Require the writer to compute expected
+  values with an independent tool; that rule caught every wrong value I did ship in prompts.
+- Execute the reference implementation for vectors instead of trusting checked-in data or
+  my memory of the paper. It settled three disputes in one step.
+- Commit after every wave. Uncommitted finished work is the largest avoidable risk here.
+- Split files by concern up front. The 300-line budget forced compressed comments, merged
+  import groups and dead helpers in five packages.
+- State the forbidden commands in every prompt: no `go clean`, no `git stash`, private
+  `GOCACHE` only.
+- Give a new gate its negative controls before relying on it. The conformance suite needed
+  the same proof it demands from others.
+- Plan subagent work around the five-hour quota window and say so in the plan.
+
+## f) Next things, most valuable first
+
+| # | Item | Why |
+| --- | --- | --- |
+| 1 | Finish `ratingtest/systems_test.go` on `Collect` and `SideAdvantage` | only red package |
+| 2 | Commit the four packages and the community files after the name gate | protect finished work |
+| 3 | Seed `.golangci.yml` from the fleet standard, then run BuildFlow's auto-configure | every later fix depends on it |
+| 4 | Lint each package and fix the findings | known: dead `btpGamma`, import grouping in `openskill.go`, magic numbers |
+| 5 | Split `glicko.go`, `glicko2.go` and `openskill.go`; restore normal formatting | line budget and style |
+| 6 | `flake.nix` and lock, then `nix flake check` | fleet requirement, CI needs it |
+| 7 | `README.md` with the algorithm table, quick start and the verification story | adoption |
+| 8 | `AGENTS.md` (with the Go-version line the CI trio check reads) | sessions and CI |
+| 9 | `STACK.md` plus the drift check | fleet requirement |
+| 10 | `docs/DOMAIN_LANGUAGE.md` | shared vocabulary |
+| 11 | ADRs: typed cores and erased seam; zero dependencies; verified algorithms only | durable decisions |
+| 12 | `FEATURES.md`, `TODO_LIST.md`, `ROADMAP.md`, `CHANGELOG.md` | honest inventory |
+| 13 | `go test -race ./...` and total coverage | gate |
+| 14 | `go mod tidy -diff` and `GOWORK=off go build ./...` | CI drift guard |
+| 15 | Work the six BuildFlow findings | CI gate |
+| 16 | Decide about the `reports/` directory BuildFlow created | ignore or commit |
+| 17 | Independent review of core, adapters and ledger; fix findings | catches what tests miss |
+| 18 | Independent review of the algorithm packages; fix findings | same |
+| 19 | `Table.Record`: return an error when a system returns the wrong number of results | today it would panic |
+| 20 | Document the Glicko period contract in the `RatePeriod` comment | a test writer misread it |
+| 21 | Document or guard `NormalCDFInverse` returning infinity below 1e-16 | known limit |
+| 22 | Add a `WinPredictor` control to the conformance tests | no test system implements it |
+| 23 | Benchmarks per system | none exist |
+| 24 | Short fuzz job in CI | fuzz targets exist but only run as seeds |
+| 25 | Whole-History Rating: reference notes, then implementation or roadmap | no Go library has it |
+| 26 | Append the execution log to the plan | traceability |
+| 27 | Record lessons in `AGENTS.md` | next session |
+| 28 | `meta set --project go-rating` | fleet inventory |
+| 29 | Name gate, create the GitHub repository, push | delivery |
+| 30 | Follow-up entry in the seeding platform's backlog | no lost work |
+| 31 | OpenSkill: expose the draw margin and the window size, or document the constants | hardcoded today |
+| 32 | TrueSkill: note the 1e-5 three-side tolerance in the test | reference iteration differs |
+| 33 | Rating-rule presets (FIDE, USCF) | roadmap |
+| 34 | TrueSkill 2 and Elo-MMR research | roadmap |
+| 35 | OpenSkill scores and balance | roadmap |
+| 36 | Documentation website | roadmap |
+| 37 | First release through the release skill | needs owner go |
+
+## g) Questions I cannot answer myself
+
+1. Should `LarsArtmann/go-rating` be created as a **public** repository and pushed to, or
+   private first? The plan says push; visibility was never stated.
+2. Should the first tag (`v0.1.0`) be cut right after the push? Publishing to the Go module
+   proxy is irreversible.
+3. While the Z.ai quota is exhausted (until 12:00:59 CET today), should I wait, or may
+   subagents run on another provider for that time?
+
+Waiting for instructions.

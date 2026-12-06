@@ -1,0 +1,6 @@
+# Disable go-mod-update: it bumps the `go` directive to the latest toolchain
+# patch, breaking CI (GOTOOLCHAIN=local) and the Nix build; the `go` directive
+# must move in lockstep with flake.nix + CI. This module is standard-library
+# only (zero dependencies), so the dependency-update half has nothing to do.
+skip_steps:
+  - go-mod-update

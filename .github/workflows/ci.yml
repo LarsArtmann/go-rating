@@ -1,0 +1,129 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+env:
+  # Refuse any toolchain other than the one setup-go installed, so a
+  # rogue `toolchain` bump cannot silently download a different Go.
+  GOTOOLCHAIN: local
+
+jobs:
+  test:
+    name: Test + Vet + Build + Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Download dependencies
+        run: go mod download
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Build
+        run: go build ./...
+
+      - name: Test (with race detector)
+        run: go test -race ./...
+
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        with:
+          version: v2.14.0
+          args: --timeout=5m
+
+  cross-compile:
+    name: Build ${{ matrix.goos }}/${{ matrix.goarch }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - goos: windows
+            goarch: amd64
+          - goos: darwin
+            goarch: amd64
+          - goos: darwin
+            goarch: arm64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Build for ${{ matrix.goos }}/${{ matrix.goarch }}
+        run: go build ./...
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+
+  govulncheck:
+    name: Vulnerability scan (Go)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: golang/govulncheck-action@032d45514ae346b1db93c04b0c90b841c370344f # v1.1.0
+        with:
+          go-version-file: go.mod
+          go-package: ./...
+
+  drift-guard:
+    name: Dependency drift guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: go mod tidy leaves nothing to change
+        run: go mod tidy -diff
+
+      - name: Version trio is consistent (go.mod / .golangci.yml / AGENTS.md)
+        run: |
+          go_mod=$(grep -oP '^go \K[0-9]+\.[0-9]+' go.mod)
+          lint_go=$(grep -oP '^  go: "\K[0-9]+\.[0-9]+' .golangci.yml)
+          agents_go=$(grep -oP '^\s*-\s+\*\*Go version:\*\* \K[0-9]+\.[0-9]+' AGENTS.md)
+          echo "go.mod=$go_mod .golangci.yml=$lint_go AGENTS.md=$agents_go"
+          if [ -z "$go_mod" ] || [ -z "$lint_go" ] || [ -z "$agents_go" ]; then
+            echo "::error::Could not extract at least one of the version trio values (go.mod, .golangci.yml run.go, AGENTS.md Go version)"
+            exit 1
+          fi
+          if [ "$go_mod" != "$lint_go" ] || [ "$go_mod" != "$agents_go" ]; then
+            echo "::error::Version trio drifted: go.mod ($go_mod) vs .golangci.yml ($lint_go) vs AGENTS.md ($agents_go). Update all three together."
+            exit 1
+          fi
+
+  gitleaks:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # full history: gitleaks scans commits, not snapshots
+
+      - name: Scan git history for secrets
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # Locally, BuildFlow runs gitleaks on demand (`buildflow -s gitleaks`);
+        # this repo's `.buildflow.yml` is configured the same way, so treat any
+        # CI finding as new and real.
