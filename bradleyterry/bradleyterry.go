@@ -6,17 +6,13 @@ package bradleyterry
 
 import (
 	"errors"
-	"fmt"
 	"math"
 )
 
 const (
-	startWorth           = 1.0       // worth every competitor starts the iteration at
-	defaultTolerance     = 1e-10     // largest relative worth change still called converged
-	defaultMaxIterations = 1000      // MM updates a fit runs at most
-	eloOrigin            = 1500.0    // Elo rating of an ability of zero
-	eloSpan         = 400.0     // Elo difference worth a tenfold ratio of worths
-	eloBaseLog      = math.Ln10 // natural logarithm of the base of the Elo scale
+	eloOrigin  = 1500.0    // Elo rating of an ability of zero
+	eloSpan    = 400.0     // Elo difference worth a tenfold ratio of worths
+	eloBaseLog = math.Ln10 // natural logarithm of the base of the Elo scale
 )
 
 var (
@@ -111,4 +107,3 @@ func WinProbability(winner, loser Skill) float64 {
 func Elo(s Skill) float64 {
 	return eloOrigin + s.Ability*eloSpan/eloBaseLog
 }
-

@@ -53,6 +53,7 @@ func (f *fitter) validate() error {
 
 	return nil
 }
+
 // Fit estimates the ability of every competitor on the natural-log scale of
 // the worths, centred so that the abilities of all competitors sum to zero.
 func Fit[K comparable](data *Dataset[K], options ...Option) (map[K]Skill, error) {
@@ -109,6 +110,7 @@ func skillsFrom[K comparable](competitors []K, abilities []float64) map[K]Skill 
 
 	return skills
 }
+
 // noMissingOutcomes enforces Ford's condition: every competitor needs a win and a loss.
 func noMissingOutcomes[K comparable](competitors []K, wins [][]float64, totals []float64) error {
 	for i, competitor := range competitors {
