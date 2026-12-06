@@ -66,6 +66,8 @@ var (
 // produced; the player enters the rating period one deviation growth earlier,
 // at sqrt(200^2 - c^2), so that RatePeriod's Step 1b lands on 200.
 func TestRatePeriod_GlickmanExample(t *testing.T) {
+	t.Parallel()
+
 	system := Default()
 	player := Skill{
 		Rating:    1500,
@@ -84,6 +86,8 @@ func TestRatePeriod_GlickmanExample(t *testing.T) {
 		{"deviation", after.Deviation, 151.4, paperDeviationTolerance, expectedExampleDeviation},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			if !within(tc.got, tc.paper, tc.round) {
 				t.Errorf(
 					"%v = %v, want the paper's %v within its printed rounding of %v",
@@ -111,6 +115,8 @@ func TestRatePeriod_GlickmanExample(t *testing.T) {
 // derivation: 350 = sqrt(50^2 + c^2 * 30), so a typical deviation of 50
 // reaches the 350 cap exactly after 30 idle rating periods.
 func TestDefault_Constant(t *testing.T) {
+	t.Parallel()
+
 	system := Default()
 	typical := Skill{Rating: 1500, Deviation: 50}
 
@@ -135,6 +141,8 @@ func TestDefault_Constant(t *testing.T) {
 		{"15 idle periods reach sqrt(50^2+15*c^2)", after15.Deviation, expectedDeviationAfter15, constantTolerance},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			if !within(tc.got, tc.want, tc.tol) {
 				t.Errorf("%v: got %v, want %v within %v", tc.name, tc.got, tc.want, tc.tol)
 			}
@@ -145,6 +153,8 @@ func TestDefault_Constant(t *testing.T) {
 // TestDuel_MatchesRatePeriod checks that rating the example player against the
 // first example opponent as a duel equals rating the same one-game period.
 func TestDuel_MatchesRatePeriod(t *testing.T) {
+	t.Parallel()
+
 	system := Default()
 	player := Skill{Rating: 1500, Deviation: exampleStartDeviation}
 	opponent := exampleOpponents[0]
@@ -164,6 +174,8 @@ func TestDuel_MatchesRatePeriod(t *testing.T) {
 // the 1550-rated opponent: the paper's E(s|r, rJ, RDJ) for that pair, which
 // the example table prints as 0.432.
 func TestExpectedScore(t *testing.T) {
+	t.Parallel()
+
 	system := Default()
 	player := Skill{Rating: 1500, Deviation: exampleStartDeviation}
 	opponent := Skill{Rating: 1550, Deviation: 100}
