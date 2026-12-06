@@ -1,11 +1,10 @@
 // This file is the public API of the trueskill package: the configuration
 // options, the system value and the entry points that rate matches.
+
 package trueskill
 
 import (
 	"errors"
-	"fmt"
-	"math"
 	"sort"
 
 	"github.com/larsartmann/go-rating/rating"
@@ -38,6 +37,13 @@ func (s Skill) Score() float64 {
 
 // Uncertainty returns the standard deviation of the skill.
 func (s Skill) Uncertainty() float64 { return s.Sigma }
+
+// Skill is a TrueSkill rating: the mean and standard deviation of a
+// competitor's skill.
+type Skill struct {
+	Mu    float64 `json:"mu"`
+	Sigma float64 `json:"sigma"`
+}
 
 // Option customizes a TrueSkill system; New applies every option in order.
 type Option func(*TrueSkill) error
@@ -169,111 +175,14 @@ func (t *TrueSkill) RateTeams(teams [][]Skill, m rating.Match) ([][]Skill, error
 	ranks := ranksOf(teams, m)
 	order := sortedOrder(ranks)
 	sortedTeams, sortedRanks, sortedWeights := reorder(teams, ranks, m.Weights, order)
-	in := scheduleInput{beta: t.beta, tau: t.tau, drawProbability: t.drawProbability}
+	input := scheduleInput{beta: t.beta, tau: t.tau, drawProbability: t.drawProbability}
 
-	rated, err := runSchedule(in, sortedTeams, sortedRanks, sortedWeights)
+	rated, err := runSchedule(input, sortedTeams, sortedRanks, sortedWeights)
 	if err != nil {
 		return nil, err
 	}
 
 	return restore(rated, order), nil
-}
-
-// checkTeams validates the match shape, every prior skill and weight.
-func (t *TrueSkill) checkTeams(teams [][]Skill, m rating.Match) error {
-	if len(teams) < leastTeams {
-		return fmt.Errorf("trueskill: %w: got %d teams", rating.ErrTooFewSides, len(teams))
-	}
-
-	members := make([]int, len(teams))
-	for i, team := range teams {
-		if len(team) == 0 {
-			return fmt.Errorf("trueskill: %w: team %d is empty", rating.ErrUnsupported, i)
-		}
-
-		members[i] = len(team)
-	}
-
-	if err := rating.CheckMatch(members, m); err != nil {
-		return err
-	}
-
-	if err := checkSkills(teams); err != nil {
-		return err
-	}
-
-	return checkWeights(m.Weights)
-}
-
-// checkSkills checks every prior: a non-finite mean or deviation wraps
-// rating.ErrNonFiniteSkill, a non-positive deviation ErrInvalidOption.
-func checkSkills(teams [][]Skill) error {
-	for i, team := range teams {
-		for j, skill := range team {
-			if !finite(skill.Mu) || !finite(skill.Sigma) {
-				return fmt.Errorf("trueskill: member %d of team %d: %w: mean %v deviation %v",
-					j, i, rating.ErrNonFiniteSkill, skill.Mu, skill.Sigma)
-			}
-
-			if !(skill.Sigma > 0) {
-				return fmt.Errorf("trueskill: member %d of team %d has a deviation %v that is not positive: %w",
-					j, i, skill.Sigma, ErrInvalidOption)
-			}
-		}
-	}
-
-	return nil
-}
-
-// checkWeights rejects a participation weight above 1, which would let a
-// member play more than fully; rating.CheckMatch rejects the other weights.
-func checkWeights(weights [][]float64) error {
-	for i, side := range weights {
-		for j, weight := range side {
-			if weight > fullParticipation {
-				return fmt.Errorf(
-					"trueskill: %w: member %d of team %d has weight %v: partial play cannot exceed full participation",
-					rating.ErrInvalidWeight,
-					j,
-					i,
-					weight,
-				)
-			}
-		}
-	}
-
-	return nil
-}
-
-// validate checks the settings of t and names the first value out of range.
-func (t *TrueSkill) validate() error {
-	if !finite(t.mu) {
-		return fmt.Errorf("trueskill: mu %v is not finite: %w", t.mu, ErrInvalidOption)
-	}
-
-	if !finite(t.sigma) || !(t.sigma > 0) {
-		return fmt.Errorf("trueskill: sigma %v is not finite and positive: %w", t.sigma, ErrInvalidOption)
-	}
-
-	if !finite(t.beta) || !(t.beta > 0) {
-		return fmt.Errorf("trueskill: beta %v is not finite and positive: %w", t.beta, ErrInvalidOption)
-	}
-
-	if !finite(t.tau) || t.tau < 0 {
-		return fmt.Errorf("trueskill: tau %v is not finite and non-negative: %w", t.tau, ErrInvalidOption)
-	}
-
-	if !finite(t.drawProbability) || !(t.drawProbability >= 0) || t.drawProbability >= certainDraw {
-		return fmt.Errorf("trueskill: draw probability %v is not in the range from 0 to 1: %w",
-			t.drawProbability, ErrInvalidOption)
-	}
-
-	return nil
-}
-
-// finite reports whether x is neither infinite nor NaN.
-func finite(x float64) bool {
-	return !math.IsNaN(x) && !math.IsInf(x, 0)
 }
 
 // ranksOf returns the rank of every team: the ranks of the match, or the
@@ -335,4 +244,4 @@ func restore(sorted [][]Skill, order []int) [][]Skill {
 	return teams
 }
 
-var _ rating.Uncertain = Skill{}
+var _ rating.Uncertain = Skill{Mu: 0, Sigma: 0}
