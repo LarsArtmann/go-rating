@@ -73,6 +73,8 @@ func assertClose(t *testing.T, what string, got, want, tol float64) {
 }
 
 func TestDataset(t *testing.T) {
+	t.Parallel()
+
 	cases := []struct {
 		name                              string
 		record                            func(*Dataset[string])
@@ -83,17 +85,19 @@ func TestDataset(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+
 			data := NewDataset[string]()
 			c.record(data)
 
-			x, y, ties := pairCounts(data, "x", "y")
-			if data.Games() != c.wantGames || x != float64(c.wantX) || y != float64(c.wantY) ||
+			xWins, yWins, ties := pairCounts(data, "x", "y")
+			if data.Games() != c.wantGames || xWins != float64(c.wantX) || yWins != float64(c.wantY) ||
 				ties != float64(c.wantTies) {
 				t.Errorf(
 					"games %d, wins %v and %v, ties %v; want %d, %d, %d, %d",
 					data.Games(),
-					x,
-					y,
+					xWins,
+					yWins,
 					ties,
 					c.wantGames,
 					c.wantX,
@@ -105,6 +109,8 @@ func TestDataset(t *testing.T) {
 	}
 
 	t.Run("Competitors keeps first-seen order", func(t *testing.T) {
+		t.Parallel()
+
 		data := pairDataset(3, 2, 6)
 		if got, want := fmt.Sprint(data.Competitors()), "[a b]"; got != want || data.Games() != 11 {
 			t.Errorf("Competitors() = %s and Games() = %d, want %s and 11", got, data.Games(), want)
@@ -113,8 +119,12 @@ func TestDataset(t *testing.T) {
 }
 
 func TestFit_TwoCompetitors(t *testing.T) {
+	t.Parallel()
+
 	for _, c := range []struct{ w, l, t int }{{4, 1, 2}, {3, 2, 6}} {
 		t.Run(fmt.Sprintf("(%d,%d,%d)", c.w, c.l, c.t), func(t *testing.T) {
+			t.Parallel()
+
 			result := fit(t, pairDataset(c.w, c.l, c.t))
 			half := math.Log(float64(c.w)/float64(c.l)) / 2
 			assertClose(t, "ability of a", result.Skills["a"].Ability, half, fitTolerance)
@@ -125,6 +135,8 @@ func TestFit_TwoCompetitors(t *testing.T) {
 }
 
 func TestFit_NoTiesIsBradleyTerry(t *testing.T) {
+	t.Parallel()
+
 	// The Bradley-Terry fit of three wins to one is ln(3)/2 and -ln(3)/2, centred like the Davidson abilities.
 	result := fit(t, pairDataset(3, 1, 0))
 	assertClose(t, "ability of a", result.Skills["a"].Ability, math.Log(3)/2, fitTolerance)
@@ -136,6 +148,8 @@ func TestFit_NoTiesIsBradleyTerry(t *testing.T) {
 }
 
 func TestFit_Rejects(t *testing.T) {
+	t.Parallel()
+
 	cases := []struct {
 		name string
 		data *Dataset[string]
@@ -167,6 +181,8 @@ func TestFit_Rejects(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+
 			if _, err := Fit(c.data, c.opts...); !errors.Is(err, c.want) {
 				t.Errorf("got %v, want %v", err, c.want)
 			}
@@ -175,6 +191,8 @@ func TestFit_Rejects(t *testing.T) {
 }
 
 func TestLogLikelihood(t *testing.T) {
+	t.Parallel()
+
 	decided := pairDataset(3, 1, 0)
 	fitted := fit(t, decided)
 	a, b := fitted.Skills["a"], fitted.Skills["b"]
@@ -182,16 +200,24 @@ func TestLogLikelihood(t *testing.T) {
 	probabilities := 3*math.Log(WinProbability(a, b, 0)) + math.Log(WinProbability(b, a, 0))
 
 	t.Run("three wins to one", func(t *testing.T) {
+		t.Parallel()
+
 		assertClose(t, "sum of win probabilities", probabilities, 3*math.Log(3.0/4)+math.Log(1.0/4), tolerance)
 	})
 	t.Run("tie-free fit evaluates", func(t *testing.T) {
+		t.Parallel()
+
 		assertClose(t, "log-likelihood", logLik(t, fitted, decided), probabilities, tolerance)
 	})
 	t.Run("hand-written evaluation", func(t *testing.T) {
+		t.Parallel()
+
 		result := fit(t, fourWay)
 		assertClose(t, "log-likelihood", logLik(t, result, fourWay), handLikelihood(fourWay, result), 1e-12)
 	})
 	t.Run("negative tie parameter", func(t *testing.T) {
+		t.Parallel()
+
 		if _, err := LogLikelihood(
 			Result[string]{Skills: fitted.Skills, Tie: -1},
 			decided,
@@ -203,6 +229,8 @@ func TestLogLikelihood(t *testing.T) {
 		}
 	})
 	t.Run("skill missing", func(t *testing.T) {
+		t.Parallel()
+
 		if _, err := LogLikelihood(
 			Result[string]{Skills: map[string]Skill{"a": fitted.Skills["a"]}, Tie: 1},
 			decided,
@@ -216,10 +244,14 @@ func TestLogLikelihood(t *testing.T) {
 }
 
 func TestProbabilities(t *testing.T) {
+	t.Parallel()
+
 	for _, c := range []struct{ a, b, tie float64 }{
 		{0, 0, 1}, {math.Ln2, -math.Ln2, 0.5}, {2.5, -1.25, 1.75}, {-3, 4, 0.01}, {1, 1, 10},
 	} {
 		t.Run(fmt.Sprintf("%v,%v,%v", c.a, c.b, c.tie), func(t *testing.T) {
+			t.Parallel()
+
 			x, y := Skill{Ability: c.a}, Skill{Ability: c.b}
 			total := WinProbability(x, y, c.tie) + WinProbability(y, x, c.tie) + TieProbability(x, y, c.tie)
 			assertClose(t, "sum of probabilities", total, 1, 1e-12)
