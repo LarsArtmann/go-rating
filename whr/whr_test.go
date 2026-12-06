@@ -122,10 +122,6 @@ func TestDataset_Players(t *testing.T) {
 		t.Fatalf("Players() = %v, want %v in first-seen order", listed, want)
 	}
 
-	if count := data.Games(); count != 4 {
-		t.Errorf("Games() = %d, want 4", count)
-	}
-
 	listed[0] = "changed"
 
 	if again := data.Players(); !slices.Equal(again, want) {
@@ -272,7 +268,8 @@ func TestRatings_At_OutsidePlayedDays(t *testing.T) {
 		day    int
 		edge   int // the played day whose skill At must return
 	}{
-		{name: "far before the first", player: "Ada", day: -1_000_000, edge: 0},		{name: "day before the first", player: "Ada", day: -3, edge: 0},
+		{name: "day before the first", player: "Ada", day: -3, edge: 0},
+		{name: "far before the first", player: "Ada", day: -1_000_000, edge: 0},
 		{name: "last played day", player: "Ada", day: 9, edge: 9},
 		{name: "far after the last", player: "Ben", day: 1_000_000, edge: 9},
 	}

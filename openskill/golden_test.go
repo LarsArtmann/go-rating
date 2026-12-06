@@ -91,8 +91,12 @@ var plackettLuceRateCases = []refCase{
 // TestRateTeams_Reference rates every scenario of every model against the pinned
 // reference values and checks that the input skills are left untouched.
 func TestRateTeams_Reference(t *testing.T) {
+	t.Parallel()
+
 	for _, tc := range slices.Concat(plackettLuceRateCases, pairwiseRateCases) {
 		t.Run(tc.model.String()+"/"+tc.scenario, func(t *testing.T) {
+			t.Parallel()
+
 			system, err := New(tc.model, Mu(tc.mu), Sigma(tc.sigma))
 			if err != nil {
 				t.Fatalf("New: %v", err)
@@ -134,6 +138,8 @@ var predictCases = []struct {
 // TestPredict_Reference checks PlackettLuce's win and draw predictions for two and
 // four one-member teams of newcomers against the pinned reference values.
 func TestPredict_Reference(t *testing.T) {
+	t.Parallel()
+
 	system, err := New(PlackettLuce, Mu(predictMu), Sigma(predictSigma))
 	if err != nil {
 		t.Fatalf("New: %v", err)
@@ -141,6 +147,8 @@ func TestPredict_Reference(t *testing.T) {
 
 	for _, tc := range predictCases {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			sizes := make([]int, tc.teams)
 			for i := range sizes {
 				sizes[i] = 1
@@ -204,6 +212,8 @@ func within(t *testing.T, got, want []Skill, tolerance float64) {
 }
 
 // withinFloats fails the test when any got value deviates from want by more than tolerance.
+//
+//nolint:unparam // the tolerance parameter mirrors within, so both helpers are called the same way.
 func withinFloats(t *testing.T, got, want []float64, tolerance float64) {
 	t.Helper()
 

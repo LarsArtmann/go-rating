@@ -53,11 +53,11 @@ func TestNew(t *testing.T) {
 		}
 	})
 
-	for _, c := range invalidOptionCases() {
-		t.Run(c.name, func(t *testing.T) {
+	for _, tc := range invalidOptionCases() {
+		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
-			if _, err := New(c.option); !errors.Is(err, ErrInvalidOption) {
+			if _, err := New(tc.option); !errors.Is(err, ErrInvalidOption) {
 				t.Errorf("New returned %v, want an error wrapping ErrInvalidOption", err)
 			}
 		})
@@ -120,13 +120,13 @@ func rateRejectCases() []rejectCase {
 func TestRate_Rejects(t *testing.T) {
 	t.Parallel()
 
-	for _, c := range rateRejectCases() {
-		t.Run(c.name, func(t *testing.T) {
+	for _, tc := range rateRejectCases() {
+		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
-			got, err := Default().Rate(c.skills, c.match)
-			if !errors.Is(err, c.want) {
-				t.Fatalf("Rate returned %v, want an error wrapping %v", err, c.want)
+			got, err := Default().Rate(tc.skills, tc.match)
+			if !errors.Is(err, tc.want) {
+				t.Fatalf("Rate returned %v, want an error wrapping %v", err, tc.want)
 			}
 
 			if got != nil {

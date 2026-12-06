@@ -5,14 +5,15 @@ package openskill
 // pairwiseRateCases holds every scenario of the four pairwise models, Bradley-Terry and
 // Thurstone-Mosteller in their full and partial form, with the posterior skills that the
 // pinned openskill.py reference (commit 65a675d21d9a0d5405731385e83be9aa781537ec) returned.
-var pairwiseRateCases = []refCase{{
-	model: BradleyTerryFull, scenario: "normal", mu: 16.03354781649136, sigma: 12.429396412128556,
-	sizes: []int{1, 2}, expected: []Skill{
-		{Mu: 20.686574848684717, Sigma: 12.190916868103495},
-		{Mu: 11.380520784298003, Sigma: 12.090638819927161},
-		{Mu: 11.380520784298003, Sigma: 12.090638819927161},
+var pairwiseRateCases = []refCase{
+	{
+		model: BradleyTerryFull, scenario: "normal", mu: 16.03354781649136, sigma: 12.429396412128556,
+		sizes: []int{1, 2}, expected: []Skill{
+			{Mu: 20.686574848684717, Sigma: 12.190916868103495},
+			{Mu: 11.380520784298003, Sigma: 12.090638819927161},
+			{Mu: 11.380520784298003, Sigma: 12.090638819927161},
+		},
 	},
-},
 	{
 		model: BradleyTerryFull, scenario: "ranks", mu: 16.03354781649136, sigma: 12.429396412128556,
 		sizes: []int{1, 2, 1, 2}, ranks: []int{2, 1, 4, 3}, expected: []Skill{
