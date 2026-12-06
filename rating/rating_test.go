@@ -25,6 +25,8 @@ func almostEqual(a, b float64) bool {
 }
 
 func TestOutcome(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name     string
 		o        Outcome
@@ -38,6 +40,8 @@ func TestOutcome(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			if got := tc.o.Points(); !almostEqual(got, tc.points) {
 				t.Errorf("Points() = %v, want %v", got, tc.points)
 			}
@@ -54,6 +58,8 @@ func TestOutcome(t *testing.T) {
 }
 
 func TestTie(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name  string
 		sides int
@@ -63,6 +69,8 @@ func TestTie(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			m := Tie(tc.sides)
 			if len(m.Ranks) != tc.sides {
 				t.Fatalf("len(Ranks) = %d, want %d", len(m.Ranks), tc.sides)
@@ -78,6 +86,8 @@ func TestTie(t *testing.T) {
 }
 
 func TestCheckMatchAccepts(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name    string
 		members []int
@@ -91,6 +101,8 @@ func TestCheckMatchAccepts(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			if err := CheckMatch(tc.members, tc.m); err != nil {
 				t.Errorf("CheckMatch() = %v, want nil", err)
 			}
@@ -99,6 +111,8 @@ func TestCheckMatchAccepts(t *testing.T) {
 }
 
 func TestCheckMatchRejects(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name    string
 		members []int
@@ -116,6 +130,8 @@ func TestCheckMatchRejects(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			if err := CheckMatch(tc.members, tc.m); !errors.Is(err, tc.wantErr) {
 				t.Errorf("CheckMatch() = %v, want %v", err, tc.wantErr)
 			}
@@ -124,6 +140,8 @@ func TestCheckMatchRejects(t *testing.T) {
 }
 
 func TestConservative(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name  string
 		skill testSkill
@@ -136,6 +154,8 @@ func TestConservative(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			if got := Conservative(tc.skill, tc.z); !almostEqual(got, tc.want) {
 				t.Errorf("Conservative() = %v, want %v", got, tc.want)
 			}
@@ -144,7 +164,11 @@ func TestConservative(t *testing.T) {
 }
 
 func TestConfidence(t *testing.T) {
+	t.Parallel()
+
 	t.Run("below newcomer uncertainty", func(t *testing.T) {
+		t.Parallel()
+
 		got := Confidence(testSkill{uncertainty: 2}, testSkill{uncertainty: 5})
 		if got <= 0 || got >= 1 {
 			t.Fatalf("Confidence() = %v, want strictly between 0 and 1", got)
@@ -165,6 +189,8 @@ func TestConfidence(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			got := Confidence(testSkill{uncertainty: tc.uncertainty}, testSkill{uncertainty: tc.newcomerDev})
 			if !almostEqual(got, tc.want) {
 				t.Errorf("Confidence() = %v, want %v", got, tc.want)

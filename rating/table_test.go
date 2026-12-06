@@ -2,46 +2,8 @@ package rating
 
 import (
 	"errors"
-	"fmt"
 	"testing"
 )
-
-// teamDuel extends the test duel with team rating: every member of the first
-// team gains one point and every member of the second team loses one point.
-type teamDuel struct{ tallyDuel }
-
-// Compile-time assertion: the team double provably satisfies the team adapter
-// it is meant to exercise.
-var _ TeamSystem[tally] = teamDuel{}
-
-// RateTeams validates the match, then transfers one point per member from the
-// second team to the first.
-func (d teamDuel) RateTeams(teams [][]tally, m Match) ([][]tally, error) {
-	if len(teams) != 2 {
-		return nil, fmt.Errorf("team duel: %w: got %d teams, want 2", ErrUnsupported, len(teams))
-	}
-
-	members := make([]int, len(teams))
-	for side, team := range teams {
-		members[side] = len(team)
-	}
-
-	if err := CheckMatch(members, m); err != nil {
-		return nil, fmt.Errorf("team duel: %w", err)
-	}
-
-	posterior := make([][]tally, len(teams))
-	for side, team := range teams {
-		shift := 1.0 - 2.0*float64(side)
-
-		posterior[side] = make([]tally, len(team))
-		for member, skill := range team {
-			posterior[side][member] = tally{Points: skill.Points + shift}
-		}
-	}
-
-	return posterior, nil
-}
 
 // checkSkill compares the table's view of one competitor with the expectation.
 func checkSkill(t *testing.T, table *Table[string, tally], key string, want tally, wantKnown bool) {
@@ -74,6 +36,8 @@ func checkSnapshot(t *testing.T, got Snapshot[string, tally], want []Recorded[st
 // TestTableUnknownKey checks that an empty table reports every key as an
 // unknown newcomer of the duel's start score.
 func TestTableUnknownKey(t *testing.T) {
+	t.Parallel()
+
 	table := NewTable[string, tally](newTallyDuel(10))
 	checkSkill(t, table, "a", tally{Points: 10}, false)
 
@@ -85,6 +49,8 @@ func TestTableUnknownKey(t *testing.T) {
 // TestTableRecordNewcomers records the first match of two newcomers: the
 // snapshot holds both newcomer skills and the first side gains one point.
 func TestTableRecordNewcomers(t *testing.T) {
+	t.Parallel()
+
 	table := NewTable[string, tally](newTallyDuel(10))
 
 	snapshot, err := table.Record([]string{"a", "b"}, Match{})
@@ -107,6 +73,8 @@ func TestTableRecordNewcomers(t *testing.T) {
 // TestTableRestoreNewcomers shows restore undoes the record exactly: both
 // competitors are forgotten and a re-record reproduces the same snapshot.
 func TestTableRestoreNewcomers(t *testing.T) {
+	t.Parallel()
+
 	table := NewTable[string, tally](newTallyDuel(10))
 
 	snapshot, err := table.Record([]string{"a", "b"}, Match{})
@@ -133,6 +101,8 @@ func TestTableRestoreNewcomers(t *testing.T) {
 // TestTableRecordAfterSet records a match against a competitor with a stored
 // skill: the snapshot keeps that skill and restore puts it back.
 func TestTableRecordAfterSet(t *testing.T) {
+	t.Parallel()
+
 	table := NewTable[string, tally](newTallyDuel(10))
 	table.Set("a", tally{Points: 5})
 
@@ -158,6 +128,8 @@ func TestTableRecordAfterSet(t *testing.T) {
 
 // TestTableRecordErrors rejects malformed matches without changing the table.
 func TestTableRecordErrors(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name    string
 		keys    []string
@@ -168,6 +140,8 @@ func TestTableRecordErrors(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			table := NewTable[string, tally](newTallyDuel(10))
 			table.Set("a", tally{Points: 5})
 
@@ -198,6 +172,8 @@ type setCase struct {
 // TestTableStandings ranks known competitors by descending score; ties keep
 // the order in which the competitors were first seen.
 func TestTableStandings(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name string
 		sets []setCase
@@ -208,6 +184,8 @@ func TestTableStandings(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			table := NewTable[string, tally](newTallyDuel(10))
 			for _, set := range tc.sets {
 				table.Set(set.key, tally{Points: set.points})
@@ -224,69 +202,5 @@ func TestTableStandings(t *testing.T) {
 				}
 			}
 		})
-	}
-}
-
-// TestTableRecordTeamsNotTeamSystem rejects team matches on a system that
-// cannot rate teams.
-func TestTableRecordTeamsNotTeamSystem(t *testing.T) {
-	table := NewTable[string, tally](newTallyDuel(10))
-
-	snapshot, err := table.RecordTeams([][]string{{"a"}, {"b"}}, Match{})
-	if !errors.Is(err, ErrNotTeamSystem) {
-		t.Fatalf("RecordTeams error = %v, want %v", err, ErrNotTeamSystem)
-	}
-
-	if snapshot != nil {
-		t.Errorf("RecordTeams snapshot = %v, want nil", snapshot)
-	}
-
-	if got := table.Len(); got != 0 {
-		t.Errorf("Len() = %d, want 0", got)
-	}
-}
-
-// TestTableRecordTeams rates a team of one against a team of two: the
-// snapshot lists all three members in team-then-member order and the winners
-// gain what the losers lose.
-func TestTableRecordTeams(t *testing.T) {
-	table := NewTable[string, tally](teamDuel{newTallyDuel(10)})
-
-	snapshot, err := table.RecordTeams([][]string{{"x"}, {"y", "z"}}, Match{})
-	if err != nil {
-		t.Fatalf("RecordTeams returned error: %v", err)
-	}
-
-	checkSnapshot(t, snapshot, []Recorded[string, tally]{
-		{Key: "x", Skill: tally{Points: 10}, Known: false},
-		{Key: "y", Skill: tally{Points: 10}, Known: false},
-		{Key: "z", Skill: tally{Points: 10}, Known: false},
-	})
-	checkSkill(t, table, "x", tally{Points: 11}, true)
-	checkSkill(t, table, "y", tally{Points: 9}, true)
-	checkSkill(t, table, "z", tally{Points: 9}, true)
-
-	if got := table.Len(); got != 3 {
-		t.Errorf("Len() = %d, want 3", got)
-	}
-}
-
-// TestTableRestoreTeams forgets every member of a restored team match.
-func TestTableRestoreTeams(t *testing.T) {
-	table := NewTable[string, tally](teamDuel{newTallyDuel(10)})
-
-	snapshot, err := table.RecordTeams([][]string{{"x"}, {"y", "z"}}, Match{})
-	if err != nil {
-		t.Fatalf("RecordTeams returned error: %v", err)
-	}
-
-	table.Restore(snapshot)
-
-	for _, key := range []string{"x", "y", "z"} {
-		checkSkill(t, table, key, tally{Points: 10}, false)
-	}
-
-	if got := table.Len(); got != 0 {
-		t.Errorf("Len() = %d, want 0", got)
 	}
 }

@@ -14,6 +14,12 @@ var ErrDuplicateKey = errors.New("rating: a competitor cannot appear on two side
 // not implement TeamSystem.
 var ErrNotTeamSystem = errors.New("rating: the system does not rate teams")
 
+// ErrResultCount is returned when a system returns a different number of
+// skills than the match has sides, a different number of teams than the
+// match has, or a team result with a different number of skills than the
+// team has members.
+var ErrResultCount = errors.New("rating: the system returned a different number of skills")
+
 // Recorded is one competitor's state as it was before a match was recorded.
 type Recorded[K comparable, S Skill] struct {
 	// Key identifies the competitor.
@@ -49,6 +55,7 @@ func NewTable[K comparable, S Skill](system System[S]) *Table[K, S] {
 	return &Table[K, S]{
 		system: system,
 		skills: make(map[K]S),
+		keys:   nil,
 	}
 }
 
@@ -82,7 +89,9 @@ func (t *Table[K, S]) Set(key K, skill S) {
 // Record applies m, a match with one competitor per side in keys order, and
 // returns the competitors' prior state. A key that appears twice returns
 // ErrDuplicateKey; when the system rejects the match the table is unchanged
-// and the snapshot is nil.
+// and the snapshot is nil. It returns ErrResultCount when the system returns
+// a different number of skills than there are sides; the table is then
+// unchanged and the snapshot is nil as well.
 func (t *Table[K, S]) Record(keys []K, m Match) (Snapshot[K, S], error) {
 	prior, err := t.priors(keys)
 	if err != nil {
@@ -93,7 +102,11 @@ func (t *Table[K, S]) Record(keys []K, m Match) (Snapshot[K, S], error) {
 
 	posterior, err := t.system.Rate(skills, m)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("rating: the match was not rated: %w", err)
+	}
+
+	if len(posterior) != len(keys) {
+		return nil, resultCountError(len(keys), len(posterior))
 	}
 
 	t.apply(keys, posterior)
@@ -103,8 +116,10 @@ func (t *Table[K, S]) Record(keys []K, m Match) (Snapshot[K, S], error) {
 
 // RecordTeams applies m, a match with one team per entry of teams, and
 // returns the competitors' prior state in team-then-member order. It returns
-// ErrNotTeamSystem when the system cannot rate teams and ErrDuplicateKey
-// when a competitor plays on two sides.
+// ErrNotTeamSystem when the system cannot rate teams, ErrDuplicateKey when a
+// competitor plays on two sides, and ErrResultCount when the system returns
+// a different number of teams or skills than the teams have members; the
+// table is then unchanged and the snapshot is nil.
 func (t *Table[K, S]) RecordTeams(teams [][]K, m Match) (Snapshot[K, S], error) {
 	teamSystem, ok := t.system.(TeamSystem[S])
 	if !ok {
@@ -118,6 +133,10 @@ func (t *Table[K, S]) RecordTeams(teams [][]K, m Match) (Snapshot[K, S], error) 
 
 	posterior, err := teamSystem.RateTeams(nestRecorded(prior, teams), m)
 	if err != nil {
+		return nil, fmt.Errorf("rating: the team match was not rated: %w", err)
+	}
+
+	if err := checkTeamResultCount(posterior, teams); err != nil {
 		return nil, err
 	}
 
@@ -255,4 +274,25 @@ func nestRecorded[K comparable, S Skill](snapshot Snapshot[K, S], teams [][]K) [
 	}
 
 	return nested
+}
+
+// resultCountError wraps ErrResultCount with the counts that disagree.
+func resultCountError(want, got int) error {
+	return fmt.Errorf("%w: got %d, want %d", ErrResultCount, got, want)
+}
+
+// checkTeamResultCount reports whether posterior holds one skill team per
+// team and one skill per member, wrapping ErrResultCount when it does not.
+func checkTeamResultCount[K comparable, S Skill](posterior [][]S, teams [][]K) error {
+	if len(posterior) != len(teams) {
+		return resultCountError(len(teams), len(posterior))
+	}
+
+	for i, team := range teams {
+		if len(posterior[i]) != len(team) {
+			return resultCountError(len(team), len(posterior[i]))
+		}
+	}
+
+	return nil
 }
