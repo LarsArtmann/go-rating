@@ -105,8 +105,14 @@ func referenceQualityCases() []qualityCase {
 			0.254,
 		},
 		{"eight veterans in a free-for-all", [][]Skill{
-			{rated(10, 8)}, {rated(15, 7)}, {rated(20, 6)}, {rated(25, 5)},
-			{rated(30, 4)}, {rated(35, 3)}, {rated(40, 2)}, {rated(45, 1)},
+			{rated(10, 8)},
+			{rated(15, 7)},
+			{rated(20, 6)},
+			{rated(25, 5)},
+			{rated(30, 4)},
+			{rated(35, 3)},
+			{rated(40, 2)},
+			{rated(45, 1)},
 		}, 0.000},
 	}
 }

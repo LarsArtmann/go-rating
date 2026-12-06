@@ -54,22 +54,22 @@ func TestDataset(t *testing.T) {
 		"too short":                  {[][]string{{"a", "b"}}, []string{"a"}, []string{"a", "b"}},
 		"repeated competitor":        {[][]string{{"a", "b"}}, []string{"a", "b", "a"}, []string{"a", "b"}},
 	}
-	for name, c := range cases {
+	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			data := dataset(c.rankings)
-			if err := data.AddRanking(c.invalid); c.invalid != nil && !errors.Is(err, ErrInvalidRanking) {
-				t.Errorf("AddRanking(%v) error = %v, want ErrInvalidRanking", c.invalid, err)
+			data := dataset(tc.rankings)
+			if err := data.AddRanking(tc.invalid); tc.invalid != nil && !errors.Is(err, ErrInvalidRanking) {
+				t.Errorf("AddRanking(%v) error = %v, want ErrInvalidRanking", tc.invalid, err)
 			}
 
-			if data.Rankings() != len(c.rankings) || !slices.Equal(data.Competitors(), c.competitors) {
+			if data.Rankings() != len(tc.rankings) || !slices.Equal(data.Competitors(), tc.competitors) {
 				t.Errorf(
 					"got %d rankings of %v, want %d rankings of %v",
 					data.Rankings(),
 					data.Competitors(),
-					len(c.rankings),
-					c.competitors,
+					len(tc.rankings),
+					tc.competitors,
 				)
 			}
 		})
@@ -138,13 +138,13 @@ func TestFit_Rejects(t *testing.T) {
 		"infinite tolerance":   {fourRankings, []Option{Tolerance(math.Inf(1))}, ErrInvalidOption},
 		"zero iteration limit": {fourRankings, []Option{MaxIterations(0)}, ErrInvalidOption},
 	}
-	for name, c := range cases {
+	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			_, err := Fit(dataset(c.rankings), c.options...)
-			if !errors.Is(err, c.want) {
-				t.Errorf("Fit error = %v, want %v", err, c.want)
+			_, err := Fit(dataset(tc.rankings), tc.options...)
+			if !errors.Is(err, tc.want) {
+				t.Errorf("Fit error = %v, want %v", err, tc.want)
 			}
 		})
 	}
@@ -197,7 +197,12 @@ func TestConverters(t *testing.T) {
 		{0, 0, 0.5, 1500}, {math.Log(10), 0, 10.0 / 11.0, 1900}, {-2, 1, 1 / (1 + math.Exp(3)), 1500 - 800/math.Ln10},
 	}
 	for _, tc := range cases {
-		if got := WinProbability(Skill{Ability: tc.winner}, Skill{Ability: tc.loser}); math.Abs(got-tc.probability) > tol {
+		if got := WinProbability(
+			Skill{Ability: tc.winner},
+			Skill{Ability: tc.loser},
+		); math.Abs(
+			got-tc.probability,
+		) > tol {
 			t.Errorf("WinProbability(%v over %v) = %v, want %v", tc.winner, tc.loser, got, tc.probability)
 		}
 
