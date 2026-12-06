@@ -83,6 +83,7 @@ func shipped() []systemCase {
 	}
 	cases := make([]systemCase, 0, len(named)+len(models))
 	cases = append(cases, named...)
+
 	for _, model := range models {
 		cases = append(cases, both("OpenSkill "+model.String(), configured(openskill.New(model))))
 	}
