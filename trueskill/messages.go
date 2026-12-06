@@ -145,13 +145,13 @@ func shrink(msg gaussian, betaSquared float64) gaussian {
 // inverse precision sum(coeffs[i]^2 / term_i.pi) and mean
 // sum(coeffs[i] * term_i.mu), infinite inverse precision when a term has
 // zero precision.
-func sumDown(total *node, terms []*node, coeffs []float64) float64 {
+func sumDown(total *node, terms []*node, coeffs []float64) {
 	msgs := make([]gaussian, len(terms))
 	for i, term := range terms {
 		msgs[i] = term.marginal.div(term.ports[termPort(i)])
 	}
 
-	return total.updateMessage(portTotal, weightedSum(msgs, coeffs))
+	total.updateMessage(portTotal, weightedSum(msgs, coeffs))
 }
 
 // sumUp sends the message of the sum factor to the term with the given
@@ -160,7 +160,7 @@ func sumDown(total *node, terms []*node, coeffs []float64) float64 {
 // each as its marginal divided by the message the factor previously sent
 // it. The coefficients are 1 / coeffs[index] at index and
 // -coeffs[j] / coeffs[index] elsewhere, all zero when coeffs[index] is zero.
-func sumUp(total *node, terms []*node, coeffs []float64, index int) float64 {
+func sumUp(total *node, terms []*node, coeffs []float64, index int) {
 	scaled := make([]float64, len(coeffs))
 	for j, c := range coeffs {
 		scaled[j] = scaledCoeff(c, coeffs[index], j == index)
@@ -173,13 +173,13 @@ func sumUp(total *node, terms []*node, coeffs []float64, index int) float64 {
 
 	msgs[index] = total.marginal.div(total.ports[portTotal])
 
-	return terms[index].updateMessage(termPort(index), weightedSum(msgs, scaled))
+	terms[index].updateMessage(termPort(index), weightedSum(msgs, scaled))
 }
 
 // scaledCoeff returns the coefficient of the message to the term whose own
-// coefficient is the divisor: 1 / divisor when atTerm, else -c / divisor,
+// coefficient is the divisor: 1 / divisor when atTerm, else -coeff / divisor,
 // and zero when the divisor is zero.
-func scaledCoeff(c, divisor float64, atTerm bool) float64 {
+func scaledCoeff(coeff, divisor float64, atTerm bool) float64 {
 	if divisor == 0 {
 		return 0
 	}
@@ -188,16 +188,16 @@ func scaledCoeff(c, divisor float64, atTerm bool) float64 {
 		return 1 / divisor
 	}
 
-	return -c / divisor
+	return -coeff / divisor
 }
 
 // weightedSum returns the gaussian with inverse precision sum(c_i^2 / m_i.pi)
 // and mean sum(c_i * m_i.mu), the non-informative gaussian when the inverse
 // precision is infinite.
 func weightedSum(msgs []gaussian, coeffs []float64) gaussian {
-	piInv, mu := 0.0, 0.0
+	piInv, mean := 0.0, 0.0
 	for i, msg := range msgs {
-		mu += coeffs[i] * msg.mu()
+		mean += coeffs[i] * msg.mu()
 		if !math.IsInf(piInv, 0) {
 			if msg.pi == 0 {
 				piInv = math.Inf(1)
@@ -209,7 +209,7 @@ func weightedSum(msgs []gaussian, coeffs []float64) gaussian {
 
 	pi := 1 / piInv
 
-	return gaussian{pi: pi, tau: pi * mu}
+	return gaussian{pi: pi, tau: pi * mean}
 }
 
 // truncateUp folds the match result into the difference node, whose message
