@@ -1,0 +1,56 @@
+package rating
+
+// System is the contract every rating algorithm in the library implements: it
+// creates the skill of a competitor with no history and updates skills after a
+// match. The type parameter S is the concrete Skill type the system rates with.
+type System[S Skill] interface {
+	// Newcomer returns the skill of a competitor with no history.
+	Newcomer() S
+	// Rate returns the posterior skills after the sides with the given prior
+	// skills finished the match described by m.
+	//
+	// Skills must contain at least two entries, one per side. The inputs are
+	// never modified, the results keep the input order, and an invalid match
+	// returns one of this package's errors.
+	Rate(skills []S, m Match) ([]S, error)
+}
+
+// Duel is a System that can also rate a single competitor against another.
+type Duel[S Skill] interface {
+	System[S]
+	// Duel returns both skills after a played against b and finished with
+	// outcome, seen from a's side.
+	Duel(a, b S, outcome Outcome) (S, S, error)
+}
+
+// TeamSystem is a System that can also rate sides that are teams of
+// competitors.
+type TeamSystem[S Skill] interface {
+	System[S]
+	// RateTeams is Rate for sides that are teams of competitors: m.Ranks has
+	// one entry per team and m.Weights one slice per team member.
+	RateTeams(teams [][]S, m Match) ([][]S, error)
+}
+
+// Predictor is a System that can also forecast how sides share the points of
+// a match before it is played.
+type Predictor[S Skill] interface {
+	// ExpectedScore returns, for each side, its expected share of all points
+	// when every side plays every other side once; a win is one point and a
+	// draw half a point.
+	//
+	// The returned values keep the input order and sum to one. A shape the
+	// system cannot predict returns ErrUnsupported.
+	ExpectedScore(skills []S) ([]float64, error)
+}
+
+// WinPredictor forecasts the result of one competitor against another as
+// probabilities.
+type WinPredictor[S Skill] interface {
+	// WinProbability is the probability that a beats b when draws are
+	// impossible.
+	WinProbability(a, b S) float64
+	// DrawProbability is the probability that a match between a and b is a
+	// draw.
+	DrawProbability(a, b S) float64
+}
