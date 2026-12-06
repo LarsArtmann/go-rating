@@ -7,13 +7,9 @@ import (
 )
 
 const (
-	startWorth           = 1.0   // worth every competitor starts the iteration at
-	initialTieParameter  = 0.5   // starting tie parameter: half the tied-game share, or all of it without ties
 	tieHalfWeight        = 0.5   // weight of a tie beside a win in the likelihood equations
 	defaultTolerance     = 1e-10 // largest relative change still called converged
 	defaultMaxIterations = 1000  // fixed-point updates a fit runs at most
-	dampingHalvings      = 20    // times a likelihood-lowering step is halved before the fit is called stationary
-	dampingFactor        = 0.5   // fraction of the way to the proposal a damped step moves
 )
 
 // comparisons holds the counted games spread over the first-seen order.
@@ -54,12 +50,13 @@ func prepared[K comparable](data *Dataset[K]) (*comparisons[K], error) {
 	size := len(data.competitors)
 	c := &comparisons[K]{
 		competitors: data.competitors,
-		gamesAll:    float64(data.games),
-		tiesAll:     float64(data.tieCount),
+		wins:        square(size),
+		ties:        square(size),
 		winsTotal:   make([]float64, size),
 		tiesTotal:   make([]float64, size),
+		tiesAll:     float64(data.tieCount),
+		gamesAll:    float64(data.games),
 	}
-	c.wins, c.ties = square(size), square(size)
 	c.spread(data)
 
 	if !c.connected() {
@@ -171,117 +168,23 @@ func (c *comparisons[K]) connected() bool {
 	return !slices.Contains(reached, false)
 }
 
-// iterate runs the damped fixed-point updates until the values settle, the
-// likelihood stalls at a stationary point, or the update limit is reached.
-func (c *comparisons[K]) iterate(f fitter) ([]float64, float64, bool) {
-	roots := slices.Repeat([]float64{startWorth}, len(c.competitors))
-
-	tie := initialTieParameter
-	if c.tiesAll > 0 {
-		tie = initialTieParameter * c.tiesAll / c.gamesAll
-	}
-
-	likelihood, settled := c.logLikelihood(roots, tie), false
-	for range f.maxIterations {
-		if roots, tie, likelihood, settled = c.damp(roots, tie, likelihood, f.tolerance); settled {
-			return roots, tie, true
-		}
-	}
-
-	return roots, tie, false
-}
-
-// damp takes one fixed-point step from the current point and, while the step
-// lowers the likelihood, halves it towards that point; it reports whether the
-// fit may stop: at a settled step, or at a stationary point nothing improves from.
-func (c *comparisons[K]) damp(roots []float64, tie, likelihood, tolerance float64) ([]float64, float64, float64, bool) {
-	proposed, nextTie, proposedLL := c.propose(roots, tie)
-	for range dampingHalvings + 1 {
-		if proposedLL < likelihood {
-			proposed, nextTie, proposedLL = c.halve(roots, proposed, tie, nextTie)
-
-			continue
-		}
-
-		change := relative(nextTie, tie)
-		for i, root := range proposed {
-			change = math.Max(change, relative(root*root, roots[i]*roots[i]))
-		}
-
-		return proposed, nextTie, proposedLL, change <= tolerance
-	}
-
-	return roots, tie, likelihood, true
-}
-
-// halve moves the proposal half the way back towards the current point.
-func (c *comparisons[K]) halve(roots, proposed []float64, tie, proposedTie float64) ([]float64, float64, float64) {
-	for i, root := range roots {
-		proposed[i] = root + dampingFactor*(proposed[i]-root)
-	}
-
-	proposedTie = tie + dampingFactor*(proposedTie-tie)
-
-	return proposed, proposedTie, c.logLikelihood(proposed, proposedTie)
-}
-
-// relative measures how far a value moved relative to where it was.
-func relative(value, was float64) float64 {
-	if was > 0 {
-		return math.Abs(value-was) / was
-	}
-
-	return math.Abs(value - was)
-}
-
-// propose evaluates both fixed-point equations at one point, so no update
-// reads a worth or tie parameter that the same step has already changed.
-func (c *comparisons[K]) propose(roots []float64, tie float64) ([]float64, float64, float64) {
-	updated := make([]float64, len(roots))
-	expected := 0.0
-
-	for i := range updated {
-		opponents := 0.0
-
-		for j := range roots {
-			if j == i {
-				continue
-			}
-
-			games := c.wins[i][j] + c.wins[j][i] + c.ties[i][j]
-			divisor := denominator(roots[i]*roots[i], roots[j]*roots[j], tie)
-
-			opponents += games * (roots[i] + tieHalfWeight*tie*roots[j]) / divisor
-			if j > i {
-				expected += games * roots[i] * roots[j] / divisor
-			}
-		}
-
-		updated[i] = (c.winsTotal[i] + tieHalfWeight*c.tiesTotal[i]) / opponents
-	}
-
-	nextTie := c.tiesAll / expected
-
-	return updated, nextTie, c.logLikelihood(updated, nextTie)
-}
-
 // logLikelihood sums the log chance of every counted game at roots and tie.
 func (c *comparisons[K]) logLikelihood(roots []float64, tie float64) float64 {
 	total := 0.0
 
 	for i := range roots {
-		for j := i + 1; j < len(roots); j++ {
-			divisor := denominator(roots[i]*roots[i], roots[j]*roots[j], tie)
-			if c.wins[i][j] > 0 {
-				total += c.wins[i][j] * math.Log(roots[i]*roots[i]/divisor)
+		for opponent := i + 1; opponent < len(roots); opponent++ {
+			divisor := denominator(roots[i]*roots[i], roots[opponent]*roots[opponent], tie)
+			if c.wins[i][opponent] > 0 {
+				total += c.wins[i][opponent] * math.Log(roots[i]*roots[i]/divisor)
 			}
 
-			if c.wins[j][i] > 0 {
-				total += c.wins[j][i] * math.Log(roots[j]*roots[j]/divisor)
+			if c.wins[opponent][i] > 0 {
+				total += c.wins[opponent][i] * math.Log(roots[opponent]*roots[opponent]/divisor)
 			}
 
-			if c.ties[i][j] > 0 {
-				total += c.ties[i][j] * math.Log(tie*roots[i]*roots[j]/divisor)
+			if c.ties[i][opponent] > 0 {
+				total += c.ties[i][opponent] * math.Log(tie*roots[i]*roots[opponent]/divisor)
 			}
 		}
 	}
