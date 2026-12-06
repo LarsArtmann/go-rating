@@ -17,6 +17,8 @@ const rateReferenceTolerance = 1e-5
 
 // TestDefault checks that Default yields Microsoft's newcomer settings.
 func TestDefault(t *testing.T) {
+	t.Parallel()
+
 	newcomer := Default().Newcomer()
 	if newcomer.Mu != 25.0 {
 		t.Errorf("Newcomer mean = %v, want 25", newcomer.Mu)
@@ -29,7 +31,11 @@ func TestDefault(t *testing.T) {
 
 // TestNew checks that New applies valid options and rejects out-of-range ones.
 func TestNew(t *testing.T) {
+	t.Parallel()
+
 	t.Run("options applied", func(t *testing.T) {
+		t.Parallel()
+
 		system, err := New(Mu(10), Sigma(2), Beta(1), Tau(0), DrawProbability(0))
 		if err != nil {
 			t.Fatalf("New returned an error: %v", err)
@@ -40,6 +46,8 @@ func TestNew(t *testing.T) {
 		}
 	})
 	t.Run("draw probability 0.9 accepted", func(t *testing.T) {
+		t.Parallel()
+
 		if _, err := New(DrawProbability(0.9)); err != nil {
 			t.Errorf("New returned an error: %v", err)
 		}
@@ -47,6 +55,8 @@ func TestNew(t *testing.T) {
 
 	for _, c := range invalidOptionCases() {
 		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+
 			if _, err := New(c.option); !errors.Is(err, ErrInvalidOption) {
 				t.Errorf("New returned %v, want an error wrapping ErrInvalidOption", err)
 			}
@@ -108,8 +118,12 @@ func rateRejectCases() []rejectCase {
 
 // TestRate_Rejects checks that Rate refuses invalid input and returns nothing.
 func TestRate_Rejects(t *testing.T) {
+	t.Parallel()
+
 	for _, c := range rateRejectCases() {
 		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+
 			got, err := Default().Rate(c.skills, c.match)
 			if !errors.Is(err, c.want) {
 				t.Fatalf("Rate returned %v, want an error wrapping %v", err, c.want)
@@ -124,7 +138,11 @@ func TestRate_Rejects(t *testing.T) {
 
 // TestRateTeams_Rejects checks the two shape errors RateTeams reports itself.
 func TestRateTeams_Rejects(t *testing.T) {
+	t.Parallel()
+
 	t.Run("empty team", func(t *testing.T) {
+		t.Parallel()
+
 		teams := [][]Skill{{{25, 25.0 / 3}}, {}}
 
 		_, err := Default().RateTeams(teams, rating.Match{})
@@ -133,6 +151,8 @@ func TestRateTeams_Rejects(t *testing.T) {
 		}
 	})
 	t.Run("weight row of the wrong length", func(t *testing.T) {
+		t.Parallel()
+
 		teams := [][]Skill{{{25, 25.0 / 3}}, {{25, 25.0 / 3}}}
 		m := rating.Match{Weights: [][]float64{{1, 1}, {1}}}
 
@@ -146,6 +166,8 @@ func TestRateTeams_Rejects(t *testing.T) {
 // TestRate_ThreeSides compares a three-way free-for-all, one winner over two
 // tied players, with the Python reference implementation.
 func TestRate_ThreeSides(t *testing.T) {
+	t.Parallel()
+
 	skills := make([]Skill, 3)
 	for i := range skills {
 		skills[i] = Default().Newcomer()
@@ -175,6 +197,8 @@ func TestRate_ThreeSides(t *testing.T) {
 
 // TestNewcomer_Independent checks newcomers are equal and independent values.
 func TestNewcomer_Independent(t *testing.T) {
+	t.Parallel()
+
 	system := Default()
 
 	first, second := system.Newcomer(), system.Newcomer()
