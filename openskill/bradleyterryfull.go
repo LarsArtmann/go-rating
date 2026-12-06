@@ -7,7 +7,13 @@ import "math"
 type bradleyTerryFull struct{}
 
 // newBradleyTerryFull returns the Bradley-Terry full-pairing update rule.
-func newBradleyTerryFull() rater { return bradleyTerryFull{} }
+func newBradleyTerryFull() rater { //nolint:ireturn // the constructor deliberately hands the model's strategy to the rating system as the rater interface
+	return bradleyTerryFull{}
+}
+
+// btfTieScore is the outcome score of two teams that share a rank: neither
+// team outperforms the other.
+const btfTieScore = 0.5
 
 // rate applies one match to squads given in ascending rank order.
 func (bradleyTerryFull) rate(cfg *modelConfig, squads []squad) []squad {
@@ -63,14 +69,14 @@ func btfGamma(cfg *modelConfig, ti, tq teamRating) float64 {
 	return math.Sqrt(ti.sigmaSquared) / btfPairC(cfg, ti, tq)
 }
 
-// btfOutcomeScore returns 1 when team q ranks better than team i, 0.5 when
-// they share a rank and 0 when team q ranks worse.
+// btfOutcomeScore returns 1 when team q ranks better than team i, btfTieScore
+// when they share a rank and 0 when team q ranks worse.
 func btfOutcomeScore(teamI, teamQ btfTeam) float64 {
 	switch {
 	case teamQ.rank > teamI.rank:
 		return 1
 	case teamQ.rank == teamI.rank:
-		return 0.5
+		return btfTieScore
 	}
 
 	return 0
@@ -78,32 +84,34 @@ func btfOutcomeScore(teamI, teamQ btfTeam) float64 {
 
 // btfOmegaDelta sums, over every other team, the mean shift omega and the
 // variance shrinkage delta of team i.
-func btfOmegaDelta(cfg *modelConfig, teams []btfTeam, i int) (omega, delta float64) {
-	ti := teams[i]
-	for q, tq := range teams {
+func btfOmegaDelta(cfg *modelConfig, teams []btfTeam, i int) (float64, float64) {
+	teamI := teams[i] // team i in Weng and Lin (2011)
+	omegaSum, deltaSum := 0.0, 0.0
+	for q, teamQ := range teams { // team q in Weng and Lin (2011)
 		if q == i {
 			continue
 		}
 
-		ciq := btfPairC(cfg, ti.teamRating, tq.teamRating)
-		piq := btfPiq(cfg, ti.teamRating, tq.teamRating)
-		sigmaSquaredToCiq := ti.sigmaSquared / ciq
-		omega += sigmaSquaredToCiq * (btfOutcomeScore(ti, tq) - piq)
-		gamma := btfGamma(cfg, ti.teamRating, tq.teamRating)
-		delta += ((gamma * sigmaSquaredToCiq) / ciq) * piq * (1 - piq)
+		ciq := btfPairC(cfg, teamI.teamRating, teamQ.teamRating)
+		piq := btfPiq(cfg, teamI.teamRating, teamQ.teamRating)
+		sigmaSquaredToCiq := teamI.sigmaSquared / ciq
+		omegaSum += sigmaSquaredToCiq * (btfOutcomeScore(teamI, teamQ) - piq)
+		gamma := btfGamma(cfg, teamI.teamRating, teamQ.teamRating)
+		deltaSum += ((gamma * sigmaSquaredToCiq) / ciq) * piq * (1 - piq)
 	}
 
-	return omega, delta
+	return omegaSum, deltaSum
 }
 
-// btfUpdatedSquad returns a new squad holding the posterior skills of squad s.
-func btfUpdatedSquad(cfg *modelConfig, s squad, team btfTeam, omega, delta float64) squad {
-	skills := make([]Skill, len(s.skills))
-	for j, skill := range s.skills {
-		skills[j] = btfPosterior(cfg, skill, team, omega, delta, btfWeight(s, j))
+// btfUpdatedSquad returns a new squad holding the posterior skills of the
+// prior squad.
+func btfUpdatedSquad(cfg *modelConfig, prior squad, team btfTeam, omega, delta float64) squad {
+	skills := make([]Skill, len(prior.skills))
+	for j, skill := range prior.skills {
+		skills[j] = btfPosterior(cfg, skill, team, omega, delta, btfWeight(prior, j))
 	}
 
-	return squad{skills: skills, rank: s.rank, weights: s.weights}
+	return squad{skills: skills, rank: prior.rank, weights: prior.weights}
 }
 
 // btfPosterior returns the posterior skill of one member. A member counts
