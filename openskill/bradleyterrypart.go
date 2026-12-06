@@ -7,6 +7,10 @@ import "math"
 // order.
 const btpWindow = 4
 
+// btpTieScore is the outcome score of two teams that share a rank: a tie
+// counts half a win.
+const btpTieScore = 0.5
+
 // bradleyTerryPartial is the Bradley-Terry model of Weng and Lin (2011) with
 // partial pairing: each team is compared only with the teams ranked within
 // btpWindow places of it (in ascending rank order), and the summed mean shift
@@ -14,7 +18,9 @@ const btpWindow = 4
 type bradleyTerryPartial struct{}
 
 // newBradleyTerryPartial returns the Bradley-Terry partial-pairing update rule.
-func newBradleyTerryPartial() rater { return bradleyTerryPartial{} }
+func newBradleyTerryPartial() rater { //nolint:ireturn // the constructor deliberately hands the model's strategy to the rating system as the rater interface
+	return bradleyTerryPartial{}
+}
 
 // rate applies one match to squads given in ascending rank order.
 func (bradleyTerryPartial) rate(cfg *modelConfig, squads []squad) []squad {
@@ -65,36 +71,30 @@ func btpPiq(cfg *modelConfig, ti, tq teamRating) float64 {
 	return 1 / (1 + math.Exp((tq.mu-ti.mu)/ciq))
 }
 
-// btpOutcomeScore returns 1 when team q ranks better than team i, 0.5 when
-// they share a rank and 0 when team q ranks worse.
+// btpOutcomeScore returns 1 when team q ranks better than team i, btpTieScore
+// when they share a rank and 0 when team q ranks worse.
 func btpOutcomeScore(teamI, teamQ btpTeam) float64 {
 	switch {
 	case teamQ.rank > teamI.rank:
 		return 1
 	case teamQ.rank == teamI.rank:
-		return 0.5
+		return btpTieScore
 	}
 
 	return 0
 }
 
-// btpGamma returns the default gamma of the model: the team's standard
-// deviation over the scale of the pair.
-func btpGamma(cfg *modelConfig, ti, tq teamRating) float64 {
-	return math.Sqrt(ti.sigmaSquared) / btpPairC(cfg, ti, tq)
-}
-
 // btpWindowBounds returns the half-open range of team indices that team i is
 // compared with: at most btpWindow places on either side, clipped to the
 // match.
-func btpWindowBounds(i, numTeams int) (start, end int) {
+func btpWindowBounds(i, numTeams int) (int, int) {
 	return max(0, i-btpWindow), min(numTeams, i+btpWindow+1)
 }
 
 // btpOmegaDelta averages, over the teams within the window of team i, the
 // mean shift omega and the variance shrinkage delta of team i.
-func btpOmegaDelta(cfg *modelConfig, teams []btpTeam, i int) (omega, delta float64) {
-	ti := teams[i]
+func btpOmegaDelta(cfg *modelConfig, teams []btpTeam, i int) (float64, float64) {
+	teamI := teams[i] // team i in Weng and Lin (2011)
 	start, end := btpWindowBounds(i, len(teams))
 	omegaSum, deltaSum, comparisons := 0.0, 0.0, 0
 
@@ -104,11 +104,11 @@ func btpOmegaDelta(cfg *modelConfig, teams []btpTeam, i int) (omega, delta float
 		}
 
 		tq := teams[q]
-		ciq := btpPairC(cfg, ti.teamRating, tq.teamRating)
-		piq := btpPiq(cfg, ti.teamRating, tq.teamRating)
-		sigmaSquaredToCiq := ti.sigmaSquared / ciq
-		omegaSum += sigmaSquaredToCiq * (btpOutcomeScore(ti, tq) - piq)
-		gamma := math.Sqrt(ti.sigmaSquared) / ciq
+		ciq := btpPairC(cfg, teamI.teamRating, tq.teamRating)
+		piq := btpPiq(cfg, teamI.teamRating, tq.teamRating)
+		sigmaSquaredToCiq := teamI.sigmaSquared / ciq
+		omegaSum += sigmaSquaredToCiq * (btpOutcomeScore(teamI, tq) - piq)
+		gamma := math.Sqrt(teamI.sigmaSquared) / ciq
 		deltaSum += ((gamma * sigmaSquaredToCiq) / ciq) * piq * (1 - piq)
 		comparisons++
 	}
@@ -120,14 +120,15 @@ func btpOmegaDelta(cfg *modelConfig, teams []btpTeam, i int) (omega, delta float
 	return omegaSum / float64(comparisons), deltaSum / float64(comparisons)
 }
 
-// btpUpdatedSquad returns a new squad holding the posterior skills of squad s.
-func btpUpdatedSquad(cfg *modelConfig, s squad, team btpTeam, omega, delta float64) squad {
-	skills := make([]Skill, len(s.skills))
-	for j, skill := range s.skills {
-		skills[j] = btpPosterior(cfg, skill, team, omega, delta, btpWeight(s, j))
+// btpUpdatedSquad returns a new squad holding the posterior skills of the
+// prior squad.
+func btpUpdatedSquad(cfg *modelConfig, prior squad, team btpTeam, omega, delta float64) squad {
+	skills := make([]Skill, len(prior.skills))
+	for j, skill := range prior.skills {
+		skills[j] = btpPosterior(cfg, skill, team, omega, delta, btpWeight(prior, j))
 	}
 
-	return squad{skills: skills, rank: s.rank, weights: s.weights}
+	return squad{skills: skills, rank: prior.rank, weights: prior.weights}
 }
 
 // btpPosterior returns the posterior skill of one member. A member counts

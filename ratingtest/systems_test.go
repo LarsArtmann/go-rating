@@ -27,9 +27,17 @@ type systemCase struct {
 // both returns a case that runs Assert and Recovery on system.
 func both[S rating.Skill](name string, system rating.System[S], options ...Option) systemCase {
 	return systemCase{
-		name:    name,
-		conform: func(t *testing.T) { assertNoViolation(t, system, options...) },
-		recover: func(t *testing.T) { Recovery(t, system, wantCorrelation) },
+		name: name,
+		conform: func(t *testing.T) {
+			t.Helper()
+
+			assertNoViolation(t, system, options...)
+		},
+		recover: func(t *testing.T) {
+			t.Helper()
+
+			Recovery(t, system, wantCorrelation)
+		},
 	}
 }
 
@@ -59,7 +67,7 @@ func configured[S any](system S, err error) S {
 // shipped lists every rating system the library ships, at its default
 // settings or with the one option named.
 func shipped() []systemCase {
-	cases := []systemCase{
+	named := []systemCase{
 		both("Elo default", elo.Default()),
 		// A draw between equal skills moves the home side up and the guest
 		// side down, as a home advantage means, so the tie checks are waived.
@@ -69,10 +77,13 @@ func shipped() []systemCase {
 		both("TrueSkill default", trueskill.Default()),
 		both("TrueSkill draw probability 0.5", configured(trueskill.New(trueskill.DrawProbability(0.5)))),
 	}
-	for _, model := range []openskill.Model{
+	models := []openskill.Model{
 		openskill.PlackettLuce, openskill.BradleyTerryFull, openskill.BradleyTerryPartial,
 		openskill.ThurstoneMostellerFull, openskill.ThurstoneMostellerPartial,
-	} {
+	}
+	cases := make([]systemCase, 0, len(named)+len(models))
+	cases = append(cases, named...)
+	for _, model := range models {
 		cases = append(cases, both("OpenSkill "+model.String(), configured(openskill.New(model))))
 	}
 
@@ -80,14 +91,26 @@ func shipped() []systemCase {
 }
 
 func TestSystems_Conform(t *testing.T) {
+	t.Parallel()
+
 	for _, c := range shipped() {
-		t.Run(c.name, c.conform)
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+
+			c.conform(t)
+		})
 	}
 }
 
 func TestSystems_Recover(t *testing.T) {
+	t.Parallel()
+
 	for _, c := range shipped() {
-		t.Run(c.name, c.recover)
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+
+			c.recover(t)
+		})
 	}
 }
 
@@ -113,12 +136,18 @@ func (s invertedSystem) Rate(skills []score, m rating.Match) ([]score, error) {
 func rejected(t *testing.T, system rating.System[score]) bool {
 	t.Helper()
 	r := &recoveryRecorder{TB: t}
-	fn := func(tb testing.TB) { Recovery(tb, system, wantCorrelation) }
+	fn := func(tb testing.TB) {
+		tb.Helper()
+
+		Recovery(tb, system, wantCorrelation)
+	}
 
 	return r.run(fn)
 }
 
 func TestRecovery_Controls(t *testing.T) {
+	t.Parallel()
+
 	cases := []struct {
 		name    string
 		system  rating.System[score]
@@ -130,6 +159,8 @@ func TestRecovery_Controls(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+
 			if got := rejected(t, c.system); got != c.rejects {
 				t.Errorf("Recovery reported a failure = %v, want %v", got, c.rejects)
 			}
@@ -150,32 +181,37 @@ type recoveryRecorder struct {
 	failures []string
 }
 
-// run calls fn on r and reports whether fn reported a failure.
-func (r *recoveryRecorder) run(fn func(t testing.TB)) (failed bool) {
-	defer func() {
-		if p := recover(); p != nil {
-			if _, ok := p.(recoveryAbort); !ok {
-				panic(p)
-			}
+// run calls fn on r and reports whether fn reported a failure; it turns a
+// recoveryAbort panic, which unwinds Fatal and FailNow, into a failure too.
+func (r *recoveryRecorder) run(fn func(t testing.TB)) bool {
+	failed := false
 
-			failed = true
-		}
+	func() {
+		defer func() {
+			if p := recover(); p != nil {
+				if _, ok := p.(recoveryAbort); !ok {
+					panic(p)
+				}
+
+				failed = true
+			}
+		}()
+
+		fn(r)
 	}()
 
-	fn(r)
-
-	return len(r.failures) > 0
+	return failed || len(r.failures) > 0
 }
 
-func (r *recoveryRecorder) note(format string, args ...any) {
+func (r *recoveryRecorder) notef(format string, args ...any) {
 	r.failures = append(r.failures, fmt.Sprintf(format, args...))
 }
 
-func (r *recoveryRecorder) Error(args ...any) { r.note("%s", fmt.Sprint(args...)) }
+func (r *recoveryRecorder) Error(args ...any) { r.notef("%s", fmt.Sprint(args...)) }
 
-func (r *recoveryRecorder) Errorf(format string, args ...any) { r.note(format, args...) }
+func (r *recoveryRecorder) Errorf(format string, args ...any) { r.notef(format, args...) }
 
-func (r *recoveryRecorder) Fail() { r.note("failed") }
+func (r *recoveryRecorder) Fail() { r.notef("failed") }
 
 func (r *recoveryRecorder) Fatal(args ...any) { r.Error(args...); panic(recoveryAbort{}) }
 
