@@ -156,11 +156,14 @@ func (e *Elo) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
 	return rating.Pairwise(e).Rate(skills, m)
 }
 
-// ExpectedScore returns, for each side, its expected share of all points when
-// every side plays every other side once; the shares keep the input order and
-// sum to one. With exactly two sides the first one is the home side, exactly
-// as in Duel; with more, no side is at home. Fewer than two sides or a
-// non-finite rating is rejected with one of the rating package's errors.
+// ExpectedScore returns, for each side, its expected score from playing
+// every other side once: with exactly two sides the first side is the home
+// side exactly as in Duel and enjoys the home advantage, while the second
+// gets one minus its expected score; with more than two sides the value is
+// the average of the side's pairwise expected scores over those games, so
+// it uses no home advantage and the values need not sum to one. Fewer than
+// two sides or a non-finite rating is rejected with one of the rating
+// package's errors.
 func (e *Elo) ExpectedScore(skills []Skill) ([]float64, error) {
 	if len(skills) < minSides {
 		return nil, fmt.Errorf("%w: got %d", rating.ErrTooFewSides, len(skills))
@@ -172,7 +175,7 @@ func (e *Elo) ExpectedScore(skills []Skill) ([]float64, error) {
 		home := expectedOf(skills[0].Rating, skills[1].Rating, e.homeAdvantage)
 		return []float64{home, winPoints - home}, nil
 	}
-	return roundRobinShares(skills), nil
+	return roundRobinAverages(skills), nil
 }
 
 // expectedOf returns the expected score of a side rated aRating against a
@@ -182,22 +185,22 @@ func expectedOf(aRating, bRating, advantage float64) float64 {
 	return winPoints / (winPoints + math.Pow(scaleBase, gap))
 }
 
-// roundRobinShares returns each side's expected share of all points in a
-// round robin where every side plays every other once and no side is at home:
-// the sum of its pairwise expected scores divided by the number of pairs.
-func roundRobinShares(skills []Skill) []float64 {
-	shares := make([]float64, len(skills))
-	pairs := len(skills) * (len(skills) - 1) / 2 // every unordered pair plays once
+// roundRobinAverages returns each side's expected score from a round robin
+// where every side plays every other once and no side is at home: the sum
+// of its pairwise expected scores divided by its number of opponents.
+func roundRobinAverages(skills []Skill) []float64 {
+	averages := make([]float64, len(skills))
+	opponents := len(skills) - 1 // every side plays every other once
 	for i := range skills {
 		for j := range skills {
 			if j == i {
 				continue
 			}
-			shares[i] += expectedOf(skills[i].Rating, skills[j].Rating, defaultAdvantage)
+			averages[i] += expectedOf(skills[i].Rating, skills[j].Rating, defaultAdvantage)
 		}
-		shares[i] /= float64(pairs)
+		averages[i] /= float64(opponents)
 	}
-	return shares
+	return averages
 }
 
 // checkRatings rejects any skill whose rating is not finite, naming its side.
