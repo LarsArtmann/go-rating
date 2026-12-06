@@ -27,7 +27,9 @@ func tallies(points ...float64) []tally {
 }
 
 func TestPairwise(t *testing.T) {
-	d := newTallyDuel(10)
+	t.Parallel()
+
+	duel := newTallyDuel(10)
 
 	tests := []struct {
 		name   string
@@ -35,28 +37,32 @@ func TestPairwise(t *testing.T) {
 		match  Match
 		want   []tally
 	}{
-		{"two equal newcomers, zero match", newcomers(d, 2), Match{}, tallies(11, 9)},
-		{"ranks {1,0} reverse the result", newcomers(d, 2), Match{Ranks: []int{1, 0}}, tallies(9, 11)},
-		{"Tie(2) draws every pair", newcomers(d, 2), Tie(2), tallies(10, 10)},
+		{"two equal newcomers, zero match", newcomers(duel, 2), Match{}, tallies(11, 9)},
+		{"ranks {1,0} reverse the result", newcomers(duel, 2), Match{Ranks: []int{1, 0}}, tallies(9, 11)},
+		{"Tie(2) draws every pair", newcomers(duel, 2), Tie(2), tallies(10, 10)},
 		// Three distinct ranks: all three pairs play, so side 1 also gains a
 		// point off side 2 after losing to side 0 (12, 10, 8 - not 12, 9, 9).
-		{"three distinct ranks, zero match", newcomers(d, 3), Match{}, tallies(12, 10, 8)},
+		{"three distinct ranks, zero match", newcomers(duel, 3), Match{}, tallies(12, 10, 8)},
 		// Ranks {0,1,1}: the leader beats both others; the tied tail draws, so
 		// side 1 stays at 9 and side 2 at 9.
-		{"ranks {0,1,1}: tied tail draws", newcomers(d, 3), Match{Ranks: []int{0, 1, 1}}, tallies(12, 9, 9)},
+		{"ranks {0,1,1}: tied tail draws", newcomers(duel, 3), Match{Ranks: []int{0, 1, 1}}, tallies(12, 9, 9)},
 		// Ranks {2,0,1}: play order is sides 1, 2, 0, so input side 1 wins
 		// twice; results stay in input order.
-		{"ranks {2,0,1} reorder the play", newcomers(d, 3), Match{Ranks: []int{2, 0, 1}}, tallies(8, 12, 10)},
+		{"ranks {2,0,1} reorder the play", newcomers(duel, 3), Match{Ranks: []int{2, 0, 1}}, tallies(8, 12, 10)},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			checkRate(t, tc.skills, tc.match, tc.want)
 		})
 	}
 }
 
 func TestPairwiseErrors(t *testing.T) {
-	d := newTallyDuel(10)
+	t.Parallel()
+
+	duel := newTallyDuel(10)
 
 	tests := []struct {
 		name   string
@@ -64,18 +70,20 @@ func TestPairwiseErrors(t *testing.T) {
 		match  Match
 		want   error
 	}{
-		{"one side", newcomers(d, 1), Match{}, ErrTooFewSides},
-		{"ranks of the wrong length", newcomers(d, 2), Match{Ranks: []int{0}}, ErrRankCount},
+		{"one side", newcomers(duel, 1), Match{}, ErrTooFewSides},
+		{"ranks of the wrong length", newcomers(duel, 2), Match{Ranks: []int{0}}, ErrRankCount},
 		{
 			"weights {0.5} and {1} on two sides",
-			newcomers(d, 2),
+			newcomers(duel, 2),
 			Match{Weights: [][]float64{{0.5}, {1}}},
 			ErrUnsupported,
 		},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			got, err := Pairwise(d).Rate(tc.skills, tc.match)
+			t.Parallel()
+
+			got, err := Pairwise(duel).Rate(tc.skills, tc.match)
 			if !errors.Is(err, tc.want) {
 				t.Errorf("Rate error = %v, want %v", err, tc.want)
 			}
