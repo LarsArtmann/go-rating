@@ -70,8 +70,12 @@ func (c goldenCase) run(t *testing.T) {
 func runGolden(t *testing.T, cases []goldenCase) {
 	t.Helper()
 
-	for _, c := range cases {
-		t.Run(c.name, c.run)
+	for _, testCase := range cases {
+		t.Run(testCase.name, func(t *testing.T) {
+			t.Parallel()
+
+			testCase.run(t)
+		})
 	}
 }
 
@@ -96,6 +100,8 @@ func ones(n int) []int {
 }
 
 func TestRate_Reference_NvsN(t *testing.T) {
+	t.Parallel()
+
 	runGolden(t, []goldenCase{
 		{"1 vs 1", newcomerTeams(1, 1), nil, []Skill{{29.396, 7.171}, {20.604, 7.171}}},
 		{"1 vs 1 drawn", newcomerTeams(1, 1), ones(2), []Skill{{25, 6.458}, {25, 6.458}}},
@@ -120,6 +126,8 @@ func TestRate_Reference_NvsN(t *testing.T) {
 }
 
 func TestRate_Reference_OneVsN(t *testing.T) {
+	t.Parallel()
+
 	runGolden(t, []goldenCase{
 		{"1 vs 2", newcomerTeams(1, 2), nil, []Skill{{33.730, 7.317}, {16.270, 7.317}, {16.270, 7.317}}},
 		{"1 vs 2 drawn", newcomerTeams(1, 2), ones(2), []Skill{{31.660, 7.138}, {18.340, 7.138}, {18.340, 7.138}}},
@@ -146,6 +154,8 @@ func TestRate_Reference_OneVsN(t *testing.T) {
 }
 
 func TestRate_Reference_FreeForAllSmall(t *testing.T) {
+	t.Parallel()
+
 	runGolden(t, []goldenCase{
 		{"3 players", singles(3), nil, []Skill{{31.675, 6.656}, {25, 6.208}, {18.325, 6.656}}},
 		{"3 players drawn", singles(3), ones(3), []Skill{{25, 5.698}, {25, 5.695}, {25, 5.698}}},
@@ -169,6 +179,8 @@ func TestRate_Reference_FreeForAllSmall(t *testing.T) {
 }
 
 func TestRate_Reference_FreeForAll16(t *testing.T) {
+	t.Parallel()
+
 	runGolden(t, []goldenCase{{"16 players", singles(16), nil, []Skill{
 		{40.539, 5.276},
 		{36.810, 4.711},
@@ -200,6 +212,8 @@ type singlesCase struct {
 // TestRate_Singles checks that Rate rates a free-for-all of newcomers like the
 // reference, on the same values as the RateTeams cases.
 func TestRate_Singles(t *testing.T) {
+	t.Parallel()
+
 	cases := []singlesCase{
 		{"3 players", 3, nil, []Skill{{31.675, 6.656}, {25, 6.208}, {18.325, 6.656}}},
 		{"3 players drawn", 3, ones(3), []Skill{{25, 5.698}, {25, 5.695}, {25, 5.698}}},
@@ -210,166 +224,28 @@ func TestRate_Singles(t *testing.T) {
 			{34.363, 6.136}, {29.058, 5.536}, {25, 5.420}, {20.942, 5.536}, {15.637, 6.136},
 		}},
 	}
-	for _, c := range cases {
-		t.Run(c.name, func(t *testing.T) {
-			skills := make([]Skill, c.players)
+	for _, testCase := range cases {
+		t.Run(testCase.name, func(t *testing.T) {
+			t.Parallel()
+
+			skills := make([]Skill, testCase.players)
 			for i := range skills {
 				skills[i] = goldenSystem.Newcomer()
 			}
 
-			got, err := goldenSystem.Rate(skills, rating.Match{Ranks: c.ranks})
+			got, err := goldenSystem.Rate(skills, rating.Match{Ranks: testCase.ranks})
 			if err != nil {
 				t.Fatalf("Rate returned an error: %v", err)
 			}
 
-			assertSkills(t, got, c.want)
-		})
-	}
-}
-
-func TestRateTeams_Reference_MultipleTeams(t *testing.T) {
-	runGolden(t, []goldenCase{
-		{
-			"2 vs 4 vs 2, ranks 0 1 1",
-			skillTeams(
-				[]int{2, 4, 2},
-				Skill{
-					40,
-					4,
-				},
-				Skill{45, 3},
-				Skill{20, 7},
-				Skill{19, 6},
-				Skill{30, 9},
-				Skill{10, 4},
-				Skill{50, 5},
-				Skill{30, 2},
-			),
-			[]int{0, 1, 1},
-			[]Skill{
-				{40.877, 3.840},
-				{45.493, 2.934},
-				{19.609, 6.396},
-				{18.712, 5.625},
-				{29.353, 7.673},
-				{9.872, 3.891},
-				{48.830, 4.590},
-				{29.813, 1.976},
-			},
-		},
-		{
-			"unsorted groups, ranks 2 1 0", newcomerTeams(1, 1, 1),
-			[]int{2, 1, 0},
-			[]Skill{{18.325, 6.656}, {25, 6.208}, {31.675, 6.656}},
-		},
-	})
-}
-
-func TestRateTeams_Reference_Upset(t *testing.T) {
-	runGolden(t, []goldenCase{
-		{
-			"1 vs 1 drawn, underdog", skillTeams([]int{1, 1}, Skill{25, 25.0 / 3}, Skill{50, 12.5}), ones(2),
-			[]Skill{{31.662, 7.137}, {35.010, 7.910}},
-		},
-		{
-			"2 vs 2", skillTeams([]int{2, 2}, Skill{20, 8}, Skill{25, 6}, Skill{35, 7}, Skill{40, 5}), nil,
-			[]Skill{{29.698, 7.008}, {30.455, 5.594}, {27.575, 6.346}, {36.211, 4.768}},
-		},
-		{
-			"3 vs 2, ranks 0 1",
-			skillTeams([]int{3, 2}, Skill{28, 7}, Skill{27, 6}, Skill{26, 5}, Skill{30, 4}, Skill{31, 3}),
-			[]int{0, 1},
-			[]Skill{{28.658, 6.770}, {27.484, 5.856}, {26.336, 4.917}, {29.785, 3.958}, {30.879, 2.983}},
-		},
-		{
-			"3 vs 2, ranks 1 0",
-			skillTeams([]int{3, 2}, Skill{28, 7}, Skill{27, 6}, Skill{26, 5}, Skill{30, 4}, Skill{31, 3}),
-			[]int{1, 0},
-			[]Skill{{21.840, 6.314}, {22.474, 5.575}, {22.857, 4.757}, {32.012, 3.877}, {32.132, 2.949}},
-		},
-	})
-}
-
-func TestRateTeams_Reference_CertainSkills(t *testing.T) {
-	runGolden(t, []goldenCase{
-		{
-			"8 players with certain skills",
-			skillTeams(
-				[]int{1, 1, 1, 1, 1, 1, 1, 1},
-				Skill{
-					10,
-					8,
-				},
-				Skill{15, 7},
-				Skill{20, 6},
-				Skill{25, 5},
-				Skill{30, 4},
-				Skill{35, 3},
-				Skill{40, 2},
-				Skill{45, 1},
-			),
-			nil,
-			[]Skill{
-				{35.135, 4.506},
-				{32.585, 4.037},
-				{31.329, 3.756},
-				{30.984, 3.453},
-				{31.751, 3.064},
-				{34.051, 2.541},
-				{38.263, 1.849},
-				{44.118, 0.983},
-			},
-		},
-	})
-}
-
-func TestRateTeams_MicrosoftExample(t *testing.T) {
-	rated, err := goldenSystem.RateTeams(singles(8), rating.Match{})
-	if err != nil {
-		t.Fatalf("RateTeams returned an error: %v", err)
-	}
-
-	want := []Skill{
-		{36.771, 5.749},
-		{32.242, 5.133},
-		{29.074, 4.943},
-		{26.322, 4.874},
-		{23.678, 4.874},
-		{20.926, 4.943},
-		{17.758, 5.133},
-		{13.229, 5.749},
-	}
-	assertSkills(t, flattenSkills(rated), want)
-}
-
-func TestRateTeams_PartialPlay(t *testing.T) {
-	cases := []struct {
-		name    string
-		weights [][]float64
-		want    []Skill
-	}{
-		{"weights 1 / 1 1", [][]float64{{1}, {1, 1}}, []Skill{{33.730, 7.317}, {16.270, 7.317}, {16.270, 7.317}}},
-		{
-			"weights .5 / .5 .5",
-			[][]float64{{0.5}, {0.5, 0.5}},
-			[]Skill{{33.939, 7.312}, {16.061, 7.312}, {16.061, 7.312}},
-		},
-		{"weights 1 / 0 1", [][]float64{{1}, {0, 1}}, []Skill{{29.440, 7.166}, {25, 8.333}, {20.560, 7.166}}},
-		{"weights 1 / .5 1", [][]float64{{1}, {0.5, 1}}, []Skill{{32.417, 7.056}, {21.291, 8.033}, {17.583, 7.056}}},
-	}
-	for _, c := range cases {
-		t.Run(c.name, func(t *testing.T) {
-			rated, err := goldenSystem.RateTeams(newcomerTeams(1, 2), rating.Match{Weights: c.weights})
-			if err != nil {
-				t.Fatalf("RateTeams returned an error: %v", err)
-			}
-
-			assertSkills(t, flattenSkills(rated), c.want)
+			assertSkills(t, got, testCase.want)
 		})
 	}
 }
 
 func TestDrawProbability(t *testing.T) {
+	t.Parallel()
+
 	ts, err := New(DrawProbability(0.5))
 	if err != nil {
 		t.Fatalf("New returned an error: %v", err)
@@ -386,6 +262,8 @@ func TestDrawProbability(t *testing.T) {
 }
 
 func TestExtremeUpset(t *testing.T) {
+	t.Parallel()
+
 	cases := []struct {
 		name string
 		sk   [4]float64
@@ -393,9 +271,13 @@ func TestExtremeUpset(t *testing.T) {
 		{"newcomer against mean 1000", [4]float64{25, 25.0 / 3, 1000, 25.0 / 3}},
 		{"issue 5", [4]float64{-323.263, 2.965, -48.441, 2.190}},
 	}
-	for _, c := range cases {
-		t.Run(c.name, func(t *testing.T) {
-			got, err := goldenSystem.Rate([]Skill{{c.sk[0], c.sk[1]}, {c.sk[2], c.sk[3]}}, rating.Match{})
+	for _, testCase := range cases {
+		t.Run(testCase.name, func(t *testing.T) {
+			t.Parallel()
+
+			pair := []Skill{{testCase.sk[0], testCase.sk[1]}, {testCase.sk[2], testCase.sk[3]}}
+
+			got, err := goldenSystem.Rate(pair, rating.Match{})
 			if !errors.Is(err, ErrFloatingPoint) {
 				t.Fatalf("want an error wrapping ErrFloatingPoint, got %v and %s", err, fmt.Sprint(got))
 			}

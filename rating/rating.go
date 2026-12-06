@@ -44,7 +44,19 @@ const (
 	maxConfiden = 1.0
 )
 
-var outcomeNames = [...]string{"loss", "draw", "win"}
+// String returns "loss", "draw" or "win".
+func (o Outcome) String() string {
+	switch o {
+	case Loss:
+		return "loss"
+	case Draw:
+		return "draw"
+	case Win:
+		return "win"
+	default:
+		return "outcome(" + strconv.Itoa(int(o)) + ")"
+	}
+}
 
 // Points returns 1 for Win, 0.5 for Draw and 0 for Loss.
 func (o Outcome) Points() float64 {
@@ -53,6 +65,8 @@ func (o Outcome) Points() float64 {
 		return winPoints
 	case Draw:
 		return drawPoints
+	case Loss:
+		return 0
 	default:
 		return 0
 	}
@@ -63,20 +77,13 @@ func (o Outcome) Opposite() Outcome {
 	switch o {
 	case Win:
 		return Loss
+	case Draw:
+		return Draw
 	case Loss:
 		return Win
 	default:
 		return Draw
 	}
-}
-
-// String returns "loss", "draw" or "win".
-func (o Outcome) String() string {
-	if int(o) < len(outcomeNames) {
-		return outcomeNames[o]
-	}
-
-	return "outcome(" + strconv.Itoa(int(o)) + ")"
 }
 
 // Match describes how the sides of a match finished.
@@ -185,14 +192,15 @@ func Conservative[S Uncertain](s S, z float64) float64 {
 }
 
 // Confidence is 0 for a newcomer's uncertainty and approaches 1 as uncertainty
-// shrinks; the result is clamped to 0..1.
-func Confidence[S Uncertain](s, newcomer S) float64 {
+// shrinks; the result is clamped to 0..1. The skill argument is the competitor
+// whose confidence is measured.
+func Confidence[S Uncertain](skill, newcomer S) float64 {
 	limit := newcomer.Uncertainty()
 	if limit == 0 {
 		return maxConfiden
 	}
 
-	c := maxConfiden - s.Uncertainty()/limit
+	c := maxConfiden - skill.Uncertainty()/limit
 
 	return math.Max(0, math.Min(maxConfiden, c))
 }

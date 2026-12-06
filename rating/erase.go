@@ -18,6 +18,8 @@ var ErrSkillType = errors.New("rating: skill type does not match the system")
 // system's concrete skill type behind the Skill interface. Rate rejects nil
 // or wrongly typed skills with an error wrapping ErrSkillType before the
 // wrapped system runs, so a wrong type never yields a partial result.
+//
+//nolint:ireturn // hiding the concrete skill type behind Any is the purpose of this seam
 func Erase[S Skill](system System[S]) Any {
 	return erasedSystem[S]{system}
 }
@@ -28,6 +30,8 @@ type erasedSystem[S Skill] struct {
 }
 
 // Newcomer returns the wrapped system's newcomer skill as a Skill.
+//
+//nolint:ireturn // the erased system hides its concrete skill type, so the newcomer can only surface as Skill
 func (e erasedSystem[S]) Newcomer() Skill {
 	return e.system.Newcomer()
 }
@@ -49,7 +53,7 @@ func (e erasedSystem[S]) Rate(skills []Skill, m Match) ([]Skill, error) {
 
 	posterior, err := e.system.Rate(typed, m)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("the wrapped system did not rate the match: %w", err)
 	}
 
 	result := make([]Skill, len(posterior))

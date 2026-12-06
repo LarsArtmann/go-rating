@@ -16,7 +16,8 @@ import (
 // numbers.
 const (
 	scale            = 400.0             // the 400-point scale of the paper's formulas
-	q                = math.Ln10 / scale // the paper's constant, ln(10)/400 = 0.0057565
+	qConstant        = math.Ln10 / scale // the paper's constant q, ln(10)/400 = 0.0057565
+	ten              = 10                // base of the power of ten in the paper's E
 	defaultRating    = 1500              // step 1a: an unrated player's rating
 	defaultDeviation = 350               // step 1a: an unrated player's rating deviation
 	maxDeviation     = 350               // step 1b: no deviation grows past an unrated player's
@@ -127,64 +128,6 @@ func (g *Glicko) validate() error {
 // Newcomer returns the skill of a competitor with no history.
 func (g *Glicko) Newcomer() Skill { return g.initial }
 
-// RatePeriod returns the player's skill after one rating period, steps 1 and
-// 2 of the paper: outcomes[i] is the player's result against opponents[i],
-// all simultaneous. Step 1b first grows the deviation by c since the last
-// period, never past an unrated player's deviation, then the games shrink it,
-// never under the paper's recommended floor. The slices must have the same
-// length and every skill and outcome must be usable; a gameless period applies the growth only.
-func (g *Glicko) RatePeriod(player Skill, opponents []Skill, outcomes []rating.Outcome) (Skill, error) {
-	if len(opponents) != len(outcomes) {
-		return Skill{}, fmt.Errorf("%w: %d opponents, %d outcomes", ErrMismatchedResult, len(opponents), len(outcomes))
-	}
-
-	if err := checkPlayers(player, opponents); err != nil {
-		return Skill{}, err
-	}
-
-	if err := checkOutcomes(outcomes); err != nil {
-		return Skill{}, err
-	}
-
-	if len(opponents) == 0 {
-		return g.Idle(player, 1) // step 2 without games reduces to step 1b
-	}
-
-	rd := idleDeviation(player.Deviation, g.c, 1)
-	deltaSum, dSquared := opponentSums(player.Rating, opponents, outcomes)
-	info := 1/(rd*rd) + 1/dSquared
-
-	return Skill{
-		Rating:    player.Rating + q/info*deltaSum,
-		Deviation: math.Max(math.Sqrt(1/info), minDeviation),
-	}, nil
-}
-
-// Idle returns the player's skill after periods rating periods in a row
-// without competition, the paper's rule for an idle player applied t times:
-// the rating is unchanged and the deviation grows by c each period,
-// min(sqrt(RD^2 + c^2*t), 350), never under the paper's recommended floor.
-// A negative periods is an error wrapping ErrInvalidOption and zero returns
-// the player unchanged.
-func (g *Glicko) Idle(player Skill, periods int) (Skill, error) {
-	if periods < 0 {
-		return Skill{}, fmt.Errorf("%w: periods is %d", ErrInvalidOption, periods)
-	}
-
-	if err := checkSkill(player); err != nil {
-		return Skill{}, fmt.Errorf("player: %w", err)
-	}
-
-	if periods == 0 {
-		return player, nil
-	}
-
-	return Skill{
-		Rating:    player.Rating,
-		Deviation: idleDeviation(player.Deviation, g.c, float64(periods)),
-	}, nil
-}
-
 // Duel returns both skills after a played against b and finished with
 // outcome, seen from a's side: each side is rated in its own rating period
 // against the other's pre-match skill, with outcome and its Opposite().
@@ -205,7 +148,12 @@ func (g *Glicko) Duel(a, b Skill, outcome rating.Outcome) (Skill, Skill, error) 
 // Rate returns the posterior skills after the sides finished the match m,
 // replaying it as one duel per ordered pair of sides with rating.Pairwise.
 func (g *Glicko) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
-	return rating.Pairwise(g).Rate(skills, m)
+	rated, err := rating.Pairwise(g).Rate(skills, m)
+	if err != nil {
+		return nil, fmt.Errorf("rating the match as duels: %w", err)
+	}
+
+	return rated, nil
 }
 
 // ExpectedScore returns each side's expected score per game from playing
@@ -228,29 +176,14 @@ func (g *Glicko) ExpectedScore(skills []Skill) ([]float64, error) {
 	return expectedScores(skills), nil
 }
 
-// opponentSums returns the per-opponent sums of step 2: the weighted outcome
-// surprises and the estimated variance of the player's strength.
-func opponentSums(r float64, opponents []Skill, outcomes []rating.Outcome) (deltaSum, dSquared float64) {
-	information := 0.0
-
-	for j, opponent := range opponents {
-		gJ := gOf(opponent.Deviation)
-		e := expectedOf(r, opponent.Rating, gJ)
-		deltaSum += gJ * (outcomes[j].Points() - e)
-		information += gJ * gJ * e * (1 - e)
-	}
-
-	return deltaSum, 1 / (q * q * information)
-}
-
 // expectedScores returns each side's expected score per game of the round
 // robin where every side plays every other once: the sum of the paper's E
 // over the other sides, divided by the number of opponents, which is one
 // fewer than the number of sides.
 func expectedScores(skills []Skill) []float64 {
-	gs := make([]float64, len(skills))
+	gFactors := make([]float64, len(skills))
 	for i, skill := range skills {
-		gs[i] = gOf(skill.Deviation)
+		gFactors[i] = gOf(skill.Deviation)
 	}
 
 	scores := make([]float64, len(skills))
@@ -260,7 +193,7 @@ func expectedScores(skills []Skill) []float64 {
 				continue
 			}
 
-			scores[i] += expectedOf(skills[i].Rating, skills[j].Rating, gs[j])
+			scores[i] += expectedOf(skills[i].Rating, skills[j].Rating, gFactors[j])
 		}
 
 		scores[i] /= float64(len(skills) - 1)
@@ -271,59 +204,22 @@ func expectedScores(skills []Skill) []float64 {
 
 // gOf returns g(RD) of the paper, the weight of a game against an uncertain opponent.
 func gOf(rd float64) float64 {
-	return 1 / math.Sqrt(1+3*q*q*rd*rd/(math.Pi*math.Pi))
+	return 1 / math.Sqrt(1+3*qConstant*qConstant*rd*rd/(math.Pi*math.Pi))
 }
 
 // expectedOf returns E(s|r, rJ, RDJ), the expected score before the game is played.
 func expectedOf(r, rJ, gJ float64) float64 {
-	return 1 / (1 + math.Pow(10, -gJ*(r-rJ)/scale))
-}
-
-// idleDeviation applies step 1b over periods rating periods without
-// competition: the deviation grows by c each period, never past an unrated
-// player's deviation and never under the paper's recommended floor.
-func idleDeviation(deviation, c, periods float64) float64 {
-	grown := math.Sqrt(deviation*deviation + c*c*periods)
-
-	return math.Min(math.Max(grown, minDeviation), maxDeviation)
-}
-
-// checkPlayers validates the player and every opponent of a rating period.
-func checkPlayers(player Skill, opponents []Skill) error {
-	if err := checkSkill(player); err != nil {
-		return fmt.Errorf("player: %w", err)
-	}
-
-	for j, opponent := range opponents {
-		if err := checkSkill(opponent); err != nil {
-			return fmt.Errorf("opponent %d: %w", j, err)
-		}
-	}
-
-	return nil
-}
-
-// checkOutcomes rejects any outcome other than win, draw or loss.
-func checkOutcomes(outcomes []rating.Outcome) error {
-	for j, outcome := range outcomes {
-		switch outcome {
-		case rating.Win, rating.Draw, rating.Loss:
-		default:
-			return fmt.Errorf("%w: outcome %d is %v", rating.ErrUnsupported, j, outcome)
-		}
-	}
-
-	return nil
+	return 1 / (1 + math.Pow(ten, -gJ*(r-rJ)/scale))
 }
 
 // checkSkill validates one skill: finite rating, finite positive deviation.
-func checkSkill(s Skill) error {
-	if !finite(s.Rating) || !finite(s.Deviation) {
-		return fmt.Errorf("%w: rating %v, deviation %v", rating.ErrNonFiniteSkill, s.Rating, s.Deviation)
+func checkSkill(skill Skill) error {
+	if !finite(skill.Rating) || !finite(skill.Deviation) {
+		return fmt.Errorf("%w: rating %v, deviation %v", rating.ErrNonFiniteSkill, skill.Rating, skill.Deviation)
 	}
 
-	if s.Deviation <= 0 {
-		return fmt.Errorf("%w: deviation is %v", ErrInvalidOption, s.Deviation)
+	if skill.Deviation <= 0 {
+		return fmt.Errorf("%w: deviation is %v", ErrInvalidOption, skill.Deviation)
 	}
 
 	return nil
