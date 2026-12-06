@@ -147,6 +147,7 @@ linters:
     exhaustruct_v5:
       ignore-patterns:
         - os/exec.Cmd
+        - github.com/larsartmann/go-rating/rating.Match
     funlen:
       lines: 200
       statements: 100

@@ -7,7 +7,6 @@ import (
 	"math"
 	"slices"
 
-	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/rating"
 )
 
@@ -23,15 +22,6 @@ const (
 	ThurstoneMostellerPartial              // Thurstone-Mosteller with the partial pair approximation.
 )
 
-// modelNames are the names String returns, in the order of the constants.
-var modelNames = [...]string{
-	"plackett-luce",
-	"bradley-terry-full",
-	"bradley-terry-partial",
-	"thurstone-mosteller-full",
-	"thurstone-mosteller-partial",
-}
-
 // Reference defaults of a system, as the reference implementation uses them, the number of sigmas Ordinal subtracts from the mean, and the self win probability.
 const (
 	defaultMu, defaultSigma, defaultBeta, defaultTau = 25.0, defaultMu / 3, defaultMu / 6, defaultMu / 300
@@ -40,11 +30,20 @@ const (
 
 // String returns the lowercase hyphenated name of the model.
 func (m Model) String() string {
-	if int(m) >= len(modelNames) {
-		return fmt.Sprintf("model(%d)", uint8(m))
+	switch m {
+	case PlackettLuce:
+		return "plackett-luce"
+	case BradleyTerryFull:
+		return "bradley-terry-full"
+	case BradleyTerryPartial:
+		return "bradley-terry-partial"
+	case ThurstoneMostellerFull:
+		return "thurstone-mosteller-full"
+	case ThurstoneMostellerPartial:
+		return "thurstone-mosteller-partial"
 	}
 
-	return modelNames[m]
+	return fmt.Sprintf("model(%d)", uint8(m))
 }
 
 // Option configures an OpenSkill system in New.
@@ -129,7 +128,7 @@ func New(model Model, options ...Option) (*OpenSkill, error) {
 		newThurstoneMostellerPartial(),
 	}
 
-	o := &OpenSkill{
+	system := &OpenSkill{
 		modelConfig{beta: defaultBeta, kappa: defaultKappa},
 		defaultMu,
 		defaultSigma,
@@ -137,16 +136,16 @@ func New(model Model, options ...Option) (*OpenSkill, error) {
 		models[model],
 	}
 	for _, option := range options {
-		if err := option(o); err != nil {
+		if err := option(system); err != nil {
 			return nil, err
 		}
 	}
 
-	if err := o.validate(); err != nil {
+	if err := system.validate(); err != nil {
 		return nil, err
 	}
 
-	return o, nil
+	return system, nil
 }
 
 // Default returns the Plackett-Luce system with the reference defaults.
@@ -158,62 +157,6 @@ func Default() *OpenSkill {
 
 // Newcomer returns the skill of a competitor with no history.
 func (o *OpenSkill) Newcomer() Skill { return Skill{Mu: o.mu, Sigma: o.sigma} }
-
-// validate checks every configuration value of the system.
-func (o *OpenSkill) validate() error {
-	return errors.Join(
-		checkNumber("mu", o.mu, false, false),
-		checkNumber("sigma", o.sigma, true, false),
-		checkNumber("beta", o.beta, true, false),
-		checkNumber("tau", o.tau, false, false),
-		checkNumber("kappa", o.kappa, false, true),
-	)
-}
-
-// checkNumber requires a finite value, optionally positive, optionally below one.
-func checkNumber(name string, value float64, positive, belowOne bool) error {
-	if math.IsNaN(value) || math.IsInf(value, 0) || (positive && value <= 0) || (!positive && value < 0) ||
-		(belowOne && value >= 1) {
-		return fmt.Errorf("%w: %s %v", ErrInvalidOption, name, value)
-	}
-
-	return nil
-}
-
-// checkSkill requires a finite mean and a finite positive sigma.
-func checkSkill(skill Skill) error {
-	switch {
-	case math.IsNaN(skill.Mu) || math.IsInf(skill.Mu, 0) || math.IsNaN(skill.Sigma) || math.IsInf(skill.Sigma, 0):
-		return fmt.Errorf("%w: mu %v sigma %v", rating.ErrNonFiniteSkill, skill.Mu, skill.Sigma)
-	case skill.Sigma <= 0:
-		return fmt.Errorf("%w: sigma %v", ErrInvalidOption, skill.Sigma)
-	}
-
-	return nil
-}
-
-// checkTeams requires at least two non-empty teams of valid skills and a match, empty when nil, that fits them.
-func checkTeams(teams [][]Skill, m *rating.Match) error {
-	members := make([]int, len(teams))
-	for i, team := range teams {
-		if len(team) == 0 {
-			return fmt.Errorf("%w: team %d is empty", rating.ErrUnsupported, i)
-		}
-
-		members[i] = len(team)
-		for _, skill := range team {
-			if err := checkSkill(skill); err != nil {
-				return err
-			}
-		}
-	}
-
-	if m == nil {
-		m = &rating.Match{}
-	}
-
-	return rating.CheckMatch(members, *m)
-}
 
 // singles wraps every skill in its own one-member team.
 func singles(skills []Skill) [][]Skill {
@@ -288,7 +231,7 @@ func buildSquads(teams [][]Skill, ranks []int, weights [][]float64, tau float64)
 			teamWeights = normalizeWeights(weights[i])
 		}
 
-		squads[i] = squad{rank: rank, weights: teamWeights}
+		squads[i].rank, squads[i].weights = rank, teamWeights
 
 		for _, skill := range team {
 			skill.Sigma = math.Sqrt(skill.Sigma*skill.Sigma + tau*tau)
@@ -307,93 +250,3 @@ func (o *OpenSkill) teamRatingsFor(teams [][]Skill) ([]teamRating, error) {
 
 	return teamRatings(buildSquads(teams, nil, nil, 0)), nil
 }
-
-// PredictWin returns the probability of each team winning the match.
-func (o *OpenSkill) PredictWin(teams [][]Skill) ([]float64, error) {
-	ratings, err := o.teamRatingsFor(teams)
-	if err != nil {
-		return nil, err
-	}
-
-	if len(ratings) == 2 {
-		win := o.pairWin(ratings[0], ratings[1])
-
-		return []float64{win, 1 - win}, nil
-	}
-
-	wins, total := make([]float64, len(ratings)), 0.0
-	for i, a := range ratings {
-		for _, b := range ratings {
-			wins[i] += o.pairWin(a, b)
-		}
-
-		wins[i] = (wins[i] - selfWin) / float64(len(ratings)-1) // a team also beat itself, at one half
-		total += wins[i]
-	}
-
-	for i := range wins {
-		wins[i] /= total
-	}
-
-	return wins, nil
-}
-
-// pairWin returns the probability that team a beats team b.
-func (o *OpenSkill) pairWin(a, b teamRating) float64 {
-	return mathx.NormalCDF((a.mu - b.mu) / o.pairScale(a, b))
-}
-
-// pairScale returns the standard deviation of the performance difference of two teams.
-func (o *OpenSkill) pairScale(a, b teamRating) float64 {
-	return math.Sqrt(2*o.beta*o.beta + a.sigmaSquared + b.sigmaSquared)
-}
-
-// PredictDraw returns the probability that the match ends in a draw.
-func (o *OpenSkill) PredictDraw(teams [][]Skill) (float64, error) {
-	ratings, err := o.teamRatingsFor(teams)
-	if err != nil {
-		return 0, err
-	}
-
-	players, sum := 0, 0.0
-	for _, team := range teams {
-		players += len(team)
-	}
-	// The margin within which a result counts as a draw, for that many players.
-	margin := math.Sqrt(float64(players)) * o.beta * mathx.NormalCDFInverse((1+1/float64(players))/2)
-
-	for i, a := range ratings {
-		for _, b := range ratings[i+1:] {
-			scale := o.pairScale(a, b)
-			sum += mathx.NormalCDF((margin-a.mu+b.mu)/scale) - mathx.NormalCDF((b.mu-a.mu-margin)/scale)
-		}
-	}
-
-	return sum / float64(len(ratings)*(len(ratings)-1)/2), nil
-}
-
-// ExpectedScore returns each side's probability of winning the match.
-func (o *OpenSkill) ExpectedScore(s []Skill) ([]float64, error) { return o.PredictWin(singles(s)) }
-
-// WinProbability returns the probability that a beats b when draws are impossible.
-func (o *OpenSkill) WinProbability(a, b Skill) float64 {
-	wins, err := o.PredictWin(singles([]Skill{a, b}))
-	if err != nil {
-		return 0
-	}
-
-	return wins[0]
-}
-
-// DrawProbability returns the probability that a match between a and b is a draw.
-func (o *OpenSkill) DrawProbability(a, b Skill) float64 {
-	draw, err := o.PredictDraw(singles([]Skill{a, b}))
-	if err != nil {
-		return 0
-	}
-
-	return draw
-}
-
-// Ordinal returns the conservative ranking key of the skill.
-func (o *OpenSkill) Ordinal(s Skill) float64 { return s.Mu - ordinalSigmas*s.Sigma }
