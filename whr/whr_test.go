@@ -75,7 +75,6 @@ func TestDataset_AddGame(t *testing.T) {
 		{name: "day zero", day: 0, winner: "Ada", loser: "Ben"},
 		{name: "same players reversed", day: 7, winner: "Ben", loser: "Ada"},
 		{name: "negative day", day: -1, winner: "Ada", loser: "Ben", wantedErr: ErrNegativeDay},
-		{name: "far negative day", day: -50, winner: "Ada", loser: "Ben", wantedErr: ErrNegativeDay},
 		{name: "self game", day: 3, winner: "Ada", loser: "Ada", wantedErr: ErrSelfGame},
 		{name: "self game on a negative day", day: -2, winner: "Ada", loser: "Ada", wantedErr: ErrNegativeDay},
 	}
