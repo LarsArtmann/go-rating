@@ -36,6 +36,9 @@ func (s Skill) Score() float64 {
 	return s.Mu
 }
 
+// Uncertainty returns the standard deviation of the skill.
+func (s Skill) Uncertainty() float64 { return s.Sigma }
+
 // Option customizes a TrueSkill system; New applies every option in order.
 type Option func(*TrueSkill) error
 
@@ -94,9 +97,8 @@ type TrueSkill struct {
 
 // New returns a TrueSkill system with Microsoft's settings changed by the
 // options, which apply in order, or an error wrapping ErrInvalidOption when a
-// setting is out of range: mu must be finite, sigma and beta finite and
-// positive, tau finite and non-negative, and the draw probability finite and
-// in the range from 0 to 1, excluding 1.
+// setting is out of range: mu, sigma and beta must be finite (sigma and beta
+// positive), tau finite and non-negative, and the draw probability in [0, 1).
 func New(options ...Option) (*TrueSkill, error) {
 	t := Default()
 	for _, option := range options {
@@ -164,8 +166,7 @@ func (t *TrueSkill) RateTeams(teams [][]Skill, m rating.Match) ([][]Skill, error
 	return restore(rated, order), nil
 }
 
-// checkTeams validates the shape of the match, every prior skill and every
-// given participation weight before the schedule runs.
+// checkTeams validates the match shape, every prior skill and weight.
 func (t *TrueSkill) checkTeams(teams [][]Skill, m rating.Match) error {
 	if len(teams) < leastTeams {
 		return fmt.Errorf("trueskill: %w: got %d teams", rating.ErrTooFewSides, len(teams))
@@ -294,3 +295,5 @@ func restore(sorted [][]Skill, order []int) [][]Skill {
 	}
 	return teams
 }
+
+var _ rating.Uncertain = Skill{}
