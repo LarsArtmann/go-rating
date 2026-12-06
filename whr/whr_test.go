@@ -272,8 +272,7 @@ func TestRatings_At_OutsidePlayedDays(t *testing.T) {
 		day    int
 		edge   int // the played day whose skill At must return
 	}{
-		{name: "far before the first", player: "Ada", day: -1_000_000, edge: 0},
-		{name: "first played day", player: "Cy", day: 4, edge: 4},
+		{name: "far before the first", player: "Ada", day: -1_000_000, edge: 0},		{name: "day before the first", player: "Ada", day: -3, edge: 0},
 		{name: "last played day", player: "Ada", day: 9, edge: 9},
 		{name: "far after the last", player: "Ben", day: 1_000_000, edge: 9},
 	}
