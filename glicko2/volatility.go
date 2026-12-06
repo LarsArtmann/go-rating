@@ -38,17 +38,17 @@ func newVolatility(sigma, phi, v, delta, tau float64) (float64, error) {
 	}
 
 	// Step 5.2: initial values A = a and the bracketing partner B.
-	A := a
-	B := initialB(a, phi, v, delta, tau, f)
+	paperA := a
+	paperB := initialB(a, phi, v, delta, tau, f)
 
 	// Steps 5.3-5.4: regula falsi with the Illinois halving rule.
-	A, err := narrowBracket(A, B, f(A), f(B), f)
+	paperA, err := narrowBracket(paperA, paperB, f(paperA), f(paperB), f)
 	if err != nil {
 		return 0, err
 	}
 
 	// Step 5.5: sigma' = e^(A/2).
-	return math.Exp(A / 2), nil
+	return math.Exp(paperA / 2), nil
 }
 
 // initialB returns the initial value B that brackets ln(sigma'^2) together
@@ -84,27 +84,29 @@ func volatilityObjective(x, a, phi, v, delta, tau float64) float64 {
 
 // narrowBracket iterates the Illinois algorithm of paper step 5.4: starting
 // from the bracket A, B with function values fA, fB, it narrows the bracket
-// until |B - A| <= convergenceTolerance and returns the final A. It returns
-// an error wrapping ErrNoConvergence, reporting the number of iterations
-// performed, if maxVolatilityIterations is exhausted first.
-func narrowBracket(A, B, fA, fB float64, f func(float64) float64) (float64, error) {
-	for iteration := 1; math.Abs(B-A) > convergenceTolerance; iteration++ {
+// until |B - A| <= convergenceTolerance and returns the final A. The
+// arguments paperA and paperB hold the paper's A and B, and valueA and
+// valueB hold their objective values. It returns an error wrapping
+// ErrNoConvergence, reporting the number of iterations performed, if
+// maxVolatilityIterations is exhausted first.
+func narrowBracket(paperA, paperB, valueA, valueB float64, f func(float64) float64) (float64, error) {
+	for iteration := 1; math.Abs(paperB-paperA) > convergenceTolerance; iteration++ {
 		if iteration > maxVolatilityIterations {
 			return 0, fmt.Errorf("glicko2: no convergence after %d iterations: %w",
 				iteration-1, ErrNoConvergence)
 		}
 		// Step 5.4 (a): false-position interpolation.
-		C := A + (A-B)*fA/(fB-fA)
-		fC := f(C)
+		paperC := paperA + (paperA-paperB)*valueA/(valueB-valueA)
+		valueC := f(paperC)
 		// Step 5.4 (b): Illinois halving rule keeps fA from blocking progress.
-		if fC*fB <= 0 {
-			A, fA = B, fB
+		if valueC*valueB <= 0 {
+			paperA, valueA = paperB, valueB
 		} else {
-			fA /= 2
+			valueA /= 2
 		}
 		// Step 5.4 (c): shift the bracket's active end.
-		B, fB = C, fC
+		paperB, valueB = paperC, valueC
 	}
 	// Step 5.4 (d): |B - A| <= epsilon, so A brackets ln(sigma'^2).
-	return A, nil
+	return paperA, nil
 }

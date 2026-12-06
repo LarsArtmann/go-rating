@@ -106,9 +106,12 @@ func checkExpectation(t *testing.T, got Skill, want expectation) {
 // exported API and checks the printed final rating, deviation and volatility
 // against the paper's rounding and against exact recomputed values.
 func TestRatePeriod_GlickmanExample(t *testing.T) {
+	t.Parallel()
+
 	got := examplePeriod(t, exampleSystem(t))
 	for _, want := range exampleExpectations() {
 		t.Run(want.name, func(t *testing.T) {
+			t.Parallel()
 			checkExpectation(t, got, want)
 		})
 	}
@@ -117,6 +120,8 @@ func TestRatePeriod_GlickmanExample(t *testing.T) {
 // TestDuel_MatchesRatePeriod checks that rating the example player and its
 // first opponent through Duel equals each side's own one-game rating period.
 func TestDuel_MatchesRatePeriod(t *testing.T) {
+	t.Parallel()
+
 	system := exampleSystem(t)
 	player, opponent := examplePlayer, exampleOpponents[0]
 
@@ -147,6 +152,8 @@ func TestDuel_MatchesRatePeriod(t *testing.T) {
 // TestIdle checks the idle-period rule: rating and volatility stay unchanged
 // and the deviation grows each period, capped at the newcomer deviation.
 func TestIdle(t *testing.T) {
+	t.Parallel()
+
 	system := exampleSystem(t)
 	grown := math.Sqrt(examplePlayer.Deviation*examplePlayer.Deviation +
 		(examplePlayer.Volatility*scaleFactor)*(examplePlayer.Volatility*scaleFactor))
@@ -164,6 +171,8 @@ func TestIdle(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			got, err := system.Idle(tc.player, tc.periods)
 			if err != nil {
 				t.Fatalf("Idle(%v, %d): %v", tc.player, tc.periods, err)
@@ -213,9 +222,13 @@ func expectedScoreCases(player, opponent Skill) []scoreCase {
 // TestExpectedScore checks the pairwise expected score of the example player
 // against the paper's E and that two equal deviations' scores sum to one.
 func TestExpectedScore(t *testing.T) {
+	t.Parallel()
+
 	system := exampleSystem(t)
 	for _, tc := range expectedScoreCases(examplePlayer, exampleOpponents[1]) {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			scores, err := system.ExpectedScore(tc.sides)
 			if err != nil {
 				t.Fatalf("ExpectedScore(%v): %v", tc.sides, err)

@@ -116,70 +116,6 @@ func (g *Glicko2) validate() error {
 // Newcomer returns the skill of a competitor with no history.
 func (g *Glicko2) Newcomer() Skill { return g.initial }
 
-// RatePeriod returns the player's skill after one rating period, steps 1 to 8
-// of the paper: outcomes[i] is the player's result against opponents[i]; the
-// slices must have the same length and every skill and outcome must be usable.
-func (g *Glicko2) RatePeriod(player Skill, opponents []Skill, outcomes []rating.Outcome) (Skill, error) {
-	if len(opponents) != len(outcomes) {
-		return Skill{}, fmt.Errorf("%w: %d opponents, %d outcomes", ErrMismatchedResult, len(opponents), len(outcomes))
-	}
-
-	if err := checkPlayers(player, opponents); err != nil {
-		return Skill{}, err
-	}
-
-	if err := checkOutcomes(outcomes); err != nil {
-		return Skill{}, err
-	}
-
-	mu := (player.Rating - scaleCenter) / scaleFactor
-	phi := player.Deviation / scaleFactor
-
-	varianceSum, deltaSum := opponentSums(mu, opponents, outcomes)
-	if varianceSum == 0 {
-		// No informative games, so only the paper's idle-period rule applies.
-		return g.Idle(player, 1)
-	}
-
-	v := 1 / varianceSum
-
-	sigma, err := newVolatility(player.Volatility, phi, v, v*deltaSum, g.tau)
-	if err != nil {
-		return Skill{}, fmt.Errorf("new volatility: %w", err)
-	}
-
-	return newSkill(mu, phi, sigma, v, deltaSum), nil
-}
-
-// Idle returns the player's skill after periods rating periods in a row
-// without competition: rating and volatility stay unchanged and the deviation
-// grows each period per the paper's idle rule, capped at the newcomer deviation.
-func (g *Glicko2) Idle(player Skill, periods int) (Skill, error) {
-	if periods < 0 {
-		return Skill{}, fmt.Errorf("%w: periods is %d", ErrInvalidOption, periods)
-	}
-
-	if err := checkSkill(player); err != nil {
-		return Skill{}, fmt.Errorf("player: %w", err)
-	}
-
-	if periods == 0 {
-		return player, nil
-	}
-
-	phi := player.Deviation / scaleFactor
-	for range periods {
-		// Step 6 without a game: phi grows to sqrt(phi^2 + sigma^2).
-		phi = math.Sqrt(phi*phi + player.Volatility*player.Volatility)
-	}
-
-	return Skill{
-		Rating:     player.Rating,
-		Deviation:  math.Min(scaleFactor*phi, g.initial.Deviation),
-		Volatility: player.Volatility,
-	}, nil
-}
-
 // Duel rates each side in its own rating period against the other's pre-match
 // skill: a with outcome and b with the outcome's Opposite().
 func (g *Glicko2) Duel(a, b Skill, outcome rating.Outcome) (Skill, Skill, error) {
@@ -200,7 +136,11 @@ func (g *Glicko2) Duel(a, b Skill, outcome rating.Outcome) (Skill, Skill, error)
 // matches with any number of sides are rated; inputs are never modified and
 // the results keep the input order.
 func (g *Glicko2) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
-	return rating.Pairwise(g).Rate(skills, m)
+	if rated, err := rating.Pairwise(g).Rate(skills, m); err != nil {
+		return nil, fmt.Errorf("glicko2: %w", err)
+	} else {
+		return rated, nil
+	}
 }
 
 // ExpectedScore returns each side's expected score per game when every side
@@ -222,43 +162,16 @@ func (g *Glicko2) ExpectedScore(skills []Skill) ([]float64, error) {
 	return expectedScores(skills), nil
 }
 
-// newSkill converts back to the Glicko scale after the paper's steps 6 to 8;
-// deltaSum is the sum of step 4, which step 7 reuses for the new rating.
-func newSkill(mu, phi, sigma, v, deltaSum float64) Skill {
-	phiStar := math.Sqrt(phi*phi + sigma*sigma)
-	phiPrime := 1 / math.Sqrt(1/(phiStar*phiStar)+1/v)
-	muPrime := mu + phiPrime*phiPrime*deltaSum
-
-	return Skill{
-		Rating:     scaleFactor*muPrime + scaleCenter,
-		Deviation:  scaleFactor * phiPrime,
-		Volatility: sigma,
-	}
-}
-
-// opponentSums returns the variance sum of step 3 and the improvement sum of
-// steps 4 and 7 over the player's opponents; mu is on the Glicko-2 scale.
-func opponentSums(mu float64, opponents []Skill, outcomes []rating.Outcome) (varianceSum, deltaSum float64) {
-	for j, opponent := range opponents {
-		g := gOf(opponent.Deviation / scaleFactor)
-		e := expectedOf(mu, (opponent.Rating-scaleCenter)/scaleFactor, g)
-		varianceSum += g * g * e * (1 - e)
-		deltaSum += g * (outcomes[j].Points() - e)
-	}
-
-	return varianceSum, deltaSum
-}
-
 // expectedScores returns each side's expected score per game of a round robin
 // where every side plays every other once: the sum of the pairwise paper E
 // values averaged over the side's opponents.
 func expectedScores(skills []Skill) []float64 {
 	mus := make([]float64, len(skills))
 
-	gs := make([]float64, len(skills))
+	opponentGs := make([]float64, len(skills))
 	for i, skill := range skills {
 		mus[i] = (skill.Rating - scaleCenter) / scaleFactor
-		gs[i] = gOf(skill.Deviation / scaleFactor)
+		opponentGs[i] = gOf(skill.Deviation / scaleFactor)
 	}
 
 	scores := make([]float64, len(skills))
@@ -270,7 +183,7 @@ func expectedScores(skills []Skill) []float64 {
 				continue
 			}
 
-			scores[i] += expectedOf(mus[i], mus[j], gs[j])
+			scores[i] += expectedOf(mus[i], mus[j], opponentGs[j])
 		}
 
 		scores[i] /= float64(opponents)
@@ -289,43 +202,15 @@ func expectedOf(mu, muJ, g float64) float64 {
 	return 1 / (1 + math.Exp(-g*(mu-muJ)))
 }
 
-// checkPlayers validates the player and every opponent of a rating period.
-func checkPlayers(player Skill, opponents []Skill) error {
-	if err := checkSkill(player); err != nil {
-		return fmt.Errorf("player: %w", err)
-	}
-
-	for j, opponent := range opponents {
-		if err := checkSkill(opponent); err != nil {
-			return fmt.Errorf("opponent %d: %w", j, err)
-		}
-	}
-
-	return nil
-}
-
-// checkOutcomes rejects any outcome other than win, draw or loss.
-func checkOutcomes(outcomes []rating.Outcome) error {
-	for j, outcome := range outcomes {
-		switch outcome {
-		case rating.Win, rating.Draw, rating.Loss:
-		default:
-			return fmt.Errorf("%w: outcome %d is %v", rating.ErrUnsupported, j, outcome)
-		}
-	}
-
-	return nil
-}
-
 // checkSkill validates one skill: everything finite, deviation and volatility positive.
-func checkSkill(s Skill) error {
-	if !finite(s.Rating) || !finite(s.Deviation) || !finite(s.Volatility) {
+func checkSkill(skill Skill) error {
+	if !finite(skill.Rating) || !finite(skill.Deviation) || !finite(skill.Volatility) {
 		return fmt.Errorf("%w: rating %v, deviation %v, volatility %v",
-			rating.ErrNonFiniteSkill, s.Rating, s.Deviation, s.Volatility)
+			rating.ErrNonFiniteSkill, skill.Rating, skill.Deviation, skill.Volatility)
 	}
 
-	if s.Deviation <= 0 || s.Volatility <= 0 {
-		return fmt.Errorf("%w: deviation %v, volatility %v", ErrInvalidOption, s.Deviation, s.Volatility)
+	if skill.Deviation <= 0 || skill.Volatility <= 0 {
+		return fmt.Errorf("%w: deviation %v, volatility %v", ErrInvalidOption, skill.Deviation, skill.Volatility)
 	}
 
 	return nil
