@@ -53,6 +53,7 @@ type Option func(*Glicko) error
 func C(c float64) Option {
 	return func(g *Glicko) error {
 		g.c = c
+
 		return nil
 	}
 }
@@ -61,6 +62,7 @@ func C(c float64) Option {
 func Initial(rating, deviation float64) Option {
 	return func(g *Glicko) error {
 		g.initial = Skill{Rating: rating, Deviation: deviation}
+
 		return nil
 	}
 }
@@ -87,9 +89,11 @@ func New(options ...Option) (*Glicko, error) {
 			return nil, err
 		}
 	}
+
 	if err := g.validate(); err != nil {
 		return nil, err
 	}
+
 	return g, nil
 }
 
@@ -108,12 +112,15 @@ func (g *Glicko) validate() error {
 	if !finite(g.c) || g.c <= 0 {
 		return fmt.Errorf("%w: c is %v", ErrInvalidOption, g.c)
 	}
+
 	if !finite(g.initial.Rating) {
 		return fmt.Errorf("%w: initial rating is %v", ErrInvalidOption, g.initial.Rating)
 	}
+
 	if !finite(g.initial.Deviation) || g.initial.Deviation <= 0 {
 		return fmt.Errorf("%w: initial deviation is %v", ErrInvalidOption, g.initial.Deviation)
 	}
+
 	return nil
 }
 
@@ -130,18 +137,23 @@ func (g *Glicko) RatePeriod(player Skill, opponents []Skill, outcomes []rating.O
 	if len(opponents) != len(outcomes) {
 		return Skill{}, fmt.Errorf("%w: %d opponents, %d outcomes", ErrMismatchedResult, len(opponents), len(outcomes))
 	}
+
 	if err := checkPlayers(player, opponents); err != nil {
 		return Skill{}, err
 	}
+
 	if err := checkOutcomes(outcomes); err != nil {
 		return Skill{}, err
 	}
+
 	if len(opponents) == 0 {
 		return g.Idle(player, 1) // step 2 without games reduces to step 1b
 	}
+
 	rd := idleDeviation(player.Deviation, g.c, 1)
 	deltaSum, dSquared := opponentSums(player.Rating, opponents, outcomes)
 	info := 1/(rd*rd) + 1/dSquared
+
 	return Skill{
 		Rating:    player.Rating + q/info*deltaSum,
 		Deviation: math.Max(math.Sqrt(1/info), minDeviation),
@@ -158,12 +170,15 @@ func (g *Glicko) Idle(player Skill, periods int) (Skill, error) {
 	if periods < 0 {
 		return Skill{}, fmt.Errorf("%w: periods is %d", ErrInvalidOption, periods)
 	}
+
 	if err := checkSkill(player); err != nil {
 		return Skill{}, fmt.Errorf("player: %w", err)
 	}
+
 	if periods == 0 {
 		return player, nil
 	}
+
 	return Skill{
 		Rating:    player.Rating,
 		Deviation: idleDeviation(player.Deviation, g.c, float64(periods)),
@@ -178,10 +193,12 @@ func (g *Glicko) Duel(a, b Skill, outcome rating.Outcome) (Skill, Skill, error) 
 	if err != nil {
 		return Skill{}, Skill{}, err
 	}
+
 	bSkill, err := g.RatePeriod(b, []Skill{a}, []rating.Outcome{outcome.Opposite()})
 	if err != nil {
 		return Skill{}, Skill{}, err
 	}
+
 	return aSkill, bSkill, nil
 }
 
@@ -201,11 +218,13 @@ func (g *Glicko) ExpectedScore(skills []Skill) ([]float64, error) {
 	if len(skills) < minSides {
 		return nil, fmt.Errorf("%w: got %d", rating.ErrTooFewSides, len(skills))
 	}
+
 	for side, skill := range skills {
 		if err := checkSkill(skill); err != nil {
 			return nil, fmt.Errorf("side %d: %w", side, err)
 		}
 	}
+
 	return expectedScores(skills), nil
 }
 
@@ -213,12 +232,14 @@ func (g *Glicko) ExpectedScore(skills []Skill) ([]float64, error) {
 // surprises and the estimated variance of the player's strength.
 func opponentSums(r float64, opponents []Skill, outcomes []rating.Outcome) (deltaSum, dSquared float64) {
 	information := 0.0
+
 	for j, opponent := range opponents {
 		gJ := gOf(opponent.Deviation)
 		e := expectedOf(r, opponent.Rating, gJ)
 		deltaSum += gJ * (outcomes[j].Points() - e)
 		information += gJ * gJ * e * (1 - e)
 	}
+
 	return deltaSum, 1 / (q * q * information)
 }
 
@@ -231,16 +252,20 @@ func expectedScores(skills []Skill) []float64 {
 	for i, skill := range skills {
 		gs[i] = gOf(skill.Deviation)
 	}
+
 	scores := make([]float64, len(skills))
 	for i := range skills {
 		for j := range skills {
 			if j == i {
 				continue
 			}
+
 			scores[i] += expectedOf(skills[i].Rating, skills[j].Rating, gs[j])
 		}
+
 		scores[i] /= float64(len(skills) - 1)
 	}
+
 	return scores
 }
 
@@ -259,6 +284,7 @@ func expectedOf(r, rJ, gJ float64) float64 {
 // player's deviation and never under the paper's recommended floor.
 func idleDeviation(deviation, c, periods float64) float64 {
 	grown := math.Sqrt(deviation*deviation + c*c*periods)
+
 	return math.Min(math.Max(grown, minDeviation), maxDeviation)
 }
 
@@ -267,11 +293,13 @@ func checkPlayers(player Skill, opponents []Skill) error {
 	if err := checkSkill(player); err != nil {
 		return fmt.Errorf("player: %w", err)
 	}
+
 	for j, opponent := range opponents {
 		if err := checkSkill(opponent); err != nil {
 			return fmt.Errorf("opponent %d: %w", j, err)
 		}
 	}
+
 	return nil
 }
 
@@ -284,6 +312,7 @@ func checkOutcomes(outcomes []rating.Outcome) error {
 			return fmt.Errorf("%w: outcome %d is %v", rating.ErrUnsupported, j, outcome)
 		}
 	}
+
 	return nil
 }
 
@@ -292,9 +321,11 @@ func checkSkill(s Skill) error {
 	if !finite(s.Rating) || !finite(s.Deviation) {
 		return fmt.Errorf("%w: rating %v, deviation %v", rating.ErrNonFiniteSkill, s.Rating, s.Deviation)
 	}
+
 	if s.Deviation <= 0 {
 		return fmt.Errorf("%w: deviation is %v", ErrInvalidOption, s.Deviation)
 	}
+
 	return nil
 }
 

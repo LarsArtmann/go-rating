@@ -25,14 +25,18 @@ func (d onePoint) Rate(skills []score, m rating.Match) ([]score, error) {
 	if len(skills) != 2 {
 		return nil, fmt.Errorf("%w: %d sides", rating.ErrUnsupported, len(skills))
 	}
+
 	if err := rating.CheckMatch([]int{1, 1}, m); err != nil {
 		return nil, err
 	}
+
 	outcome := rating.Win
 	if m.Ranks != nil && m.Ranks[0] == m.Ranks[1] {
 		outcome = rating.Draw
 	}
+
 	a, b, err := d.Duel(skills[0], skills[1], outcome)
+
 	return []score{a, b}, err
 }
 
@@ -43,6 +47,7 @@ func (onePoint) Duel(a, b score, outcome rating.Outcome) (score, score, error) {
 	case rating.Loss:
 		return score{a.value - 1}, score{b.value + 1}, nil
 	}
+
 	return a, b, nil
 }
 
@@ -57,10 +62,12 @@ func (correct) ExpectedScore(skills []score) ([]float64, error) {
 	if len(skills) != 2 && len(skills) != 3 {
 		return nil, fmt.Errorf("%w: %d sides", rating.ErrUnsupported, len(skills))
 	}
+
 	got := make([]float64, len(skills))
 	for i := range got {
 		got[i] = 1 / float64(len(got))
 	}
+
 	return got, nil
 }
 
@@ -71,6 +78,7 @@ func (s twoSided) Rate(skills []score, m rating.Match) ([]score, error) {
 	if len(skills) > 2 {
 		return nil, fmt.Errorf("%w: %d sides", rating.ErrUnsupported, len(skills))
 	}
+
 	return s.correct.Rate(skills, m)
 }
 
@@ -84,6 +92,7 @@ func (s mutator) Rate(skills []score, m rating.Match) ([]score, error) {
 			skills[i] = score{value: 99}
 		}
 	}
+
 	return got, err
 }
 
@@ -95,6 +104,7 @@ func (s shortResult) Rate(skills []score, m rating.Match) ([]score, error) {
 	if err != nil {
 		return got, err
 	}
+
 	return got[:len(got)-1], nil
 }
 
@@ -106,6 +116,7 @@ func (s swapped) Rate(skills []score, m rating.Match) ([]score, error) {
 	if err == nil && len(got) == 2 {
 		return []score{got[1], got[0]}, nil
 	}
+
 	return got, err
 }
 
@@ -116,8 +127,10 @@ func (s lopsidedTie) Rate(skills []score, m rating.Match) ([]score, error) {
 	if tied(m.Ranks) {
 		got := slices.Clone(skills)
 		got[0], got[1] = score{skills[0].value + 0.5}, score{skills[1].value - 0.5}
+
 		return got, nil
 	}
+
 	return s.correct.Rate(skills, m)
 }
 
@@ -134,6 +147,7 @@ func (s trusting) Rate(skills []score, m rating.Match) ([]score, error) {
 	if got == nil {
 		got = []score{}
 	}
+
 	return got, nil
 }
 
@@ -150,6 +164,7 @@ func (d homeDraw) Duel(a, b score, outcome rating.Outcome) (score, score, error)
 	if outcome == rating.Draw {
 		return score{a.value + 1}, b, nil
 	}
+
 	return d.onePoint.Duel(a, b, outcome)
 }
 
@@ -173,6 +188,7 @@ func (p failingPredictor) ExpectedScore(skills []score) ([]float64, error) {
 	if len(skills) == 3 {
 		return nil, fmt.Errorf("prediction failed for %d sides", len(skills))
 	}
+
 	return p.correct.ExpectedScore(skills)
 }
 
@@ -181,14 +197,19 @@ func (p failingPredictor) ExpectedScore(skills []score) ([]float64, error) {
 // it reported.
 func failedCases(t *testing.T, system rating.System[score], options ...Option) []string {
 	t.Helper()
+
 	var failures []string
 	Assert(t, system, append(options, Collect(&failures))...)
+
 	var names []string
+
 	for _, failure := range failures {
 		name, _, _ := strings.Cut(failure, ":")
 		names = append(names, strings.TrimSpace(name))
 	}
+
 	slices.Sort(names)
+
 	return slices.Compact(names)
 }
 
@@ -196,6 +217,7 @@ func failedCases(t *testing.T, system rating.System[score], options ...Option) [
 func assertCases(t *testing.T, got []string, want ...string) {
 	t.Helper()
 	slices.Sort(want)
+
 	if !slices.Equal(got, want) {
 		t.Errorf("failed cases %q, want %q", got, want)
 	}
@@ -226,7 +248,8 @@ var rejections = []struct {
 	{"mutates inputs", mutator{newCorrect()}, []string{"inputs unchanged"}},
 	// Every Rate returns one result too few: all five cases that rate a match fail; the predictor does not rate.
 	{"wrong result length", shortResult{newCorrect()}, []string{
-		"inputs unchanged", "mirror", "three sides", "tie is symmetric", "win rewards"}},
+		"inputs unchanged", "mirror", "three sides", "tie is symmetric", "win rewards",
+	}},
 	// Only the two-sided order is swapped, so the tie (equal scores) and every three-side match stay correct.
 	{"loser rewarded", swapped{newCorrect()}, []string{"win rewards"}},
 	// Only ties change, and by different amounts per side; mirror rates wins only.
@@ -235,7 +258,8 @@ var rejections = []struct {
 	{"no validation", trusting{newCorrect()}, []string{"invalid matches"}},
 	// NaN compares false everywhere, except in win rewards, where both "unchanged" tests stay false too, and in the checks on errors.
 	{"NaN newcomer", nanNewcomer{newCorrect()}, []string{
-		"inputs unchanged", "mirror", "newcomer", "three sides", "tie is symmetric"}},
+		"inputs unchanged", "mirror", "newcomer", "three sides", "tie is symmetric",
+	}},
 }
 
 func TestAssert_Rejects(t *testing.T) {

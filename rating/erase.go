@@ -43,15 +43,19 @@ func (e erasedSystem[S]) Rate(skills []Skill, m Match) ([]Skill, error) {
 		if skill == nil || !ok {
 			return nil, fmt.Errorf("%w: position %d has type %T", ErrSkillType, pos, skill)
 		}
+
 		typed[pos] = s
 	}
+
 	posterior, err := e.system.Rate(typed, m)
 	if err != nil {
 		return nil, err
 	}
+
 	result := make([]Skill, len(posterior))
 	for pos, s := range posterior {
 		result[pos] = s
 	}
+
 	return result, nil
 }

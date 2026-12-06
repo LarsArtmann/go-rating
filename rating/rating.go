@@ -75,6 +75,7 @@ func (o Outcome) String() string {
 	if int(o) < len(outcomeNames) {
 		return outcomeNames[o]
 	}
+
 	return "outcome(" + strconv.Itoa(int(o)) + ")"
 }
 
@@ -92,6 +93,7 @@ func Tie(sides int) Match {
 	if sides <= 0 {
 		return Match{Ranks: []int{}}
 	}
+
 	return Match{Ranks: make([]int, sides)}
 }
 
@@ -119,9 +121,11 @@ func CheckMatch(members []int, m Match) error {
 	if len(members) < minSides {
 		return fmt.Errorf("%w: got %d", ErrTooFewSides, len(members))
 	}
+
 	if err := checkRanks(len(members), m.Ranks); err != nil {
 		return err
 	}
+
 	return checkWeights(members, m.Weights)
 }
 
@@ -129,14 +133,17 @@ func checkRanks(sides int, ranks []int) error {
 	if ranks == nil {
 		return nil
 	}
+
 	if len(ranks) != sides {
 		return fmt.Errorf("%w: got %d for %d sides", ErrRankCount, len(ranks), sides)
 	}
+
 	for side, rank := range ranks {
 		if rank < 0 {
 			return fmt.Errorf("%w: side %d has rank %d", ErrNegativeRank, side, rank)
 		}
 	}
+
 	return nil
 }
 
@@ -144,14 +151,17 @@ func checkWeights(members []int, weights [][]float64) error {
 	if weights == nil {
 		return nil
 	}
+
 	if len(weights) != len(members) {
 		return fmt.Errorf("%w: got %d sides for %d", ErrWeightCount, len(weights), len(members))
 	}
+
 	for side, sideWeights := range weights {
 		if err := checkSideWeights(side, members[side], sideWeights); err != nil {
 			return err
 		}
 	}
+
 	return nil
 }
 
@@ -159,11 +169,13 @@ func checkSideWeights(side, want int, weights []float64) error {
 	if len(weights) != want {
 		return fmt.Errorf("%w: side %d got %d for %d members", ErrWeightCount, side, len(weights), want)
 	}
+
 	for member, w := range weights {
 		if w < 0 || math.IsNaN(w) || math.IsInf(w, 0) {
 			return fmt.Errorf("%w: side %d member %d is %v", ErrInvalidWeight, side, member, w)
 		}
 	}
+
 	return nil
 }
 
@@ -179,6 +191,8 @@ func Confidence[S Uncertain](s, newcomer S) float64 {
 	if limit == 0 {
 		return maxConfiden
 	}
+
 	c := maxConfiden - s.Uncertainty()/limit
+
 	return math.Max(0, math.Min(maxConfiden, c))
 }

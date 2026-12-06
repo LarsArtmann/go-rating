@@ -6,11 +6,8 @@ package davidson
 
 import (
 	"errors"
-
 	"fmt"
-
 	"math"
-
 	"slices"
 )
 
@@ -32,7 +29,9 @@ var (
 	// ErrMissingSkill is returned when a competitor of the dataset has no skill.
 	ErrMissingSkill = errors.New("davidson: a competitor of the dataset has no skill")
 	// ErrNoFiniteEstimate is returned when a competitor never wins or never loses.
-	ErrNoFiniteEstimate = errors.New("davidson: a competitor that never wins or never loses has no finite maximum-likelihood ability")
+	ErrNoFiniteEstimate = errors.New(
+		"davidson: a competitor that never wins or never loses has no finite maximum-likelihood ability",
+	)
 	// ErrNoConvergence is returned when the fit reaches its iteration limit.
 	ErrNoConvergence = errors.New("davidson: the fit did not converge")
 )
@@ -79,6 +78,7 @@ func (d *Dataset[K]) firstSeen(competitor K) {
 	if d.counts == nil { // a zero-value Dataset records its first game, too
 		d.counts, d.ties = make(map[K]map[K]int), make(map[K]map[K]int)
 	}
+
 	if d.counts[competitor] == nil {
 		d.counts[competitor] = make(map[K]int)
 		d.ties[competitor] = make(map[K]int)
@@ -118,12 +118,14 @@ type Result[K comparable] struct {
 // parameter.
 func WinProbability(winner, loser Skill, tie float64) float64 {
 	worthWinner, worthLoser := math.Exp(winner.Ability), math.Exp(loser.Ability)
+
 	return worthWinner / denominator(worthWinner, worthLoser, tie)
 }
 
 // TieProbability returns the chance that a and b tie at the tie parameter.
 func TieProbability(a, b Skill, tie float64) float64 {
 	worthA, worthB := math.Exp(a.Ability), math.Exp(b.Ability)
+
 	return tie * math.Sqrt(worthA*worthB) / denominator(worthA, worthB, tie)
 }
 
@@ -148,12 +150,20 @@ type Option func(*fitter) error
 
 // Tolerance returns an Option that sets the convergence tolerance.
 func Tolerance(tol float64) Option {
-	return func(f *fitter) error { f.tolerance = tol; return nil }
+	return func(f *fitter) error {
+		f.tolerance = tol
+
+		return nil
+	}
 }
 
 // MaxIterations returns an Option that sets the update limit.
 func MaxIterations(n int) Option {
-	return func(f *fitter) error { f.maxIterations = n; return nil }
+	return func(f *fitter) error {
+		f.maxIterations = n
+
+		return nil
+	}
 }
 
 // Fit estimates a worth per competitor and one tie parameter, returning the
@@ -167,20 +177,30 @@ func Fit[K comparable](data *Dataset[K], options ...Option) (Result[K], error) {
 			return Result[K]{}, err
 		}
 	}
+
 	if err := f.validate(); err != nil {
 		return Result[K]{}, err
 	}
+
 	c, err := prepared(data)
 	if err != nil {
 		return Result[K]{}, err
 	}
+
 	if err := c.finiteEstimates(); err != nil {
 		return Result[K]{}, err
 	}
+
 	roots, tie, converged := c.iterate(f)
 	if !converged {
-		return Result[K]{}, fmt.Errorf("%w: %d updates left relative changes above %v", ErrNoConvergence, f.maxIterations, f.tolerance)
+		return Result[K]{}, fmt.Errorf(
+			"%w: %d updates left relative changes above %v",
+			ErrNoConvergence,
+			f.maxIterations,
+			f.tolerance,
+		)
 	}
+
 	return c.result(roots, tie), nil
 }
 
@@ -191,13 +211,16 @@ func LogLikelihood[K comparable](result Result[K], data *Dataset[K]) (float64, e
 	if result.Tie < 0 || math.IsNaN(result.Tie) || math.IsInf(result.Tie, 0) {
 		return 0, fmt.Errorf("%w: tie parameter is %v", ErrInvalidOption, result.Tie)
 	}
+
 	c, err := prepared(data)
 	if err != nil {
 		return 0, err
 	}
+
 	roots, err := c.worthRoots(result.Skills)
 	if err != nil {
 		return 0, err
 	}
+
 	return c.logLikelihood(roots, result.Tie), nil
 }

@@ -71,6 +71,7 @@ func TestNormalCDFFarTail(t *testing.T) {
 		x    = -8
 		want = 6.220960574271786e-16
 	)
+
 	got := NormalCDF(x)
 	if math.Abs(got-want)/math.Abs(want) > relTolTail {
 		t.Errorf("NormalCDF(%v) = %v, want %v (relative)", x, got, want)

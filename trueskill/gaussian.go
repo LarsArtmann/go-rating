@@ -12,6 +12,7 @@ type gaussian struct{ pi, tau float64 }
 // so that pi is one over the variance and tau the mean over the variance.
 func newGaussian(mu, sigma float64) gaussian {
 	variance := sigma * sigma
+
 	return gaussian{pi: 1 / variance, tau: mu / variance}
 }
 
@@ -21,6 +22,7 @@ func (g gaussian) mu() float64 {
 	if g.pi == 0 {
 		return 0
 	}
+
 	return g.tau / g.pi
 }
 
@@ -30,6 +32,7 @@ func (g gaussian) sigma() float64 {
 	if g.pi == 0 {
 		return math.Inf(1)
 	}
+
 	return 1 / math.Sqrt(g.pi)
 }
 

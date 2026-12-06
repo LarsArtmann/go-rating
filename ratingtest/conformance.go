@@ -55,8 +55,10 @@ type reporter struct {
 func (r *reporter) errorf(format string, args ...any) {
 	if r.failures != nil {
 		*r.failures = append(*r.failures, r.name+": "+fmt.Sprintf(format, args...))
+
 		return
 	}
+
 	r.t.Helper()
 	r.t.Errorf(format, args...)
 }
@@ -72,12 +74,15 @@ func two[S rating.Skill](r *reporter, system rating.System[S], skills []S, m rat
 	got, err := system.Rate(skills, m)
 	if err != nil {
 		r.errorf("Rate of %s returned an error: %v", what, err)
+
 		return nil
 	}
+
 	if len(got) != 2 {
 		r.errorf("Rate of %s returned %d results, want 2", what, len(got))
 		got = nil
 	}
+
 	return got
 }
 
@@ -90,10 +95,13 @@ func Assert[S rating.Skill](t *testing.T, system rating.System[S], options ...Op
 	for _, option := range options {
 		option(&cfg)
 	}
+
 	if cfg.failures == nil { // while collecting, nothing reaches t
 		t.Helper()
 	}
+
 	a, b := system.Newcomer(), system.Newcomer()
+
 	for _, c := range []struct {
 		name  string
 		check func(*reporter)
@@ -116,8 +124,10 @@ func Assert[S rating.Skill](t *testing.T, system rating.System[S], options ...Op
 func perform(t *testing.T, r *reporter, check func(*reporter)) {
 	if r.failures != nil {
 		check(r)
+
 		return
 	}
+
 	t.Run(r.name, func(t *testing.T) { r.t = t; check(r) })
 }
 
@@ -132,8 +142,15 @@ func checkWinRewards[S rating.Skill](r *reporter, system rating.System[S], a, b 
 	if got == nil {
 		return
 	}
+
 	if got[0].Score() <= a.Score() || got[1].Score() >= b.Score() {
-		r.errorf("win did not reward the winner and punish the loser: winner %v (was %v), loser %v (was %v)", got[0].Score(), a.Score(), got[1].Score(), b.Score())
+		r.errorf(
+			"win did not reward the winner and punish the loser: winner %v (was %v), loser %v (was %v)",
+			got[0].Score(),
+			a.Score(),
+			got[1].Score(),
+			b.Score(),
+		)
 	}
 }
 
@@ -142,11 +159,14 @@ func tieRates[S rating.Skill](r *reporter, system rating.System[S], a S, n int) 
 	got, err := system.Rate(newcomers(a, n), rating.Tie(n))
 	if err != nil {
 		r.errorf("Rate of a %d-side tie returned an error: %v", n, err)
+
 		return nil
 	} else if len(got) != n {
 		r.errorf("Rate of a %d-side tie returned %d results, want %d", n, len(got), n)
+
 		return nil
 	}
+
 	return got
 }
 
@@ -154,8 +174,10 @@ func tieRates[S rating.Skill](r *reporter, system rating.System[S], a S, n int) 
 func checkTie[S rating.Skill](r *reporter, system rating.System[S], a S, n int, cfg config) {
 	if cfg.sideAdvantage || n > cfg.sides {
 		r.skip("tie symmetry does not apply to this system")
+
 		return
 	}
+
 	got := tieRates(r, system, a, n)
 	for i := 1; i < len(got); i++ {
 		if !close(got[0].Score(), got[i].Score()) {
@@ -167,18 +189,24 @@ func checkTie[S rating.Skill](r *reporter, system rating.System[S], a S, n int, 
 func checkInputsUnchanged[S rating.Skill](r *reporter, system rating.System[S], a S, sides int) {
 	if sides < 3 {
 		r.skip("system rates at most two sides")
+
 		return
 	}
+
 	skills := newcomers(a, 3)
 	before := append([]S(nil), skills...)
+
 	got, err := system.Rate(skills, rating.Match{Ranks: []int{0, 1, 1}})
 	if err != nil {
 		r.errorf("Rate returned an error: %v", err)
+
 		return
 	}
+
 	if !reflect.DeepEqual(skills, before) {
 		r.errorf("Rate modified its input skills: got %v, want %v", skills, before)
 	}
+
 	if len(got) != len(skills) {
 		r.errorf("Rate returned %d results for %d sides", len(got), len(skills))
 	}
@@ -189,19 +217,28 @@ func checkMirror[S rating.Skill](r *reporter, system rating.System[S], a, b S) {
 	if won == nil {
 		return
 	}
+
 	loss := rating.Match{Ranks: []int{1, 0}}
+
 	reversed := two(r, system, []S{won[1], won[0]}, loss, "the mirrored win")
 	if reversed == nil {
 		return
 	}
+
 	straight := two(r, system, []S{won[0], won[1]}, rating.Match{}, "the follow-up win")
 	if straight == nil {
 		return
 	}
+
 	for i := range straight {
 		// The mirrored match lists the sides in the other order, so 1-i.
 		if j := 1 - i; !close(straight[i].Score(), reversed[j].Score()) {
-			r.errorf("side %d got %v directly but %v with the input order mirrored", i, straight[i].Score(), reversed[j].Score())
+			r.errorf(
+				"side %d got %v directly but %v with the input order mirrored",
+				i,
+				straight[i].Score(),
+				reversed[j].Score(),
+			)
 		}
 	}
 }
@@ -236,27 +273,35 @@ func checkPredictor[S rating.Skill](r *reporter, system rating.System[S], a S, s
 	predictor, ok := system.(rating.Predictor[S])
 	if !ok {
 		r.skip("system is not a rating.Predictor")
+
 		return
 	}
+
 	for n := 2; n <= min(sides, 3); n++ {
 		got, err := predictor.ExpectedScore(newcomers(a, n))
 		if errors.Is(err, rating.ErrUnsupported) {
 			continue // the system may decline to predict a match it cannot handle
 		}
+
 		if err != nil {
 			r.errorf("ExpectedScore on %d newcomers returned an error: %v", n, err)
+
 			return
 		}
+
 		if len(got) != n {
 			r.errorf("ExpectedScore on %d newcomers returned %d values", n, len(got))
+
 			continue
 		}
+
 		for i, score := range got {
 			if !finite(score) {
 				r.errorf("expected score of side %d of %d is not finite: %v", i, n, score)
 			}
 		}
 	}
+
 	if got, err := predictor.ExpectedScore([]S{a}); err == nil {
 		r.errorf("ExpectedScore on a single side returned %v and no error", got)
 	}
@@ -266,12 +311,15 @@ func checkWinPredictor[S rating.Skill](r *reporter, system rating.System[S], a S
 	predictor, ok := system.(rating.WinPredictor[S])
 	if !ok {
 		r.skip("system is not a rating.WinPredictor")
+
 		return
 	}
+
 	win := predictor.WinProbability(a, a)
 	if win < 0 || win > 1 {
 		r.errorf("WinProbability of equal skills is %v, want a value in [0, 1]", win)
 	}
+
 	draw := predictor.DrawProbability(a, a)
 	if draw < 0 || draw > 1 {
 		r.errorf("DrawProbability of equal skills is %v, want a value in [0, 1]", draw)
@@ -284,6 +332,7 @@ func newcomers[S rating.Skill](a S, n int) []S {
 	for i := range skills {
 		skills[i] = a
 	}
+
 	return skills
 }
 

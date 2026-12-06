@@ -2,9 +2,7 @@ package davidson
 
 import (
 	"fmt"
-
 	"math"
-
 	"slices"
 )
 
@@ -34,9 +32,11 @@ func (f *fitter) validate() error {
 	if math.IsInf(f.tolerance, 0) || math.IsNaN(f.tolerance) || f.tolerance <= 0 || f.tolerance >= 1 {
 		return fmt.Errorf("%w: tolerance is %v", ErrInvalidOption, f.tolerance)
 	}
+
 	if f.maxIterations < 1 {
 		return fmt.Errorf("%w: iteration limit is %d", ErrInvalidOption, f.maxIterations)
 	}
+
 	return nil
 }
 
@@ -46,9 +46,11 @@ func prepared[K comparable](data *Dataset[K]) (*comparisons[K], error) {
 	if data == nil || data.games == 0 {
 		return nil, ErrNoGames
 	}
+
 	if data.broken {
 		return nil, ErrSelfComparison
 	}
+
 	size := len(data.competitors)
 	c := &comparisons[K]{
 		competitors: data.competitors,
@@ -59,9 +61,11 @@ func prepared[K comparable](data *Dataset[K]) (*comparisons[K], error) {
 	}
 	c.wins, c.ties = square(size), square(size)
 	c.spread(data)
+
 	if !c.connected() {
 		return nil, ErrDisconnected
 	}
+
 	return c, nil
 }
 
@@ -72,11 +76,13 @@ func (c *comparisons[K]) spread(data *Dataset[K]) {
 	for i, competitor := range data.competitors {
 		position[competitor] = i
 	}
+
 	for i, winner := range data.competitors {
 		for loser, count := range data.counts[winner] {
 			c.wins[i][position[loser]] = float64(count)
 			c.winsTotal[i] += float64(count)
 		}
+
 		for opponent, count := range data.ties[winner] {
 			c.ties[i][position[opponent]] = float64(count)
 			c.tiesTotal[i] += float64(count)
@@ -92,10 +98,12 @@ func (c *comparisons[K]) finiteEstimates() error {
 		for j := range c.competitors {
 			losses += c.wins[j][i]
 		}
+
 		if c.winsTotal[i]+c.tiesTotal[i] == 0 || losses+c.tiesTotal[i] == 0 {
 			return fmt.Errorf("%w: competitor %v", ErrNoFiniteEstimate, competitor)
 		}
 	}
+
 	return nil
 }
 
@@ -108,8 +116,10 @@ func (c *comparisons[K]) worthRoots(skills map[K]Skill) ([]float64, error) {
 		if !known {
 			return nil, fmt.Errorf("%w: competitor %v", ErrMissingSkill, competitor)
 		}
+
 		roots[i] = math.Exp(skill.Ability / 2)
 	}
+
 	return roots, nil
 }
 
@@ -117,10 +127,12 @@ func (c *comparisons[K]) worthRoots(skills map[K]Skill) ([]float64, error) {
 // the abilities of the competitors.
 func (c *comparisons[K]) result(roots []float64, tie float64) Result[K] {
 	logs := abilities(roots)
+
 	skills := make(map[K]Skill, len(c.competitors))
 	for i, competitor := range c.competitors {
 		skills[competitor] = Skill{Ability: logs[i]}
 	}
+
 	return Result[K]{Skills: skills, Tie: tie}
 }
 
@@ -130,6 +142,7 @@ func square(size int) [][]float64 {
 	for i := range matrix {
 		matrix[i] = make([]float64, size)
 	}
+
 	return matrix
 }
 
@@ -138,9 +151,11 @@ func square(size int) [][]float64 {
 func (c *comparisons[K]) connected() bool {
 	reached := make([]bool, len(c.competitors))
 	reached[0] = true
+
 	frontier := []int{0}
 	for len(frontier) > 0 {
 		var next []int
+
 		for _, i := range frontier {
 			for j := range c.competitors {
 				if !reached[j] && (c.wins[i][j] > 0 || c.wins[j][i] > 0 || c.ties[i][j] > 0) {
@@ -149,8 +164,10 @@ func (c *comparisons[K]) connected() bool {
 				}
 			}
 		}
+
 		frontier = next
 	}
+
 	return !slices.Contains(reached, false)
 }
 
@@ -158,16 +175,19 @@ func (c *comparisons[K]) connected() bool {
 // likelihood stalls at a stationary point, or the update limit is reached.
 func (c *comparisons[K]) iterate(f fitter) ([]float64, float64, bool) {
 	roots := slices.Repeat([]float64{startWorth}, len(c.competitors))
+
 	tie := initialTieParameter
 	if c.tiesAll > 0 {
 		tie = initialTieParameter * c.tiesAll / c.gamesAll
 	}
+
 	likelihood, settled := c.logLikelihood(roots, tie), false
 	for range f.maxIterations {
 		if roots, tie, likelihood, settled = c.damp(roots, tie, likelihood, f.tolerance); settled {
 			return roots, tie, true
 		}
 	}
+
 	return roots, tie, false
 }
 
@@ -179,14 +199,18 @@ func (c *comparisons[K]) damp(roots []float64, tie, likelihood, tolerance float6
 	for range dampingHalvings + 1 {
 		if proposedLL < likelihood {
 			proposed, nextTie, proposedLL = c.halve(roots, proposed, tie, nextTie)
+
 			continue
 		}
+
 		change := relative(nextTie, tie)
 		for i, root := range proposed {
 			change = math.Max(change, relative(root*root, roots[i]*roots[i]))
 		}
+
 		return proposed, nextTie, proposedLL, change <= tolerance
 	}
+
 	return roots, tie, likelihood, true
 }
 
@@ -195,7 +219,9 @@ func (c *comparisons[K]) halve(roots, proposed []float64, tie, proposedTie float
 	for i, root := range roots {
 		proposed[i] = root + dampingFactor*(proposed[i]-root)
 	}
+
 	proposedTie = tie + dampingFactor*(proposedTie-tie)
+
 	return proposed, proposedTie, c.logLikelihood(proposed, proposedTie)
 }
 
@@ -204,6 +230,7 @@ func relative(value, was float64) float64 {
 	if was > 0 {
 		return math.Abs(value-was) / was
 	}
+
 	return math.Abs(value - was)
 }
 
@@ -212,42 +239,53 @@ func relative(value, was float64) float64 {
 func (c *comparisons[K]) propose(roots []float64, tie float64) ([]float64, float64, float64) {
 	updated := make([]float64, len(roots))
 	expected := 0.0
+
 	for i := range updated {
 		opponents := 0.0
+
 		for j := range roots {
 			if j == i {
 				continue
 			}
+
 			games := c.wins[i][j] + c.wins[j][i] + c.ties[i][j]
 			divisor := denominator(roots[i]*roots[i], roots[j]*roots[j], tie)
+
 			opponents += games * (roots[i] + tieHalfWeight*tie*roots[j]) / divisor
 			if j > i {
 				expected += games * roots[i] * roots[j] / divisor
 			}
 		}
+
 		updated[i] = (c.winsTotal[i] + tieHalfWeight*c.tiesTotal[i]) / opponents
 	}
+
 	nextTie := c.tiesAll / expected
+
 	return updated, nextTie, c.logLikelihood(updated, nextTie)
 }
 
 // logLikelihood sums the log chance of every counted game at roots and tie.
 func (c *comparisons[K]) logLikelihood(roots []float64, tie float64) float64 {
 	total := 0.0
+
 	for i := range roots {
 		for j := i + 1; j < len(roots); j++ {
 			divisor := denominator(roots[i]*roots[i], roots[j]*roots[j], tie)
 			if c.wins[i][j] > 0 {
 				total += c.wins[i][j] * math.Log(roots[i]*roots[i]/divisor)
 			}
+
 			if c.wins[j][i] > 0 {
 				total += c.wins[j][i] * math.Log(roots[j]*roots[j]/divisor)
 			}
+
 			if c.ties[i][j] > 0 {
 				total += c.ties[i][j] * math.Log(tie*roots[i]*roots[j]/divisor)
 			}
 		}
 	}
+
 	return total
 }
 
@@ -256,14 +294,17 @@ func (c *comparisons[K]) logLikelihood(roots []float64, tie float64) float64 {
 func abilities(roots []float64) []float64 {
 	logs := make([]float64, len(roots))
 	sum, kept := 0.0, 0
+
 	for i, root := range roots {
 		logs[i] = 2 * math.Log(root)
 		if !math.IsInf(logs[i], 0) {
 			sum, kept = sum+logs[i], kept+1
 		}
 	}
+
 	for i := range logs {
 		logs[i] -= sum / float64(kept)
 	}
+
 	return logs
 }

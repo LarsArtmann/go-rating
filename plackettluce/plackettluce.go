@@ -30,11 +30,15 @@ var (
 	// ErrNoRankings is returned when the dataset holds no rankings.
 	ErrNoRankings = errors.New("plackettluce: the dataset holds no rankings")
 	// ErrNeverFirst is returned when no ranking places a competitor first.
-	ErrNeverFirst = errors.New("plackettluce: a competitor is never ranked first, so its ability has no finite estimate")
+	ErrNeverFirst = errors.New(
+		"plackettluce: a competitor is never ranked first, so its ability has no finite estimate",
+	)
 	// ErrMissingSkill is returned when a competitor of the dataset has no skill.
 	ErrMissingSkill = errors.New("plackettluce: a competitor of the dataset has no skill")
 	// ErrNoFiniteEstimate is returned when a competitor never loses a ranking.
-	ErrNoFiniteEstimate = errors.New("plackettluce: a competitor that never loses has no finite maximum-likelihood ability")
+	ErrNoFiniteEstimate = errors.New(
+		"plackettluce: a competitor that never loses has no finite maximum-likelihood ability",
+	)
 	// ErrNoConvergence is returned when the fit reaches its iteration limit.
 	ErrNoConvergence = errors.New("plackettluce: the fit did not converge")
 )
@@ -58,18 +62,23 @@ func (d *Dataset[K]) AddRanking(order []K) error {
 	if err := checkRanking(order); err != nil {
 		return err
 	}
+
 	if d.numbers == nil { // a zero-value Dataset records its first ranking, too
 		d.numbers = make(map[K]int)
 	}
+
 	ranking := make([]int, len(order))
 	for i, competitor := range order {
 		if _, seen := d.numbers[competitor]; !seen {
 			d.numbers[competitor] = len(d.competitors)
 			d.competitors = append(d.competitors, competitor)
 		}
+
 		ranking[i] = d.numbers[competitor]
 	}
+
 	d.rankings = append(d.rankings, ranking)
+
 	return nil
 }
 
@@ -78,13 +87,16 @@ func checkRanking[K comparable](order []K) error {
 	if len(order) < minRankingLength {
 		return fmt.Errorf("%w: got %d competitors", ErrInvalidRanking, len(order))
 	}
+
 	seen := make(map[K]bool, len(order))
 	for _, competitor := range order {
 		if seen[competitor] {
 			return fmt.Errorf("%w: %v twice", ErrInvalidRanking, competitor)
 		}
+
 		seen[competitor] = true
 	}
+
 	return nil
 }
 
@@ -92,6 +104,7 @@ func checkRanking[K comparable](order []K) error {
 func (d *Dataset[K]) Competitors() []K {
 	competitors := make([]K, len(d.competitors))
 	copy(competitors, d.competitors)
+
 	return competitors
 }
 
@@ -132,12 +145,20 @@ type Option func(*fitter) error
 
 // Tolerance returns an Option that sets the convergence tolerance.
 func Tolerance(tol float64) Option {
-	return func(f *fitter) error { f.tolerance = tol; return nil }
+	return func(f *fitter) error {
+		f.tolerance = tol
+
+		return nil
+	}
 }
 
 // MaxIterations returns an Option that sets the update limit.
 func MaxIterations(n int) Option {
-	return func(f *fitter) error { f.maxIterations = n; return nil }
+	return func(f *fitter) error {
+		f.maxIterations = n
+
+		return nil
+	}
 }
 
 // validate rejects settings the iteration cannot run with: the tolerance
@@ -146,9 +167,11 @@ func (f *fitter) validate() error {
 	if math.IsInf(f.tolerance, 0) || math.IsNaN(f.tolerance) || f.tolerance <= 0 || f.tolerance >= 1 {
 		return fmt.Errorf("%w: tolerance is %v", ErrInvalidOption, f.tolerance)
 	}
+
 	if f.maxIterations < 1 {
 		return fmt.Errorf("%w: iteration limit is %d", ErrInvalidOption, f.maxIterations)
 	}
+
 	return nil
 }
 
@@ -164,21 +187,31 @@ func Fit[K comparable](data *Dataset[K], options ...Option) (map[K]Skill, error)
 			return nil, err
 		}
 	}
+
 	if err := f.validate(); err != nil {
 		return nil, err
 	}
+
 	competitors, rankings, wins, err := prepared(data)
 	if err != nil {
 		return nil, err
 	}
+
 	worths, converged := f.iterate(rankings, wins)
 	if !converged {
-		return nil, fmt.Errorf("%w: %d updates left relative changes above %v", ErrNoConvergence, f.maxIterations, f.tolerance)
+		return nil, fmt.Errorf(
+			"%w: %d updates left relative changes above %v",
+			ErrNoConvergence,
+			f.maxIterations,
+			f.tolerance,
+		)
 	}
+
 	logs, skills := abilities(worths), make(map[K]Skill, len(competitors))
 	for i, competitor := range competitors {
 		skills[competitor] = Skill{Ability: logs[i]}
 	}
+
 	return skills, nil
 }
 
@@ -189,14 +222,17 @@ func LogLikelihood[K comparable](skills map[K]Skill, data *Dataset[K]) (float64,
 	if err != nil {
 		return 0, err
 	}
+
 	logs, total := make([]float64, len(competitors)), 0.0
 	for i, competitor := range competitors {
 		skill, known := skills[competitor]
 		if !known {
 			return 0, fmt.Errorf("%w: competitor %v", ErrMissingSkill, competitor)
 		}
+
 		logs[i] = skill.Ability
 	}
+
 	for _, ranking := range rankings {
 		below := math.Inf(-1) // log of the worths ranked below the position
 		for _, r := range slices.Backward(ranking) {
@@ -204,6 +240,7 @@ func LogLikelihood[K comparable](skills map[K]Skill, data *Dataset[K]) (float64,
 			below = addLogs(logs[r], below)
 		}
 	}
+
 	return total, nil
 }
 
@@ -213,27 +250,33 @@ func prepared[K comparable](data *Dataset[K]) ([]K, [][]int, []float64, error) {
 	if data == nil || len(data.rankings) == 0 {
 		return nil, nil, nil, ErrNoRankings
 	}
+
 	wins := make([]float64, len(data.competitors))
+
 	first, lost := make([]bool, len(data.competitors)), make([]bool, len(data.competitors))
 	for _, ranking := range data.rankings {
 		first[ranking[0]] = true
 		for _, number := range ranking[1:] {
 			lost[number] = true
 		}
+
 		for _, number := range ranking[:len(ranking)-1] {
 			wins[number]++
 		}
 	}
+
 	for i, wasFirst := range first {
 		if !wasFirst {
 			return nil, nil, nil, fmt.Errorf("%w: %v", ErrNeverFirst, data.competitors[i])
 		}
 	}
+
 	for i, everLost := range lost {
 		if !everLost {
 			return nil, nil, nil, fmt.Errorf("%w: competitor %v", ErrNoFiniteEstimate, data.competitors[i])
 		}
 	}
+
 	return data.competitors, data.rankings, wins, nil
 }
 
@@ -243,11 +286,13 @@ func (f *fitter) iterate(rankings [][]int, wins []float64) ([]float64, bool) {
 	for i := range worths {
 		worths[i] = startWorth
 	}
+
 	for range f.maxIterations {
 		if step(rankings, wins, worths) <= f.tolerance {
 			return worths, true
 		}
 	}
+
 	return worths, false
 }
 
@@ -256,24 +301,30 @@ func (f *fitter) iterate(rankings [][]int, wins []float64) ([]float64, bool) {
 // summed reciprocals of the total worth of every contest it takes part in.
 func step(rankings [][]int, wins, worths []float64) float64 {
 	updated, change := make([]float64, len(worths)), 0.0
+
 	for _, ranking := range rankings {
 		total, above, shared := 0.0, 0.0, 0.0
 		for _, number := range ranking {
 			total += worths[number]
 		}
+
 		for position, number := range ranking {
 			if position < len(ranking)-1 { // the last item wins no contest
 				shared += 1 / (total - above)
 			}
+
 			updated[number] += shared
 			above += worths[number]
 		}
 	}
+
 	for i, worth := range worths {
 		updated[i] = wins[i] / updated[i]
 		change = math.Max(change, math.Abs(updated[i]-worth)/worth)
 	}
+
 	copy(worths, updated)
+
 	return change
 }
 
@@ -284,10 +335,12 @@ func abilities(worths []float64) []float64 {
 		logs[i] = math.Log(worth)
 		total += logs[i]
 	}
+
 	shift := total / float64(len(logs))
 	for i := range logs {
 		logs[i] -= shift
 	}
+
 	return logs
 }
 
@@ -296,5 +349,6 @@ func addLogs(x, y float64) float64 {
 	if x < y {
 		x, y = y, x
 	}
+
 	return x + math.Log1p(math.Exp(y-x))
 }

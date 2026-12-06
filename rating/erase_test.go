@@ -13,10 +13,12 @@ func (s straySkill) Score() float64 { return s.value }
 
 func TestEraseNewcomer(t *testing.T) {
 	skill := Erase(newTallyDuel(10)).Newcomer()
+
 	got, ok := skill.(tally)
 	if !ok {
 		t.Fatalf("Newcomer returned %T, want rating.tally", skill)
 	}
+
 	if got.Points != 10 {
 		t.Errorf("newcomer points = %v, want 10", got.Points)
 	}
@@ -24,6 +26,7 @@ func TestEraseNewcomer(t *testing.T) {
 
 func TestEraseRate(t *testing.T) {
 	anySystem := Erase(newTallyDuel(10))
+
 	tests := []struct {
 		name string
 		m    Match
@@ -38,14 +41,17 @@ func TestEraseRate(t *testing.T) {
 			if err != nil {
 				t.Fatalf("Rate(%v) returned error: %v", tc.m, err)
 			}
+
 			if len(posterior) != len(tc.want) {
 				t.Fatalf("Rate returned %d skills, want %d", len(posterior), len(tc.want))
 			}
+
 			for pos, skill := range posterior {
 				got, ok := skill.(tally)
 				if !ok {
 					t.Fatalf("posterior[%d] has type %T, want rating.tally", pos, skill)
 				}
+
 				if got.Points != tc.want[pos] {
 					t.Errorf("posterior[%d].Points = %v, want %v", pos, got.Points, tc.want[pos])
 				}
@@ -56,6 +62,7 @@ func TestEraseRate(t *testing.T) {
 
 func TestEraseRateSkillType(t *testing.T) {
 	anySystem := Erase(newTallyDuel(10))
+
 	tests := []struct {
 		name   string
 		skills []Skill
@@ -70,6 +77,7 @@ func TestEraseRateSkillType(t *testing.T) {
 			if !errors.Is(err, ErrSkillType) {
 				t.Fatalf("Rate error = %v, want ErrSkillType", err)
 			}
+
 			if posterior != nil {
 				t.Errorf("Rate returned %v, want no results", posterior)
 			}
@@ -79,10 +87,12 @@ func TestEraseRateSkillType(t *testing.T) {
 
 func TestEraseRateWrappedError(t *testing.T) {
 	anySystem := Erase(newTallyDuel(10))
+
 	posterior, err := anySystem.Rate([]Skill{tally{10}}, Match{})
 	if !errors.Is(err, ErrTooFewSides) {
 		t.Fatalf("Rate error = %v, want ErrTooFewSides", err)
 	}
+
 	if posterior != nil {
 		t.Errorf("Rate returned %v, want no results", posterior)
 	}

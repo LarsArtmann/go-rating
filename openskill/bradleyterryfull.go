@@ -14,10 +14,12 @@ func (bradleyTerryFull) rate(cfg *modelConfig, squads []squad) []squad {
 	trs := teamRatings(squads)
 	teams := btfTeams(squads, trs)
 	result := make([]squad, len(squads))
+
 	for i := range teams {
 		omega, delta := btfOmegaDelta(cfg, teams, i)
 		result[i] = btfUpdatedSquad(cfg, squads[i], teams[i], omega, delta)
 	}
+
 	return result
 }
 
@@ -25,6 +27,7 @@ func (bradleyTerryFull) rate(cfg *modelConfig, squads []squad) []squad {
 // and the contribution weights of its members.
 type btfTeam struct {
 	teamRating
+
 	rank    int
 	weights []float64
 }
@@ -35,6 +38,7 @@ func btfTeams(squads []squad, trs []teamRating) []btfTeam {
 	for i, s := range squads {
 		teams[i] = btfTeam{teamRating: trs[i], rank: s.rank, weights: s.weights}
 	}
+
 	return teams
 }
 
@@ -42,12 +46,14 @@ func btfTeams(squads []squad, trs []teamRating) []btfTeam {
 // twice the squared beta: the scale of their difference in performance.
 func btfPairC(cfg *modelConfig, ti, tq teamRating) float64 {
 	betaSquared := cfg.beta * cfg.beta
+
 	return math.Sqrt(ti.sigmaSquared + tq.sigmaSquared + 2*betaSquared)
 }
 
 // btfPiq returns the probability that team i outperforms team q.
 func btfPiq(cfg *modelConfig, ti, tq teamRating) float64 {
 	ciq := btfPairC(cfg, ti, tq)
+
 	return 1 / (1 + math.Exp((tq.mu-ti.mu)/ciq))
 }
 
@@ -66,6 +72,7 @@ func btfOutcomeScore(teamI, teamQ btfTeam) float64 {
 	case teamQ.rank == teamI.rank:
 		return 0.5
 	}
+
 	return 0
 }
 
@@ -77,6 +84,7 @@ func btfOmegaDelta(cfg *modelConfig, teams []btfTeam, i int) (omega, delta float
 		if q == i {
 			continue
 		}
+
 		ciq := btfPairC(cfg, ti.teamRating, tq.teamRating)
 		piq := btfPiq(cfg, ti.teamRating, tq.teamRating)
 		sigmaSquaredToCiq := ti.sigmaSquared / ciq
@@ -84,6 +92,7 @@ func btfOmegaDelta(cfg *modelConfig, teams []btfTeam, i int) (omega, delta float
 		gamma := btfGamma(cfg, ti.teamRating, tq.teamRating)
 		delta += ((gamma * sigmaSquaredToCiq) / ciq) * piq * (1 - piq)
 	}
+
 	return omega, delta
 }
 
@@ -93,6 +102,7 @@ func btfUpdatedSquad(cfg *modelConfig, s squad, team btfTeam, omega, delta float
 	for j, skill := range s.skills {
 		skills[j] = btfPosterior(cfg, skill, team, omega, delta, btfWeight(s, j))
 	}
+
 	return squad{skills: skills, rank: s.rank, weights: s.weights}
 }
 
@@ -104,10 +114,13 @@ func btfPosterior(cfg *modelConfig, skill Skill, team btfTeam, omega, delta, wei
 	if omega >= 0 {
 		skill.Mu += share * omega * weight
 		skill.Sigma *= math.Sqrt(max(1-share*delta*weight, cfg.kappa))
+
 		return skill
 	}
+
 	skill.Mu += share * omega / weight
 	skill.Sigma *= math.Sqrt(max(1-share*delta/weight, cfg.kappa))
+
 	return skill
 }
 
@@ -117,5 +130,6 @@ func btfWeight(s squad, j int) float64 {
 	if s.weights == nil {
 		return 1
 	}
+
 	return s.weights[j]
 }

@@ -12,6 +12,7 @@ func newcomers(d tallyDuel, n int) []tally {
 	for i := range out {
 		out[i] = d.Newcomer()
 	}
+
 	return out
 }
 
@@ -21,11 +22,13 @@ func tallies(points ...float64) []tally {
 	for i, p := range points {
 		out[i] = tally{p}
 	}
+
 	return out
 }
 
 func TestPairwise(t *testing.T) {
 	d := newTallyDuel(10)
+
 	tests := []struct {
 		name   string
 		skills []tally
@@ -54,6 +57,7 @@ func TestPairwise(t *testing.T) {
 
 func TestPairwiseErrors(t *testing.T) {
 	d := newTallyDuel(10)
+
 	tests := []struct {
 		name   string
 		skills []tally
@@ -62,7 +66,12 @@ func TestPairwiseErrors(t *testing.T) {
 	}{
 		{"one side", newcomers(d, 1), Match{}, ErrTooFewSides},
 		{"ranks of the wrong length", newcomers(d, 2), Match{Ranks: []int{0}}, ErrRankCount},
-		{"weights {0.5} and {1} on two sides", newcomers(d, 2), Match{Weights: [][]float64{{0.5}, {1}}}, ErrUnsupported},
+		{
+			"weights {0.5} and {1} on two sides",
+			newcomers(d, 2),
+			Match{Weights: [][]float64{{0.5}, {1}}},
+			ErrUnsupported,
+		},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -70,6 +79,7 @@ func TestPairwiseErrors(t *testing.T) {
 			if !errors.Is(err, tc.want) {
 				t.Errorf("Rate error = %v, want %v", err, tc.want)
 			}
+
 			if got != nil {
 				t.Errorf("Rate = %v, want nil slice on error", got)
 			}
@@ -79,17 +89,22 @@ func TestPairwiseErrors(t *testing.T) {
 
 func checkRate(t *testing.T, skills []tally, m Match, want []tally) {
 	t.Helper()
+
 	before := append([]tally(nil), skills...)
+
 	got, err := Pairwise(newTallyDuel(10)).Rate(skills, m)
 	if err != nil {
 		t.Fatalf("Rate returned error: %v", err)
 	}
+
 	if !slices.Equal(got, want) {
 		t.Errorf("Rate = %v, want %v", got, want)
 	}
+
 	if !slices.Equal(skills, before) {
 		t.Errorf("input slice changed to %v, want %v", skills, before)
 	}
+
 	if &got[0] == &skills[0] {
 		t.Error("Rate returned the input slice, want a new slice")
 	}

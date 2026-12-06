@@ -66,15 +66,20 @@ func runSchedule(in scheduleInput, teams [][]Skill, ranks []int, weights [][]flo
 	if err != nil {
 		return nil, err
 	}
+
 	if err := m.setParticipation(weights); err != nil {
 		return nil, err
 	}
+
 	downwardPass(m, in, teams)
 	buildDifferences(m, in)
+
 	if err := iterate(m); err != nil {
 		return nil, err
 	}
+
 	finalUpward(m, in)
+
 	return posterior(m), nil
 }
 
@@ -84,18 +89,22 @@ func buildMatch(teams [][]Skill, ranks []int) (*match, error) {
 	if len(teams) < leastTeams {
 		return nil, fmt.Errorf("trueskill: a game needs at least %d teams, got %d", leastTeams, len(teams))
 	}
+
 	if ranks != nil && len(ranks) != len(teams) {
 		return nil, fmt.Errorf("trueskill: got %d ranks for %d teams", len(ranks), len(teams))
 	}
+
 	m := newMatch(len(teams))
 	for i, team := range teams {
 		if err := m.addTeam(i, team); err != nil {
 			return nil, err
 		}
 	}
+
 	for x := range m.diffs {
 		m.ties[x] = len(ranks) != 0 && ranks[x] == ranks[x+1]
 	}
+
 	return m, nil
 }
 
@@ -110,9 +119,11 @@ func newMatch(teamCount int) *match {
 	for i := range m.teams {
 		m.teams[i] = &node{}
 	}
+
 	for x := range m.diffs {
 		m.diffs[x] = &node{}
 	}
+
 	return m
 }
 
@@ -124,10 +135,13 @@ func (m *match) addTeam(i int, team []Skill) error {
 			return fmt.Errorf("trueskill: member %d of team %d has an invalid prior %.4g ± %.4g",
 				j, i, skill.Mu, skill.Sigma)
 		}
+
 		m.skills = append(m.skills, &node{})
 		m.perfs = append(m.perfs, &node{})
 	}
+
 	m.starts[i+1] = len(m.perfs)
+
 	return nil
 }
 
@@ -138,8 +152,10 @@ func (m *match) setParticipation(weights [][]float64) error {
 		if err != nil {
 			return err
 		}
+
 		m.weights[i] = w
 	}
+
 	return nil
 }
 
@@ -150,28 +166,34 @@ func participation(weights [][]float64, i, members int) ([]float64, error) {
 	for j := range w {
 		w[j] = fullParticipation
 	}
+
 	if weights == nil || weights[i] == nil {
 		return w, nil
 	}
+
 	if len(weights[i]) != members {
 		return nil, fmt.Errorf("trueskill: team %d with %d members has a weight row of length %d",
 			i, members, len(weights[i]))
 	}
+
 	for j, weight := range weights[i] {
 		w[j] = math.Max(delta, weight)
 	}
+
 	return w, nil
 }
 
 // downwardPass sends the priors, the likelihoods and the team performances.
 func downwardPass(m *match, in scheduleInput, teams [][]Skill) {
 	betaSquared := in.beta * in.beta
+
 	for i, team := range teams {
 		for j, skill := range team {
 			k := m.starts[i] + j
 			priorDown(m.skills[k], skill.Mu, skill.Sigma, in.tau)
 			likelihoodDown(m.skills[k], m.perfs[k], betaSquared)
 		}
+
 		sumDown(m.teams[i], m.members(i), m.weights[i])
 	}
 }
@@ -188,6 +210,7 @@ func buildDifferences(m *match, in scheduleInput) {
 // drawMargin is the performance difference within which size members draw.
 func drawMargin(probability, size, beta float64) float64 {
 	upper := (probability + probabilityRange) / probabilityHalves
+
 	return mathx.NormalCDFInverse(upper) * math.Sqrt(size) * beta
 }
 
@@ -195,21 +218,26 @@ func drawMargin(probability, size, beta float64) float64 {
 // most delta, at most maxIterations times.
 func iterate(m *match) error {
 	for range maxIterations {
-		var largest, backwards float64
-		var err error
+		var (
+			largest, backwards float64
+			err                error
+		)
 		if len(m.diffs) == 1 {
 			largest, err = m.stepSingle()
 		} else if largest, err = m.stepForward(); err == nil {
 			backwards, err = m.stepBackward()
 			largest = math.Max(largest, backwards)
 		}
+
 		if err != nil {
 			return err
 		}
+
 		if largest <= delta {
 			return nil
 		}
 	}
+
 	return nil
 }
 
@@ -227,10 +255,12 @@ func (m *match) members(i int) []*node {
 // the change of the difference node.
 func (m *match) fold(x int) (float64, error) {
 	sumDown(m.diffs[x], m.pair(x), []float64{earlierTerm, laterTerm})
+
 	change, err := truncateUp(m.diffs[x], m.ties[x], m.margins[x])
 	if err != nil {
 		return 0, fmt.Errorf("trueskill: folding in the result of the teams %d and %d: %w", x, x+1, err)
 	}
+
 	return change, nil
 }
 
@@ -243,14 +273,18 @@ func (m *match) stepSingle() (float64, error) {
 // later team, and returns the largest change of the sweep.
 func (m *match) stepForward() (float64, error) {
 	largest := 0.0
+
 	for x := 0; x+1 < len(m.diffs); x++ {
 		change, err := m.fold(x)
 		if err != nil {
 			return 0, err
 		}
+
 		sumUp(m.diffs[x], m.pair(x), []float64{earlierTerm, laterTerm}, laterIndex)
+
 		largest = math.Max(largest, change)
 	}
+
 	return largest, nil
 }
 
@@ -258,14 +292,18 @@ func (m *match) stepForward() (float64, error) {
 // sending each towards its earlier team, and returns the largest change.
 func (m *match) stepBackward() (float64, error) {
 	largest := 0.0
+
 	for x := len(m.diffs) - 1; x > 0; x-- {
 		change, err := m.fold(x)
 		if err != nil {
 			return 0, err
 		}
+
 		sumUp(m.diffs[x], m.pair(x), []float64{earlierTerm, laterTerm}, earlierIndex)
+
 		largest = math.Max(largest, change)
 	}
+
 	return largest, nil
 }
 
@@ -276,12 +314,15 @@ func finalUpward(m *match, in scheduleInput) {
 	coeffs := []float64{earlierTerm, laterTerm}
 	sumUp(m.diffs[0], m.pair(0), coeffs, earlierIndex)
 	sumUp(m.diffs[last], m.pair(last), coeffs, laterIndex)
+
 	betaSquared := in.beta * in.beta
+
 	for i, team := range m.teams {
 		for j := range m.weights[i] {
 			sumUp(team, m.members(i), m.weights[i], j)
 		}
 	}
+
 	for k := range m.skills {
 		likelihoodUp(m.skills[k], m.perfs[k], betaSquared)
 	}
@@ -296,5 +337,6 @@ func posterior(m *match) [][]Skill {
 			out[i] = append(out[i], Skill{Mu: m.skills[k].marginal.mu(), Sigma: m.skills[k].marginal.sigma()})
 		}
 	}
+
 	return out
 }

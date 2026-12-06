@@ -66,6 +66,7 @@ func initialB(a, phi, v, delta, tau float64, f func(float64) float64) float64 {
 	for f(a-k*tau) < 0 {
 		k++
 	}
+
 	return a - k*tau
 }
 
@@ -77,6 +78,7 @@ func volatilityObjective(x, a, phi, v, delta, tau float64) float64 {
 	eX := math.Exp(x)
 	denominator := phi*phi + v + eX
 	first := eX * (delta*delta - phi*phi - v - eX) / (2 * denominator * denominator)
+
 	return first - (x-a)/(tau*tau)
 }
 

@@ -37,8 +37,10 @@ func both[S rating.Skill](name string, system rating.System[S], options ...Optio
 // violation it collects.
 func assertNoViolation[S rating.Skill](t *testing.T, system rating.System[S], options ...Option) {
 	t.Helper()
+
 	var failures []string
 	Assert(t, system, append(slices.Clone(options), Collect(&failures))...)
+
 	if len(failures) > 0 {
 		t.Errorf("the conformance suite reported %d violations:\n%s",
 			len(failures), strings.Join(failures, "\n"))
@@ -50,6 +52,7 @@ func configured[S any](system S, err error) S {
 	if err != nil {
 		panic(err)
 	}
+
 	return system
 }
 
@@ -72,6 +75,7 @@ func shipped() []systemCase {
 	} {
 		cases = append(cases, both("OpenSkill "+model.String(), configured(openskill.New(model))))
 	}
+
 	return cases
 }
 
@@ -100,6 +104,7 @@ func (s invertedSystem) Rate(skills []score, m rating.Match) ([]score, error) {
 	if err == nil && len(got) == 2 {
 		return []score{got[1], got[0]}, nil
 	}
+
 	return got, err
 }
 
@@ -109,6 +114,7 @@ func rejected(t *testing.T, system rating.System[score]) bool {
 	t.Helper()
 	r := &recoveryRecorder{TB: t}
 	fn := func(tb testing.TB) { Recovery(tb, system, wantCorrelation) }
+
 	return r.run(fn)
 }
 
@@ -140,6 +146,7 @@ type recoveryAbort struct{}
 // helper rejects a system.
 type recoveryRecorder struct {
 	testing.TB
+
 	failures []string
 }
 
@@ -150,10 +157,13 @@ func (r *recoveryRecorder) run(fn func(t testing.TB)) (failed bool) {
 			if _, ok := p.(recoveryAbort); !ok {
 				panic(p)
 			}
+
 			failed = true
 		}
 	}()
+
 	fn(r)
+
 	return len(r.failures) > 0
 }
 

@@ -21,6 +21,7 @@ func vWin(diff, margin float64) float64 {
 	if cdf := mathx.NormalCDF(x); cdf != 0 {
 		return mathx.NormalPDF(x) / cdf
 	}
+
 	return -x
 }
 
@@ -34,13 +35,16 @@ func wWin(diff, margin float64) (float64, error) {
 		// allRemoval is the exclusive upper bound of a valid fraction.
 		allRemoval = 1.0
 	)
+
 	x := diff - margin
 	v := vWin(diff, margin)
+
 	w := v * (v + x)
 	if !(noRemoval < w && w < allRemoval) {
 		return 0, fmt.Errorf("trueskill: wWin computed %g for diff %g, margin %g: %w",
 			w, diff, margin, ErrFloatingPoint)
 	}
+
 	return w, nil
 }
 
@@ -55,18 +59,22 @@ func vDraw(diff, margin float64) float64 {
 		// positiveSign keeps the shift for a difference at or above zero.
 		positiveSign = 1.0
 	)
+
 	abs := math.Abs(diff)
 	a := margin - abs
 	b := -margin - abs
 	denom := mathx.NormalCDF(a) - mathx.NormalCDF(b)
+
 	shift := a
 	if denom != 0 {
 		shift = (mathx.NormalPDF(b) - mathx.NormalPDF(a)) / denom
 	}
+
 	sign := positiveSign
 	if diff < 0 {
 		sign = negativeSign
 	}
+
 	return sign * shift
 }
 
@@ -77,11 +85,14 @@ func wDraw(diff, margin float64) (float64, error) {
 	abs := math.Abs(diff)
 	a := margin - abs
 	b := -margin - abs
+
 	denom := mathx.NormalCDF(a) - mathx.NormalCDF(b)
 	if denom == 0 {
 		return 0, fmt.Errorf("trueskill: wDraw found a zero denominator for diff %g, margin %g: %w",
 			diff, margin, ErrFloatingPoint)
 	}
+
 	v := vDraw(abs, margin)
+
 	return v*v + (a*mathx.NormalPDF(a)-b*mathx.NormalPDF(b))/denom, nil
 }

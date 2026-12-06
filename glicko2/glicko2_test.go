@@ -53,9 +53,11 @@ func TestNew(t *testing.T) {
 			if !errors.Is(err, tc.wantErr) {
 				t.Fatalf("New() error = %v, want %v", err, tc.wantErr)
 			}
+
 			if err != nil {
 				return
 			}
+
 			if got.Newcomer() != tc.want {
 				t.Errorf("Newcomer() = %v, want %v", got.Newcomer(), tc.want)
 			}
@@ -66,8 +68,14 @@ func TestNew(t *testing.T) {
 // newCases lists the applied valid options and every invalid tau and initial value.
 func newCases() []optionCase {
 	comer := Skill{Rating: 1500, Deviation: 350, Volatility: 0.06}
+
 	return []optionCase{
-		{"Initial applies its values", []Option{Initial(1400, 50, 0.05)}, nil, Skill{Rating: 1400, Deviation: 50, Volatility: 0.05}},
+		{
+			"Initial applies its values",
+			[]Option{Initial(1400, 50, 0.05)},
+			nil,
+			Skill{Rating: 1400, Deviation: 50, Volatility: 0.05},
+		},
 		{"Tau at the 0.3 minimum is accepted", []Option{Tau(0.3)}, nil, comer},
 		{"tau 0.29 is rejected", []Option{Tau(0.29)}, ErrInvalidOption, Skill{}},
 		{"tau 1.21 is rejected", []Option{Tau(1.21)}, ErrInvalidOption, Skill{}},
@@ -76,7 +84,12 @@ func newCases() []optionCase {
 		{"NaN initial rating is rejected", []Option{Initial(math.NaN(), 350, 0.06)}, ErrInvalidOption, Skill{}},
 		{"zero initial deviation is rejected", []Option{Initial(1500, 0, 0.06)}, ErrInvalidOption, Skill{}},
 		{"negative initial deviation is rejected", []Option{Initial(1500, -350, 0.06)}, ErrInvalidOption, Skill{}},
-		{"infinite initial deviation is rejected", []Option{Initial(1500, math.Inf(1), 0.06)}, ErrInvalidOption, Skill{}},
+		{
+			"infinite initial deviation is rejected",
+			[]Option{Initial(1500, math.Inf(1), 0.06)},
+			ErrInvalidOption,
+			Skill{},
+		},
 		{"zero initial volatility is rejected", []Option{Initial(1500, 350, 0)}, ErrInvalidOption, Skill{}},
 		{"negative initial volatility is rejected", []Option{Initial(1500, 350, -0.06)}, ErrInvalidOption, Skill{}},
 	}
@@ -99,6 +112,7 @@ func TestRatePeriod_Rejects(t *testing.T) {
 			if !errors.Is(err, tc.wantErr) {
 				t.Fatalf("RatePeriod() error = %v, want %v", err, tc.wantErr)
 			}
+
 			if got != (Skill{}) {
 				t.Errorf("RatePeriod() skill = %v, want the zero value", got)
 			}
@@ -109,15 +123,64 @@ func TestRatePeriod_Rejects(t *testing.T) {
 // rejectCases lists one case per rule RatePeriod enforces.
 func rejectCases() []periodCase {
 	comer := Default().Newcomer()
+
 	return []periodCase{
-		{"opponents and outcomes differ in length", comer, []Skill{comer}, []rating.Outcome{rating.Win, rating.Loss}, ErrMismatchedResult},
-		{"NaN player rating", Skill{Rating: math.NaN(), Deviation: 350, Volatility: 0.06}, []Skill{comer}, []rating.Outcome{rating.Win}, rating.ErrNonFiniteSkill},
-		{"NaN opponent rating", comer, []Skill{{Rating: math.NaN(), Deviation: 350, Volatility: 0.06}}, []rating.Outcome{rating.Win}, rating.ErrNonFiniteSkill},
-		{"infinite player deviation", Skill{Rating: 1500, Deviation: math.Inf(1), Volatility: 0.06}, []Skill{comer}, []rating.Outcome{rating.Win}, rating.ErrNonFiniteSkill},
-		{"infinite opponent deviation", comer, []Skill{{Rating: 1500, Deviation: math.Inf(1), Volatility: 0.06}}, []rating.Outcome{rating.Win}, rating.ErrNonFiniteSkill},
-		{"zero player deviation", Skill{Rating: 1500, Deviation: 0, Volatility: 0.06}, []Skill{comer}, []rating.Outcome{rating.Win}, ErrInvalidOption},
-		{"zero player volatility", Skill{Rating: 1500, Deviation: 350, Volatility: 0}, []Skill{comer}, []rating.Outcome{rating.Win}, ErrInvalidOption},
-		{"unsupported outcome value 9", comer, []Skill{comer}, []rating.Outcome{rating.Outcome(9)}, rating.ErrUnsupported},
+		{
+			"opponents and outcomes differ in length",
+			comer,
+			[]Skill{comer},
+			[]rating.Outcome{rating.Win, rating.Loss},
+			ErrMismatchedResult,
+		},
+		{
+			"NaN player rating",
+			Skill{Rating: math.NaN(), Deviation: 350, Volatility: 0.06},
+			[]Skill{comer},
+			[]rating.Outcome{rating.Win},
+			rating.ErrNonFiniteSkill,
+		},
+		{
+			"NaN opponent rating",
+			comer,
+			[]Skill{{Rating: math.NaN(), Deviation: 350, Volatility: 0.06}},
+			[]rating.Outcome{rating.Win},
+			rating.ErrNonFiniteSkill,
+		},
+		{
+			"infinite player deviation",
+			Skill{Rating: 1500, Deviation: math.Inf(1), Volatility: 0.06},
+			[]Skill{comer},
+			[]rating.Outcome{rating.Win},
+			rating.ErrNonFiniteSkill,
+		},
+		{
+			"infinite opponent deviation",
+			comer,
+			[]Skill{{Rating: 1500, Deviation: math.Inf(1), Volatility: 0.06}},
+			[]rating.Outcome{rating.Win},
+			rating.ErrNonFiniteSkill,
+		},
+		{
+			"zero player deviation",
+			Skill{Rating: 1500, Deviation: 0, Volatility: 0.06},
+			[]Skill{comer},
+			[]rating.Outcome{rating.Win},
+			ErrInvalidOption,
+		},
+		{
+			"zero player volatility",
+			Skill{Rating: 1500, Deviation: 350, Volatility: 0},
+			[]Skill{comer},
+			[]rating.Outcome{rating.Win},
+			ErrInvalidOption,
+		},
+		{
+			"unsupported outcome value 9",
+			comer,
+			[]Skill{comer},
+			[]rating.Outcome{rating.Outcome(9)},
+			rating.ErrUnsupported,
+		},
 	}
 }
 
@@ -125,10 +188,12 @@ func rejectCases() []periodCase {
 func TestDuel_Loss(t *testing.T) {
 	system := Default()
 	a, b := system.Newcomer(), system.Newcomer()
+
 	won, lost, err := system.Duel(a, b, rating.Win)
 	if err != nil {
 		t.Fatalf("Duel(win): %v", err)
 	}
+
 	t.Run("winner matches the recomputation", func(t *testing.T) {
 		assertSkillNear(t, won, duelWinner, formulaTolerance)
 	})
@@ -143,6 +208,7 @@ func TestDuel_Loss(t *testing.T) {
 		if err != nil {
 			t.Fatalf("Duel(draw): %v", err)
 		}
+
 		if x.Rating != 1500 || y.Rating != 1500 {
 			t.Errorf("draw ratings = %v, %v, want 1500, 1500", x.Rating, y.Rating)
 		}
@@ -152,14 +218,17 @@ func TestDuel_Loss(t *testing.T) {
 // duelSwapCheck fails unless Duel(a,b,Loss) equals the swapped Duel(b,a,Win).
 func duelSwapCheck(t *testing.T, system *Glicko2, a, b Skill) {
 	t.Helper()
+
 	aLoss, bWin, err := system.Duel(a, b, rating.Loss)
 	if err != nil {
 		t.Fatalf("Duel(loss): %v", err)
 	}
+
 	bWinSwap, aLossSwap, err := system.Duel(b, a, rating.Win)
 	if err != nil {
 		t.Fatalf("Duel(win): %v", err)
 	}
+
 	assertSkillNear(t, aLoss, aLossSwap, duelSwapTolerance)
 	assertSkillNear(t, bWin, bWinSwap, duelSwapTolerance)
 }
@@ -181,6 +250,7 @@ func TestIdle_Rejects(t *testing.T) {
 			if !errors.Is(err, tc.wantErr) {
 				t.Fatalf("Idle() error = %v, want %v", err, tc.wantErr)
 			}
+
 			if got != (Skill{}) {
 				t.Errorf("Idle() skill = %v, want the zero value", got)
 			}
@@ -191,6 +261,7 @@ func TestIdle_Rejects(t *testing.T) {
 // TestRate checks a ranked three-way match and the one-side rejection.
 func TestRate(t *testing.T) {
 	system := Default()
+
 	t.Run("ranks 0,1,1 rate the winner above the tied pair", func(t *testing.T) {
 		rateRankOrder(t, system)
 	})
@@ -206,21 +277,27 @@ func TestRate(t *testing.T) {
 // others, then the tied pair — and checks the winner above 1500, pair below.
 func rateRankOrder(t *testing.T, system *Glicko2) {
 	t.Helper()
+
 	comer := system.Newcomer()
+
 	got, err := system.Rate([]Skill{comer, comer, comer}, rating.Match{Ranks: []int{0, 1, 1}})
 	if err != nil {
 		t.Fatalf("Rate(): %v", err)
 	}
+
 	if len(got) != 3 {
 		t.Fatalf("Rate() returned %d skills, want 3", len(got))
 	}
+
 	for side, skill := range got {
 		if !isUsable(skill.Rating) {
 			t.Errorf("side %d rating = %v, want finite", side, skill.Rating)
 		}
+
 		if side == 0 && skill.Rating <= 1500 {
 			t.Errorf("side 0 rating = %v, want above 1500", skill.Rating)
 		}
+
 		if side > 0 && skill.Rating >= 1500 {
 			t.Errorf("side %d rating = %v, want below 1500", side, skill.Rating)
 		}
@@ -231,14 +308,17 @@ func rateRankOrder(t *testing.T, system *Glicko2) {
 func TestExpectedScore_ThreeSides(t *testing.T) {
 	system := Default()
 	comer := system.Newcomer()
+
 	t.Run("three equal newcomers expect 0.5 each", func(t *testing.T) {
 		got, err := system.ExpectedScore([]Skill{comer, comer, comer})
 		if err != nil {
 			t.Fatalf("ExpectedScore(): %v", err)
 		}
+
 		if len(got) != 3 || got[0] != got[1] || got[1] != got[2] {
 			t.Fatalf("ExpectedScore() = %v, want three equal values", got)
 		}
+
 		assertNear(t, "score", got[0], 0.5, formulaTolerance) // python recomputation: (0.5+0.5)/2
 	})
 	t.Run("one side is rejected", func(t *testing.T) {
@@ -289,11 +369,14 @@ func Example() {
 	system := Default()
 	player := Skill{Rating: 1500, Deviation: 200, Volatility: 0.06}
 	opponent := Skill{Rating: 1400, Deviation: 30, Volatility: 0.06}
+
 	after, err := system.RatePeriod(player, []Skill{opponent}, []rating.Outcome{rating.Win})
 	if err != nil {
 		fmt.Printf("error: %v\n", err)
+
 		return
 	}
+
 	fmt.Printf("rating %.2f, deviation %.2f, volatility %.2f\n", after.Rating, after.Deviation, after.Volatility)
 	// Output: rating 1563.56, deviation 175.40, volatility 0.06
 }

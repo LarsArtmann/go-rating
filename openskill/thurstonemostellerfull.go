@@ -20,26 +20,31 @@ func newThurstoneMostellerFull() rater { return thurstoneMostellerFull{} }
 func (thurstoneMostellerFull) rate(cfg *modelConfig, squads []squad) []squad {
 	teams := tmfTeams(squads)
 	result := make([]squad, len(squads))
+
 	for i := range teams {
 		omega, delta := tmfOmegaDelta(cfg, teams, i)
 		result[i] = tmfUpdatedSquad(cfg, squads[i], teams[i], omega, delta)
 	}
+
 	return result
 }
 
 // tmfTeam is one squad as the model sees it: its collective rating and rank.
 type tmfTeam struct {
 	teamRating
+
 	rank int
 }
 
 // tmfTeams returns one tmfTeam per squad, in order.
 func tmfTeams(squads []squad) []tmfTeam {
 	ratings := teamRatings(squads)
+
 	teams := make([]tmfTeam, len(squads))
 	for i, s := range squads {
 		teams[i] = tmfTeam{teamRating: ratings[i], rank: s.rank}
 	}
+
 	return teams
 }
 
@@ -51,6 +56,7 @@ func tmfPairSum(cfg *modelConfig, ti, tq tmfTeam) (omega, delta float64) {
 	x := (ti.mu - tq.mu) / ciq
 	e := tmfEpsilon / ciq
 	sigmaSquaredToCiq := ti.sigmaSquared / ciq
+
 	scale := tmfGamma(cfg, ti.teamRating, tq.teamRating) * sigmaSquaredToCiq / ciq
 	switch {
 	case tq.rank > ti.rank:
@@ -63,6 +69,7 @@ func tmfPairSum(cfg *modelConfig, ti, tq tmfTeam) (omega, delta float64) {
 		omega = sigmaSquaredToCiq * vt(x, e)
 		delta = scale * wt(x, e)
 	}
+
 	return omega, delta
 }
 
@@ -70,6 +77,7 @@ func tmfPairSum(cfg *modelConfig, ti, tq tmfTeam) (omega, delta float64) {
 // the squared beta: the scale of their difference in performance.
 func tmfC(cfg *modelConfig, ti, tq teamRating) float64 {
 	betaSquared := cfg.beta * cfg.beta
+
 	return math.Sqrt(ti.sigmaSquared + tq.sigmaSquared + 2*betaSquared)
 }
 
@@ -86,10 +94,12 @@ func tmfOmegaDelta(cfg *modelConfig, teams []tmfTeam, i int) (omega, delta float
 		if q == i {
 			continue
 		}
+
 		pairOmega, pairDelta := tmfPairSum(cfg, teams[i], tq)
 		omega += pairOmega
 		delta += pairDelta
 	}
+
 	return omega, delta
 }
 
@@ -99,6 +109,7 @@ func tmfUpdatedSquad(cfg *modelConfig, s squad, team tmfTeam, omega, delta float
 	for j, skill := range s.skills {
 		skills[j] = tmfPosterior(cfg, skill, team, omega, delta, tmfWeight(s, j))
 	}
+
 	return squad{skills: skills, rank: s.rank, weights: s.weights}
 }
 
@@ -110,10 +121,13 @@ func tmfPosterior(cfg *modelConfig, skill Skill, team tmfTeam, omega, delta, wei
 	if omega >= 0 {
 		skill.Mu += share * omega * weight
 		skill.Sigma *= math.Sqrt(max(1-share*delta*weight, cfg.kappa))
+
 		return skill
 	}
+
 	skill.Mu += share * omega / weight
 	skill.Sigma *= math.Sqrt(max(1-share*delta/weight, cfg.kappa))
+
 	return skill
 }
 
@@ -123,5 +137,6 @@ func tmfWeight(s squad, j int) float64 {
 	if s.weights == nil {
 		return 1
 	}
+
 	return s.weights[j]
 }

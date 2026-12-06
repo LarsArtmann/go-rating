@@ -15,27 +15,32 @@ func (plackettLuce) rate(cfg *modelConfig, squads []squad) []squad {
 	sumQ := plSumQ(trs, c)
 	a := plA(trs)
 	result := make([]squad, len(squads))
+
 	for i, tr := range trs {
 		omega, delta := plOmegaDelta(trs, i, c, sumQ, a)
 		gamma := math.Sqrt(tr.sigmaSquared) / c
 		result[i] = plUpdatedSquad(cfg, squads[i], tr, omega, delta, gamma)
 	}
+
 	return result
 }
 
 // plTeam is a team rating together with the squad's rank.
 type plTeam struct {
 	teamRating
+
 	rank int
 }
 
 // plTeamRatings returns one plTeam per squad, in order.
 func plTeamRatings(squads []squad) []plTeam {
 	ratings := teamRatings(squads)
+
 	trs := make([]plTeam, len(squads))
 	for i, s := range squads {
 		trs[i] = plTeam{teamRating: ratings[i], rank: s.rank}
 	}
+
 	return trs
 }
 
@@ -43,10 +48,12 @@ func plTeamRatings(squads []squad) []plTeam {
 // the squared beta.
 func plC(cfg *modelConfig, trs []plTeam) float64 {
 	betaSquared := cfg.beta * cfg.beta
+
 	total := 0.0
 	for _, tr := range trs {
 		total += tr.sigmaSquared + betaSquared
 	}
+
 	return math.Sqrt(total)
 }
 
@@ -56,12 +63,14 @@ func plSumQ(trs []plTeam, c float64) []float64 {
 	sumQ := make([]float64, len(trs))
 	for i, ti := range trs {
 		summed := math.Exp(ti.mu / c)
+
 		for q := range trs {
 			if trs[i].rank >= trs[q].rank {
 				sumQ[q] += summed
 			}
 		}
 	}
+
 	return sumQ
 }
 
@@ -75,6 +84,7 @@ func plA(trs []plTeam) []int {
 			}
 		}
 	}
+
 	return a
 }
 
@@ -82,6 +92,7 @@ func plA(trs []plTeam) []int {
 // of delta.
 func plOmegaDelta(trs []plTeam, i int, c float64, sumQ []float64, a []int) (omega, delta float64) {
 	ti := trs[i]
+
 	muOverC := math.Exp(ti.mu / c)
 	for q := range trs {
 		quotient := muOverC / sumQ[q]
@@ -94,18 +105,22 @@ func plOmegaDelta(trs []plTeam, i int, c float64, sumQ []float64, a []int) (omeg
 			}
 		}
 	}
+
 	omega *= ti.sigmaSquared / c
 	delta *= ti.sigmaSquared / (c * c)
+
 	return omega, delta
 }
 
 // plUpdatedSquad returns a new squad holding the posterior skills of squad s.
 func plUpdatedSquad(cfg *modelConfig, s squad, tr plTeam, omega, delta, gamma float64) squad {
 	delta *= gamma
+
 	skills := make([]Skill, len(s.skills))
 	for j, skill := range s.skills {
 		skills[j] = plPosterior(cfg, skill, tr, omega, delta, plWeight(s, j))
 	}
+
 	return squad{skills: skills, rank: s.rank, weights: s.weights}
 }
 
@@ -115,10 +130,13 @@ func plPosterior(cfg *modelConfig, skill Skill, tr plTeam, omega, delta, weight 
 	if omega >= 0 {
 		skill.Mu += share * omega * weight
 		skill.Sigma *= math.Sqrt(max(1-share*delta*weight, cfg.kappa))
+
 		return skill
 	}
+
 	skill.Mu += share * omega / weight
 	skill.Sigma *= math.Sqrt(max(1-share*delta/weight, cfg.kappa))
+
 	return skill
 }
 
@@ -128,5 +146,6 @@ func plWeight(s squad, j int) float64 {
 	if s.weights == nil {
 		return 1
 	}
+
 	return s.weights[j]
 }

@@ -58,12 +58,14 @@ func (t *Table[K, S]) Skill(key K) S {
 	if skill, ok := t.skills[key]; ok {
 		return skill
 	}
+
 	return t.system.Newcomer()
 }
 
 // Known reports whether the competitor has a stored skill.
 func (t *Table[K, S]) Known(key K) bool {
 	_, ok := t.skills[key]
+
 	return ok
 }
 
@@ -86,12 +88,16 @@ func (t *Table[K, S]) Record(keys []K, m Match) (Snapshot[K, S], error) {
 	if err != nil {
 		return nil, err
 	}
+
 	skills := flattenRecorded(prior)
+
 	posterior, err := t.system.Rate(skills, m)
 	if err != nil {
 		return nil, err
 	}
+
 	t.apply(keys, posterior)
+
 	return prior, nil
 }
 
@@ -104,15 +110,19 @@ func (t *Table[K, S]) RecordTeams(teams [][]K, m Match) (Snapshot[K, S], error) 
 	if !ok {
 		return nil, ErrNotTeamSystem
 	}
+
 	prior, err := t.priors(flattenKeys(teams))
 	if err != nil {
 		return nil, err
 	}
+
 	posterior, err := teamSystem.RateTeams(nestRecorded(prior, teams), m)
 	if err != nil {
 		return nil, err
 	}
+
 	t.apply(flattenKeys(teams), flattenSkills(posterior))
+
 	return prior, nil
 }
 
@@ -123,8 +133,10 @@ func (t *Table[K, S]) Restore(snapshot Snapshot[K, S]) {
 	for _, recorded := range snapshot {
 		if recorded.Known {
 			t.store(recorded.Key, recorded.Skill)
+
 			continue
 		}
+
 		t.forget(recorded.Key)
 	}
 }
@@ -138,7 +150,9 @@ func (t *Table[K, S]) Standings() []Standing[K, S] {
 			standings = append(standings, Standing[K, S]{Key: key, Skill: skill})
 		}
 	}
+
 	byDescendingScore(standings)
+
 	return standings
 }
 
@@ -148,6 +162,7 @@ func (t *Table[K, S]) prior(key K) Recorded[K, S] {
 	if !known {
 		skill = t.system.Newcomer()
 	}
+
 	return Recorded[K, S]{Key: key, Skill: skill, Known: known}
 }
 
@@ -155,14 +170,17 @@ func (t *Table[K, S]) prior(key K) Recorded[K, S] {
 // ErrDuplicateKey when a key repeats.
 func (t *Table[K, S]) priors(keys []K) (Snapshot[K, S], error) {
 	prior := make(Snapshot[K, S], 0, len(keys))
+
 	seen := make(map[K]struct{}, len(keys))
 	for _, key := range keys {
 		if _, dup := seen[key]; dup {
 			return nil, fmt.Errorf("%w: %v", ErrDuplicateKey, key)
 		}
+
 		seen[key] = struct{}{}
 		prior = append(prior, t.prior(key))
 	}
+
 	return prior, nil
 }
 
@@ -178,6 +196,7 @@ func (t *Table[K, S]) store(key K, skill S) {
 	if _, ok := t.skills[key]; !ok {
 		t.keys = append(t.keys, key)
 	}
+
 	t.skills[key] = skill
 }
 
@@ -200,6 +219,7 @@ func flattenKeys[K comparable](teams [][]K) []K {
 	for _, team := range teams {
 		keys = append(keys, team...)
 	}
+
 	return keys
 }
 
@@ -209,6 +229,7 @@ func flattenRecorded[K comparable, S Skill](snapshot Snapshot[K, S]) []S {
 	for _, recorded := range snapshot {
 		skills = append(skills, recorded.Skill)
 	}
+
 	return skills
 }
 
@@ -218,6 +239,7 @@ func flattenSkills[S Skill](teams [][]S) []S {
 	for _, team := range teams {
 		skills = append(skills, team...)
 	}
+
 	return skills
 }
 
@@ -225,10 +247,12 @@ func flattenSkills[S Skill](teams [][]S) []S {
 // member counts of teams.
 func nestRecorded[K comparable, S Skill](snapshot Snapshot[K, S], teams [][]K) [][]S {
 	nested := make([][]S, len(teams))
+
 	next := 0
 	for i, team := range teams {
 		nested[i] = flattenRecorded(snapshot[next : next+len(team)])
 		next += len(team)
 	}
+
 	return nested
 }

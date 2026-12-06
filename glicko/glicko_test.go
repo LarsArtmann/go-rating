@@ -52,6 +52,7 @@ func TestNew(t *testing.T) {
 			if !errors.Is(err, tc.wantErr) {
 				t.Errorf("New error = %v, want %v", err, tc.wantErr)
 			}
+
 			if err == nil && system.Newcomer() != tc.wantSkill {
 				t.Errorf("Newcomer = %v, want %v", system.Newcomer(), tc.wantSkill)
 			}
@@ -63,6 +64,7 @@ func TestRatePeriod_Rejects(t *testing.T) {
 	system := Default()
 	valid := Skill{Rating: 1500, Deviation: 200}
 	newcomer := Skill{Rating: 1500, Deviation: 350}
+
 	win := []rating.Outcome{rating.Win}
 	for _, tc := range []struct {
 		name      string
@@ -86,12 +88,21 @@ func TestRatePeriod_Rejects(t *testing.T) {
 
 // rejectPeriod asserts RatePeriod refuses the given inputs with wantErr and
 // leaves the player's skill at the zero value.
-func rejectPeriod(t *testing.T, system *Glicko, player Skill, opponents []Skill, outcomes []rating.Outcome, wantErr error) {
+func rejectPeriod(
+	t *testing.T,
+	system *Glicko,
+	player Skill,
+	opponents []Skill,
+	outcomes []rating.Outcome,
+	wantErr error,
+) {
 	t.Helper()
+
 	skill, err := system.RatePeriod(player, opponents, outcomes)
 	if !errors.Is(err, wantErr) {
 		t.Errorf("RatePeriod error = %v, want %v", err, wantErr)
 	}
+
 	if skill != (Skill{}) {
 		t.Errorf("skill = %v, want the zero value", skill)
 	}
@@ -100,14 +111,17 @@ func rejectPeriod(t *testing.T, system *Glicko, player Skill, opponents []Skill,
 func TestRatePeriod_NoGames(t *testing.T) {
 	system := Default()
 	player := Skill{Rating: 1500, Deviation: 200}
+
 	gameless, err := system.RatePeriod(player, nil, nil)
 	if err != nil {
 		t.Fatalf("gameless RatePeriod error = %v", err)
 	}
+
 	idle, err := system.Idle(player, 1)
 	if err != nil {
 		t.Fatalf("Idle error = %v", err)
 	}
+
 	if gameless != idle {
 		t.Errorf("gameless period = %v, want Idle's %v exactly", gameless, idle)
 	}
@@ -122,10 +136,16 @@ func TestRatePeriod_DeviationFloor(t *testing.T) {
 	if err != nil {
 		t.Fatalf("New error = %v", err)
 	}
+
 	newcomer := Skill{Rating: 1500, Deviation: 350}
+
 	after := ratePeriod(t, system, Skill{Rating: 1500, Deviation: 1}, []Skill{newcomer}, []rating.Outcome{rating.Win})
 	if after.Deviation != minDeviation {
-		t.Errorf("deviation = %v, want the enforced floor minDeviation = %v (the paper's recommended 30) exactly", after.Deviation, minDeviation)
+		t.Errorf(
+			"deviation = %v, want the enforced floor minDeviation = %v (the paper's recommended 30) exactly",
+			after.Deviation,
+			minDeviation,
+		)
 	}
 }
 
@@ -138,34 +158,56 @@ func TestDuel_Loss(t *testing.T) {
 	system := Default()
 	a := Skill{Rating: 1600, Deviation: 50}
 	b := Skill{Rating: 1400, Deviation: 300}
+
 	aLoss, bWin, err := system.Duel(a, b, rating.Loss) // (a's result, b's result)
 	if err != nil {
 		t.Fatalf("Duel error = %v", err)
 	}
+
 	bWinSwap, aLossSwap, err := system.Duel(b, a, rating.Win) // (b's result, a's result)
 	if err != nil {
 		t.Fatalf("Duel error = %v", err)
 	}
+
 	if !sameSkill(aLoss, aLossSwap, swapTolerance) || !sameSkill(bWin, bWinSwap, swapTolerance) {
-		t.Errorf("Duel(a,b,Loss) = (%v, %v), want the swapped Duel(b,a,Win) = (%v, %v) within %v", aLoss, bWin, aLossSwap, bWinSwap, swapTolerance)
+		t.Errorf(
+			"Duel(a,b,Loss) = (%v, %v), want the swapped Duel(b,a,Win) = (%v, %v) within %v",
+			aLoss,
+			bWin,
+			aLossSwap,
+			bWinSwap,
+			swapTolerance,
+		)
 	}
+
 	newcomer := Skill{Rating: 1500, Deviation: 350}
+
 	aDraw, bDraw, err := system.Duel(newcomer, newcomer, rating.Draw)
 	if err != nil {
 		t.Fatalf("Duel error = %v", err)
 	}
+
 	if aDraw.Rating != 1500 || bDraw.Rating != 1500 {
 		t.Errorf("draw ratings = %v, %v, want 1500 for both", aDraw.Rating, bDraw.Rating)
 	}
+
 	if !within(aDraw.Deviation, bDraw.Deviation, swapTolerance) ||
 		!within(aDraw.Deviation, expectedDrawDeviation, drawTolerance) ||
 		aDraw.Deviation >= maxDeviation {
-		t.Errorf("draw deviations = %v, %v, want the same shrunk value %v within %v, below %v", aDraw.Deviation, bDraw.Deviation, expectedDrawDeviation, drawTolerance, maxDeviation)
+		t.Errorf(
+			"draw deviations = %v, %v, want the same shrunk value %v within %v, below %v",
+			aDraw.Deviation,
+			bDraw.Deviation,
+			expectedDrawDeviation,
+			drawTolerance,
+			maxDeviation,
+		)
 	}
 }
 
 func TestIdle_Rejects(t *testing.T) {
 	system := Default()
+
 	for _, tc := range []struct {
 		name    string
 		player  Skill
@@ -180,6 +222,7 @@ func TestIdle_Rejects(t *testing.T) {
 			if !errors.Is(err, tc.wantErr) {
 				t.Errorf("Idle error = %v, want %v", err, tc.wantErr)
 			}
+
 			if skill != (Skill{}) {
 				t.Errorf("skill = %v, want the zero value", skill)
 			}
@@ -190,26 +233,32 @@ func TestIdle_Rejects(t *testing.T) {
 func TestRate(t *testing.T) {
 	system := Default()
 	newcomers := []Skill{system.Newcomer(), system.Newcomer(), system.Newcomer()}
+
 	rated, err := system.Rate(newcomers, rating.Match{Ranks: []int{0, 1, 1}})
 	if err != nil {
 		t.Fatalf("Rate error = %v", err)
 	}
+
 	if len(rated) != len(newcomers) {
 		t.Fatalf("len(rated) = %d, want %d", len(rated), len(newcomers))
 	}
+
 	for side, skill := range rated {
 		if math.IsNaN(skill.Rating) || math.IsInf(skill.Rating, 0) {
 			t.Errorf("side %d rating = %v, want a finite number", side, skill.Rating)
 		}
 	}
+
 	if rated[0].Rating <= 1500 {
 		t.Errorf("side 0 rating = %v, want above 1500 after winning both games", rated[0].Rating)
 	}
+
 	for _, loser := range rated[1:] {
 		if loser.Rating >= 1500 {
 			t.Errorf("loser rating = %v, want below 1500", loser.Rating)
 		}
 	}
+
 	if _, err := system.Rate(newcomers[:1], rating.Match{Ranks: []int{0}}); !errors.Is(err, rating.ErrTooFewSides) {
 		t.Errorf("one-side error = %v, want %v", err, rating.ErrTooFewSides)
 	}
@@ -218,21 +267,26 @@ func TestRate(t *testing.T) {
 func TestExpectedScore_Sides(t *testing.T) {
 	system := Default()
 	tri := []Skill{system.Newcomer(), system.Newcomer(), system.Newcomer()}
+
 	scores, err := system.ExpectedScore(tri)
 	if err != nil {
 		t.Fatalf("ExpectedScore error = %v", err)
 	}
+
 	for side, score := range scores {
 		if !within(score, 0.5, scoreTolerance) {
 			t.Errorf("side %d score = %v, want 0.5 between equal newcomers within %v", side, score, scoreTolerance)
 		}
+
 		if !within(score, scores[0], scoreTolerance) {
 			t.Errorf("side %d score = %v, want side 0's %v within %v", side, score, scores[0], scoreTolerance)
 		}
 	}
+
 	if _, err := system.ExpectedScore(tri[:1]); !errors.Is(err, rating.ErrTooFewSides) {
 		t.Errorf("one-side error = %v, want %v", err, rating.ErrTooFewSides)
 	}
+
 	nan := []Skill{{Rating: math.NaN(), Deviation: 350}, system.Newcomer()}
 	if _, err := system.ExpectedScore(nan); !errors.Is(err, rating.ErrNonFiniteSkill) {
 		t.Errorf("NaN error = %v, want %v", err, rating.ErrNonFiniteSkill)
@@ -244,6 +298,7 @@ func TestExpectedScore_Sides(t *testing.T) {
 // rating and a positive finite deviation, and never a panic.
 func FuzzRatePeriod(f *testing.F) {
 	system := Default()
+
 	f.Add(1500.0, 350.0, 1500.0, 350.0, uint8(rating.Win))
 	f.Add(math.NaN(), 350.0, 1500.0, 350.0, uint8(rating.Win))
 	f.Add(1500.0, 350.0, math.NaN(), 350.0, uint8(rating.Loss))
@@ -256,13 +311,20 @@ func FuzzRatePeriod(f *testing.F) {
 	f.Fuzz(func(t *testing.T, playerRating, playerDev, opponentRating, opponentDev float64, outcome uint8) {
 		player := Skill{Rating: playerRating, Deviation: playerDev}
 		opponents := []Skill{{Rating: opponentRating, Deviation: opponentDev}}
+
 		skill, err := system.RatePeriod(player, opponents, []rating.Outcome{rating.Outcome(outcome)})
 		if err != nil {
 			return // any rejection is acceptable
 		}
+
 		if math.IsNaN(skill.Rating) || math.IsInf(skill.Rating, 0) ||
 			math.IsNaN(skill.Deviation) || math.IsInf(skill.Deviation, 0) || skill.Deviation <= 0 {
-			t.Fatalf("RatePeriod(%v, %v) = %v, want finite rating and positive finite deviation", player, opponents, skill)
+			t.Fatalf(
+				"RatePeriod(%v, %v) = %v, want finite rating and positive finite deviation",
+				player,
+				opponents,
+				skill,
+			)
 		}
 	})
 }
@@ -274,10 +336,12 @@ func FuzzRatePeriod(f *testing.F) {
 func Example() {
 	system := Default()
 	player := Skill{Rating: 1500, Deviation: math.Sqrt(200*200 - system.c*system.c)}
+
 	skill, err := system.RatePeriod(player, exampleOpponents, exampleOutcomes)
 	if err != nil {
 		panic(err)
 	}
+
 	fmt.Printf("rating: %.2f\ndeviation: %.2f\n", skill.Rating, skill.Deviation)
 	// Output:
 	// rating: 1464.11

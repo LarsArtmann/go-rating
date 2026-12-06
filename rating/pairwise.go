@@ -41,13 +41,16 @@ func (p pairwise[S]) Rate(skills []S, m Match) ([]S, error) {
 	if err := p.check(skills, m); err != nil {
 		return nil, err
 	}
+
 	states := make([]S, len(skills))
 	copy(states, skills)
 	ranks := rankBySide(len(states), m.Ranks)
+
 	order := finishingOrder(ranks)
 	if err := p.playAll(states, order, ranks); err != nil {
 		return nil, err
 	}
+
 	return states, nil
 }
 
@@ -58,9 +61,11 @@ func (p pairwise[S]) check(skills []S, m Match) error {
 	for side := range members {
 		members[side] = membersPerSide
 	}
+
 	if err := CheckMatch(members, m); err != nil {
 		return fmt.Errorf("pairwise: %w", err)
 	}
+
 	for side, sideWeights := range m.Weights {
 		for member, w := range sideWeights {
 			if w != fullParticipation {
@@ -68,6 +73,7 @@ func (p pairwise[S]) check(skills []S, m Match) error {
 			}
 		}
 	}
+
 	return nil
 }
 
@@ -77,10 +83,12 @@ func rankBySide(sides int, ranks []int) []int {
 	if ranks != nil {
 		return ranks
 	}
+
 	bySide := make([]int, sides)
 	for side := range bySide {
 		bySide[side] = side
 	}
+
 	return bySide
 }
 
@@ -91,7 +99,9 @@ func finishingOrder(ranks []int) []int {
 	for side := range order {
 		order[side] = side
 	}
+
 	slices.SortStableFunc(order, func(a, b int) int { return cmp.Compare(ranks[a], ranks[b]) })
+
 	return order
 }
 
@@ -105,12 +115,15 @@ func (p pairwise[S]) playAll(states []S, order, ranks []int) error {
 			if ranks[earlier] == ranks[later] {
 				outcome = Draw
 			}
+
 			a, b, err := p.duel.Duel(states[earlier], states[later], outcome)
 			if err != nil {
 				return fmt.Errorf("pairwise: duel between sides %d and %d: %w", earlier, later, err)
 			}
+
 			states[earlier], states[later] = a, b
 		}
 	}
+
 	return nil
 }

@@ -44,6 +44,7 @@ type expectation struct {
 // assertNear fails the test when got misses want by more than tolerance.
 func assertNear(t *testing.T, name string, got, want, tolerance float64) {
 	t.Helper()
+
 	if math.Abs(got-want) > tolerance {
 		t.Errorf("%s = %.17g, want %.17g within %g", name, got, want, tolerance)
 	}
@@ -52,20 +53,24 @@ func assertNear(t *testing.T, name string, got, want, tolerance float64) {
 // exampleSystem builds the example's system: the default settings with tau 0.5.
 func exampleSystem(t *testing.T) *Glicko2 {
 	t.Helper()
+
 	system, err := New(Tau(0.5))
 	if err != nil {
 		t.Fatalf("New(Tau(0.5)): %v", err)
 	}
+
 	return system
 }
 
 // examplePeriod rates the example's one rating period, failing on any error.
 func examplePeriod(t *testing.T, system *Glicko2) Skill {
 	t.Helper()
+
 	got, err := system.RatePeriod(examplePlayer, exampleOpponents, exampleOutcomes)
 	if err != nil {
 		t.Fatalf("RatePeriod: %v", err)
 	}
+
 	return got
 }
 
@@ -114,21 +119,26 @@ func TestRatePeriod_GlickmanExample(t *testing.T) {
 func TestDuel_MatchesRatePeriod(t *testing.T) {
 	system := exampleSystem(t)
 	player, opponent := examplePlayer, exampleOpponents[0]
+
 	aAfter, bAfter, err := system.Duel(player, opponent, rating.Win)
 	if err != nil {
 		t.Fatalf("Duel: %v", err)
 	}
+
 	playerWant, err := system.RatePeriod(player, []Skill{opponent}, []rating.Outcome{rating.Win})
 	if err != nil {
 		t.Fatalf("player RatePeriod: %v", err)
 	}
+
 	if aAfter != playerWant {
 		t.Errorf("player after Duel = %v, want %v", aAfter, playerWant)
 	}
+
 	opponentWant, err := system.RatePeriod(opponent, []Skill{player}, []rating.Outcome{rating.Loss})
 	if err != nil {
 		t.Fatalf("opponent RatePeriod: %v", err)
 	}
+
 	if bAfter != opponentWant {
 		t.Errorf("opponent after Duel = %v, want %v", bAfter, opponentWant)
 	}
@@ -140,6 +150,7 @@ func TestIdle(t *testing.T) {
 	system := exampleSystem(t)
 	grown := math.Sqrt(examplePlayer.Deviation*examplePlayer.Deviation +
 		(examplePlayer.Volatility*scaleFactor)*(examplePlayer.Volatility*scaleFactor))
+
 	cases := []struct {
 		name      string
 		player    Skill
@@ -157,10 +168,12 @@ func TestIdle(t *testing.T) {
 			if err != nil {
 				t.Fatalf("Idle(%v, %d): %v", tc.player, tc.periods, err)
 			}
+
 			if got.Rating != tc.player.Rating || got.Volatility != tc.player.Volatility {
 				t.Errorf("rating/volatility = %v/%v, want unchanged %v/%v",
 					got.Rating, got.Volatility, tc.player.Rating, tc.player.Volatility)
 			}
+
 			assertNear(t, "deviation", got.Deviation, tc.deviation, tc.tolerance)
 		})
 	}
@@ -207,6 +220,7 @@ func TestExpectedScore(t *testing.T) {
 			if err != nil {
 				t.Fatalf("ExpectedScore(%v): %v", tc.sides, err)
 			}
+
 			assertNear(t, "expected score", tc.value(scores), tc.want, tc.tolerance)
 		})
 	}

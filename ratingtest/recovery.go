@@ -29,25 +29,36 @@ const (
 // strength must be at least want.
 func Recovery[S rating.Skill](t testing.TB, system rating.System[S], want float64) {
 	t.Helper()
+
 	rng := rand.New(rand.NewPCG(recoverySeed, recoverySeed))
 	strengths := trueStrengths()
 	skills := newcomers(system.Newcomer(), recoveryCompetitors)
+
 	for range recoveryMatches {
 		a, b := sampleMatch(rng)
+
 		m := rating.Match{}
 		if rng.Float64() > winProbability(strengths[a], strengths[b]) {
 			m = rating.Match{Ranks: []int{1, 0}}
 		}
+
 		rated, err := system.Rate([]S{skills[a], skills[b]}, m)
 		if err != nil {
 			t.Fatalf("Rate returned an error: %v", err)
 		}
+
 		skills[a], skills[b] = rated[0], rated[1]
 	}
+
 	got := spearman(scores(skills), strengths)
 	if math.IsNaN(got) || math.IsInf(got, 0) {
-		t.Fatalf("no order could be recovered because the scores do not vary: Spearman's rank correlation is %v, want at least %v", got, want)
+		t.Fatalf(
+			"no order could be recovered because the scores do not vary: Spearman's rank correlation is %v, want at least %v",
+			got,
+			want,
+		)
 	}
+
 	if got < want {
 		t.Errorf("recovered the true ranking with Spearman's rank correlation %v, want at least %v", got, want)
 	}
@@ -59,16 +70,19 @@ func trueStrengths() []float64 {
 	for i := range strengths {
 		strengths[i] = (float64(i) - recoveryOffset) * recoverySpacing
 	}
+
 	return strengths
 }
 
 // sampleMatch returns two distinct competitors, chosen uniformly.
 func sampleMatch(rng *rand.Rand) (int, int) {
 	a := rng.IntN(recoveryCompetitors)
+
 	b := rng.IntN(recoveryCompetitors - 1)
 	if b >= a {
 		b++
 	}
+
 	return a, b
 }
 
@@ -83,6 +97,7 @@ func scores[S rating.Skill](skills []S) []float64 {
 	for i, s := range skills {
 		values[i] = s.Score()
 	}
+
 	return values
 }
 
@@ -94,6 +109,7 @@ func spearman(x, y []float64) float64 {
 // pearson returns the correlation coefficient of x and y.
 func pearson(x, y []float64) float64 {
 	var sx, sy, sxx, syy, sxy float64
+
 	n := float64(len(x))
 	for i := range x {
 		sx += x[i]
@@ -102,9 +118,11 @@ func pearson(x, y []float64) float64 {
 		syy += y[i] * y[i]
 		sxy += x[i] * y[i]
 	}
+
 	cov := sxy - sx*sy/n
 	vx := sxx - sx*sx/n
 	vy := syy - sy*sy/n
+
 	return cov / math.Sqrt(vx*vy)
 }
 
@@ -114,17 +132,22 @@ func ranks(values []float64) []float64 {
 	for i := range order {
 		order[i] = i
 	}
+
 	sort.Slice(order, func(i, j int) bool { return values[order[i]] < values[order[j]] })
+
 	result := make([]float64, len(values))
 	for i := 0; i < len(order); {
 		j := i
 		for j+1 < len(order) && values[order[j+1]] == values[order[i]] {
 			j++
 		}
+
 		for k := i; k <= j; k++ {
 			result[order[k]] = float64(i+j)/2 + 1
 		}
+
 		i = j + 1
 	}
+
 	return result
 }

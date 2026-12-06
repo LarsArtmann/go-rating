@@ -51,6 +51,7 @@ type Option func(*Glicko2) error
 func Tau(tau float64) Option {
 	return func(g *Glicko2) error {
 		g.tau = tau
+
 		return nil
 	}
 }
@@ -59,6 +60,7 @@ func Tau(tau float64) Option {
 func Initial(rating, deviation, volatility float64) Option {
 	return func(g *Glicko2) error {
 		g.initial = Skill{Rating: rating, Deviation: deviation, Volatility: volatility}
+
 		return nil
 	}
 }
@@ -80,9 +82,11 @@ func New(options ...Option) (*Glicko2, error) {
 			return nil, err
 		}
 	}
+
 	if err := g.validate(); err != nil {
 		return nil, err
 	}
+
 	return g, nil
 }
 
@@ -99,11 +103,13 @@ func (g *Glicko2) validate() error {
 	if !finite(g.tau) || g.tau < minTau || g.tau > maxTau {
 		return fmt.Errorf("%w: tau is %v", ErrInvalidOption, g.tau)
 	}
+
 	if !finite(g.initial.Rating) || !finite(g.initial.Deviation) || !finite(g.initial.Volatility) ||
 		g.initial.Deviation <= 0 || g.initial.Volatility <= 0 {
 		return fmt.Errorf("%w: initial rating %v, deviation %v, volatility %v",
 			ErrInvalidOption, g.initial.Rating, g.initial.Deviation, g.initial.Volatility)
 	}
+
 	return nil
 }
 
@@ -117,24 +123,31 @@ func (g *Glicko2) RatePeriod(player Skill, opponents []Skill, outcomes []rating.
 	if len(opponents) != len(outcomes) {
 		return Skill{}, fmt.Errorf("%w: %d opponents, %d outcomes", ErrMismatchedResult, len(opponents), len(outcomes))
 	}
+
 	if err := checkPlayers(player, opponents); err != nil {
 		return Skill{}, err
 	}
+
 	if err := checkOutcomes(outcomes); err != nil {
 		return Skill{}, err
 	}
+
 	mu := (player.Rating - scaleCenter) / scaleFactor
 	phi := player.Deviation / scaleFactor
+
 	varianceSum, deltaSum := opponentSums(mu, opponents, outcomes)
 	if varianceSum == 0 {
 		// No informative games, so only the paper's idle-period rule applies.
 		return g.Idle(player, 1)
 	}
+
 	v := 1 / varianceSum
+
 	sigma, err := newVolatility(player.Volatility, phi, v, v*deltaSum, g.tau)
 	if err != nil {
 		return Skill{}, fmt.Errorf("new volatility: %w", err)
 	}
+
 	return newSkill(mu, phi, sigma, v, deltaSum), nil
 }
 
@@ -145,17 +158,21 @@ func (g *Glicko2) Idle(player Skill, periods int) (Skill, error) {
 	if periods < 0 {
 		return Skill{}, fmt.Errorf("%w: periods is %d", ErrInvalidOption, periods)
 	}
+
 	if err := checkSkill(player); err != nil {
 		return Skill{}, fmt.Errorf("player: %w", err)
 	}
+
 	if periods == 0 {
 		return player, nil
 	}
+
 	phi := player.Deviation / scaleFactor
 	for range periods {
 		// Step 6 without a game: phi grows to sqrt(phi^2 + sigma^2).
 		phi = math.Sqrt(phi*phi + player.Volatility*player.Volatility)
 	}
+
 	return Skill{
 		Rating:     player.Rating,
 		Deviation:  math.Min(scaleFactor*phi, g.initial.Deviation),
@@ -170,10 +187,12 @@ func (g *Glicko2) Duel(a, b Skill, outcome rating.Outcome) (Skill, Skill, error)
 	if err != nil {
 		return Skill{}, Skill{}, err
 	}
+
 	bSkill, err := g.RatePeriod(b, []Skill{a}, []rating.Outcome{outcome.Opposite()})
 	if err != nil {
 		return Skill{}, Skill{}, err
 	}
+
 	return aSkill, bSkill, nil
 }
 
@@ -193,11 +212,13 @@ func (g *Glicko2) ExpectedScore(skills []Skill) ([]float64, error) {
 	if len(skills) < minSides {
 		return nil, fmt.Errorf("%w: got %d", rating.ErrTooFewSides, len(skills))
 	}
+
 	for side, skill := range skills {
 		if err := checkSkill(skill); err != nil {
 			return nil, fmt.Errorf("side %d: %w", side, err)
 		}
 	}
+
 	return expectedScores(skills), nil
 }
 
@@ -207,6 +228,7 @@ func newSkill(mu, phi, sigma, v, deltaSum float64) Skill {
 	phiStar := math.Sqrt(phi*phi + sigma*sigma)
 	phiPrime := 1 / math.Sqrt(1/(phiStar*phiStar)+1/v)
 	muPrime := mu + phiPrime*phiPrime*deltaSum
+
 	return Skill{
 		Rating:     scaleFactor*muPrime + scaleCenter,
 		Deviation:  scaleFactor * phiPrime,
@@ -223,6 +245,7 @@ func opponentSums(mu float64, opponents []Skill, outcomes []rating.Outcome) (var
 		varianceSum += g * g * e * (1 - e)
 		deltaSum += g * (outcomes[j].Points() - e)
 	}
+
 	return varianceSum, deltaSum
 }
 
@@ -231,22 +254,28 @@ func opponentSums(mu float64, opponents []Skill, outcomes []rating.Outcome) (var
 // values averaged over the side's opponents.
 func expectedScores(skills []Skill) []float64 {
 	mus := make([]float64, len(skills))
+
 	gs := make([]float64, len(skills))
 	for i, skill := range skills {
 		mus[i] = (skill.Rating - scaleCenter) / scaleFactor
 		gs[i] = gOf(skill.Deviation / scaleFactor)
 	}
+
 	scores := make([]float64, len(skills))
+
 	opponents := len(skills) - 1 // every side plays every other side once
 	for i := range skills {
 		for j := range skills {
 			if j == i {
 				continue
 			}
+
 			scores[i] += expectedOf(mus[i], mus[j], gs[j])
 		}
+
 		scores[i] /= float64(opponents)
 	}
+
 	return scores
 }
 
@@ -265,11 +294,13 @@ func checkPlayers(player Skill, opponents []Skill) error {
 	if err := checkSkill(player); err != nil {
 		return fmt.Errorf("player: %w", err)
 	}
+
 	for j, opponent := range opponents {
 		if err := checkSkill(opponent); err != nil {
 			return fmt.Errorf("opponent %d: %w", j, err)
 		}
 	}
+
 	return nil
 }
 
@@ -282,6 +313,7 @@ func checkOutcomes(outcomes []rating.Outcome) error {
 			return fmt.Errorf("%w: outcome %d is %v", rating.ErrUnsupported, j, outcome)
 		}
 	}
+
 	return nil
 }
 
@@ -291,9 +323,11 @@ func checkSkill(s Skill) error {
 		return fmt.Errorf("%w: rating %v, deviation %v, volatility %v",
 			rating.ErrNonFiniteSkill, s.Rating, s.Deviation, s.Volatility)
 	}
+
 	if s.Deviation <= 0 || s.Volatility <= 0 {
 		return fmt.Errorf("%w: deviation %v, volatility %v", ErrInvalidOption, s.Deviation, s.Volatility)
 	}
+
 	return nil
 }
 

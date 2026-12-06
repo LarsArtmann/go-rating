@@ -64,6 +64,7 @@ type Option func(*Elo) error
 func K(k float64) Option {
 	return func(e *Elo) error {
 		e.k = k
+
 		return nil
 	}
 }
@@ -72,6 +73,7 @@ func K(k float64) Option {
 func Initial(rating float64) Option {
 	return func(e *Elo) error {
 		e.initial = rating
+
 		return nil
 	}
 }
@@ -81,6 +83,7 @@ func Initial(rating float64) Option {
 func HomeAdvantage(advantage float64) Option {
 	return func(e *Elo) error {
 		e.homeAdvantage = advantage
+
 		return nil
 	}
 }
@@ -97,9 +100,11 @@ func New(options ...Option) (*Elo, error) {
 			return nil, err
 		}
 	}
+
 	if err := e.validate(); err != nil {
 		return nil, err
 	}
+
 	return e, nil
 }
 
@@ -114,12 +119,15 @@ func (e *Elo) validate() error {
 	if !finite(e.k) || e.k <= 0 {
 		return fmt.Errorf("%w: k is %v", ErrInvalidOption, e.k)
 	}
+
 	if !finite(e.initial) {
 		return fmt.Errorf("%w: initial rating is %v", ErrInvalidOption, e.initial)
 	}
+
 	if !finite(e.homeAdvantage) {
 		return fmt.Errorf("%w: home advantage is %v", ErrInvalidOption, e.homeAdvantage)
 	}
+
 	return nil
 }
 
@@ -137,13 +145,16 @@ func (e *Elo) Duel(a, b Skill, outcome rating.Outcome) (Skill, Skill, error) {
 	if err := checkRatings(a, b); err != nil {
 		return Skill{}, Skill{}, err
 	}
+
 	if outcome != rating.Win && outcome != rating.Draw && outcome != rating.Loss {
 		return Skill{}, Skill{}, fmt.Errorf("%w: outcome %v", rating.ErrUnsupported, outcome)
 	}
+
 	points := outcome.Points()
 	expected := expectedOf(a.Rating, b.Rating, e.homeAdvantage)
 	a = Skill{Rating: a.Rating + e.k*(points-expected)}
 	b = Skill{Rating: b.Rating + e.k*((winPoints-points)-(winPoints-expected))}
+
 	return a, b, nil
 }
 
@@ -168,13 +179,17 @@ func (e *Elo) ExpectedScore(skills []Skill) ([]float64, error) {
 	if len(skills) < minSides {
 		return nil, fmt.Errorf("%w: got %d", rating.ErrTooFewSides, len(skills))
 	}
+
 	if err := checkRatings(skills...); err != nil {
 		return nil, err
 	}
+
 	if len(skills) == minSides {
 		home := expectedOf(skills[0].Rating, skills[1].Rating, e.homeAdvantage)
+
 		return []float64{home, winPoints - home}, nil
 	}
+
 	return roundRobinAverages(skills), nil
 }
 
@@ -182,6 +197,7 @@ func (e *Elo) ExpectedScore(skills []Skill) ([]float64, error) {
 // side rated bRating while the first side enjoys advantage.
 func expectedOf(aRating, bRating, advantage float64) float64 {
 	gap := (bRating - (aRating + advantage)) / classInterval
+
 	return winPoints / (winPoints + math.Pow(scaleBase, gap))
 }
 
@@ -190,16 +206,20 @@ func expectedOf(aRating, bRating, advantage float64) float64 {
 // of its pairwise expected scores divided by its number of opponents.
 func roundRobinAverages(skills []Skill) []float64 {
 	averages := make([]float64, len(skills))
+
 	opponents := len(skills) - 1 // every side plays every other once
 	for i := range skills {
 		for j := range skills {
 			if j == i {
 				continue
 			}
+
 			averages[i] += expectedOf(skills[i].Rating, skills[j].Rating, defaultAdvantage)
 		}
+
 		averages[i] /= float64(opponents)
 	}
+
 	return averages
 }
 
@@ -210,6 +230,7 @@ func checkRatings(skills ...Skill) error {
 			return fmt.Errorf("%w: side %d has rating %v", rating.ErrNonFiniteSkill, side, skill.Rating)
 		}
 	}
+
 	return nil
 }
 

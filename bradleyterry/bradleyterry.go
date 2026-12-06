@@ -31,7 +31,9 @@ var (
 	// ErrMissingSkill is returned when a competitor of the dataset has no skill.
 	ErrMissingSkill = errors.New("bradleyterry: a competitor of the dataset has no skill")
 	// ErrNoFiniteEstimate is returned when a competitor never wins or never loses.
-	ErrNoFiniteEstimate = errors.New("bradleyterry: a competitor that never wins or never loses has no finite maximum-likelihood ability")
+	ErrNoFiniteEstimate = errors.New(
+		"bradleyterry: a competitor that never wins or never loses has no finite maximum-likelihood ability",
+	)
 	// ErrNoConvergence is returned when the fit reaches its iteration limit.
 	ErrNoConvergence = errors.New("bradleyterry: the fit did not converge")
 )
@@ -64,6 +66,7 @@ func (d *Dataset[K]) firstSeen(competitor K) {
 	if d.counts == nil { // a zero-value Dataset records its first game, too
 		d.counts = make(map[K]map[K]int)
 	}
+
 	if d.counts[competitor] == nil {
 		d.counts[competitor] = make(map[K]int)
 		d.competitors = append(d.competitors, competitor)
@@ -74,6 +77,7 @@ func (d *Dataset[K]) firstSeen(competitor K) {
 func (d *Dataset[K]) Competitors() []K {
 	competitors := make([]K, len(d.competitors))
 	copy(competitors, d.competitors)
+
 	return competitors
 }
 
@@ -114,12 +118,20 @@ type Option func(*fitter) error
 
 // Tolerance returns an Option that sets the convergence tolerance.
 func Tolerance(tol float64) Option {
-	return func(f *fitter) error { f.tolerance = tol; return nil }
+	return func(f *fitter) error {
+		f.tolerance = tol
+
+		return nil
+	}
 }
 
 // MaxIterations returns an Option that sets the update limit.
 func MaxIterations(n int) Option {
-	return func(f *fitter) error { f.maxIterations = n; return nil }
+	return func(f *fitter) error {
+		f.maxIterations = n
+
+		return nil
+	}
 }
 
 // validate rejects settings the iteration cannot run with: the tolerance
@@ -128,9 +140,11 @@ func (f *fitter) validate() error {
 	if math.IsInf(f.tolerance, 0) || math.IsNaN(f.tolerance) || f.tolerance <= 0 || f.tolerance >= 1 {
 		return fmt.Errorf("%w: tolerance is %v", ErrInvalidOption, f.tolerance)
 	}
+
 	if f.maxIterations < 1 {
 		return fmt.Errorf("%w: iteration limit is %d", ErrInvalidOption, f.maxIterations)
 	}
+
 	return nil
 }
 
@@ -143,25 +157,37 @@ func Fit[K comparable](data *Dataset[K], options ...Option) (map[K]Skill, error)
 			return nil, err
 		}
 	}
+
 	if err := f.validate(); err != nil {
 		return nil, err
 	}
+
 	competitors, wins, totals, err := prepared(data)
 	if err != nil {
 		return nil, err
 	}
+
 	if err := noMissingOutcomes(competitors, wins, totals); err != nil {
 		return nil, err
 	}
+
 	worths, converged := f.iterate(wins, totals)
 	if !converged {
-		return nil, fmt.Errorf("%w: %d updates left relative changes above %v", ErrNoConvergence, f.maxIterations, f.tolerance)
+		return nil, fmt.Errorf(
+			"%w: %d updates left relative changes above %v",
+			ErrNoConvergence,
+			f.maxIterations,
+			f.tolerance,
+		)
 	}
+
 	logs := abilities(worths)
+
 	skills := make(map[K]Skill, len(competitors))
 	for i, competitor := range competitors {
 		skills[competitor] = Skill{Ability: logs[i]}
 	}
+
 	return skills, nil
 }
 
@@ -172,10 +198,12 @@ func noMissingOutcomes[K comparable](competitors []K, wins [][]float64, totals [
 		for j := range wins {
 			losses += wins[j][i]
 		}
+
 		if totals[i] == 0 || losses == 0 {
 			return fmt.Errorf("%w: competitor %v", ErrNoFiniteEstimate, competitor)
 		}
 	}
+
 	return nil
 }
 
@@ -186,12 +214,15 @@ func LogLikelihood[K comparable](skills map[K]Skill, data *Dataset[K]) (float64,
 	if err != nil {
 		return 0, err
 	}
+
 	for _, competitor := range competitors {
 		if _, ok := skills[competitor]; !ok {
 			return 0, fmt.Errorf("%w: competitor %v", ErrMissingSkill, competitor)
 		}
 	}
+
 	total := 0.0
+
 	for i, winner := range competitors {
 		for j, loser := range competitors {
 			if wins[i][j] > 0 {
@@ -199,6 +230,7 @@ func LogLikelihood[K comparable](skills map[K]Skill, data *Dataset[K]) (float64,
 			}
 		}
 	}
+
 	return total, nil
 }
 
@@ -212,7 +244,9 @@ func prepared[K comparable](data *Dataset[K]) ([]K, [][]float64, []float64, erro
 	case !data.connected():
 		return nil, nil, nil, ErrDisconnected
 	}
+
 	wins, totals := data.winMatrix()
+
 	return data.competitors, wins, totals, nil
 }
 
@@ -222,7 +256,9 @@ func (d *Dataset[K]) winMatrix() ([][]float64, []float64) {
 	for i, competitor := range d.competitors {
 		position[competitor] = i
 	}
+
 	wins := make([][]float64, len(d.competitors))
+
 	totals := make([]float64, len(d.competitors))
 	for i, winner := range d.competitors {
 		wins[i] = make([]float64, len(d.competitors))
@@ -231,6 +267,7 @@ func (d *Dataset[K]) winMatrix() ([][]float64, []float64) {
 			totals[i] += float64(count)
 		}
 	}
+
 	return wins, totals
 }
 
@@ -243,6 +280,7 @@ func (d *Dataset[K]) connected() bool {
 			opponents[loser] = append(opponents[loser], winner)
 		}
 	}
+
 	reached := map[K]bool{d.competitors[0]: true}
 	for frontier, head := []K{d.competitors[0]}, 0; head < len(frontier); head++ {
 		for _, neighbour := range opponents[frontier[head]] {
@@ -252,6 +290,7 @@ func (d *Dataset[K]) connected() bool {
 			}
 		}
 	}
+
 	return len(reached) == len(d.competitors)
 }
 
@@ -261,11 +300,13 @@ func (f *fitter) iterate(wins [][]float64, totals []float64) ([]float64, bool) {
 	for i := range worths {
 		worths[i] = startWorth
 	}
+
 	for range f.maxIterations {
 		if step(wins, totals, worths) <= f.tolerance {
 			return worths, true
 		}
 	}
+
 	return worths, false
 }
 
@@ -277,10 +318,13 @@ func step(wins [][]float64, totals []float64, worths []float64) float64 {
 		for j := range worths {
 			denominator += (wins[i][j] + wins[j][i]) / (worths[i] + worths[j])
 		}
+
 		updated[i] = totals[i] / denominator
 		change = math.Max(change, math.Abs(updated[i]-worths[i])/worths[i])
 	}
+
 	copy(worths, updated)
+
 	return change
 }
 
@@ -291,9 +335,11 @@ func abilities(worths []float64) []float64 {
 		logs[i] = math.Log(worth)
 		total += logs[i]
 	}
+
 	shift := total / float64(len(worths))
 	for i := range logs {
 		logs[i] -= shift
 	}
+
 	return logs
 }

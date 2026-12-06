@@ -71,6 +71,7 @@ func TestRatePeriod_GlickmanExample(t *testing.T) {
 		Rating:    1500,
 		Deviation: math.Sqrt(exampleStartDeviation*exampleStartDeviation - system.c*system.c),
 	}
+
 	after := ratePeriod(t, system, player, exampleOpponents, exampleOutcomes)
 	for _, tc := range []struct {
 		name  string
@@ -84,10 +85,23 @@ func TestRatePeriod_GlickmanExample(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if !within(tc.got, tc.paper, tc.round) {
-				t.Errorf("%v = %v, want the paper's %v within its printed rounding of %v", tc.name, tc.got, tc.paper, tc.round)
+				t.Errorf(
+					"%v = %v, want the paper's %v within its printed rounding of %v",
+					tc.name,
+					tc.got,
+					tc.paper,
+					tc.round,
+				)
 			}
+
 			if !within(tc.got, tc.exact, formulaTolerance) {
-				t.Errorf("%v = %v, want the independent recomputation %v within %v", tc.name, tc.got, tc.exact, formulaTolerance)
+				t.Errorf(
+					"%v = %v, want the independent recomputation %v within %v",
+					tc.name,
+					tc.got,
+					tc.exact,
+					formulaTolerance,
+				)
 			}
 		})
 	}
@@ -99,14 +113,17 @@ func TestRatePeriod_GlickmanExample(t *testing.T) {
 func TestDefault_Constant(t *testing.T) {
 	system := Default()
 	typical := Skill{Rating: 1500, Deviation: 50}
+
 	after30, err := system.Idle(typical, 30)
 	if err != nil {
 		t.Fatalf("Idle(30) error = %v", err)
 	}
+
 	after15, err := system.Idle(typical, 15)
 	if err != nil {
 		t.Fatalf("Idle(15) error = %v", err)
 	}
+
 	for _, tc := range []struct {
 		name string
 		got  float64
@@ -131,10 +148,12 @@ func TestDuel_MatchesRatePeriod(t *testing.T) {
 	system := Default()
 	player := Skill{Rating: 1500, Deviation: exampleStartDeviation}
 	opponent := exampleOpponents[0]
+
 	duel, _, err := system.Duel(player, opponent, rating.Win)
 	if err != nil {
 		t.Fatalf("Duel error = %v", err)
 	}
+
 	period := ratePeriod(t, system, player, []Skill{opponent}, []rating.Outcome{rating.Win})
 	if duel != period {
 		t.Errorf("Duel winner = %v, want RatePeriod's %v exactly", duel, period)
@@ -148,10 +167,12 @@ func TestExpectedScore(t *testing.T) {
 	system := Default()
 	player := Skill{Rating: 1500, Deviation: exampleStartDeviation}
 	opponent := Skill{Rating: 1550, Deviation: 100}
+
 	scores, err := system.ExpectedScore([]Skill{player, opponent})
 	if err != nil {
 		t.Fatalf("ExpectedScore error = %v", err)
 	}
+
 	if !within(scores[0], expectedExpectedScore, scoreTolerance) {
 		t.Errorf("expected score = %v, want %v within %v", scores[0], expectedExpectedScore, scoreTolerance)
 	}
@@ -160,10 +181,12 @@ func TestExpectedScore(t *testing.T) {
 // ratePeriod asserts the rating period succeeds and returns the updated skill.
 func ratePeriod(t *testing.T, system *Glicko, player Skill, opponents []Skill, outcomes []rating.Outcome) Skill {
 	t.Helper()
+
 	after, err := system.RatePeriod(player, opponents, outcomes)
 	if err != nil {
 		t.Fatalf("RatePeriod error = %v", err)
 	}
+
 	return after
 }
 

@@ -57,6 +57,7 @@ func termPort(index int) int {
 	if index == 0 {
 		return portTermFirst
 	}
+
 	return portTermSecond
 }
 
@@ -75,7 +76,9 @@ func (n *node) set(value gaussian) float64 {
 	if !math.IsInf(n.marginal.pi, 0) && !math.IsInf(value.pi, 0) {
 		delta = math.Max(math.Abs(n.marginal.tau-value.tau), math.Sqrt(math.Abs(n.marginal.pi-value.pi)))
 	}
+
 	n.marginal = value
+
 	return delta
 }
 
@@ -85,6 +88,7 @@ func (n *node) set(value gaussian) float64 {
 func (n *node) updateMessage(port int, msg gaussian) float64 {
 	old := n.ports[port]
 	n.ports[port] = msg
+
 	return n.set(n.marginal.div(old).mul(msg))
 }
 
@@ -94,6 +98,7 @@ func (n *node) updateMessage(port int, msg gaussian) float64 {
 func (n *node) updateValue(port int, value gaussian) float64 {
 	old := n.ports[port]
 	n.ports[port] = value.mul(old).div(n.marginal)
+
 	return n.set(value)
 }
 
@@ -102,6 +107,7 @@ func (n *node) updateValue(port int, value gaussian) float64 {
 // the skill node as the value of its portPrior.
 func priorDown(skill *node, mu, sigma, tau float64) float64 {
 	squared := sigma*sigma + tau*tau
+
 	return skill.updateValue(portPrior, newGaussian(mu, math.Sqrt(squared)))
 }
 
@@ -111,6 +117,7 @@ func priorDown(skill *node, mu, sigma, tau float64) float64 {
 // previously sent it, shrunk by a = 1 / (1 + betaSquared * msg.pi).
 func likelihoodDown(skill, perf *node, betaSquared float64) float64 {
 	msg := skill.marginal.div(skill.ports[portSkillLikelihood])
+
 	return perf.updateMessage(portPerfLikelihood, shrink(msg, betaSquared))
 }
 
@@ -120,6 +127,7 @@ func likelihoodDown(skill, perf *node, betaSquared float64) float64 {
 // factor previously sent it, shrunk by a = 1 / (1 + betaSquared * msg.pi).
 func likelihoodUp(skill, perf *node, betaSquared float64) float64 {
 	msg := perf.marginal.div(perf.ports[portPerfLikelihood])
+
 	return skill.updateMessage(portSkillLikelihood, shrink(msg, betaSquared))
 }
 
@@ -127,6 +135,7 @@ func likelihoodUp(skill, perf *node, betaSquared float64) float64 {
 // a = 1 / (1 + betaSquared * msg.pi).
 func shrink(msg gaussian, betaSquared float64) gaussian {
 	a := 1 / (1 + betaSquared*msg.pi)
+
 	return gaussian{pi: a * msg.pi, tau: a * msg.tau}
 }
 
@@ -141,6 +150,7 @@ func sumDown(total *node, terms []*node, coeffs []float64) float64 {
 	for i, term := range terms {
 		msgs[i] = term.marginal.div(term.ports[termPort(i)])
 	}
+
 	return total.updateMessage(portTotal, weightedSum(msgs, coeffs))
 }
 
@@ -155,11 +165,14 @@ func sumUp(total *node, terms []*node, coeffs []float64, index int) float64 {
 	for j, c := range coeffs {
 		scaled[j] = scaledCoeff(c, coeffs[index], j == index)
 	}
+
 	msgs := make([]gaussian, len(terms))
 	for j, term := range terms {
 		msgs[j] = term.marginal.div(term.ports[termPort(j)])
 	}
+
 	msgs[index] = total.marginal.div(total.ports[portTotal])
+
 	return terms[index].updateMessage(termPort(index), weightedSum(msgs, scaled))
 }
 
@@ -170,9 +183,11 @@ func scaledCoeff(c, divisor float64, atTerm bool) float64 {
 	if divisor == 0 {
 		return 0
 	}
+
 	if atTerm {
 		return 1 / divisor
 	}
+
 	return -c / divisor
 }
 
@@ -191,7 +206,9 @@ func weightedSum(msgs []gaussian, coeffs []float64) gaussian {
 			}
 		}
 	}
+
 	pi := 1 / piInv
+
 	return gaussian{pi: pi, tau: pi * mu}
 }
 
@@ -206,8 +223,12 @@ func truncateUp(diff *node, tie bool, margin float64) (float64, error) {
 	sqrtPi := math.Sqrt(div.pi)
 	std := div.tau / sqrtPi
 	scaled := margin * sqrtPi
-	var v, w float64
-	var err error
+
+	var (
+		v, w float64
+		err  error
+	)
+
 	if tie {
 		v = vDraw(std, scaled)
 		w, err = wDraw(std, scaled)
@@ -215,10 +236,13 @@ func truncateUp(diff *node, tie bool, margin float64) (float64, error) {
 		v = vWin(std, scaled)
 		w, err = wWin(std, scaled)
 	}
+
 	if err != nil {
 		return 0, err
 	}
+
 	denom := 1 - w
 	value := gaussian{pi: div.pi / denom, tau: (div.tau + sqrtPi*v) / denom}
+
 	return diff.updateValue(portTruncate, value), nil
 }

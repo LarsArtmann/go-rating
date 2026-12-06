@@ -28,6 +28,7 @@ func skillsOf(ratings []float64) []Skill {
 	for i, value := range ratings {
 		skills[i] = skill(value)
 	}
+
 	return skills
 }
 
@@ -36,10 +37,12 @@ func TestDefault(t *testing.T) {
 	if got := system.Newcomer().Rating; got != 1500 {
 		t.Errorf("Default().Newcomer() = %v, want 1500", got)
 	}
+
 	winner, loser, err := system.Duel(system.Newcomer(), system.Newcomer(), rating.Win)
 	if err != nil {
 		t.Fatalf("Default() duel of two newcomers error: %v", err)
 	}
+
 	if !near(winner.Rating, 1516) || !near(loser.Rating, 1484) {
 		t.Errorf("classic update = %v, %v, want 1516, 1484", winner.Rating, loser.Rating)
 	}
@@ -63,11 +66,13 @@ func TestNew(t *testing.T) {
 			}
 		})
 	}
+
 	t.Run("valid options", func(t *testing.T) {
 		system, err := New(K(16), Initial(1000))
 		if err != nil {
 			t.Fatalf("New(K(16), Initial(1000)) error: %v", err)
 		}
+
 		if got := system.Newcomer().Rating; got != 1000 {
 			t.Errorf("Initial(1000) newcomer = %v, want 1000", got)
 		}
@@ -93,11 +98,13 @@ func TestDuel(t *testing.T) {
 			checkDuel(t, Default(), skill(test.a), skill(test.b), test.outcome, test.wantA, test.wantB, test.a+test.b)
 		})
 	}
+
 	t.Run("home advantage", func(t *testing.T) {
 		system, err := New(HomeAdvantage(50))
 		if err != nil {
 			t.Fatalf("New(HomeAdvantage(50)) error: %v", err)
 		}
+
 		checkDuel(t, system, skill(1500), skill(1500), rating.Win, 1513.7131802429317, 1486.2868197570683, 3000)
 	})
 }
@@ -106,20 +113,39 @@ func TestDuel(t *testing.T) {
 // rating sum stays at wantSum: the Elo update is zero-sum.
 func checkDuel(t *testing.T, system *Elo, a, b Skill, outcome rating.Outcome, wantA, wantB, wantSum float64) {
 	t.Helper()
+
 	gotA, gotB, err := system.Duel(a, b, outcome)
 	if err != nil {
 		t.Fatalf("Duel(%v, %v, %v) error: %v", a.Rating, b.Rating, outcome, err)
 	}
+
 	if !near(gotA.Rating, wantA) || !near(gotB.Rating, wantB) {
-		t.Errorf("Duel(%v, %v, %v) = %v, %v, want %v, %v", a.Rating, b.Rating, outcome, gotA.Rating, gotB.Rating, wantA, wantB)
+		t.Errorf(
+			"Duel(%v, %v, %v) = %v, %v, want %v, %v",
+			a.Rating,
+			b.Rating,
+			outcome,
+			gotA.Rating,
+			gotB.Rating,
+			wantA,
+			wantB,
+		)
 	}
+
 	if !near(gotA.Rating+gotB.Rating, wantSum) {
-		t.Errorf("update is not zero-sum: %v + %v = %v, want %v", gotA.Rating, gotB.Rating, gotA.Rating+gotB.Rating, wantSum)
+		t.Errorf(
+			"update is not zero-sum: %v + %v = %v, want %v",
+			gotA.Rating,
+			gotB.Rating,
+			gotA.Rating+gotB.Rating,
+			wantSum,
+		)
 	}
 }
 
 func TestDuel_Rejects(t *testing.T) {
 	system := Default()
+
 	t.Run("NaN rating", func(t *testing.T) {
 		_, _, err := system.Duel(Skill{Rating: math.NaN()}, system.Newcomer(), rating.Win)
 		if !errors.Is(err, rating.ErrNonFiniteSkill) {
@@ -137,10 +163,12 @@ func TestDuel_Rejects(t *testing.T) {
 func TestRate(t *testing.T) {
 	system := Default()
 	newcomer := system.Newcomer()
+
 	got, err := system.Rate([]Skill{newcomer, newcomer, newcomer}, rating.Match{Ranks: []int{0, 1, 1}})
 	if err != nil {
 		t.Fatalf("Rate of ranks [0 1 1] error: %v", err)
 	}
+
 	want := []float64{1531.263693206478, 1484.0339081301693, 1484.7023986633528}
 	for side, w := range want {
 		if !near(got[side].Rating, w) {
@@ -165,6 +193,7 @@ func TestExpectedScore(t *testing.T) {
 			checkExpectedScores(t, test.ratings, test.want)
 		})
 	}
+
 	t.Run("one side", func(t *testing.T) {
 		_, err := Default().ExpectedScore(skillsOf([]float64{1500}))
 		if !errors.Is(err, rating.ErrTooFewSides) {
@@ -178,17 +207,22 @@ func TestExpectedScore(t *testing.T) {
 // point, and the values are averages over those games.
 func checkExpectedScores(t *testing.T, ratings, want []float64) {
 	t.Helper()
+
 	got, err := Default().ExpectedScore(skillsOf(ratings))
 	if err != nil {
 		t.Fatalf("ExpectedScore(%v) error: %v", ratings, err)
 	}
+
 	sum := 0.0
+
 	for i, w := range want {
 		if !near(got[i], w) {
 			t.Errorf("side %d expected score = %v, want %v", i, got[i], w)
 		}
+
 		sum += got[i]
 	}
+
 	if !near(sum, float64(len(want))/2) {
 		t.Errorf("expected scores sum to %v, want half the %d sides", sum, len(want))
 	}
@@ -196,11 +230,14 @@ func checkExpectedScores(t *testing.T, ratings, want []float64) {
 
 func Example() {
 	system := Default()
+
 	winner, loser, err := system.Duel(system.Newcomer(), system.Newcomer(), rating.Win)
 	if err != nil {
 		fmt.Println("error:", err)
+
 		return
 	}
+
 	fmt.Printf("%.2f %.2f\n", winner.Rating, loser.Rating)
 	// Output: 1516.00 1484.00
 }

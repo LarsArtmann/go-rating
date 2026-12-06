@@ -4,10 +4,11 @@ import (
 	"cmp"
 	"errors"
 	"fmt"
-	"github.com/larsartmann/go-rating/internal/mathx"
-	"github.com/larsartmann/go-rating/rating"
 	"math"
 	"slices"
+
+	"github.com/larsartmann/go-rating/internal/mathx"
+	"github.com/larsartmann/go-rating/rating"
 )
 
 // Model selects one of the five Weng-Lin models.
@@ -23,7 +24,13 @@ const (
 )
 
 // modelNames are the names String returns, in the order of the constants.
-var modelNames = [...]string{"plackett-luce", "bradley-terry-full", "bradley-terry-partial", "thurstone-mosteller-full", "thurstone-mosteller-partial"}
+var modelNames = [...]string{
+	"plackett-luce",
+	"bradley-terry-full",
+	"bradley-terry-partial",
+	"thurstone-mosteller-full",
+	"thurstone-mosteller-partial",
+}
 
 // Reference defaults of a system, as the reference implementation uses them, the number of sigmas Ordinal subtracts from the mean, and the self win probability.
 const (
@@ -36,6 +43,7 @@ func (m Model) String() string {
 	if int(m) >= len(modelNames) {
 		return fmt.Sprintf("model(%d)", uint8(m))
 	}
+
 	return modelNames[m]
 }
 
@@ -43,19 +51,49 @@ func (m Model) String() string {
 type Option func(*OpenSkill) error
 
 // Mu sets the mean of a newcomer.
-func Mu(mu float64) Option { return func(o *OpenSkill) error { o.mu = mu; return nil } }
+func Mu(mu float64) Option {
+	return func(o *OpenSkill) error {
+		o.mu = mu
+
+		return nil
+	}
+}
 
 // Sigma sets the standard deviation of a newcomer.
-func Sigma(sigma float64) Option { return func(o *OpenSkill) error { o.sigma = sigma; return nil } }
+func Sigma(sigma float64) Option {
+	return func(o *OpenSkill) error {
+		o.sigma = sigma
+
+		return nil
+	}
+}
 
 // Beta sets the performance noise shared by every model.
-func Beta(beta float64) Option { return func(o *OpenSkill) error { o.beta = beta; return nil } }
+func Beta(beta float64) Option {
+	return func(o *OpenSkill) error {
+		o.beta = beta
+
+		return nil
+	}
+}
 
 // Tau sets the dynamics factor added to every sigma before a match.
-func Tau(tau float64) Option { return func(o *OpenSkill) error { o.tau = tau; return nil } }
+func Tau(tau float64) Option {
+	return func(o *OpenSkill) error {
+		o.tau = tau
+
+		return nil
+	}
+}
 
 // Kappa sets the floor that keeps variances positive.
-func Kappa(kappa float64) Option { return func(o *OpenSkill) error { o.kappa = kappa; return nil } }
+func Kappa(kappa float64) Option {
+	return func(o *OpenSkill) error {
+		o.kappa = kappa
+
+		return nil
+	}
+}
 
 // ErrInvalidOption is returned for a configuration value or skill a system cannot use.
 var ErrInvalidOption = errors.New("openskill: invalid option")
@@ -66,48 +104,79 @@ var ErrOverflow = errors.New("openskill: the update overflowed for these skills"
 // OpenSkill is a rating system using one of the Weng-Lin models.
 type OpenSkill struct {
 	modelConfig
+
 	mu, sigma, tau float64
 	model          rater
 }
 
-var _ rating.TeamSystem[Skill] = (*OpenSkill)(nil)   // OpenSkill rates teams.
-var _ rating.Predictor[Skill] = (*OpenSkill)(nil)    // OpenSkill predicts scores.
-var _ rating.WinPredictor[Skill] = (*OpenSkill)(nil) // OpenSkill predicts wins.
+var (
+	_ rating.TeamSystem[Skill]   = (*OpenSkill)(nil) // OpenSkill rates teams.
+	_ rating.Predictor[Skill]    = (*OpenSkill)(nil) // OpenSkill predicts scores.
+	_ rating.WinPredictor[Skill] = (*OpenSkill)(nil) // OpenSkill predicts wins.
+)
 
 // New returns a system for model configured with options. A model outside the five constants returns rating.ErrUnsupported; a value that is not finite or breaks its sign rule returns an error wrapping ErrInvalidOption.
 func New(model Model, options ...Option) (*OpenSkill, error) {
 	if model > ThurstoneMostellerPartial {
 		return nil, fmt.Errorf("%w: model %d", rating.ErrUnsupported, uint8(model))
 	}
-	models := [...]rater{newPlackettLuce(), newBradleyTerryFull(), newBradleyTerryPartial(), newThurstoneMostellerFull(), newThurstoneMostellerPartial()}
-	o := &OpenSkill{modelConfig{beta: defaultBeta, kappa: defaultKappa}, defaultMu, defaultSigma, defaultTau, models[model]}
+
+	models := [...]rater{
+		newPlackettLuce(),
+		newBradleyTerryFull(),
+		newBradleyTerryPartial(),
+		newThurstoneMostellerFull(),
+		newThurstoneMostellerPartial(),
+	}
+
+	o := &OpenSkill{
+		modelConfig{beta: defaultBeta, kappa: defaultKappa},
+		defaultMu,
+		defaultSigma,
+		defaultTau,
+		models[model],
+	}
 	for _, option := range options {
 		if err := option(o); err != nil {
 			return nil, err
 		}
 	}
+
 	if err := o.validate(); err != nil {
 		return nil, err
 	}
+
 	return o, nil
 }
 
 // Default returns the Plackett-Luce system with the reference defaults.
-func Default() *OpenSkill { o, _ := New(PlackettLuce); return o }
+func Default() *OpenSkill {
+	o, _ := New(PlackettLuce)
+
+	return o
+}
 
 // Newcomer returns the skill of a competitor with no history.
 func (o *OpenSkill) Newcomer() Skill { return Skill{Mu: o.mu, Sigma: o.sigma} }
 
 // validate checks every configuration value of the system.
 func (o *OpenSkill) validate() error {
-	return errors.Join(checkNumber("mu", o.mu, false, false), checkNumber("sigma", o.sigma, true, false), checkNumber("beta", o.beta, true, false), checkNumber("tau", o.tau, false, false), checkNumber("kappa", o.kappa, false, true))
+	return errors.Join(
+		checkNumber("mu", o.mu, false, false),
+		checkNumber("sigma", o.sigma, true, false),
+		checkNumber("beta", o.beta, true, false),
+		checkNumber("tau", o.tau, false, false),
+		checkNumber("kappa", o.kappa, false, true),
+	)
 }
 
 // checkNumber requires a finite value, optionally positive, optionally below one.
 func checkNumber(name string, value float64, positive, belowOne bool) error {
-	if math.IsNaN(value) || math.IsInf(value, 0) || (positive && value <= 0) || (!positive && value < 0) || (belowOne && value >= 1) {
+	if math.IsNaN(value) || math.IsInf(value, 0) || (positive && value <= 0) || (!positive && value < 0) ||
+		(belowOne && value >= 1) {
 		return fmt.Errorf("%w: %s %v", ErrInvalidOption, name, value)
 	}
+
 	return nil
 }
 
@@ -119,6 +188,7 @@ func checkSkill(skill Skill) error {
 	case skill.Sigma <= 0:
 		return fmt.Errorf("%w: sigma %v", ErrInvalidOption, skill.Sigma)
 	}
+
 	return nil
 }
 
@@ -129,6 +199,7 @@ func checkTeams(teams [][]Skill, m *rating.Match) error {
 		if len(team) == 0 {
 			return fmt.Errorf("%w: team %d is empty", rating.ErrUnsupported, i)
 		}
+
 		members[i] = len(team)
 		for _, skill := range team {
 			if err := checkSkill(skill); err != nil {
@@ -136,9 +207,11 @@ func checkTeams(teams [][]Skill, m *rating.Match) error {
 			}
 		}
 	}
+
 	if m == nil {
 		m = &rating.Match{}
 	}
+
 	return rating.CheckMatch(members, *m)
 }
 
@@ -148,6 +221,7 @@ func singles(skills []Skill) [][]Skill {
 	for i, skill := range skills {
 		teams[i] = []Skill{skill}
 	}
+
 	return teams
 }
 
@@ -157,6 +231,7 @@ func (o *OpenSkill) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
 	if err != nil {
 		return nil, err
 	}
+
 	return slices.Concat(rated...), nil
 }
 
@@ -165,16 +240,21 @@ func (o *OpenSkill) RateTeams(teams [][]Skill, m rating.Match) ([][]Skill, error
 	if err := checkTeams(teams, &m); err != nil {
 		return nil, err
 	}
+
 	squads := buildSquads(teams, m.Ranks, m.Weights, o.tau)
+
 	order := make([]int, len(squads))
 	for i := range order {
 		order[i] = i
 	}
+
 	slices.SortStableFunc(order, func(a, b int) int { return cmp.Compare(squads[a].rank, squads[b].rank) })
+
 	sorted := make([]squad, len(order))
 	for i, index := range order {
 		sorted[i] = squads[index]
 	}
+
 	rated := o.model.rate(&o.modelConfig, sorted)
 	for i, squad := range rated {
 		for _, skill := range squad.skills {
@@ -183,10 +263,12 @@ func (o *OpenSkill) RateTeams(teams [][]Skill, m rating.Match) ([][]Skill, error
 			}
 		}
 	}
+
 	result := make([][]Skill, len(teams))
 	for i, squad := range rated {
 		result[order[i]] = squad.skills
 	}
+
 	return result, nil
 }
 
@@ -194,21 +276,26 @@ func (o *OpenSkill) RateTeams(teams [][]Skill, m rating.Match) ([][]Skill, error
 func buildSquads(teams [][]Skill, ranks []int, weights [][]float64, tau float64) []squad {
 	sorted := slices.Clone(ranks)
 	slices.Sort(sorted)
+
 	squads := make([]squad, len(teams))
 	for i, team := range teams {
 		rank, teamWeights := i, []float64(nil)
 		if ranks != nil {
 			rank = slices.Index(sorted, ranks[i])
 		}
+
 		if weights != nil {
 			teamWeights = normalizeWeights(weights[i])
 		}
+
 		squads[i] = squad{rank: rank, weights: teamWeights}
+
 		for _, skill := range team {
 			skill.Sigma = math.Sqrt(skill.Sigma*skill.Sigma + tau*tau)
 			squads[i].skills = append(squads[i].skills, skill)
 		}
 	}
+
 	return squads
 }
 
@@ -217,6 +304,7 @@ func (o *OpenSkill) teamRatingsFor(teams [][]Skill) ([]teamRating, error) {
 	if err := checkTeams(teams, nil); err != nil {
 		return nil, err
 	}
+
 	return teamRatings(buildSquads(teams, nil, nil, 0)), nil
 }
 
@@ -226,21 +314,27 @@ func (o *OpenSkill) PredictWin(teams [][]Skill) ([]float64, error) {
 	if err != nil {
 		return nil, err
 	}
+
 	if len(ratings) == 2 {
 		win := o.pairWin(ratings[0], ratings[1])
+
 		return []float64{win, 1 - win}, nil
 	}
+
 	wins, total := make([]float64, len(ratings)), 0.0
 	for i, a := range ratings {
 		for _, b := range ratings {
 			wins[i] += o.pairWin(a, b)
 		}
+
 		wins[i] = (wins[i] - selfWin) / float64(len(ratings)-1) // a team also beat itself, at one half
 		total += wins[i]
 	}
+
 	for i := range wins {
 		wins[i] /= total
 	}
+
 	return wins, nil
 }
 
@@ -260,18 +354,21 @@ func (o *OpenSkill) PredictDraw(teams [][]Skill) (float64, error) {
 	if err != nil {
 		return 0, err
 	}
+
 	players, sum := 0, 0.0
 	for _, team := range teams {
 		players += len(team)
 	}
 	// The margin within which a result counts as a draw, for that many players.
 	margin := math.Sqrt(float64(players)) * o.beta * mathx.NormalCDFInverse((1+1/float64(players))/2)
+
 	for i, a := range ratings {
 		for _, b := range ratings[i+1:] {
 			scale := o.pairScale(a, b)
 			sum += mathx.NormalCDF((margin-a.mu+b.mu)/scale) - mathx.NormalCDF((b.mu-a.mu-margin)/scale)
 		}
 	}
+
 	return sum / float64(len(ratings)*(len(ratings)-1)/2), nil
 }
 
@@ -284,6 +381,7 @@ func (o *OpenSkill) WinProbability(a, b Skill) float64 {
 	if err != nil {
 		return 0
 	}
+
 	return wins[0]
 }
 
@@ -293,6 +391,7 @@ func (o *OpenSkill) DrawProbability(a, b Skill) float64 {
 	if err != nil {
 		return 0
 	}
+
 	return draw
 }
 

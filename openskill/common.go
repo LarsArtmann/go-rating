@@ -3,9 +3,8 @@
 package openskill
 
 import (
-	"slices"
-
 	"cmp"
+	"slices"
 
 	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/rating"
@@ -74,8 +73,10 @@ func teamRatings(squads []squad) []teamRating {
 			tr.mu += skill.Mu
 			tr.sigmaSquared += skill.Sigma * skill.Sigma
 		}
+
 		ratings = append(ratings, tr)
 	}
+
 	return ratings
 }
 
@@ -84,6 +85,7 @@ func teamRatings(squads []squad) []teamRating {
 func sortSquads(squads []squad) []squad {
 	sorted := slices.Clone(squads)
 	slices.SortStableFunc(sorted, func(a, b squad) int { return cmp.Compare(a.rank, b.rank) })
+
 	return sorted
 }
 
@@ -106,17 +108,22 @@ func normalizeWeights(weights []float64) []float64 {
 	if len(weights) == 1 {
 		return []float64{weightCeiling}
 	}
+
 	sourceMinimum := slices.Min(weights)
 	sourceMaximum := slices.Max(weights)
+
 	sourceRange := sourceMaximum - sourceMinimum
 	if sourceRange == 0 {
 		sourceRange = zeroSourceRange
 	}
+
 	targetRange := weightCeiling - weightFloor
+
 	scaled := make([]float64, len(weights))
 	for i, value := range weights {
 		scaled[i] = (value-sourceMinimum)/sourceRange*targetRange + weightFloor
 	}
+
 	return scaled
 }
 
@@ -124,10 +131,12 @@ func normalizeWeights(weights []float64) []float64 {
 // x - t, or its linear limit when the distribution function underflows.
 func v(x, t float64) float64 {
 	xt := x - t
+
 	denominator := mathx.NormalCDF(xt)
 	if denominator < machineEpsilon {
 		return -xt
 	}
+
 	return mathx.NormalPDF(xt) / denominator
 }
 
@@ -138,9 +147,12 @@ func w(x, t float64) float64 {
 		if x < 0 {
 			return unitW
 		}
+
 		return 0
 	}
+
 	vx := v(x, t)
+
 	return vx * (vx + xt)
 }
 
@@ -148,6 +160,7 @@ func w(x, t float64) float64 {
 // the magnitude of x; it drives both tilde functions.
 func tieMass(x, t float64) float64 {
 	xx := max(x, -x)
+
 	return mathx.NormalCDF(t-xx) - mathx.NormalCDF(-t-xx)
 }
 
@@ -158,13 +171,17 @@ func vt(x, t float64) float64 {
 		if x < 0 {
 			return -x - t
 		}
+
 		return -x + t
 	}
+
 	xx := max(x, -x)
+
 	a := mathx.NormalPDF(-t-xx) - mathx.NormalPDF(t-xx)
 	if x < 0 {
 		return -a / b
 	}
+
 	return a / b
 }
 
@@ -174,8 +191,10 @@ func wt(x, t float64) float64 {
 	if b < machineEpsilon {
 		return unitW
 	}
+
 	xx := max(x, -x)
 	numerator := (t-xx)*mathx.NormalPDF(t-xx) + (t+xx)*mathx.NormalPDF(-t-xx)
+
 	return numerator/b + vt(x, t)*vt(x, t)
 }
 

@@ -41,9 +41,11 @@ func TestOutcome(t *testing.T) {
 			if got := tc.o.Points(); !almostEqual(got, tc.points) {
 				t.Errorf("Points() = %v, want %v", got, tc.points)
 			}
+
 			if got := tc.o.Opposite(); got != tc.opposite {
 				t.Errorf("Opposite() = %v, want %v", got, tc.opposite)
 			}
+
 			if got := tc.o.String(); got != tc.text {
 				t.Errorf("String() = %q, want %q", got, tc.text)
 			}
@@ -65,6 +67,7 @@ func TestTie(t *testing.T) {
 			if len(m.Ranks) != tc.sides {
 				t.Fatalf("len(Ranks) = %d, want %d", len(m.Ranks), tc.sides)
 			}
+
 			for side, rank := range m.Ranks {
 				if rank != 0 {
 					t.Errorf("Ranks[%d] = %d, want 0", side, rank)
@@ -147,6 +150,7 @@ func TestConfidence(t *testing.T) {
 			t.Fatalf("Confidence() = %v, want strictly between 0 and 1", got)
 		}
 	})
+
 	tests := []struct {
 		name        string
 		uncertainty float64

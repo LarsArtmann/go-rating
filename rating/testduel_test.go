@@ -66,13 +66,16 @@ func TestTallyDuel(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			d := newTallyDuel(10)
+
 			a, b, err := d.Duel(d.Newcomer(), d.Newcomer(), tc.outcome)
 			if err != nil {
 				t.Fatalf("Duel(%v) returned error: %v", tc.outcome, err)
 			}
+
 			if got := a.Score(); got != tc.a {
 				t.Errorf("a's score = %v, want %v", got, tc.a)
 			}
+
 			if got := b.Score(); got != tc.b {
 				t.Errorf("b's score = %v, want %v", got, tc.b)
 			}
