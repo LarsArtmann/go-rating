@@ -92,15 +92,11 @@ func referenceQualityCases() []qualityCase {
 		{"free-for-all of four", freeForAll(4), 0.089},
 		{"free-for-all of five", freeForAll(5), 0.040},
 		{"free-for-all of eight", freeForAll(8), 0.004},
-		{
-			"three uneven teams",
-			[][]Skill{
-				{rated(40, 4), rated(45, 3)},
-				{rated(20, 7), rated(19, 6), rated(30, 9), rated(10, 4)},
-				{rated(50, 5), rated(30, 2)},
-			},
-			0.367,
-		},
+		{"three uneven teams", [][]Skill{
+			{rated(40, 4), rated(45, 3)},
+			{rated(20, 7), rated(19, 6), rated(30, 9), rated(10, 4)},
+			{rated(50, 5), rated(30, 2)},
+		}, 0.367},
 		{"one against a veteran", [][]Skill{newcomers(1), {rated(50, 12.5)}}, 0.110},
 		{"upset two against two", [][]Skill{{rated(20, 8), rated(25, 6)}, {rated(35, 7), rated(40, 5)}}, 0.084},
 		{
@@ -108,20 +104,10 @@ func referenceQualityCases() []qualityCase {
 			[][]Skill{{rated(28, 7), rated(27, 6), rated(26, 5)}, {rated(30, 4), rated(31, 3)}},
 			0.254,
 		},
-		{
-			"eight veterans in a free-for-all",
-			[][]Skill{
-				{rated(10, 8)},
-				{rated(15, 7)},
-				{rated(20, 6)},
-				{rated(25, 5)},
-				{rated(30, 4)},
-				{rated(35, 3)},
-				{rated(40, 2)},
-				{rated(45, 1)},
-			},
-			0.000,
-		},
+		{"eight veterans in a free-for-all", [][]Skill{
+			{rated(10, 8)}, {rated(15, 7)}, {rated(20, 6)}, {rated(25, 5)},
+			{rated(30, 4)}, {rated(35, 3)}, {rated(40, 2)}, {rated(45, 1)},
+		}, 0.000},
 	}
 }
 
