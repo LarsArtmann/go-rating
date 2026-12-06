@@ -87,6 +87,7 @@ func btfOutcomeScore(teamI, teamQ btfTeam) float64 {
 func btfOmegaDelta(cfg *modelConfig, teams []btfTeam, i int) (float64, float64) {
 	teamI := teams[i] // team i in Weng and Lin (2011)
 	omegaSum, deltaSum := 0.0, 0.0
+
 	for q, teamQ := range teams { // team q in Weng and Lin (2011)
 		if q == i {
 			continue

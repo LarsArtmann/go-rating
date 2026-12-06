@@ -27,12 +27,33 @@ const (
 // them with system, and fails the test when the final scores do not recover
 // the true ranking: Spearman's rank correlation between score and true
 // strength must be at least want.
-func Recovery[S rating.Skill](t testing.TB, system rating.System[S], want float64) {
-	t.Helper()
+func Recovery[S rating.Skill](tb testing.TB, system rating.System[S], want float64) {
+	tb.Helper()
 
-	rng := rand.New(rand.NewPCG(recoverySeed, recoverySeed))
+	rng := rand.New(rand.NewPCG(recoverySeed, recoverySeed)) //nolint:gosec // the seeded source is deterministic by design
 	strengths := trueStrengths()
 	skills := newcomers(system.Newcomer(), recoveryCompetitors)
+
+	playMatches(tb, system, rng, skills)
+
+	got := spearman(scores(skills), strengths)
+	if math.IsNaN(got) || math.IsInf(got, 0) {
+		tb.Fatalf(
+			"no order could be recovered because the scores do not vary: Spearman's rank correlation is %v, want at least %v",
+			got,
+			want,
+		)
+	}
+
+	if got < want {
+		tb.Errorf("recovered the true ranking with Spearman's rank correlation %v, want at least %v", got, want)
+	}
+}
+
+// playMatches simulates recoveryMatches between pairs of competitors of known
+// strength and updates their skills in place.
+func playMatches[S rating.Skill](tb testing.TB, system rating.System[S], rng *rand.Rand, skills []S) {
+	strengths := trueStrengths()
 
 	for range recoveryMatches {
 		a, b := sampleMatch(rng)
@@ -44,23 +65,10 @@ func Recovery[S rating.Skill](t testing.TB, system rating.System[S], want float6
 
 		rated, err := system.Rate([]S{skills[a], skills[b]}, m)
 		if err != nil {
-			t.Fatalf("Rate returned an error: %v", err)
+			tb.Fatalf("Rate returned an error: %v", err)
 		}
 
 		skills[a], skills[b] = rated[0], rated[1]
-	}
-
-	got := spearman(scores(skills), strengths)
-	if math.IsNaN(got) || math.IsInf(got, 0) {
-		t.Fatalf(
-			"no order could be recovered because the scores do not vary: Spearman's rank correlation is %v, want at least %v",
-			got,
-			want,
-		)
-	}
-
-	if got < want {
-		t.Errorf("recovered the true ranking with Spearman's rank correlation %v, want at least %v", got, want)
 	}
 }
 
@@ -106,24 +114,24 @@ func spearman(x, y []float64) float64 {
 	return pearson(ranks(x), ranks(y))
 }
 
-// pearson returns the correlation coefficient of x and y.
-func pearson(x, y []float64) float64 {
-	var sx, sy, sxx, syy, sxy float64
+// pearson returns the correlation coefficient of xValues and yValues.
+func pearson(xValues, yValues []float64) float64 {
+	var sumX, sumY, sumXX, sumYY, sumXY float64
 
-	n := float64(len(x))
-	for i := range x {
-		sx += x[i]
-		sy += y[i]
-		sxx += x[i] * x[i]
-		syy += y[i] * y[i]
-		sxy += x[i] * y[i]
+	count := float64(len(xValues))
+	for i := range xValues {
+		sumX += xValues[i]
+		sumY += yValues[i]
+		sumXX += xValues[i] * xValues[i]
+		sumYY += yValues[i] * yValues[i]
+		sumXY += xValues[i] * yValues[i]
 	}
 
-	cov := sxy - sx*sy/n
-	vx := sxx - sx*sx/n
-	vy := syy - sy*sy/n
+	covariance := sumXY - sumX*sumY/count
+	xVariance := sumXX - sumX*sumX/count
+	yVariance := sumYY - sumY*sumY/count
 
-	return cov / math.Sqrt(vx*vy)
+	return covariance / math.Sqrt(xVariance*yVariance)
 }
 
 // ranks returns the ranks of values, starting at 1, with average ranks for ties.
@@ -137,16 +145,16 @@ func ranks(values []float64) []float64 {
 
 	result := make([]float64, len(values))
 	for i := 0; i < len(order); {
-		j := i
-		for j+1 < len(order) && values[order[j+1]] == values[order[i]] {
-			j++
+		tieEnd := i
+		for tieEnd+1 < len(order) && values[order[tieEnd+1]] == values[order[i]] {
+			tieEnd++
 		}
 
-		for k := i; k <= j; k++ {
-			result[order[k]] = float64(i+j)/2 + 1
+		for k := i; k <= tieEnd; k++ {
+			result[order[k]] = float64(i+tieEnd)/2 + 1
 		}
 
-		i = j + 1
+		i = tieEnd + 1
 	}
 
 	return result
