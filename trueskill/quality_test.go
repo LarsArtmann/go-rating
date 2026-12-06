@@ -1,6 +1,7 @@
 // This file checks the predictions the TrueSkill system makes before a
 // match: the published quality values of the reference module
 // github.com/sublee/trueskill and forecast values computed independently.
+
 package trueskill
 
 import (
@@ -137,10 +138,14 @@ func zeroQualityCases() []qualityCase {
 // TestQuality_Reference checks the match quality of Default against the
 // values the reference module publishes and the matches it cannot rate.
 func TestQuality_Reference(t *testing.T) {
+	t.Parallel()
+
 	ts := Default()
 
 	for _, tt := range referenceQualityCases() {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			if got := ts.Quality(tt.teams); math.Abs(got-tt.want) > publishedTolerance {
 				t.Errorf("Quality = %g, want %v within %v", got, tt.want, publishedTolerance)
 			}
@@ -149,6 +154,8 @@ func TestQuality_Reference(t *testing.T) {
 
 	for _, tt := range zeroQualityCases() {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			if got := ts.Quality(tt.teams); got != 0 {
 				t.Errorf("Quality = %g, want exactly 0", got)
 			}
@@ -158,14 +165,20 @@ func TestQuality_Reference(t *testing.T) {
 
 // TestExpose checks the conservative leaderboard value of a skill.
 func TestExpose(t *testing.T) {
+	t.Parallel()
+
 	ts := Default()
 
 	t.Run("newcomer", func(t *testing.T) {
+		t.Parallel()
+
 		if got := ts.Expose(newcomerSkill()); got != 0 {
 			t.Errorf("Expose = %g, want exactly 0", got)
 		}
 	})
 	t.Run("established player", func(t *testing.T) {
+		t.Parallel()
+
 		if got := ts.Expose(rated(30, 2)); got != 24 {
 			t.Errorf("Expose = %g, want exactly 24", got)
 		}
@@ -191,9 +204,13 @@ func expectedScoreErrors() []errorCase {
 // TestExpectedScore checks the expected score of a duel and the shapes
 // ExpectedScore rejects.
 func TestExpectedScore(t *testing.T) {
+	t.Parallel()
+
 	ts := Default()
 
 	t.Run("two newcomers", func(t *testing.T) {
+		t.Parallel()
+
 		scores, err := ts.ExpectedScore([]Skill{newcomerSkill(), newcomerSkill()})
 		if err != nil {
 			t.Fatalf("ExpectedScore returned an error: %v", err)
@@ -208,6 +225,8 @@ func TestExpectedScore(t *testing.T) {
 		}
 	})
 	t.Run("higher mean wins more", func(t *testing.T) {
+		t.Parallel()
+
 		scores, err := ts.ExpectedScore([]Skill{newcomerSkill(), rated(35, 8)})
 		if err != nil || scores[0] >= 0.5 || scores[1] <= 0.5 {
 			t.Errorf("expected scores = %v (error %v), want the higher mean above 0.5", scores, err)
@@ -216,6 +235,8 @@ func TestExpectedScore(t *testing.T) {
 
 	for _, tt := range expectedScoreErrors() {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			if _, err := ts.ExpectedScore(tt.skills); !errors.Is(err, tt.want) {
 				t.Errorf("ExpectedScore error = %v, want %v", err, tt.want)
 			}
@@ -226,15 +247,21 @@ func TestExpectedScore(t *testing.T) {
 // TestWinProbability checks the draw-free forecast of a duel, including a
 // value computed independently from the formula of the reference module.
 func TestWinProbability(t *testing.T) {
+	t.Parallel()
+
 	ts := Default()
 
 	t.Run("two newcomers", func(t *testing.T) {
+		t.Parallel()
+
 		got := ts.WinProbability(newcomerSkill(), newcomerSkill())
 		if math.Abs(got-0.5) > tightTolerance {
 			t.Errorf("WinProbability = %g, want 0.5", got)
 		}
 	})
 	t.Run("favourite against newcomer", func(t *testing.T) {
+		t.Parallel()
+
 		got := ts.WinProbability(rated(30, 8.333), newcomerSkill())
 		if got <= 0.5 || got >= 1 {
 			t.Errorf("WinProbability = %g, want strictly between 0.5 and 1", got)
@@ -250,9 +277,13 @@ func TestWinProbability(t *testing.T) {
 // symmetry of the win forecast; the name TestDrawProbability is taken by an
 // older test of the option of the same name.
 func TestDrawProbability_Duel(t *testing.T) {
+	t.Parallel()
+
 	ts := Default()
 
 	t.Run("two newcomers", func(t *testing.T) {
+		t.Parallel()
+
 		got := ts.DrawProbability(newcomerSkill(), newcomerSkill())
 		if got <= 0 || got >= 0.1 {
 			t.Errorf("DrawProbability = %g, want strictly between 0 and 0.1", got)
@@ -263,6 +294,8 @@ func TestDrawProbability_Duel(t *testing.T) {
 		}
 	})
 	t.Run("win probabilities sum to one", func(t *testing.T) {
+		t.Parallel()
+
 		a, b := rated(30, 8.333), newcomerSkill()
 
 		sum := ts.WinProbability(a, b) + ts.WinProbability(b, a)

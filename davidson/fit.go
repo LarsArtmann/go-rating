@@ -48,7 +48,7 @@ func prepared[K comparable](data *Dataset[K]) (*comparisons[K], error) {
 	}
 
 	size := len(data.competitors)
-	c := &comparisons[K]{
+	counts := &comparisons[K]{
 		competitors: data.competitors,
 		wins:        square(size),
 		ties:        square(size),
@@ -57,13 +57,13 @@ func prepared[K comparable](data *Dataset[K]) (*comparisons[K], error) {
 		tiesAll:     float64(data.tieCount),
 		gamesAll:    float64(data.games),
 	}
-	c.spread(data)
+	counts.spread(data)
 
-	if !c.connected() {
+	if !counts.connected() {
 		return nil, ErrDisconnected
 	}
 
-	return c, nil
+	return counts, nil
 }
 
 // spread fills the win and tie matrices and the per-competitor totals from

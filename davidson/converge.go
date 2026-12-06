@@ -25,9 +25,15 @@ func (c *comparisons[K]) iterate(f fitter) ([]float64, float64, bool) {
 	}
 
 	likelihood := c.logLikelihood(roots, tie)
-	var settled bool
+
+	var (
+		next    []float64
+		settled bool
+	)
 	for range f.maxIterations {
-		roots, tie, likelihood, settled = c.damp(roots, tie, likelihood, f.tolerance)
+		next, tie, likelihood, settled = c.damp(roots, tie, likelihood, f.tolerance)
+		roots = next
+
 		if settled {
 			return roots, tie, true
 		}

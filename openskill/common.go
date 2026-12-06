@@ -3,7 +3,6 @@
 package openskill
 
 import (
-	"cmp"
 	"slices"
 
 	"github.com/larsartmann/go-rating/internal/mathx"
@@ -68,25 +67,16 @@ const (
 func teamRatings(squads []squad) []teamRating {
 	ratings := make([]teamRating, 0, len(squads))
 	for _, s := range squads {
-		var tr teamRating
+		var summed teamRating
 		for _, skill := range s.skills {
-			tr.mu += skill.Mu
-			tr.sigmaSquared += skill.Sigma * skill.Sigma
+			summed.mu += skill.Mu
+			summed.sigmaSquared += skill.Sigma * skill.Sigma
 		}
 
-		ratings = append(ratings, tr)
+		ratings = append(ratings, summed)
 	}
 
 	return ratings
-}
-
-// sortSquads returns a new slice holding the squads in ascending rank order;
-// squads of equal rank keep their input order.
-func sortSquads(squads []squad) []squad {
-	sorted := slices.Clone(squads)
-	slices.SortStableFunc(sorted, func(a, b squad) int { return cmp.Compare(a.rank, b.rank) })
-
-	return sorted
 }
 
 // Named constants for the weight normalization the models share.
@@ -128,57 +118,58 @@ func normalizeWeights(weights []float64) []float64 {
 }
 
 // v is the V function of Weng and Lin (2011): the inverse Mills ratio of
-// x - t, or its linear limit when the distribution function underflows.
-func v(x, t float64) float64 {
-	xt := x - t
+// meanDifference - t, or its linear limit when the distribution function
+// underflows.
+func v(meanDifference, t float64) float64 {
+	marginExcess := meanDifference - t
 
-	denominator := mathx.NormalCDF(xt)
+	denominator := mathx.NormalCDF(marginExcess)
 	if denominator < machineEpsilon {
-		return -xt
+		return -marginExcess
 	}
 
-	return mathx.NormalPDF(xt) / denominator
+	return mathx.NormalPDF(marginExcess) / denominator
 }
 
 // w is the W function of Weng and Lin (2011).
-func w(x, t float64) float64 {
-	xt := x - t
-	if mathx.NormalCDF(xt) < machineEpsilon {
-		if x < 0 {
+func w(meanDifference, t float64) float64 {
+	marginExcess := meanDifference - t
+	if mathx.NormalCDF(marginExcess) < machineEpsilon {
+		if meanDifference < 0 {
 			return unitW
 		}
 
 		return 0
 	}
 
-	vx := v(x, t)
+	vx := v(meanDifference, t)
 
-	return vx * (vx + xt)
+	return vx * (vx + marginExcess)
 }
 
 // tieMass is the probability mass b between -t and t of a normal centred at
-// the magnitude of x; it drives both tilde functions.
-func tieMass(x, t float64) float64 {
-	xx := max(x, -x)
+// the magnitude of meanDifference; it drives both tilde functions.
+func tieMass(meanDifference, t float64) float64 {
+	absoluteDifference := max(meanDifference, -meanDifference)
 
-	return mathx.NormalCDF(t-xx) - mathx.NormalCDF(-t-xx)
+	return mathx.NormalCDF(t-absoluteDifference) - mathx.NormalCDF(-t-absoluteDifference)
 }
 
 // vt is the tilde V function: V with the truncated margin of a draw.
-func vt(x, t float64) float64 {
-	b := tieMass(x, t)
+func vt(meanDifference, t float64) float64 {
+	b := tieMass(meanDifference, t)
 	if b < tieFloor {
-		if x < 0 {
-			return -x - t
+		if meanDifference < 0 {
+			return -meanDifference - t
 		}
 
-		return -x + t
+		return -meanDifference + t
 	}
 
-	xx := max(x, -x)
+	absoluteDifference := max(meanDifference, -meanDifference)
 
-	a := mathx.NormalPDF(-t-xx) - mathx.NormalPDF(t-xx)
-	if x < 0 {
+	a := mathx.NormalPDF(-t-absoluteDifference) - mathx.NormalPDF(t-absoluteDifference)
+	if meanDifference < 0 {
 		return -a / b
 	}
 
@@ -186,16 +177,16 @@ func vt(x, t float64) float64 {
 }
 
 // wt is the tilde W function: W with the truncated margin of a draw.
-func wt(x, t float64) float64 {
-	b := tieMass(x, t)
+func wt(meanDifference, t float64) float64 {
+	b := tieMass(meanDifference, t)
 	if b < machineEpsilon {
 		return unitW
 	}
 
-	xx := max(x, -x)
-	numerator := (t-xx)*mathx.NormalPDF(t-xx) + (t+xx)*mathx.NormalPDF(-t-xx)
+	absoluteDifference := max(meanDifference, -meanDifference)
+	numerator := (t-absoluteDifference)*mathx.NormalPDF(t-absoluteDifference) + (t+absoluteDifference)*mathx.NormalPDF(-t-absoluteDifference)
 
-	return numerator/b + vt(x, t)*vt(x, t)
+	return numerator/b + vt(meanDifference, t)*vt(meanDifference, t)
 }
 
-var _ rating.Uncertain = Skill{}
+var _ rating.Uncertain = Skill{Mu: 0, Sigma: 0}
