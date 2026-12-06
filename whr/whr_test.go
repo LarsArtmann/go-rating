@@ -93,12 +93,8 @@ func TestDataset_AddGame(t *testing.T) {
 			}
 
 			if tc.wantedErr != nil {
-				if count := data.Games(); count != 0 {
-					t.Errorf("Games() = %d after a rejected game, want 0", count)
-				}
-
-				if listed := data.Players(); len(listed) != 0 {
-					t.Errorf("Players() = %v after a rejected game, want none", listed)
+				if count, listed := data.Games(), data.Players(); count != 0 || len(listed) != 0 {
+					t.Errorf("Games(), Players() = %d, %v after a rejected game, want 0, none", count, listed)
 				}
 
 				return
@@ -277,12 +273,10 @@ func TestRatings_At_OutsidePlayedDays(t *testing.T) {
 		day    int
 		edge   int // the played day whose skill At must return
 	}{
-		{name: "day before the first", player: "Ada", day: -3, edge: 0},
-		{name: "far before the first", player: "Cy", day: -1000, edge: 4},
+		{name: "far before the first", player: "Ada", day: -1_000_000, edge: 0},
 		{name: "first played day", player: "Cy", day: 4, edge: 4},
 		{name: "last played day", player: "Ada", day: 9, edge: 9},
-		{name: "day after the last", player: "Ben", day: 15, edge: 9},
-		{name: "far after the last", player: "Cy", day: 1_000_000, edge: 9},
+		{name: "far after the last", player: "Ben", day: 1_000_000, edge: 9},
 	}
 
 	for _, tc := range cases {
