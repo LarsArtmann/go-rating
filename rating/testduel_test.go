@@ -53,19 +53,26 @@ func (d tallyDuel) Rate(skills []tally, m Match) ([]tally, error) {
 }
 
 func TestTallyDuel(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name    string
+		start   float64
 		outcome Outcome
 		a       float64
 		b       float64
 	}{
-		{"win", Win, 11, 9},
-		{"loss", Loss, 9, 11},
-		{"draw", Draw, 10, 10},
+		{"win", 10, Win, 11, 9},
+		{"loss", 10, Loss, 9, 11},
+		{"draw", 10, Draw, 10, 10},
+		{"win from 0", 0, Win, 1, -1},
+		{"loss from 100", 100, Loss, 99, 101},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			d := newTallyDuel(10)
+			t.Parallel()
+
+			d := newTallyDuel(tc.start)
 
 			a, b, err := d.Duel(d.Newcomer(), d.Newcomer(), tc.outcome)
 			if err != nil {
