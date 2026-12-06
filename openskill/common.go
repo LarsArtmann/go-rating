@@ -184,7 +184,8 @@ func wt(meanDifference, t float64) float64 {
 	}
 
 	absoluteDifference := max(meanDifference, -meanDifference)
-	numerator := (t-absoluteDifference)*mathx.NormalPDF(t-absoluteDifference) + (t+absoluteDifference)*mathx.NormalPDF(-t-absoluteDifference)
+	numerator := (t-absoluteDifference)*mathx.NormalPDF(t-absoluteDifference) +
+		(t+absoluteDifference)*mathx.NormalPDF(-t-absoluteDifference)
 
 	return numerator/b + vt(meanDifference, t)*vt(meanDifference, t)
 }
