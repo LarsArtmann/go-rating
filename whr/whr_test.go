@@ -7,8 +7,6 @@ import (
 	"math"
 	"slices"
 	"testing"
-
-	"github.com/larsartmann/go-rating/rating"
 )
 
 const (
@@ -53,10 +51,10 @@ func record(t *testing.T, games []game) *Dataset[string] {
 }
 
 // fit records the games and fits them, failing the test on an error.
-func fit(t *testing.T, games []game, options ...Option) *Ratings[string] {
+func fit(t *testing.T, games []game) *Ratings[string] {
 	t.Helper()
 
-	fitted, err := Fit(record(t, games), options...)
+	fitted, err := Fit(record(t, games))
 	if err != nil {
 		t.Fatalf("Fit: %v", err)
 	}
@@ -90,7 +88,8 @@ func TestDataset_AddGame(t *testing.T) {
 
 			err := data.AddGame(tc.day, tc.winner, tc.loser)
 			if !errors.Is(err, tc.wantedErr) {
-				t.Fatalf("AddGame(%d, %s, %s) = %v, want an error wrapping %v", tc.day, tc.winner, tc.loser, err, tc.wantedErr)
+				t.Fatalf("AddGame(%d, %s, %s) = %v, want an error wrapping %v",
+					tc.day, tc.winner, tc.loser, err, tc.wantedErr)
 			}
 
 			if tc.wantedErr != nil {
@@ -105,8 +104,8 @@ func TestDataset_AddGame(t *testing.T) {
 				return
 			}
 
-			if err := data.AddGame(0, "Ada", "Ada"); err != nil {
-				t.Fatalf("AddGame(0, Ada, Ada): %v", err)
+			if err := data.AddGame(0, "Ada", "Ada"); !errors.Is(err, ErrSelfGame) {
+				t.Fatalf("AddGame(0, Ada, Ada) = %v, want an error wrapping ErrSelfGame", err)
 			}
 
 			if count := data.Games(); count != 1 {
@@ -122,6 +121,7 @@ func TestDataset_Players(t *testing.T) {
 	data := record(t, []game{{5, "Ben", "Ada"}, {2, "Ada", "Cy"}, {9, "Cy", "Ben"}, {0, "Ada", "Ben"}})
 
 	want := []string{"Ben", "Ada", "Cy"}
+
 	listed := data.Players()
 	if !slices.Equal(listed, want) {
 		t.Fatalf("Players() = %v, want %v in first-seen order", listed, want)
@@ -132,6 +132,7 @@ func TestDataset_Players(t *testing.T) {
 	}
 
 	listed[0] = "changed"
+
 	if again := data.Players(); !slices.Equal(again, want) {
 		t.Errorf("Players() = %v after changing the first copy, want %v", again, want)
 	}
@@ -143,14 +144,10 @@ func TestFit_NoGames(t *testing.T) {
 	for _, tc := range []struct {
 		name string
 		data *Dataset[string]
-	}{{name: "empty", data: NewDataset[string]()}, {name: "nil", data: nil}} {
-		t.Run(tc.name, func(t *testing.T) {
-			t.Parallel()
-
-			if _, err := Fit(tc.data); !errors.Is(err, ErrNoGames) {
-				t.Errorf("Fit of an %s dataset = %v, want an error wrapping ErrNoGames", tc.name, err)
-			}
-		})
+	}{{name: "an empty", data: NewDataset[string]()}, {name: "a nil", data: nil}} {
+		if _, err := Fit(tc.data); !errors.Is(err, ErrNoGames) {
+			t.Errorf("Fit of %s dataset = %v, want an error wrapping ErrNoGames", tc.name, err)
+		}
 	}
 }
 
@@ -306,24 +303,5 @@ func TestRatings_At_OutsidePlayedDays(t *testing.T) {
 
 	if _, known := fitted.At(stranger, 4); known {
 		t.Error("At(Dan, 4) known = true, want false for an unknown player")
-	}
-}
-
-func TestSkill_Interfaces(t *testing.T) {
-	t.Parallel()
-
-	skill, played := fit(t, sampleHistory[:]).On("Cy", 9)
-	if !played {
-		t.Fatal("On(Cy, 9) played = false, want true")
-	}
-
-	var point rating.Skill = skill
-	if point.Score() != skill.Rating {
-		t.Errorf("Score() = %v, want the rating %v", point.Score(), skill.Rating)
-	}
-
-	var uncertain rating.Uncertain = skill
-	if uncertain.Uncertainty() != skill.Deviation {
-		t.Errorf("Uncertainty() = %v, want the deviation %v", uncertain.Uncertainty(), skill.Deviation)
 	}
 }

@@ -6,6 +6,8 @@ import (
 	"math"
 	"slices"
 	"testing"
+
+	"github.com/larsartmann/go-rating/rating"
 )
 
 // rounding is the tolerance of a value that follows from a definition up to float rounding.
@@ -22,13 +24,15 @@ func TestRatings_At_Interpolates(t *testing.T) {
 
 	earlier, _ := fitted.On("Cy", 4)
 	later, _ := fitted.On("Cy", 12)
+
 	middle, known := fitted.At("Cy", 8)
 	if !known {
 		t.Fatal("At(Cy, 8) known = false, want true")
 	}
 
 	if math.Abs(earlier.Rating-later.Rating) < 1 {
-		t.Fatalf("Cy's ratings on days 4 and 12 are %v and %v, want them more than 1 Elo apart", earlier.Rating, later.Rating)
+		t.Fatalf("Cy's ratings on days 4 and 12 are %v and %v, want them more than 1 Elo apart",
+			earlier.Rating, later.Rating)
 	}
 
 	if want := (earlier.Rating + later.Rating) / 2; math.Abs(middle.Rating-want) > rounding {
@@ -61,6 +65,7 @@ func TestFit_Deterministic(t *testing.T) {
 
 	reversedGames := slices.Clone(sampleHistory[:])
 	slices.Reverse(reversedGames)
+
 	if got := snapshot(fit(t, reversedGames)); !slices.Equal(got, want) {
 		t.Errorf("a history added in reversed order gives %v, want %v", got, want)
 	}
@@ -77,6 +82,7 @@ func TestFit_Deterministic(t *testing.T) {
 		t.Parallel()
 
 		data := record(t, sampleHistory[:])
+
 		fitted, err := Fit(data)
 		if err != nil {
 			t.Fatalf("Fit: %v", err)
@@ -117,6 +123,7 @@ func TestWinProbability_BradleyTerry(t *testing.T) {
 		t.Parallel()
 
 		stronger := Skill{Rating: 400, Deviation: 0}
+
 		weaker := Skill{Rating: 0, Deviation: 0}
 		if probability := WinProbability(stronger, weaker); math.Abs(probability-10.0/11) > rounding {
 			t.Errorf("WinProbability(400, 0) = %v, want 10/11: a tenfold gamma", probability)
@@ -132,6 +139,7 @@ func TestWinProbability_BradleyTerry(t *testing.T) {
 
 		fitted := fit(t, sampleHistory[:])
 		winner, _ := fitted.On("Ada", 9)
+
 		loser, _ := fitted.On("Ben", 9)
 		if winner.Rating <= loser.Rating {
 			t.Fatalf("Ada's rating %v is not above Ben's %v", winner.Rating, loser.Rating)
@@ -139,7 +147,8 @@ func TestWinProbability_BradleyTerry(t *testing.T) {
 
 		probability := WinProbability(winner, loser)
 		if reverse := WinProbability(loser, winner); math.Abs(probability+reverse-1) > rounding {
-			t.Errorf("WinProbability(Ada, Ben) + WinProbability(Ben, Ada) = %.12f, want 1", probability+reverse)
+			t.Errorf("WinProbability(Ada, Ben) + WinProbability(Ben, Ada) = %.12f, want 1",
+				probability+reverse)
 		}
 
 		if probability <= 0.5 || probability >= 1 {
@@ -162,13 +171,15 @@ func TestFit_SoleWinner(t *testing.T) {
 	lastDay := (wins - 1) * daysBetween
 
 	winner, winnerPlayed := fitted.On("Ada", lastDay)
+
 	loser, loserPlayed := fitted.On("Ben", lastDay)
 	if !winnerPlayed || !loserPlayed {
 		t.Fatalf("On(Ada or Ben, %d) played = %t and %t, want true", lastDay, winnerPlayed, loserPlayed)
 	}
 
 	if winner.Rating <= loser.Rating {
-		t.Errorf("on day %d Ada's rating is %v and Ben's is %v, want Ada's above Ben's", lastDay, winner.Rating, loser.Rating)
+		t.Errorf("on day %d Ada's rating is %v and Ben's is %v, want Ada's above Ben's",
+			lastDay, winner.Rating, loser.Rating)
 	}
 
 	if winner.Deviation <= 0 || loser.Deviation <= 0 {
@@ -176,6 +187,26 @@ func TestFit_SoleWinner(t *testing.T) {
 	}
 
 	if logLikelihood := fitted.LogLikelihood(); !(logLikelihood > 0) {
-		t.Errorf("LogLikelihood = %v, want it positive: the ratings explain the games better than equal ones", logLikelihood)
+		t.Errorf("LogLikelihood = %v, want it positive: the fitted ratings beat equal ones",
+			logLikelihood)
+	}
+}
+
+func TestSkill_Interfaces(t *testing.T) {
+	t.Parallel()
+
+	skill, played := fit(t, sampleHistory[:]).On("Cy", 9)
+	if !played {
+		t.Fatal("On(Cy, 9) played = false, want true")
+	}
+
+	var point rating.Skill = skill
+	if point.Score() != skill.Rating {
+		t.Errorf("Score() = %v, want the rating %v", point.Score(), skill.Rating)
+	}
+
+	var uncertain rating.Uncertain = skill
+	if uncertain.Uncertainty() != skill.Deviation {
+		t.Errorf("Uncertainty() = %v, want the deviation %v", uncertain.Uncertainty(), skill.Deviation)
 	}
 }
