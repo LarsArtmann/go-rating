@@ -9,11 +9,6 @@ on:
 permissions:
   contents: read
 
-env:
-  # Refuse any toolchain other than the one setup-go installed, so a
-  # rogue `toolchain` bump cannot silently download a different Go.
-  GOTOOLCHAIN: local
-
 jobs:
   test:
     name: Test + Vet + Build + Lint
@@ -29,15 +24,25 @@ jobs:
 
       - name: Download dependencies
         run: go mod download
+        env:
+          # Refuse any toolchain other than the one setup-go installed, so a
+          # rogue `toolchain` bump cannot silently download a different Go.
+          GOTOOLCHAIN: local
 
       - name: Vet
         run: go vet ./...
+        env:
+          GOTOOLCHAIN: local
 
       - name: Build
         run: go build ./...
+        env:
+          GOTOOLCHAIN: local
 
       - name: Test (with race detector)
         run: go test -race ./...
+        env:
+          GOTOOLCHAIN: local
 
       - name: golangci-lint
         uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
@@ -72,6 +77,7 @@ jobs:
         env:
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
+          GOTOOLCHAIN: local
 
   govulncheck:
     name: Vulnerability scan (Go)
@@ -96,6 +102,8 @@ jobs:
 
       - name: go mod tidy leaves nothing to change
         run: go mod tidy -diff
+        env:
+          GOTOOLCHAIN: local
 
       - name: Version trio is consistent (go.mod / .golangci.yml / AGENTS.md)
         run: |
@@ -124,6 +132,5 @@ jobs:
         uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        # Locally, BuildFlow runs gitleaks on demand (`buildflow -s gitleaks`);
-        # this repo's `.buildflow.yml` is configured the same way, so treat any
-        # CI finding as new and real.
+        # Locally, BuildFlow can run gitleaks on demand (`buildflow -s
+        # gitleaks`), so treat any CI finding as new and real.

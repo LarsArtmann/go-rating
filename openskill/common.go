@@ -5,6 +5,8 @@ package openskill
 import (
 	"slices"
 
+	"cmp"
+
 	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/rating"
 )
@@ -81,7 +83,7 @@ func teamRatings(squads []squad) []teamRating {
 // squads of equal rank keep their input order.
 func sortSquads(squads []squad) []squad {
 	sorted := slices.Clone(squads)
-	slices.SortStableFunc(sorted, func(a, b squad) int { return a.rank - b.rank })
+	slices.SortStableFunc(sorted, func(a, b squad) int { return cmp.Compare(a.rank, b.rank) })
 	return sorted
 }
 

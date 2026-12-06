@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"slices"
 )
 
 const (
@@ -198,9 +199,9 @@ func LogLikelihood[K comparable](skills map[K]Skill, data *Dataset[K]) (float64,
 	}
 	for _, ranking := range rankings {
 		below := math.Inf(-1) // log of the worths ranked below the position
-		for last := len(ranking) - 1; last >= 0; last-- {
-			total += logs[ranking[last]] - addLogs(logs[ranking[last]], below)
-			below = addLogs(logs[ranking[last]], below)
+		for _, r := range slices.Backward(ranking) {
+			total += logs[r] - addLogs(logs[r], below)
+			below = addLogs(logs[r], below)
 		}
 	}
 	return total, nil

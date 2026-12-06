@@ -152,7 +152,7 @@ func (g *Glicko2) Idle(player Skill, periods int) (Skill, error) {
 		return player, nil
 	}
 	phi := player.Deviation / scaleFactor
-	for period := 0; period < periods; period++ {
+	for range periods {
 		// Step 6 without a game: phi grows to sqrt(phi^2 + sigma^2).
 		phi = math.Sqrt(phi*phi + player.Volatility*player.Volatility)
 	}

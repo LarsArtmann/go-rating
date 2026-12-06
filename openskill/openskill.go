@@ -1,6 +1,7 @@
 package openskill
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"github.com/larsartmann/go-rating/internal/mathx"
@@ -169,7 +170,7 @@ func (o *OpenSkill) RateTeams(teams [][]Skill, m rating.Match) ([][]Skill, error
 	for i := range order {
 		order[i] = i
 	}
-	slices.SortStableFunc(order, func(a, b int) int { return squads[a].rank - squads[b].rank })
+	slices.SortStableFunc(order, func(a, b int) int { return cmp.Compare(squads[a].rank, squads[b].rank) })
 	sorted := make([]squad, len(order))
 	for i, index := range order {
 		sorted[i] = squads[index]

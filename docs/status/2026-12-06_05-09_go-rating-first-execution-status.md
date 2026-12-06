@@ -13,28 +13,28 @@
 
 ## Snapshot
 
-| Measure | Value |
-| --- | --- |
-| Commits | 5 (`1e12761` plan, `ab319f8` go.mod fix, `6ad0211` core, `c4318d3` algorithms, `b882a6c` TrueSkill and OpenSkill finished) |
-| Packages building | 11 of 11 |
-| Packages green | 10 of 11 (`ratingtest` is red) |
-| Coverage (green packages) | 91.7% to 100% |
-| Planned items | 103; about 62 done, 3 partial, about 38 not started |
-| Pushed | nothing |
+| Measure                   | Value                                                                                                                      |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Commits                   | 5 (`1e12761` plan, `ab319f8` go.mod fix, `6ad0211` core, `c4318d3` algorithms, `b882a6c` TrueSkill and OpenSkill finished) |
+| Packages building         | 11 of 11                                                                                                                   |
+| Packages green            | 10 of 11 (`ratingtest` is red)                                                                                             |
+| Coverage (green packages) | 91.7% to 100%                                                                                                              |
+| Planned items             | 103; about 62 done, 3 partial, about 38 not started                                                                        |
+| Pushed                    | nothing                                                                                                                    |
 
-| Package | Test | Coverage | State |
-| --- | --- | --- | --- |
-| `internal/mathx` | ok | 100.0% | committed |
-| `rating` | ok | 96.7% | committed; examples uncommitted |
-| `elo` | ok | 95.0% | committed |
-| `glicko` | ok | 93.7% | committed |
-| `glicko2` | ok | 91.7% | committed |
-| `trueskill` | ok | 93.2% | committed |
-| `openskill` | ok | 93.5% | committed |
-| `bradleyterry` | ok | 96.7% | uncommitted |
-| `plackettluce` | ok | 96.7% | uncommitted |
-| `davidson` | ok | 97.2% | uncommitted |
-| `ratingtest` | FAIL | n/a | uncommitted; `TestSystems_Recover` panics |
+| Package          | Test | Coverage | State                                     |
+| ---------------- | ---- | -------- | ----------------------------------------- |
+| `internal/mathx` | ok   | 100.0%   | committed                                 |
+| `rating`         | ok   | 96.7%    | committed; examples uncommitted           |
+| `elo`            | ok   | 95.0%    | committed                                 |
+| `glicko`         | ok   | 93.7%    | committed                                 |
+| `glicko2`        | ok   | 91.7%    | committed                                 |
+| `trueskill`      | ok   | 93.2%    | committed                                 |
+| `openskill`      | ok   | 93.5%    | committed                                 |
+| `bradleyterry`   | ok   | 96.7%    | uncommitted                               |
+| `plackettluce`   | ok   | 96.7%    | uncommitted                               |
+| `davidson`       | ok   | 97.2%    | uncommitted                               |
+| `ratingtest`     | FAIL | n/a      | uncommitted; `TestSystems_Recover` panics |
 
 ## a) Fully done
 
@@ -68,13 +68,13 @@ NaN loophole, and a stale Bradley-Terry boundary path.
 
 ## b) Partially done
 
-| Item | State |
-| --- | --- |
-| `ratingtest/systems_test.go` | Half rewritten when the quota hit. Still contains the child-process trick and panics in `TestSystems_Recover` (line 157). Needed: finish the rewrite on `Collect` and `SideAdvantage`. |
-| `.golangci.yml` | Not created. BuildFlow's auto-configure only rewrites an existing file, so it must be seeded from the fleet standard first. |
-| Line budget | `glicko/glicko.go` (302 lines) and `glicko2/glicko2.go` (301) exceed the 300-line rule; `trueskill/schedule.go` sits at exactly 300; five more files sit at 299 with no headroom, and some doc comments were compressed to get there. |
-| Uncommitted work | Four packages and seven community files pass their tests but are not committed. |
-| Plan execution log | Not appended to the plan. |
+| Item                         | State                                                                                                                                                                                                                                 |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ratingtest/systems_test.go` | Half rewritten when the quota hit. Still contains the child-process trick and panics in `TestSystems_Recover` (line 157). Needed: finish the rewrite on `Collect` and `SideAdvantage`.                                                |
+| `.golangci.yml`              | Not created. BuildFlow's auto-configure only rewrites an existing file, so it must be seeded from the fleet standard first.                                                                                                           |
+| Line budget                  | `glicko/glicko.go` (302 lines) and `glicko2/glicko2.go` (301) exceed the 300-line rule; `trueskill/schedule.go` sits at exactly 300; five more files sit at 299 with no headroom, and some doc comments were compressed to get there. |
+| Uncommitted work             | Four packages and seven community files pass their tests but are not committed.                                                                                                                                                       |
+| Plan execution log           | Not appended to the plan.                                                                                                                                                                                                             |
 
 ## c) Not started
 
@@ -131,45 +131,45 @@ retrospective in `AGENTS.md`.
 
 ## f) Next things, most valuable first
 
-| # | Item | Why |
-| --- | --- | --- |
-| 1 | Finish `ratingtest/systems_test.go` on `Collect` and `SideAdvantage` | only red package |
-| 2 | Commit the four packages and the community files after the name gate | protect finished work |
-| 3 | Seed `.golangci.yml` from the fleet standard, then run BuildFlow's auto-configure | every later fix depends on it |
-| 4 | Lint each package and fix the findings | known: dead `btpGamma`, import grouping in `openskill.go`, magic numbers |
-| 5 | Split `glicko.go`, `glicko2.go` and `openskill.go`; restore normal formatting | line budget and style |
-| 6 | `flake.nix` and lock, then `nix flake check` | fleet requirement, CI needs it |
-| 7 | `README.md` with the algorithm table, quick start and the verification story | adoption |
-| 8 | `AGENTS.md` (with the Go-version line the CI trio check reads) | sessions and CI |
-| 9 | `STACK.md` plus the drift check | fleet requirement |
-| 10 | `docs/DOMAIN_LANGUAGE.md` | shared vocabulary |
-| 11 | ADRs: typed cores and erased seam; zero dependencies; verified algorithms only | durable decisions |
-| 12 | `FEATURES.md`, `TODO_LIST.md`, `ROADMAP.md`, `CHANGELOG.md` | honest inventory |
-| 13 | `go test -race ./...` and total coverage | gate |
-| 14 | `go mod tidy -diff` and `GOWORK=off go build ./...` | CI drift guard |
-| 15 | Work the six BuildFlow findings | CI gate |
-| 16 | Decide about the `reports/` directory BuildFlow created | ignore or commit |
-| 17 | Independent review of core, adapters and ledger; fix findings | catches what tests miss |
-| 18 | Independent review of the algorithm packages; fix findings | same |
-| 19 | `Table.Record`: return an error when a system returns the wrong number of results | today it would panic |
-| 20 | Document the Glicko period contract in the `RatePeriod` comment | a test writer misread it |
-| 21 | Document or guard `NormalCDFInverse` returning infinity below 1e-16 | known limit |
-| 22 | Add a `WinPredictor` control to the conformance tests | no test system implements it |
-| 23 | Benchmarks per system | none exist |
-| 24 | Short fuzz job in CI | fuzz targets exist but only run as seeds |
-| 25 | Whole-History Rating: reference notes, then implementation or roadmap | no Go library has it |
-| 26 | Append the execution log to the plan | traceability |
-| 27 | Record lessons in `AGENTS.md` | next session |
-| 28 | `meta set --project go-rating` | fleet inventory |
-| 29 | Name gate, create the GitHub repository, push | delivery |
-| 30 | Follow-up entry in the seeding platform's backlog | no lost work |
-| 31 | OpenSkill: expose the draw margin and the window size, or document the constants | hardcoded today |
-| 32 | TrueSkill: note the 1e-5 three-side tolerance in the test | reference iteration differs |
-| 33 | Rating-rule presets (FIDE, USCF) | roadmap |
-| 34 | TrueSkill 2 and Elo-MMR research | roadmap |
-| 35 | OpenSkill scores and balance | roadmap |
-| 36 | Documentation website | roadmap |
-| 37 | First release through the release skill | needs owner go |
+| #  | Item                                                                              | Why                                                                      |
+| -- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| 1  | Finish `ratingtest/systems_test.go` on `Collect` and `SideAdvantage`              | only red package                                                         |
+| 2  | Commit the four packages and the community files after the name gate              | protect finished work                                                    |
+| 3  | Seed `.golangci.yml` from the fleet standard, then run BuildFlow's auto-configure | every later fix depends on it                                            |
+| 4  | Lint each package and fix the findings                                            | known: dead `btpGamma`, import grouping in `openskill.go`, magic numbers |
+| 5  | Split `glicko.go`, `glicko2.go` and `openskill.go`; restore normal formatting     | line budget and style                                                    |
+| 6  | `flake.nix` and lock, then `nix flake check`                                      | fleet requirement, CI needs it                                           |
+| 7  | `README.md` with the algorithm table, quick start and the verification story      | adoption                                                                 |
+| 8  | `AGENTS.md` (with the Go-version line the CI trio check reads)                    | sessions and CI                                                          |
+| 9  | `STACK.md` plus the drift check                                                   | fleet requirement                                                        |
+| 10 | `docs/DOMAIN_LANGUAGE.md`                                                         | shared vocabulary                                                        |
+| 11 | ADRs: typed cores and erased seam; zero dependencies; verified algorithms only    | durable decisions                                                        |
+| 12 | `FEATURES.md`, `TODO_LIST.md`, `ROADMAP.md`, `CHANGELOG.md`                       | honest inventory                                                         |
+| 13 | `go test -race ./...` and total coverage                                          | gate                                                                     |
+| 14 | `go mod tidy -diff` and `GOWORK=off go build ./...`                               | CI drift guard                                                           |
+| 15 | Work the six BuildFlow findings                                                   | CI gate                                                                  |
+| 16 | Decide about the `reports/` directory BuildFlow created                           | ignore or commit                                                         |
+| 17 | Independent review of core, adapters and ledger; fix findings                     | catches what tests miss                                                  |
+| 18 | Independent review of the algorithm packages; fix findings                        | same                                                                     |
+| 19 | `Table.Record`: return an error when a system returns the wrong number of results | today it would panic                                                     |
+| 20 | Document the Glicko period contract in the `RatePeriod` comment                   | a test writer misread it                                                 |
+| 21 | Document or guard `NormalCDFInverse` returning infinity below 1e-16               | known limit                                                              |
+| 22 | Add a `WinPredictor` control to the conformance tests                             | no test system implements it                                             |
+| 23 | Benchmarks per system                                                             | none exist                                                               |
+| 24 | Short fuzz job in CI                                                              | fuzz targets exist but only run as seeds                                 |
+| 25 | Whole-History Rating: reference notes, then implementation or roadmap             | no Go library has it                                                     |
+| 26 | Append the execution log to the plan                                              | traceability                                                             |
+| 27 | Record lessons in `AGENTS.md`                                                     | next session                                                             |
+| 28 | `meta set --project go-rating`                                                    | fleet inventory                                                          |
+| 29 | Name gate, create the GitHub repository, push                                     | delivery                                                                 |
+| 30 | Follow-up entry in the seeding platform's backlog                                 | no lost work                                                             |
+| 31 | OpenSkill: expose the draw margin and the window size, or document the constants  | hardcoded today                                                          |
+| 32 | TrueSkill: note the 1e-5 three-side tolerance in the test                         | reference iteration differs                                              |
+| 33 | Rating-rule presets (FIDE, USCF)                                                  | roadmap                                                                  |
+| 34 | TrueSkill 2 and Elo-MMR research                                                  | roadmap                                                                  |
+| 35 | OpenSkill scores and balance                                                      | roadmap                                                                  |
+| 36 | Documentation website                                                             | roadmap                                                                  |
+| 37 | First release through the release skill                                           | needs owner go                                                           |
 
 ## g) Questions I cannot answer myself
 

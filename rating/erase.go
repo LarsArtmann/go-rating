@@ -5,18 +5,10 @@ import (
 	"fmt"
 )
 
-// Any is a System with its skill type erased, for applications that choose
-// the rating system at runtime from configuration and therefore cannot name
-// the skill type at compile time.
-type Any interface {
-	// Newcomer returns the skill of a competitor with no history.
-	Newcomer() Skill
-	// Rate returns the posterior skills after the sides with the given prior
-	// skills finished the match described by m. A prior skill that is nil or
-	// of the wrong concrete type for the wrapped system makes Rate return an
-	// error wrapping ErrSkillType before the system itself runs.
-	Rate(skills []Skill, m Match) ([]Skill, error)
-}
+// Any is a System whose skill type is erased to Skill, for applications that
+// choose the rating system at runtime from configuration and therefore cannot
+// name the skill type at compile time.
+type Any = System[Skill]
 
 // ErrSkillType is returned when an erased skill is nil or not of the concrete
 // skill type the wrapped system rates with.

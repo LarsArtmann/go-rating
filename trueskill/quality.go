@@ -116,10 +116,10 @@ func teamStarts(teams [][]Skill) []int {
 func crossProduct(a []float64, n int, d []float64, factor float64) []float64 {
 	pairs := len(a) / n
 	out := make([]float64, pairs*pairs)
-	for i := 0; i < pairs; i++ {
+	for i := range pairs {
 		for j := i; j < pairs; j++ {
 			sum := noMatrixEntry
-			for k := 0; k < n; k++ {
+			for k := range n {
 				weight := fullParticipation
 				if d != nil {
 					weight = d[k]
@@ -180,7 +180,7 @@ func qualityParts(scaled, middle, start []float64) (form, detScaled, detMiddle f
 // matrices means singular.
 func eliminate(a []float64, n int, b []float64) (float64, bool) {
 	det := fullParticipation
-	for col := 0; col < n; col++ {
+	for col := range n {
 		pivot := largestPivot(a, n, col)
 		if !(a[pivot*n+col] > noQuality) || !finite(a[pivot*n+col]) {
 			return noQuality, false
@@ -208,7 +208,7 @@ func largestPivot(a []float64, n, col int) int {
 
 // swapRows exchanges rows i and j of a, and of b when it is not nil.
 func swapRows(a []float64, n int, b []float64, i, j int) {
-	for k := 0; k < n; k++ {
+	for k := range n {
 		a[i*n+k], a[j*n+k] = a[j*n+k], a[i*n+k]
 	}
 	if b != nil {

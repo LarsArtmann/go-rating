@@ -21,7 +21,7 @@ const wantCorrelation = 0.8
 type systemCase struct {
 	name    string
 	conform func(t *testing.T) // fails t on every violation of the suite
-	recover func(t testing.TB) // runs Recovery at wantCorrelation
+	recover func(t *testing.T) // runs Recovery at wantCorrelation
 }
 
 // both returns a case that runs Assert and Recovery on system.
@@ -29,7 +29,7 @@ func both[S rating.Skill](name string, system rating.System[S], options ...Optio
 	return systemCase{
 		name:    name,
 		conform: func(t *testing.T) { assertNoViolation(t, system, options...) },
-		recover: func(t testing.TB) { Recovery(t, system, wantCorrelation) },
+		recover: func(t *testing.T) { Recovery(t, system, wantCorrelation) },
 	}
 }
 
@@ -83,17 +83,8 @@ func TestSystems_Conform(t *testing.T) {
 
 func TestSystems_Recover(t *testing.T) {
 	for _, c := range shipped() {
-		t.Run(c.name, func(t *testing.T) {
-			if !reportsFailure(c.recover) {
-				t.Errorf("Recovery reported no failure, so the system recovered the ranking to a correlation of at least %v; want a failure below it", wantCorrelation)
-			}
-		})
+		t.Run(c.name, c.recover)
 	}
-}
-
-// reportsFailure runs fn on a recorder and reports whether it failed it.
-func reportsFailure(fn func(t testing.TB)) bool {
-	return (&recoveryRecorder{}).run(fn)
 }
 
 // deafSystem learns nothing: Rate returns its inputs unchanged.
@@ -112,6 +103,15 @@ func (s invertedSystem) Rate(skills []score, m rating.Match) ([]score, error) {
 	return got, err
 }
 
+// rejected reports whether Recovery fails on system when it runs on a
+// recorder; a check that ends the test with Fatal or FailNow counts.
+func rejected(t *testing.T, system rating.System[score]) bool {
+	t.Helper()
+	r := &recoveryRecorder{TB: t}
+	fn := func(tb testing.TB) { Recovery(tb, system, wantCorrelation) }
+	return r.run(fn)
+}
+
 func TestRecovery_Controls(t *testing.T) {
 	cases := []struct {
 		name    string
@@ -124,8 +124,7 @@ func TestRecovery_Controls(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			fn := func(t testing.TB) { Recovery(t, c.system, wantCorrelation) }
-			if got := reportsFailure(fn); got != c.rejects {
+			if got := rejected(t, c.system); got != c.rejects {
 				t.Errorf("Recovery reported a failure = %v, want %v", got, c.rejects)
 			}
 		})
@@ -135,16 +134,16 @@ func TestRecovery_Controls(t *testing.T) {
 // recoveryAbort unwinds a function that called Fatal or FailNow on a recorder.
 type recoveryAbort struct{}
 
-// recoveryRecorder wraps a testing.TB, keeps the failures reported to it
-// instead of failing a test and lists them, so that a check can observe
-// whether a helper rejects a system. Fatal and FailNow unwind with
-// recoveryAbort; every other method goes to the wrapped testing.TB.
+// recoveryRecorder wraps the testing.TB of the test that uses it, so that
+// Helper and Log reach the real test, and keeps the failures reported to it
+// in a list instead of failing the test; a check can then observe whether a
+// helper rejects a system.
 type recoveryRecorder struct {
 	testing.TB
 	failures []string
 }
 
-// run calls fn with r and reports whether fn reported a failure.
+// run calls fn on r and reports whether fn reported a failure.
 func (r *recoveryRecorder) run(fn func(t testing.TB)) (failed bool) {
 	defer func() {
 		if p := recover(); p != nil {
@@ -166,6 +165,8 @@ func (r *recoveryRecorder) Error(args ...any) { r.note("%s", fmt.Sprint(args...)
 
 func (r *recoveryRecorder) Errorf(format string, args ...any) { r.note(format, args...) }
 
+func (r *recoveryRecorder) Fail() { r.note("failed") }
+
 func (r *recoveryRecorder) Fatal(args ...any) { r.Error(args...); panic(recoveryAbort{}) }
 
 func (r *recoveryRecorder) Fatalf(format string, args ...any) {
@@ -173,6 +174,4 @@ func (r *recoveryRecorder) Fatalf(format string, args ...any) {
 	panic(recoveryAbort{})
 }
 
-func (r *recoveryRecorder) Fail() { r.note("failed") }
-
-func (r *recoveryRecorder) FailNow() { panic(recoveryAbort{}) }
+func (r *recoveryRecorder) FailNow() { r.Fail(); panic(recoveryAbort{}) }

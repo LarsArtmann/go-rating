@@ -285,7 +285,7 @@ func TestConverters(t *testing.T) {
 
 func Example() {
 	data := NewDataset[string]()
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		data.Add("sweden", "denmark")
 	}
 	data.Add("denmark", "sweden")
