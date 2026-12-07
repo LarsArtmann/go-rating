@@ -246,6 +246,10 @@ linters:
         - .WithMessage(
         - .WithMessagef(
         - .WithStack(
+      # The internal packages build their errors by wrapping the sentinel the
+      # caller hands them, so a second layer at the call site adds nothing.
+      ignore-package-patterns:
+        - github.com/larsartmann/go-rating/internal
   exclusions:
     generated: lax
     rules:

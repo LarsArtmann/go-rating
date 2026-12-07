@@ -53,13 +53,13 @@ func btOutcomeScore(teamI, teamQ team) float64 {
 // the Bradley-Terry models: the team's variance over the scale of the pair,
 // times the surprise of the outcome for omega and the variance of that
 // surprise for delta.
-func btPairSum(cfg *modelConfig, ti, tq team) (float64, float64) {
-	ciq := pairC(cfg, ti.teamRating, tq.teamRating)
-	piq := btPiq(cfg, ti.teamRating, tq.teamRating)
-	sigmaSquaredToCiq := ti.sigmaSquared / ciq
-	gamma := math.Sqrt(ti.sigmaSquared) / ciq
+func btPairSum(cfg *modelConfig, teamI, teamQ team) (float64, float64) {
+	ciq := pairC(cfg, teamI.teamRating, teamQ.teamRating)
+	piq := btPiq(cfg, teamI.teamRating, teamQ.teamRating)
+	sigmaSquaredToCiq := teamI.sigmaSquared / ciq
+	gamma := math.Sqrt(teamI.sigmaSquared) / ciq
 
-	omega := sigmaSquaredToCiq * (btOutcomeScore(ti, tq) - piq)
+	omega := sigmaSquaredToCiq * (btOutcomeScore(teamI, teamQ) - piq)
 
 	return omega, ((gamma * sigmaSquaredToCiq) / ciq) * piq * (1 - piq)
 }
@@ -68,7 +68,7 @@ func btPairSum(cfg *modelConfig, ti, tq team) (float64, float64) {
 // the Thurstone-Mosteller models, with ciq the scale of the pair as the model
 // computes it: v and w when team q ranks better, their mirrors when team q
 // ranks worse, and the tilde forms when the ranks are equal.
-func tmPairSum(cfg *modelConfig, ti, tq team, ciq float64) (float64, float64) {
+func tmPairSum(ti, tq team, ciq float64) (float64, float64) {
 	meanDifference := (ti.mu - tq.mu) / ciq
 	epsilonOverC := tmEpsilon / ciq
 	sigmaSquaredToCiq := ti.sigmaSquared / ciq
@@ -137,7 +137,9 @@ func windowOmegaDelta(cfg *modelConfig, teams []team, i int, pair pairFunc) (flo
 // scale itself, the partial pairing twice the scale, as the reference
 // implementation computes them.
 func tmPairing(factor float64) pairFunc {
-	return func(cfg *modelConfig, ti, tq team) (float64, float64) {
-		return tmPairSum(cfg, ti, tq, factor*pairC(cfg, ti.teamRating, tq.teamRating))
+	return func(cfg *modelConfig, teamI, teamQ team) (float64, float64) {
+		scale := factor * pairC(cfg, teamI.teamRating, teamQ.teamRating)
+
+		return tmPairSum(teamI, teamQ, scale)
 	}
 }
