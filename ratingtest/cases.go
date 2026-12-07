@@ -221,7 +221,8 @@ func checkWinPredictor[S rating.Skill](r *reporter, system rating.System[S], a S
 		r.errorf("WinProbability of equal skills %v and %v is %v, want %v", a, a, win, fairCoin)
 	}
 
-	if draw := predictor.DrawProbability(a, a); draw < 0 || draw > 1 {
+	draw := predictor.DrawProbability(a, a)
+	if draw < 0 || draw > 1 {
 		r.errorf("DrawProbability of equal skills %v and %v is %v, want a value in [0, 1]", a, a, draw)
 	}
 
