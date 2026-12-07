@@ -1,8 +1,9 @@
 package rating
 
 import (
-	"fmt"
 	"slices"
+
+	"github.com/larsartmann/go-rating/internal/errorcontext"
 )
 
 // membersPerSide is the number of competitors on one side of a pairwise match.
@@ -65,13 +66,13 @@ func (p pairwise[S]) check(skills []S, m Match) error {
 	}
 
 	if err := CheckMatch(members, m); err != nil {
-		return fmt.Errorf("pairwise: %w", err)
+		return err
 	}
 
 	for side, sideWeights := range m.Weights {
 		for member, w := range sideWeights {
 			if w != fullParticipation {
-				return fmt.Errorf("%w: side %d member %d has weight %v", ErrUnsupported, side, member, w)
+				return errorcontext.Of(ErrUnsupported, "side %d member %d has weight %v", side, member, w)
 			}
 		}
 	}
@@ -92,7 +93,7 @@ func (p pairwise[S]) playAll(states []S, order, ranks []int) error {
 
 			a, b, err := p.duel.Duel(states[earlier], states[later], outcome)
 			if err != nil {
-				return fmt.Errorf("pairwise: duel between sides %d and %d: %w", earlier, later, err)
+				return errorcontext.Of(err, "duel between sides %d and %d", earlier, later)
 			}
 
 			states[earlier], states[later] = a, b

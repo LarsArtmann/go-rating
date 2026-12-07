@@ -1,25 +1,11 @@
 package rating
 
 import (
-	"errors"
-	"fmt"
 	"slices"
 	"sort"
+
+	"github.com/larsartmann/go-rating/internal/errorcontext"
 )
-
-// ErrDuplicateKey is returned when the same competitor appears on two sides
-// of one match.
-var ErrDuplicateKey = errors.New("rating: a competitor cannot appear on two sides")
-
-// ErrNotTeamSystem is returned by RecordTeams when the table's system does
-// not implement TeamSystem.
-var ErrNotTeamSystem = errors.New("rating: the system does not rate teams")
-
-// ErrResultCount is returned when a system returns a different number of
-// skills than the match has sides, a different number of teams than the
-// match has, or a team result with a different number of skills than the
-// team has members.
-var ErrResultCount = errors.New("rating: the system returned a different number of skills")
 
 // Recorded is one competitor's state as it was before a match was recorded.
 type Recorded[K comparable, S Skill] struct {
@@ -103,7 +89,8 @@ func (t *Table[K, S]) Record(keys []K, m Match) (Snapshot[K, S], error) {
 
 	posterior, err := t.system.Rate(skills, m)
 	if err != nil {
-		return nil, fmt.Errorf("rating: the match was not rated: %w", err)
+		//nolint:wrapcheck // the system's error already carries the code of what it rejected; a second layer would only repeat it
+		return nil, err
 	}
 
 	if len(posterior) != len(keys) {
@@ -134,7 +121,8 @@ func (t *Table[K, S]) RecordTeams(teams [][]K, m Match) (Snapshot[K, S], error) 
 
 	posterior, err := teamSystem.RateTeams(nestRecorded(prior, teams), m)
 	if err != nil {
-		return nil, fmt.Errorf("rating: the team match was not rated: %w", err)
+		//nolint:wrapcheck // the team system's error already carries the code of what it rejected; a second layer would only repeat it
+		return nil, err
 	}
 
 	if err := checkTeamResultCount(posterior, teams); err != nil {
@@ -194,7 +182,7 @@ func (t *Table[K, S]) priors(keys []K) (Snapshot[K, S], error) {
 	seen := make(map[K]struct{}, len(keys))
 	for _, key := range keys {
 		if _, dup := seen[key]; dup {
-			return nil, fmt.Errorf("%w: %v", ErrDuplicateKey, key)
+			return nil, errorcontext.Of(ErrDuplicateKey, "competitor %v", key)
 		}
 
 		seen[key] = struct{}{}
@@ -264,7 +252,7 @@ func nestRecorded[K comparable, S Skill](snapshot Snapshot[K, S], teams [][]K) [
 
 // resultCountError wraps ErrResultCount with the counts that disagree.
 func resultCountError(want, got int) error {
-	return fmt.Errorf("%w: got %d, want %d", ErrResultCount, got, want)
+	return errorcontext.Of(ErrResultCount, "got %d, want %d", got, want)
 }
 
 // checkTeamResultCount reports whether posterior holds one skill team per

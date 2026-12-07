@@ -1,18 +1,13 @@
 package rating
 
 import (
-	"errors"
-	"fmt"
+	"github.com/larsartmann/go-rating/internal/errorcontext"
 )
 
 // Any is a System whose skill type is erased to Skill, for applications that
 // choose the rating system at runtime from configuration and therefore cannot
 // name the skill type at compile time.
 type Any = System[Skill]
-
-// ErrSkillType is returned when an erased skill is nil or not of the concrete
-// skill type the wrapped system rates with.
-var ErrSkillType = errors.New("rating: skill type does not match the system")
 
 // Erase wraps a typed system so it can be used through Any, which hides the
 // system's concrete skill type behind the Skill interface. Rate rejects nil
@@ -45,7 +40,7 @@ func (e erasedSystem[S]) Rate(skills []Skill, m Match) ([]Skill, error) {
 	for pos, skill := range skills {
 		s, ok := skill.(S)
 		if skill == nil || !ok {
-			return nil, fmt.Errorf("%w: position %d has type %T", ErrSkillType, pos, skill)
+			return nil, errorcontext.Of(ErrSkillType, "position %d has type %T", pos, skill)
 		}
 
 		typed[pos] = s
@@ -53,7 +48,8 @@ func (e erasedSystem[S]) Rate(skills []Skill, m Match) ([]Skill, error) {
 
 	posterior, err := e.system.Rate(typed, m)
 	if err != nil {
-		return nil, fmt.Errorf("the wrapped system did not rate the match: %w", err)
+		//nolint:wrapcheck // the wrapped system's error already carries the code of what it rejected; a second layer would only repeat it
+		return nil, err
 	}
 
 	result := make([]Skill, len(posterior))

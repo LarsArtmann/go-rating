@@ -1,0 +1,47 @@
+package rating
+
+import (
+	errorfamily "github.com/larsartmann/go-error-family"
+)
+
+// Sentinel errors of the package. A Rejection says the data handed to the
+// library is unacceptable and nothing changed; an Orchestration error says a
+// system broke the contract of System, which is a bug in that system. Every
+// code names its package and its condition, and a call site adds where the
+// problem sits with errorcontext.Of.
+var (
+	// ErrTooFewSides is returned when a match has fewer than two sides.
+	ErrTooFewSides error = errorfamily.NewRejection("rating.too_few_sides", "a match needs at least two sides")
+	// ErrRankCount is returned when Ranks does not have one entry per side.
+	ErrRankCount error = errorfamily.NewRejection("rating.rank_count", "ranks need one entry per side")
+	// ErrNegativeRank is returned when a rank is below zero.
+	ErrNegativeRank error = errorfamily.NewRejection("rating.negative_rank", "ranks cannot be negative")
+	// ErrWeightCount is returned when Weights does not match the side member counts.
+	ErrWeightCount error = errorfamily.NewRejection("rating.weight_count", "weights need one entry per side member")
+	// ErrInvalidWeight is returned when a weight is negative or not finite.
+	ErrInvalidWeight error = errorfamily.NewRejection(
+		"rating.invalid_weight",
+		"weights must be finite and non-negative",
+	)
+	// ErrNonFiniteSkill is returned when a skill value is NaN or infinite.
+	ErrNonFiniteSkill error = errorfamily.NewRejection("rating.non_finite_skill", "skill is not a finite number")
+	// ErrUnsupported is returned when a system cannot rate or predict a kind of match.
+	ErrUnsupported error = errorfamily.NewRejection("rating.unsupported", "this system does not support that match")
+	// ErrSkillType is returned when an erased skill is nil or not of the concrete
+	// skill type the wrapped system rates with.
+	ErrSkillType error = errorfamily.NewOrchestration("rating.skill_type", "skill type does not match the system")
+	// ErrDuplicateKey is returned when the same competitor appears on two sides
+	// of one match.
+	ErrDuplicateKey error = errorfamily.NewRejection("rating.duplicate_key", "a competitor cannot appear on two sides")
+	// ErrNotTeamSystem is returned by RecordTeams when the table's system does
+	// not implement TeamSystem.
+	ErrNotTeamSystem error = errorfamily.NewRejection("rating.not_team_system", "the system does not rate teams")
+	// ErrResultCount is returned when a system returns a different number of
+	// skills than the match has sides, a different number of teams than the
+	// match has, or a team result with a different number of skills than the
+	// team has members.
+	ErrResultCount error = errorfamily.NewOrchestration(
+		"rating.result_count",
+		"the system returned a different number of skills",
+	)
+)

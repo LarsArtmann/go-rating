@@ -6,11 +6,11 @@ package rating
 
 import (
 	"cmp"
-	"errors"
-	"fmt"
 	"math"
 	"slices"
 	"strconv"
+
+	"github.com/larsartmann/go-rating/internal/errorcontext"
 )
 
 // Skill is a system's estimate of one competitor's strength.
@@ -106,29 +106,11 @@ func Tie(sides int) Match {
 	return Match{Ranks: make([]int, sides)}
 }
 
-// Sentinel errors returned by CheckMatch and by rating systems.
-var (
-	// ErrTooFewSides is returned when a match has fewer than two sides.
-	ErrTooFewSides = errors.New("rating: a match needs at least two sides")
-	// ErrRankCount is returned when Ranks does not have one entry per side.
-	ErrRankCount = errors.New("rating: ranks need one entry per side")
-	// ErrNegativeRank is returned when a rank is below zero.
-	ErrNegativeRank = errors.New("rating: ranks cannot be negative")
-	// ErrWeightCount is returned when Weights does not match the side member counts.
-	ErrWeightCount = errors.New("rating: weights need one entry per side member")
-	// ErrInvalidWeight is returned when a weight is negative or not finite.
-	ErrInvalidWeight = errors.New("rating: weights must be finite and non-negative")
-	// ErrNonFiniteSkill is returned when a skill value is NaN or infinite.
-	ErrNonFiniteSkill = errors.New("rating: skill is not a finite number")
-	// ErrUnsupported is returned when a system cannot rate a kind of match.
-	ErrUnsupported = errors.New("rating: this system does not support that match")
-)
-
 // CheckMatch validates m for a match whose sides have the given member counts.
 // A nil Ranks or Weights is valid; otherwise both must describe every side.
 func CheckMatch(members []int, m Match) error {
 	if len(members) < minSides {
-		return fmt.Errorf("%w: got %d", ErrTooFewSides, len(members))
+		return errorcontext.Of(ErrTooFewSides, "got %d", len(members))
 	}
 
 	if err := checkRanks(len(members), m.Ranks); err != nil {
@@ -144,12 +126,12 @@ func checkRanks(sides int, ranks []int) error {
 	}
 
 	if len(ranks) != sides {
-		return fmt.Errorf("%w: got %d for %d sides", ErrRankCount, len(ranks), sides)
+		return errorcontext.Of(ErrRankCount, "got %d for %d sides", len(ranks), sides)
 	}
 
 	for side, rank := range ranks {
 		if rank < 0 {
-			return fmt.Errorf("%w: side %d has rank %d", ErrNegativeRank, side, rank)
+			return errorcontext.Of(ErrNegativeRank, "side %d has rank %d", side, rank)
 		}
 	}
 
@@ -162,7 +144,7 @@ func checkWeights(members []int, weights [][]float64) error {
 	}
 
 	if len(weights) != len(members) {
-		return fmt.Errorf("%w: got %d sides for %d", ErrWeightCount, len(weights), len(members))
+		return errorcontext.Of(ErrWeightCount, "got %d sides for %d", len(weights), len(members))
 	}
 
 	for side, sideWeights := range weights {
@@ -176,12 +158,12 @@ func checkWeights(members []int, weights [][]float64) error {
 
 func checkSideWeights(side, want int, weights []float64) error {
 	if len(weights) != want {
-		return fmt.Errorf("%w: side %d got %d for %d members", ErrWeightCount, side, len(weights), want)
+		return errorcontext.Of(ErrWeightCount, "side %d got %d for %d members", side, len(weights), want)
 	}
 
 	for member, w := range weights {
 		if w < 0 || math.IsNaN(w) || math.IsInf(w, 0) {
-			return fmt.Errorf("%w: side %d member %d is %v", ErrInvalidWeight, side, member, w)
+			return errorcontext.Of(ErrInvalidWeight, "side %d member %d is %v", side, member, w)
 		}
 	}
 
