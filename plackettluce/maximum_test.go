@@ -4,6 +4,7 @@ package plackettluce
 
 import (
 	"errors"
+	"maps"
 	"math"
 	"testing"
 
@@ -74,9 +75,7 @@ func truncatedLikelihood(t *testing.T, data *Dataset[string], limit int) float64
 		settings.MaxIterations = limit
 		worths, _ := settings.Iterate(len(wins), func(worths []float64) float64 { return step(rankings, wins, worths) })
 
-		for competitor, skill := range fit.By(data.Competitors(), fit.Abilities(worths), ability) {
-			skills[competitor] = skill
-		}
+		maps.Copy(skills, fit.By(data.Competitors(), fit.Abilities(worths), ability))
 	}
 
 	return must(LogLikelihood(skills, data))

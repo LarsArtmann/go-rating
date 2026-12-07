@@ -164,6 +164,7 @@ func (m *match) sweep(first, last, towards int) (float64, error) {
 	}
 
 	largest := 0.0
+
 	for diff := first; diff != last; diff += step {
 		change, err := m.fold(diff)
 		if err != nil {

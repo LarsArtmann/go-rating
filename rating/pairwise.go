@@ -42,6 +42,7 @@ func (p pairwise[S]) Rate(skills []S, m Match) ([]S, error) {
 	}
 
 	states := slices.Clone(skills)
+
 	ranks := m.Ranks
 	if ranks == nil { // nil ranks mean the input order is the finishing order
 		ranks = InputRanks(len(states))

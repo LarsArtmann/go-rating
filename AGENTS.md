@@ -74,14 +74,14 @@ nix run .#coverage                   # coverage
 
 Each document has one job. Put a fact in exactly one of them.
 
-| Document                                      | Owns                                                                             |
-| --------------------------------------------- | -------------------------------------------------------------------------------- |
-| `README.md`                                   | What this is, why it exists, how to start                                        |
-| `AGENTS.md`                                   | The context a session needs and cannot discover from the code                   |
-| `FEATURES.md`                                 | What exists and its honest status                                                |
-| `TODO_LIST.md`                                | Open, bounded work. A finished item is removed and logged in `CHANGELOG.md`       |
-| `ROADMAP.md`                                  | Long-term direction and raw ideas                                                |
-| `CHANGELOG.md`                                | What changed in each version                                                     |
-| `docs/DOMAIN_LANGUAGE.md`                     | The definition of every term the code uses                                       |
-| `docs/adr/`                                   | The architectural decisions, with their context and consequences                 |
-| `docs/status/`, `docs/planning/`              | Dated snapshots. Never rewritten: a resolved item is struck in place with `done at <hash>` |
+| Document                         | Owns                                                                                       |
+| -------------------------------- | ------------------------------------------------------------------------------------------ |
+| `README.md`                      | What this is, why it exists, how to start                                                  |
+| `AGENTS.md`                      | The context a session needs and cannot discover from the code                              |
+| `FEATURES.md`                    | What exists and its honest status                                                          |
+| `TODO_LIST.md`                   | Open, bounded work. A finished item is removed and logged in `CHANGELOG.md`                |
+| `ROADMAP.md`                     | Long-term direction and raw ideas                                                          |
+| `CHANGELOG.md`                   | What changed in each version                                                               |
+| `docs/DOMAIN_LANGUAGE.md`        | The definition of every term the code uses                                                 |
+| `docs/adr/`                      | The architectural decisions, with their context and consequences                           |
+| `docs/status/`, `docs/planning/` | Dated snapshots. Never rewritten: a resolved item is struck in place with `done at <hash>` |

@@ -72,17 +72,17 @@ bob 1484.00
 
 ## Choosing an algorithm
 
-| Package         | Model                                   | Use it for                                                     | Expected values from                          |
-| --------------- | --------------------------------------- | -------------------------------------------------------------- | --------------------------------------------- |
-| `elo`           | Elo                                     | The classic rating, one number per competitor                  | Closed-form values                            |
-| `glicko`        | Glicko                                  | A rating with a rating deviation, updated per rating period    | Glickman's 1999 worked example                |
-| `glicko2`       | Glicko-2                                | Glicko plus a volatility for each competitor                   | Glickman's 2012 worked example                |
-| `trueskill`     | TrueSkill                               | Teams, ties and partial participation                          | The reference implementation's test suite     |
-| `openskill`     | OpenSkill, five Weng-Lin models         | Fast Bayesian updates with the model as a choice               | The reference implementation's data           |
-| `bradleyterry`  | Bradley-Terry                           | Fitting pairwise wins over a whole dataset                     | Closed form and an independent optimizer      |
-| `plackettluce`  | Plackett-Luce                           | Fitting full or partial rankings over a whole dataset          | Closed form and an independent optimizer      |
-| `davidson`      | Davidson                                | Bradley-Terry with ties                                         | Closed form and an independent optimizer      |
-| `whr`           | Whole-History Rating                    | A rating per day for a strength that changes over time          | The author's implementation, executed         |
+| Package        | Model                           | Use it for                                                  | Expected values from                      |
+| -------------- | ------------------------------- | ----------------------------------------------------------- | ----------------------------------------- |
+| `elo`          | Elo                             | The classic rating, one number per competitor               | Closed-form values                        |
+| `glicko`       | Glicko                          | A rating with a rating deviation, updated per rating period | Glickman's 1999 worked example            |
+| `glicko2`      | Glicko-2                        | Glicko plus a volatility for each competitor                | Glickman's 2012 worked example            |
+| `trueskill`    | TrueSkill                       | Teams, ties and partial participation                       | The reference implementation's test suite |
+| `openskill`    | OpenSkill, five Weng-Lin models | Fast Bayesian updates with the model as a choice            | The reference implementation's data       |
+| `bradleyterry` | Bradley-Terry                   | Fitting pairwise wins over a whole dataset                  | Closed form and an independent optimizer  |
+| `plackettluce` | Plackett-Luce                   | Fitting full or partial rankings over a whole dataset       | Closed form and an independent optimizer  |
+| `davidson`     | Davidson                        | Bradley-Terry with ties                                     | Closed form and an independent optimizer  |
+| `whr`          | Whole-History Rating            | A rating per day for a strength that changes over time      | The author's implementation, executed     |
 
 The first five are online systems: they update skills match by match and implement `rating.System`. The last four are batch models: they fit every skill at once over a `Dataset` of recorded results.
 

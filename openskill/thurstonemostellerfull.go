@@ -56,7 +56,7 @@ func tmfTeams(squads []squad) []tmfTeam {
 func tmfPairSum(cfg *modelConfig, ti, tq tmfTeam) (float64, float64) {
 	ciq := tmfC(cfg, ti.teamRating, tq.teamRating)
 	meanDifference := (ti.mu - tq.mu) / ciq // x, the standardized difference (mu_i - mu_q)/c of the paper
-	epsilonOverC := tmfEpsilon / ciq         // e, the draw margin epsilon over c of the paper
+	epsilonOverC := tmfEpsilon / ciq        // e, the draw margin epsilon over c of the paper
 	sigmaSquaredToCiq := ti.sigmaSquared / ciq
 
 	var omega, delta float64

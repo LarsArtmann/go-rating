@@ -193,7 +193,7 @@ func (p failingPredictor) ExpectedScore(skills []score) ([]float64, error) {
 }
 
 // bradleyTerry is the Bradley-Terry win probability that a beats b.
-func bradleyTerry(a, b score) float64 { return 1 / (1 + math.Exp(b.Score() - a.Score())) }
+func bradleyTerry(a, b score) float64 { return 1 / (1 + math.Exp(b.Score()-a.Score())) }
 
 // noDraws is a draw probability of zero.
 func noDraws(a, b score) float64 { return 0 }
@@ -202,7 +202,7 @@ func noDraws(a, b score) float64 { return 0 }
 func capped(a, b score) float64 { return math.Min(0.4, bradleyTerry(a, b)) }
 
 // reversed swaps the Bradley-Terry arguments, so the loser of a duel is the favourite.
-func reversed(a, b score) float64 { return 1 / (1 + math.Exp(a.Score() - b.Score())) }
+func reversed(a, b score) float64 { return 1 / (1 + math.Exp(a.Score()-b.Score())) }
 
 // firstSideDraws answers 0.25 only when the first side has the higher score.
 func firstSideDraws(a, b score) float64 {
@@ -216,6 +216,7 @@ func firstSideDraws(a, b score) float64 {
 // winPredictorControl implements rating.WinPredictor with two swappable formulas.
 type winPredictorControl struct {
 	correct
+
 	win  func(a, b score) float64
 	draw func(a, b score) float64
 }

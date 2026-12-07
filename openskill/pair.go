@@ -107,9 +107,11 @@ func fullOmegaDelta(cfg *modelConfig, teams []team, i int, pair pairFunc) (float
 // variance shrinkage delta of team i.
 func windowOmegaDelta(cfg *modelConfig, teams []team, i int, pair pairFunc) (float64, float64) {
 	start, end := max(0, i-pairingWindow), min(len(teams), i+pairingWindow+1)
+
 	var omega, delta float64
 
 	comparisons := 0
+
 	for q := start; q < end; q++ {
 		if q == i {
 			continue
