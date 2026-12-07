@@ -126,3 +126,55 @@ func TestNormalCDFInverseRoundTrip(t *testing.T) {
 		}
 	}
 }
+
+// TestFinite checks that only NaN and the infinities are rejected.
+func TestFinite(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name string
+		v    float64
+		want bool
+	}{
+		{"zero", 0, true},
+		{"negative", -1.5, true},
+		{"largest", math.MaxFloat64, true},
+		{"not a number", math.NaN(), false},
+		{"plus infinite", math.Inf(1), false},
+		{"minus infinite", math.Inf(-1), false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			if got := Finite(tt.v); got != tt.want {
+				t.Errorf("Finite(%v) = %v, want %v", tt.v, got, tt.want)
+			}
+		})
+	}
+}
+
+// TestElo checks the Elo scale of an ability against the ratings the scale is
+// defined by: zero ability is 1500 and ln 10 is 400 points above it.
+func TestElo(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name    string
+		ability float64
+		want    float64
+	}{
+		{"zero", 0, 1500},
+		{"ten times the worth", math.Ln10, 1900},
+		{"a tenth of the worth", -math.Ln10, 1100},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			if got := Elo(tt.ability); math.Abs(got-tt.want) > absTolTight {
+				t.Errorf("Elo(%v) = %v, want %v", tt.ability, got, tt.want)
+			}
+		})
+	}
+}
