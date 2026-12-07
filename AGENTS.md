@@ -59,6 +59,7 @@ nix run .#coverage                   # coverage
 - BuildFlow owns linting and formatting, so do not add wrapper scripts or CI jobs for them.
 - Never name the application this library was seeded from, in code, docs, commit messages or metadata. Call it the seeding platform. No hook checks this: grep the tree for that name before every commit and before the push.
 - The Go snippets in `README.md` are taken from the runnable examples in the tests. Change both together.
+- Duplication is judged, not zeroed: `art-dupl --sort total-tokens -t 1 --suggest-generics --type-aware` still reports a dozen groups on purpose. Each algorithm package owns its `Skill`, `Dataset` and `Option` types and its `New`, so those declarations look alike by design. Logic that packages share moves to `internal/` (`mathx`, `duel`, `fit`) or to the shared `team` and pair helpers of `openskill`; extract new duplication there instead of accepting it.
 
 ## Gotchas
 
@@ -69,6 +70,9 @@ nix run .#coverage                   # coverage
 - This module has no dependencies, so `go mod tidy -diff` must print nothing.
 - The Nix flake builds only git-tracked files, so a new file that is neither staged nor committed is invisible to `nix flake check`.
 - BuildFlow runs the docs-gates battery. An open item of a status report must be harvested into `TODO_LIST.md` or `ROADMAP.md`, or annotated as done in the report itself, or the gate is red.
+- `gofmt` alone is not the format gate: the flake's `format` check runs treefmt with gofumpt, goimports and golines. Format with the flake before a commit wave, then re-run lint and the line budget, because golines adds lines.
+- `go test -cover` counts a package only through its own test files. Before calling a coverage gap for a package under `internal/`, measure with `go test -coverpkg=./... ./...`.
+- Several sessions may work in this repository at once. Before a batch of work, run `git status --short` and `git log -n 5`: changes you did not make belong to another session, so never revert or reformat them, and name the one file an item may touch in every prompt.
 
 ## Documentation
 

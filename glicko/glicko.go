@@ -8,6 +8,7 @@ import (
 	"math"
 
 	errorfamily "github.com/larsartmann/go-error-family"
+
 	"github.com/larsartmann/go-rating/internal/duel"
 	"github.com/larsartmann/go-rating/internal/errorcontext"
 	"github.com/larsartmann/go-rating/internal/mathx"
@@ -76,7 +77,10 @@ var (
 
 	// ErrMismatchedResult is returned when the opponents and the outcomes of a
 	// rating period do not have the same length.
-	ErrMismatchedResult error = errorfamily.NewRejection("glicko.mismatched_result", "opponents and outcomes differ in length")
+	ErrMismatchedResult error = errorfamily.NewRejection(
+		"glicko.mismatched_result",
+		"opponents and outcomes differ in length",
+	)
 )
 
 // New returns a Glicko system configured by the options in order on top of

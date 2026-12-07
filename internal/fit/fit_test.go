@@ -5,13 +5,16 @@ import (
 	"math"
 	"strings"
 	"testing"
+
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // errOption is the error a rejecting test option returns.
 var errOption = errors.New("rejected by the test option")
 
-// errInvalid stands in for a batch model's ErrInvalidOption.
-var errInvalid = errors.New("invalid option")
+// errInvalid stands in for a batch model's ErrInvalidOption; the fit only adds
+// what is wrong to an error that carries a code.
+var errInvalid = errorfamily.NewRejection("test.invalid", "invalid option")
 
 // rejecting is an option that reports errOption.
 func rejecting(*Settings) error {

@@ -3,10 +3,10 @@
 package glicko2
 
 import (
-	"fmt"
 	"math"
 
 	"github.com/larsartmann/go-rating/internal/duel"
+	"github.com/larsartmann/go-rating/internal/errorcontext"
 	"github.com/larsartmann/go-rating/rating"
 )
 
@@ -18,15 +18,15 @@ import (
 // updated inside the period.
 func (g *Glicko2) RatePeriod(player Skill, opponents []Skill, outcomes []rating.Outcome) (Skill, error) {
 	if len(opponents) != len(outcomes) {
-		return Skill{}, fmt.Errorf("%w: %d opponents, %d outcomes", ErrMismatchedResult, len(opponents), len(outcomes))
+		return Skill{}, errorcontext.Of(ErrMismatchedResult, "%d opponents, %d outcomes", len(opponents), len(outcomes))
 	}
 
 	if err := duel.CheckPlayers(player, opponents, checkSkill); err != nil {
-		return Skill{}, fmt.Errorf("rating period: %w", err)
+		return Skill{}, err
 	}
 
 	if err := duel.CheckOutcomes(outcomes); err != nil {
-		return Skill{}, fmt.Errorf("rating period: %w", err)
+		return Skill{}, err
 	}
 
 	playerMu := (player.Rating - scaleCenter) / scaleFactor
@@ -42,7 +42,7 @@ func (g *Glicko2) RatePeriod(player Skill, opponents []Skill, outcomes []rating.
 
 	sigma, err := newVolatility(player.Volatility, phi, v, v*deltaSum, g.tau)
 	if err != nil {
-		return Skill{}, fmt.Errorf("new volatility: %w", err)
+		return Skill{}, err
 	}
 
 	return newSkill(playerMu, phi, sigma, v, deltaSum), nil

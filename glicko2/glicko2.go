@@ -4,11 +4,12 @@
 package glicko2
 
 import (
-	"errors"
-	"fmt"
 	"math"
 
+	errorfamily "github.com/larsartmann/go-error-family"
+
 	"github.com/larsartmann/go-rating/internal/duel"
+	"github.com/larsartmann/go-rating/internal/errorcontext"
 	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/rating"
 )
@@ -67,10 +68,13 @@ func Initial(rating, deviation, volatility float64) Option {
 }
 
 // ErrInvalidOption is returned when a value is one the system cannot use.
-var ErrInvalidOption = errors.New("glicko2: invalid option")
+var ErrInvalidOption error = errorfamily.NewRejection("glicko2.invalid_option", "invalid option")
 
 // ErrMismatchedResult is returned when opponents and outcomes differ in length.
-var ErrMismatchedResult = errors.New("glicko2: opponents and outcomes differ in length")
+var ErrMismatchedResult error = errorfamily.NewRejection(
+	"glicko2.mismatched_result",
+	"opponents and outcomes differ in length",
+)
 
 // New returns a Glicko2 system configured by the options in order on top of
 // Default's settings and validated afterwards: tau must be finite and in the
@@ -102,13 +106,13 @@ func Default() *Glicko2 {
 // validate rejects a configuration the Glicko-2 system cannot rate with.
 func (g *Glicko2) validate() error {
 	if !mathx.Finite(g.tau) || g.tau < minTau || g.tau > maxTau {
-		return fmt.Errorf("%w: tau is %v", ErrInvalidOption, g.tau)
+		return errorcontext.Of(ErrInvalidOption, "tau is %v", g.tau)
 	}
 
 	if !mathx.Finite(g.initial.Rating) || !mathx.Finite(g.initial.Deviation) || !mathx.Finite(g.initial.Volatility) ||
 		g.initial.Deviation <= 0 || g.initial.Volatility <= 0 {
-		return fmt.Errorf("%w: initial rating %v, deviation %v, volatility %v",
-			ErrInvalidOption, g.initial.Rating, g.initial.Deviation, g.initial.Volatility)
+		return errorcontext.Of(ErrInvalidOption, "initial rating %v, deviation %v, volatility %v",
+			g.initial.Rating, g.initial.Deviation, g.initial.Volatility)
 	}
 
 	return nil
@@ -129,7 +133,7 @@ func (g *Glicko2) Duel(a, b Skill, outcome rating.Outcome) (Skill, Skill, error)
 // the results keep the input order.
 func (g *Glicko2) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
 	if rated, err := rating.Pairwise(g).Rate(skills, m); err != nil {
-		return nil, fmt.Errorf("glicko2: %w", err)
+		return nil, errorcontext.Of(err, "rating the match as duels")
 	} else {
 		return rated, nil
 	}
@@ -191,12 +195,12 @@ func expectedOf(mu, muJ, g float64) float64 {
 // checkSkill validates one skill: everything finite, deviation and volatility positive.
 func checkSkill(skill Skill) error {
 	if !mathx.Finite(skill.Rating) || !mathx.Finite(skill.Deviation) || !mathx.Finite(skill.Volatility) {
-		return fmt.Errorf("%w: rating %v, deviation %v, volatility %v",
-			rating.ErrNonFiniteSkill, skill.Rating, skill.Deviation, skill.Volatility)
+		return errorcontext.Of(rating.ErrNonFiniteSkill, "rating %v, deviation %v, volatility %v",
+			skill.Rating, skill.Deviation, skill.Volatility)
 	}
 
 	if skill.Deviation <= 0 || skill.Volatility <= 0 {
-		return fmt.Errorf("%w: deviation %v, volatility %v", ErrInvalidOption, skill.Deviation, skill.Volatility)
+		return errorcontext.Of(ErrInvalidOption, "deviation %v, volatility %v", skill.Deviation, skill.Volatility)
 	}
 
 	return nil

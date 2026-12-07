@@ -14,6 +14,7 @@ Nothing is released yet: no tag exists, so the module cannot be fetched from a p
 - `rating`: the `Pairwise` adapter, which turns a two-sided `Duel` into a `System` for matches with any number of sides.
 - `rating`: type erasure for systems chosen at runtime, `Any` and `Erase`, which rejects a wrongly typed skill with `ErrSkillType` before the wrapped system runs.
 - `rating`: the keyed `Table`. It records matches with `Record` and `RecordTeams`, returns the prior `Snapshot` of every competitor, undoes a recording with `Restore`, and ranks the competitors with `Standings`.
+- `rating`: `InputRanks` and `RankOrder`, the ranks of a match whose finishing order is its input order and the side indices in rank order. The pairwise adapter, TrueSkill and OpenSkill share them.
 - `ratingtest`: the conformance suite `Assert`, with the `Sides`, `SideAdvantage` and `Collect` options, and the order-recovery simulation `Recovery`.
 - `elo`: the classic Elo system with the `K`, `Initial` and `HomeAdvantage` options, verified against closed-form values.
 - `glicko`: Glickman's original Glicko system with rating periods and inactivity and the `C` and `Initial` options, verified against the worked example of the 1999 paper.

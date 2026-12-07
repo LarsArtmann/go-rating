@@ -38,11 +38,14 @@ executed reference implementation.
   permits only Xbox Live games or non-commercial projects to use TrueSkill(TM)."
   The owner has to confirm whether a public library may carry the name, or
   whether the package needs a rename before the repository is pushed.
+- One dependency for error families. Since 2026-12-07 `go.mod` requires `github.com/larsartmann/go-error-family`, used by `internal/errorcontext`, while `docs/adr/0002-zero-dependencies.md` still rules that the module requires nothing. The owner decides whether a new decision record supersedes ADR-0002 or the dependency goes again.
+- Does "no error or warning line" for the BuildFlow gate accept a reasoned baseline (`buildflow baseline add <tool:rule>`) for rule families the project declines on principle, such as `stdlib2lo` in a module that does not want `samber/lo`? Until the owner rules, a finding counts as open until it disappears through code and configuration.
 
 ## Non-goals
 
-- **Dependencies:** the module requires nothing, in tests too
-  (`docs/adr/0002-zero-dependencies.md`).
+- **Dependencies:** `docs/adr/0002-zero-dependencies.md` rules that the module requires
+  nothing, in tests too. Whether one first-party library for error families is allowed
+  is the open question above.
 - **A registry of systems:** a package-level `Register` would be mutable global
   state; the seam for a system chosen at runtime is `Erase` plus any map the
   consumer writes.

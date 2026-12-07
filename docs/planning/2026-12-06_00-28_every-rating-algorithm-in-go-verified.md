@@ -1,6 +1,7 @@
 # go-rating: every rating algorithm in Go, each one verified
 
 > **Status:** plan of record, written 2026-12-06 00:28 CET before any library code existed.
+> **Superseded — the finishing plan of `2026-12-06_08-27_from-first-green-to-a-clean-public-v0.1.0.md`, written 08:27 the same day, carries every item that was still open; the contract and conventions below still apply, and section 12 logs the execution.**
 > **Owner rule:** this repository must not reference the name of the application it was
 > seeded from, anywhere (code, docs, commits, metadata). The grep gate is run by the
 > manager before every commit and before the push.
@@ -297,35 +298,35 @@ options...)` with `Tolerance` (1e-10) and `MaxIterations` (1000); errors `ErrInv
 
 Importance reflects customer value: correctness of math first, then breadth, then polish.
 
-| ID  | Task                                                                | Impact   | Effort  | Customer value              | Depends on |
-| --- | ------------------------------------------------------------------- | -------- | ------- | --------------------------- | ---------- |
-| T03 | Core types `internal/mathx`, `rating/rating.go`, `rating/system.go` | critical | 45 min  | every consumer              | T01        |
-| T04 | Adapters and ledger: `Pairwise`, `Erase`, `Table`                   | critical | 60 min  | undo for event-sourced apps | T03        |
-| T06 | Elo                                                                 | high     | 30 min  | most-used algorithm         | T03        |
-| T07 | Glicko-2 rating periods                                             | high     | 60 min  | default of most platforms   | T03        |
-| T09 | TrueSkill factor graph                                              | high     | 100 min | teams, ties, partial play   | T03        |
-| T11 | TrueSkill verification against reference vectors                    | high     | 45 min  | trust                       | T09        |
-| T05 | Conformance suite and recovery simulation                           | high     | 60 min  | protects every system       | T04        |
-| T10 | TrueSkill quality and prediction                                    | medium   | 30 min  | matchmaking                 | T09        |
-| T12 | OpenSkill core and pipeline                                         | high     | 60 min  | modern fast models          | T03        |
-| T13 | OpenSkill five models                                               | high     | 100 min | breadth                     | T12        |
-| T14 | OpenSkill verification                                              | high     | 60 min  | trust                       | T13        |
-| T08 | Glicko                                                              | medium   | 45 min  | breadth                     | T03        |
-| T19 | Quality gates: vet, race, lint, coverage, nix                       | critical | 60 min  | production readiness        | T02, code  |
-| T20 | README, AGENTS, STACK, domain language                              | high     | 60 min  | adoption                    | code       |
-| T02 | Repo skeleton and fleet config                                      | medium   | 60 min  | CI and nix                  | T01        |
-| T01 | Plan, research, decisions                                           | critical | 60 min  | direction                   | -          |
-| T23 | Independent review and fixes                                        | high     | 60 min  | catches what tests miss     | code       |
-| T15 | Bradley-Terry                                                       | medium   | 45 min  | batch fitting               | T03        |
-| T16 | Plackett-Luce                                                       | medium   | 45 min  | batch fitting               | T03        |
-| T17 | Davidson                                                            | medium   | 45 min  | batch fitting with ties     | T03        |
-| T18 | Whole-History Rating                                                | medium   | 100 min | time-varying skill          | F75        |
-| T22 | FEATURES, TODO_LIST, ROADMAP, CHANGELOG                             | medium   | 45 min  | honest inventory            | code       |
-| T24 | Commit, create GitHub repo, push                                    | critical | 30 min  | delivery                    | all        |
-| T21 | ADRs                                                                | medium   | 30 min  | durable decisions           | T01        |
-| T26 | Execution log in this plan                                          | low      | 15 min  | traceability                | T24        |
-| T27 | Retrospective into AGENTS.md                                        | low      | 15 min  | next session                | T24        |
-| T25 | Follow-up recorded in the seeding platform's backlog                | low      | 15 min  | no lost work                | T24        |
+| ID                                                                                                                        | Task                                                                    | Impact       | Effort      | Customer value                  | Depends on |
+| ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ------------ | ----------- | ------------------------------- | ---------- |
+| ~~T03~~ done at `6ad0211`                                                                                                 | ~~Core types `internal/mathx`, `rating/rating.go`, `rating/system.go`~~ | ~~critical~~ | ~~45 min~~  | ~~every consumer~~              | ~~T01~~    |
+| ~~T04~~ done at `6ad0211`, `7cfefd6`                                                                                      | ~~Adapters and ledger: `Pairwise`, `Erase`, `Table`~~                   | ~~critical~~ | ~~60 min~~  | ~~undo for event-sourced apps~~ | ~~T03~~    |
+| ~~T06~~ done at `c4318d3`                                                                                                 | ~~Elo~~                                                                 | ~~high~~     | ~~30 min~~  | ~~most-used algorithm~~         | ~~T03~~    |
+| ~~T07~~ done at `c4318d3`                                                                                                 | ~~Glicko-2 rating periods~~                                             | ~~high~~     | ~~60 min~~  | ~~default of most platforms~~   | ~~T03~~    |
+| ~~T09~~ done at `c4318d3`                                                                                                 | ~~TrueSkill factor graph~~                                              | ~~high~~     | ~~100 min~~ | ~~teams, ties, partial play~~   | ~~T03~~    |
+| ~~T11~~ done at `c4318d3`, `b882a6c`                                                                                      | ~~TrueSkill verification against reference vectors~~                    | ~~high~~     | ~~45 min~~  | ~~trust~~                       | ~~T09~~    |
+| ~~T05~~ done at `7cfefd6`                                                                                                 | ~~Conformance suite and recovery simulation~~                           | ~~high~~     | ~~60 min~~  | ~~protects every system~~       | ~~T04~~    |
+| ~~T10~~ done at `c4318d3`, `b882a6c`                                                                                      | ~~TrueSkill quality and prediction~~                                    | ~~medium~~   | ~~30 min~~  | ~~matchmaking~~                 | ~~T09~~    |
+| ~~T12~~ done at `c4318d3`                                                                                                 | ~~OpenSkill core and pipeline~~                                         | ~~high~~     | ~~60 min~~  | ~~modern fast models~~          | ~~T03~~    |
+| ~~T13~~ done at `c4318d3`                                                                                                 | ~~OpenSkill five models~~                                               | ~~high~~     | ~~100 min~~ | ~~breadth~~                     | ~~T12~~    |
+| ~~T14~~ done at `c4318d3`, `b882a6c`                                                                                      | ~~OpenSkill verification~~                                              | ~~high~~     | ~~60 min~~  | ~~trust~~                       | ~~T13~~    |
+| ~~T08~~ done at `c4318d3`                                                                                                 | ~~Glicko~~                                                              | ~~medium~~   | ~~45 min~~  | ~~breadth~~                     | ~~T03~~    |
+| T19 **→ routed to TODO_LIST High impact T01 row (the flake gate; vet, race, lint and coverage were green on 2026-12-07)** | Quality gates: vet, race, lint, coverage, nix                           | critical     | 60 min      | production readiness            | T02, code  |
+| ~~T20~~ done — all four documents exist and were verified by the docs-health audit on 2026-12-07                          | ~~README, AGENTS, STACK, domain language~~                              | ~~high~~     | ~~60 min~~  | ~~adoption~~                    | ~~code~~   |
+| T02 **→ routed to TODO_LIST High impact T01 row (the flake); TODO_LIST Medium impact T08 row (the fleet inventory)**      | Repo skeleton and fleet config                                          | medium       | 60 min      | CI and nix                      | T01        |
+| ~~T01~~ done at `1e12761`                                                                                                 | ~~Plan, research, decisions~~                                           | ~~critical~~ | ~~60 min~~  | ~~direction~~                   | ~~-~~      |
+| T23 **→ routed to TODO_LIST High impact T04 row and TODO_LIST High impact T05 row**                                       | Independent review and fixes                                            | high         | 60 min      | catches what tests miss         | code       |
+| ~~T15~~ done at `7cfefd6`                                                                                                 | ~~Bradley-Terry~~                                                       | ~~medium~~   | ~~45 min~~  | ~~batch fitting~~               | ~~T03~~    |
+| ~~T16~~ done at `7cfefd6`                                                                                                 | ~~Plackett-Luce~~                                                       | ~~medium~~   | ~~45 min~~  | ~~batch fitting~~               | ~~T03~~    |
+| ~~T17~~ done at `7cfefd6`                                                                                                 | ~~Davidson~~                                                            | ~~medium~~   | ~~45 min~~  | ~~batch fitting with ties~~     | ~~T03~~    |
+| ~~T18~~ done at `0f6f4a3`, `2865122`                                                                                      | ~~Whole-History Rating~~                                                | ~~medium~~   | ~~100 min~~ | ~~time-varying skill~~          | ~~F75~~    |
+| ~~T22~~ done (docs-health pass 2026-12-07)                                                                                | ~~FEATURES, TODO_LIST, ROADMAP, CHANGELOG~~                             | ~~medium~~   | ~~45 min~~  | ~~honest inventory~~            | ~~code~~   |
+| T24 **→ routed to TODO_LIST High impact T06 row**                                                                         | Commit, create GitHub repo, push                                        | critical     | 30 min      | delivery                        | all        |
+| ~~T21~~ done — three records exist: `docs/adr/0001`, `0002` and `0003` (the third since 2026-12-07)                       | ~~ADRs~~                                                                | ~~medium~~   | ~~30 min~~  | ~~durable decisions~~           | ~~T01~~    |
+| ~~T26~~ done — section 12 below                                                                                           | ~~Execution log in this plan~~                                          | ~~low~~      | ~~15 min~~  | ~~traceability~~                | ~~T24~~    |
+| ~~T27~~ done at `9759d1a`                                                                                                 | ~~Retrospective into AGENTS.md~~                                        | ~~low~~      | ~~15 min~~  | ~~next session~~                | ~~T24~~    |
+| T25 **→ routed to TODO_LIST Low impact T19 row**                                                                          | Follow-up recorded in the seeding platform's backlog                    | low          | 15 min      | no lost work                    | T24        |
 
 ## 6. Reference material (on the manager's machine, never committed)
 
@@ -345,109 +346,109 @@ reference sources are read for formulas and numbers only.
 
 Legend: M = manager command, S = subagent file. Sorted by importance, then impact.
 
-| ID   | Item                                                   | Type | Min | Task |
-| ---- | ------------------------------------------------------ | ---- | --- | ---- |
-| F01  | Reference material into `/tmp/go-rating-refs`          | M    | 12  | T01  |
-| F02  | This plan with mermaid graph                           | M    | 12  | T01  |
-| F03  | Commit plan, license, go.mod                           | M    | 3   | T01  |
-| F19  | `internal/mathx/mathx.go`                              | S    | 10  | T03  |
-| F20  | `internal/mathx/mathx_test.go`                         | S    | 10  | T03  |
-| F21  | `rating/rating.go`                                     | S    | 12  | T03  |
-| F22  | `rating/rating_test.go`                                | S    | 10  | T03  |
-| F23  | `rating/system.go`                                     | S    | 8   | T03  |
-| F24  | `rating/testduel_test.go`                              | S    | 8   | T04  |
-| F25  | `rating/pairwise.go`                                   | S    | 10  | T04  |
-| F26  | `rating/pairwise_test.go`                              | S    | 10  | T04  |
-| F27  | `rating/erase.go`                                      | S    | 8   | T04  |
-| F28  | `rating/erase_test.go`                                 | S    | 8   | T04  |
-| F29  | `rating/table.go`                                      | S    | 12  | T04  |
-| F30  | `rating/table_test.go`                                 | S    | 12  | T04  |
-| F31  | `rating/example_test.go`                               | S    | 8   | T04  |
-| F36  | `elo/elo.go`                                           | S    | 10  | T06  |
-| F37  | `elo/elo_test.go`                                      | S    | 10  | T06  |
-| F38  | `glicko2/glicko2.go`                                   | S    | 12  | T07  |
-| F39  | `glicko2/volatility.go`                                | S    | 10  | T07  |
-| F40  | `glicko2/golden_test.go`                               | S    | 10  | T07  |
-| F41  | `glicko2/glicko2_test.go`                              | S    | 12  | T07  |
-| F45  | `trueskill/gaussian.go`                                | S    | 10  | T09  |
-| F46  | `trueskill/gaussian_test.go`                           | S    | 6   | T09  |
-| F47  | `trueskill/truncate.go`                                | S    | 10  | T09  |
-| F48  | `trueskill/truncate_test.go`                           | S    | 8   | T09  |
-| F49  | `trueskill/messages.go`                                | S    | 12  | T09  |
-| F50  | `trueskill/schedule.go`                                | S    | 10  | T09  |
-| F51  | `trueskill/trueskill.go`                               | S    | 12  | T09  |
-| F53  | `trueskill/golden_test.go`                             | S    | 12  | T11  |
-| F54  | `trueskill/quality.go`                                 | S    | 10  | T10  |
-| F55  | `trueskill/quality_test.go` and general tests          | S    | 12  | T11  |
-| F32  | `ratingtest/conformance.go`                            | S    | 12  | T05  |
-| F33  | `ratingtest/conformance_test.go`                       | S    | 12  | T05  |
-| F34  | `ratingtest/recovery.go`                               | S    | 12  | T05  |
-| F35  | `ratingtest/recovery_test.go`                          | S    | 10  | T05  |
-| F56  | `openskill/common.go`                                  | S    | 12  | T12  |
-| F57  | `openskill/openskill.go`                               | S    | 12  | T12  |
-| F58  | `openskill/plackettluce.go`                            | S    | 12  | T13  |
-| F59  | `openskill/bradleyterryfull.go`                        | S    | 12  | T13  |
-| F60  | `openskill/bradleyterrypart.go`                        | S    | 12  | T13  |
-| F61  | `openskill/thurstonemostellerfull.go`                  | S    | 12  | T13  |
-| F62  | `openskill/thurstonemostellerpart.go`                  | S    | 12  | T13  |
-| F63  | `openskill/golden_plackettluce_test.go`                | S    | 10  | T14  |
-| F64  | `openskill/golden_bradleyterryfull_test.go`            | S    | 10  | T14  |
-| F65  | `openskill/golden_bradleyterrypart_test.go`            | S    | 10  | T14  |
-| F66  | `openskill/golden_thurstonemostellerfull_test.go`      | S    | 10  | T14  |
-| F67  | `openskill/golden_thurstonemostellerpart_test.go`      | S    | 10  | T14  |
-| F68  | `openskill/openskill_test.go`                          | S    | 12  | T14  |
-| F42  | `glicko/glicko.go`                                     | S    | 12  | T08  |
-| F43  | `glicko/golden_test.go`                                | S    | 10  | T08  |
-| F44  | `glicko/glicko_test.go`                                | S    | 10  | T08  |
-| F04  | `.gitignore`                                           | S    | 10  | T02  |
-| F05  | `.gitattributes`                                       | S    | 3   | T02  |
-| F06  | `.editorconfig`                                        | S    | 4   | T02  |
-| F07  | `dprint.json`                                          | S    | 5   | T02  |
-| F08  | `git-town.toml`                                        | S    | 3   | T02  |
-| F09  | `AUTHORS`                                              | S    | 2   | T02  |
-| F10  | `SECURITY.md`                                          | S    | 8   | T02  |
-| F11  | `CONTRIBUTING.md`                                      | S    | 12  | T02  |
-| F12  | `.buildflow.yml`                                       | S    | 6   | T02  |
-| F13  | `.golangci.yml` via `buildflow` auto-configure         | M    | 5   | T02  |
-| F14  | `.github/workflows/ci.yml`                             | S    | 12  | T02  |
-| F15  | `.github/dependabot.yml`                               | S    | 5   | T02  |
-| F16  | `flake.nix`                                            | S    | 12  | T02  |
-| F17  | `flake.lock` via `nix flake lock`                      | M    | 5   | T02  |
-| F18  | `meta set --project go-rating`                         | M    | 3   | T02  |
-| F69  | `bradleyterry/bradleyterry.go`                         | S    | 12  | T15  |
-| F70  | `bradleyterry/bradleyterry_test.go`                    | S    | 12  | T15  |
-| F71  | `plackettluce/plackettluce.go`                         | S    | 12  | T16  |
-| F72  | `plackettluce/plackettluce_test.go`                    | S    | 12  | T16  |
-| F73  | `davidson/davidson.go`                                 | S    | 12  | T17  |
-| F74  | `davidson/davidson_test.go`                            | S    | 12  | T17  |
-| F75  | WHR reference notes `/tmp/go-rating-refs/whr/NOTES.md` | S    | 12  | T18  |
-| F76  | `whr/whr.go` (conditional on F75)                      | S    | 12  | T18  |
-| F77  | `whr/whr_test.go` (conditional on F75)                 | S    | 12  | T18  |
-| F79  | `gofmt`, `go vet`, `go test -race` over the module     | M    | 5   | T19  |
-| F80  | `golangci-lint run` per package and fix items          | M    | 12  | T19  |
-| F81  | Coverage report, target at least 80%                   | M    | 5   | T19  |
-| F82  | `go mod tidy -diff`, `GOWORK=off go build ./...`       | M    | 5   | T19  |
-| F83  | `nix flake check`                                      | M    | 12  | T19  |
-| F84  | `README.md`                                            | S    | 12  | T20  |
-| F85  | `AGENTS.md`                                            | S    | 12  | T20  |
-| F86  | `STACK.md`                                             | S    | 10  | T20  |
-| F87  | `docs/DOMAIN_LANGUAGE.md`                              | S    | 10  | T20  |
-| F88  | ADR-0001 typed cores and erased seam                   | S    | 8   | T21  |
-| F89  | ADR-0002 zero dependencies                             | S    | 6   | T21  |
-| F90  | ADR-0003 verified algorithms only                      | S    | 6   | T21  |
-| F91  | `FEATURES.md`                                          | S    | 10  | T22  |
-| F92  | `TODO_LIST.md`                                         | S    | 8   | T22  |
-| F93  | `ROADMAP.md`                                           | S    | 8   | T22  |
-| F94  | `CHANGELOG.md`                                         | S    | 6   | T22  |
-| F95  | Review: core, adapters, ledger (read-only)             | S    | 12  | T23  |
-| F96  | Review: algorithm packages (read-only)                 | S    | 12  | T23  |
-| F97  | Fix review findings                                    | S    | 12  | T23  |
-| F98  | Origin-name grep gate                                  | M    | 2   | T24  |
-| F99  | Commits with detailed messages                         | M    | 5   | T24  |
-| F100 | Create GitHub repository and push                      | M    | 5   | T24  |
-| F101 | Follow-up in the seeding platform's backlog            | M    | 5   | T25  |
-| F102 | Execution log appended to this plan                    | M    | 5   | T26  |
-| F103 | Lessons recorded in AGENTS.md                          | S    | 10  | T27  |
+| ID                                                                                                                                                                    | Item                                                       | Type  | Min    | Task    |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ----- | ------ | ------- |
+| ~~F01~~ done — used during the execution; the vectors are hard-coded in the tests and the material now sits under `~/.cache/go-rating/refs/`, outside the repository  | ~~Reference material into `/tmp/go-rating-refs`~~          | ~~M~~ | ~~12~~ | ~~T01~~ |
+| ~~F02~~ done at `1e12761`                                                                                                                                             | ~~This plan with mermaid graph~~                           | ~~M~~ | ~~12~~ | ~~T01~~ |
+| ~~F03~~ done at `1e12761`, `ab319f8`                                                                                                                                  | ~~Commit plan, license, go.mod~~                           | ~~M~~ | ~~3~~  | ~~T01~~ |
+| ~~F19~~ done at `6ad0211`                                                                                                                                             | ~~`internal/mathx/mathx.go`~~                              | ~~S~~ | ~~10~~ | ~~T03~~ |
+| ~~F20~~ done at `6ad0211`                                                                                                                                             | ~~`internal/mathx/mathx_test.go`~~                         | ~~S~~ | ~~10~~ | ~~T03~~ |
+| ~~F21~~ done at `6ad0211`                                                                                                                                             | ~~`rating/rating.go`~~                                     | ~~S~~ | ~~12~~ | ~~T03~~ |
+| ~~F22~~ done at `6ad0211`                                                                                                                                             | ~~`rating/rating_test.go`~~                                | ~~S~~ | ~~10~~ | ~~T03~~ |
+| ~~F23~~ done at `6ad0211`                                                                                                                                             | ~~`rating/system.go`~~                                     | ~~S~~ | ~~8~~  | ~~T03~~ |
+| ~~F24~~ done at `6ad0211`                                                                                                                                             | ~~`rating/testduel_test.go`~~                              | ~~S~~ | ~~8~~  | ~~T04~~ |
+| ~~F25~~ done at `6ad0211`                                                                                                                                             | ~~`rating/pairwise.go`~~                                   | ~~S~~ | ~~10~~ | ~~T04~~ |
+| ~~F26~~ done at `6ad0211`                                                                                                                                             | ~~`rating/pairwise_test.go`~~                              | ~~S~~ | ~~10~~ | ~~T04~~ |
+| ~~F27~~ done at `6ad0211`                                                                                                                                             | ~~`rating/erase.go`~~                                      | ~~S~~ | ~~8~~  | ~~T04~~ |
+| ~~F28~~ done at `6ad0211`                                                                                                                                             | ~~`rating/erase_test.go`~~                                 | ~~S~~ | ~~8~~  | ~~T04~~ |
+| ~~F29~~ done at `6ad0211`                                                                                                                                             | ~~`rating/table.go`~~                                      | ~~S~~ | ~~12~~ | ~~T04~~ |
+| ~~F30~~ done at `6ad0211`                                                                                                                                             | ~~`rating/table_test.go`~~                                 | ~~S~~ | ~~12~~ | ~~T04~~ |
+| ~~F31~~ done at `7cfefd6`                                                                                                                                             | ~~`rating/example_test.go`~~                               | ~~S~~ | ~~8~~  | ~~T04~~ |
+| ~~F36~~ done at `6ad0211`                                                                                                                                             | ~~`elo/elo.go`~~                                           | ~~S~~ | ~~10~~ | ~~T06~~ |
+| ~~F37~~ done at `c4318d3`                                                                                                                                             | ~~`elo/elo_test.go`~~                                      | ~~S~~ | ~~10~~ | ~~T06~~ |
+| ~~F38~~ done at `c4318d3`                                                                                                                                             | ~~`glicko2/glicko2.go`~~                                   | ~~S~~ | ~~12~~ | ~~T07~~ |
+| ~~F39~~ done at `6ad0211`                                                                                                                                             | ~~`glicko2/volatility.go`~~                                | ~~S~~ | ~~10~~ | ~~T07~~ |
+| ~~F40~~ done at `c4318d3`                                                                                                                                             | ~~`glicko2/golden_test.go`~~                               | ~~S~~ | ~~10~~ | ~~T07~~ |
+| ~~F41~~ done at `c4318d3`                                                                                                                                             | ~~`glicko2/glicko2_test.go`~~                              | ~~S~~ | ~~12~~ | ~~T07~~ |
+| ~~F45~~ done at `6ad0211`                                                                                                                                             | ~~`trueskill/gaussian.go`~~                                | ~~S~~ | ~~10~~ | ~~T09~~ |
+| ~~F46~~ done — no separate file; the Gaussian helpers are covered through the public `Rate` and `Quality` tests                                                       | ~~`trueskill/gaussian_test.go`~~                           | ~~S~~ | ~~6~~  | ~~T09~~ |
+| ~~F47~~ done at `c4318d3`                                                                                                                                             | ~~`trueskill/truncate.go`~~                                | ~~S~~ | ~~10~~ | ~~T09~~ |
+| ~~F48~~ done at `c4318d3`                                                                                                                                             | ~~`trueskill/truncate_test.go`~~                           | ~~S~~ | ~~8~~  | ~~T09~~ |
+| ~~F49~~ done at `c4318d3`                                                                                                                                             | ~~`trueskill/messages.go`~~                                | ~~S~~ | ~~12~~ | ~~T09~~ |
+| ~~F50~~ done at `c4318d3`                                                                                                                                             | ~~`trueskill/schedule.go`~~                                | ~~S~~ | ~~10~~ | ~~T09~~ |
+| ~~F51~~ done at `c4318d3`                                                                                                                                             | ~~`trueskill/trueskill.go`~~                               | ~~S~~ | ~~12~~ | ~~T09~~ |
+| ~~F53~~ done at `c4318d3`                                                                                                                                             | ~~`trueskill/golden_test.go`~~                             | ~~S~~ | ~~12~~ | ~~T11~~ |
+| ~~F54~~ done at `b882a6c`                                                                                                                                             | ~~`trueskill/quality.go`~~                                 | ~~S~~ | ~~10~~ | ~~T10~~ |
+| ~~F55~~ done at `b882a6c`                                                                                                                                             | ~~`trueskill/quality_test.go` and general tests~~          | ~~S~~ | ~~12~~ | ~~T11~~ |
+| ~~F32~~ done at `7cfefd6`                                                                                                                                             | ~~`ratingtest/conformance.go`~~                            | ~~S~~ | ~~12~~ | ~~T05~~ |
+| ~~F33~~ done at `7cfefd6`                                                                                                                                             | ~~`ratingtest/conformance_test.go`~~                       | ~~S~~ | ~~12~~ | ~~T05~~ |
+| ~~F34~~ done at `7cfefd6`                                                                                                                                             | ~~`ratingtest/recovery.go`~~                               | ~~S~~ | ~~12~~ | ~~T05~~ |
+| ~~F35~~ done at `7cfefd6`                                                                                                                                             | ~~`ratingtest/recovery_test.go`~~                          | ~~S~~ | ~~10~~ | ~~T05~~ |
+| ~~F56~~ done at `c4318d3`                                                                                                                                             | ~~`openskill/common.go`~~                                  | ~~S~~ | ~~12~~ | ~~T12~~ |
+| ~~F57~~ done at `b882a6c`                                                                                                                                             | ~~`openskill/openskill.go`~~                               | ~~S~~ | ~~12~~ | ~~T12~~ |
+| ~~F58~~ done at `c4318d3`                                                                                                                                             | ~~`openskill/plackettluce.go`~~                            | ~~S~~ | ~~12~~ | ~~T13~~ |
+| ~~F59~~ done at `c4318d3`                                                                                                                                             | ~~`openskill/bradleyterryfull.go`~~                        | ~~S~~ | ~~12~~ | ~~T13~~ |
+| ~~F60~~ done at `c4318d3`                                                                                                                                             | ~~`openskill/bradleyterrypart.go`~~                        | ~~S~~ | ~~12~~ | ~~T13~~ |
+| ~~F61~~ done at `c4318d3`                                                                                                                                             | ~~`openskill/thurstonemostellerfull.go`~~                  | ~~S~~ | ~~12~~ | ~~T13~~ |
+| ~~F62~~ done at `c4318d3`                                                                                                                                             | ~~`openskill/thurstonemostellerpart.go`~~                  | ~~S~~ | ~~12~~ | ~~T13~~ |
+| ~~F63~~ done — the five models' reference data sits in `openskill/golden_test.go` and `openskill/golden_pairwise_test.go`, not in five files                          | ~~`openskill/golden_plackettluce_test.go`~~                | ~~S~~ | ~~10~~ | ~~T14~~ |
+| ~~F64~~ done — with F63, in `openskill/golden_test.go`                                                                                                                | ~~`openskill/golden_bradleyterryfull_test.go`~~            | ~~S~~ | ~~10~~ | ~~T14~~ |
+| ~~F65~~ done — with F63, in `openskill/golden_pairwise_test.go`                                                                                                       | ~~`openskill/golden_bradleyterrypart_test.go`~~            | ~~S~~ | ~~10~~ | ~~T14~~ |
+| ~~F66~~ done — with F63, in `openskill/golden_test.go`                                                                                                                | ~~`openskill/golden_thurstonemostellerfull_test.go`~~      | ~~S~~ | ~~10~~ | ~~T14~~ |
+| ~~F67~~ done — with F63, in `openskill/golden_pairwise_test.go`                                                                                                       | ~~`openskill/golden_thurstonemostellerpart_test.go`~~      | ~~S~~ | ~~10~~ | ~~T14~~ |
+| ~~F68~~ done at `b882a6c`                                                                                                                                             | ~~`openskill/openskill_test.go`~~                          | ~~S~~ | ~~12~~ | ~~T14~~ |
+| ~~F42~~ done at `c4318d3`                                                                                                                                             | ~~`glicko/glicko.go`~~                                     | ~~S~~ | ~~12~~ | ~~T08~~ |
+| ~~F43~~ done at `c4318d3`                                                                                                                                             | ~~`glicko/golden_test.go`~~                                | ~~S~~ | ~~10~~ | ~~T08~~ |
+| ~~F44~~ done at `c4318d3`                                                                                                                                             | ~~`glicko/glicko_test.go`~~                                | ~~S~~ | ~~10~~ | ~~T08~~ |
+| ~~F04~~ done at `6ad0211`                                                                                                                                             | ~~`.gitignore`~~                                           | ~~S~~ | ~~10~~ | ~~T02~~ |
+| ~~F05~~ done at `6ad0211`                                                                                                                                             | ~~`.gitattributes`~~                                       | ~~S~~ | ~~3~~  | ~~T02~~ |
+| ~~F06~~ done at `6ad0211`                                                                                                                                             | ~~`.editorconfig`~~                                        | ~~S~~ | ~~4~~  | ~~T02~~ |
+| ~~F07~~ done at `6ad0211`                                                                                                                                             | ~~`dprint.json`~~                                          | ~~S~~ | ~~5~~  | ~~T02~~ |
+| ~~F08~~ done at `6ad0211`                                                                                                                                             | ~~`git-town.toml`~~                                        | ~~S~~ | ~~3~~  | ~~T02~~ |
+| ~~F09~~ done at `7cfefd6`                                                                                                                                             | ~~`AUTHORS`~~                                              | ~~S~~ | ~~2~~  | ~~T02~~ |
+| ~~F10~~ done at `7cfefd6`                                                                                                                                             | ~~`SECURITY.md`~~                                          | ~~S~~ | ~~8~~  | ~~T02~~ |
+| ~~F11~~ done at `7cfefd6`                                                                                                                                             | ~~`CONTRIBUTING.md`~~                                      | ~~S~~ | ~~12~~ | ~~T02~~ |
+| ~~F12~~ done at `7cfefd6`                                                                                                                                             | ~~`.buildflow.yml`~~                                       | ~~S~~ | ~~6~~  | ~~T02~~ |
+| ~~F13~~ done at `9759d1a`, `174b931`                                                                                                                                  | ~~`.golangci.yml` via `buildflow` auto-configure~~         | ~~M~~ | ~~5~~  | ~~T02~~ |
+| ~~F14~~ done at `7cfefd6`                                                                                                                                             | ~~`.github/workflows/ci.yml`~~                             | ~~S~~ | ~~12~~ | ~~T02~~ |
+| ~~F15~~ done at `7cfefd6`                                                                                                                                             | ~~`.github/dependabot.yml`~~                               | ~~S~~ | ~~5~~  | ~~T02~~ |
+| F16 **→ routed to TODO_LIST High impact T01 row (the flake exists; four of its seven checks were red on 2026-12-07 17:10)**                                           | `flake.nix`                                                | S     | 12     | T02     |
+| F17 **→ routed to TODO_LIST High impact T01 row (with F16)**                                                                                                          | `flake.lock` via `nix flake lock`                          | M     | 5      | T02     |
+| F18 **→ routed to TODO_LIST Medium impact T08 row**                                                                                                                   | `meta set --project go-rating`                             | M     | 3      | T02     |
+| ~~F69~~ done at `7cfefd6`                                                                                                                                             | ~~`bradleyterry/bradleyterry.go`~~                         | ~~S~~ | ~~12~~ | ~~T15~~ |
+| ~~F70~~ done at `7cfefd6`                                                                                                                                             | ~~`bradleyterry/bradleyterry_test.go`~~                    | ~~S~~ | ~~12~~ | ~~T15~~ |
+| ~~F71~~ done at `7cfefd6`                                                                                                                                             | ~~`plackettluce/plackettluce.go`~~                         | ~~S~~ | ~~12~~ | ~~T16~~ |
+| ~~F72~~ done at `7cfefd6`                                                                                                                                             | ~~`plackettluce/plackettluce_test.go`~~                    | ~~S~~ | ~~12~~ | ~~T16~~ |
+| ~~F73~~ done at `7cfefd6`                                                                                                                                             | ~~`davidson/davidson.go`~~                                 | ~~S~~ | ~~12~~ | ~~T17~~ |
+| ~~F74~~ done at `7cfefd6`                                                                                                                                             | ~~`davidson/davidson_test.go`~~                            | ~~S~~ | ~~12~~ | ~~T17~~ |
+| ~~F75~~ done — the study ended in go; the notes and the executed vectors are under `~/.cache/go-rating/refs/whr/`, outside the repository                             | ~~WHR reference notes `/tmp/go-rating-refs/whr/NOTES.md`~~ | ~~S~~ | ~~12~~ | ~~T18~~ |
+| ~~F76~~ done at `0f6f4a3`                                                                                                                                             | ~~`whr/whr.go` (conditional on F75)~~                      | ~~S~~ | ~~12~~ | ~~T18~~ |
+| ~~F77~~ done at `0f6f4a3`, `2865122`                                                                                                                                  | ~~`whr/whr_test.go` (conditional on F75)~~                 | ~~S~~ | ~~12~~ | ~~T18~~ |
+| ~~F79~~ done — `gofmt`, `go vet` and `go test -race` green on 2026-12-07 18:47                                                                                        | ~~`gofmt`, `go vet`, `go test -race` over the module~~     | ~~M~~ | ~~5~~  | ~~T19~~ |
+| ~~F80~~ done — whole-repository lint run printed `0 issues` on 2026-12-07 19:41                                                                                       | ~~`golangci-lint run` per package and fix items~~          | ~~M~~ | ~~12~~ | ~~T19~~ |
+| F81 **→ routed to TODO_LIST Medium impact T25 row (tests for `internal/duel` and `internal/fit`; every package with tests was at 86.7% or more on 2026-12-07 18:47)** | Coverage report, target at least 80%                       | M     | 5      | T19     |
+| ~~F82~~ done — `go mod tidy -diff` empty and `GOWORK=off go build ./...` clean on 2026-12-07                                                                          | ~~`go mod tidy -diff`, `GOWORK=off go build ./...`~~       | ~~M~~ | ~~5~~  | ~~T19~~ |
+| F83 **→ routed to TODO_LIST High impact T01 row (with F16)**                                                                                                          | `nix flake check`                                          | M     | 12     | T19     |
+| ~~F84~~ done (docs-health pass 2026-12-07)                                                                                                                            | ~~`README.md`~~                                            | ~~S~~ | ~~12~~ | ~~T20~~ |
+| ~~F85~~ done (docs-health pass 2026-12-07)                                                                                                                            | ~~`AGENTS.md`~~                                            | ~~S~~ | ~~12~~ | ~~T20~~ |
+| ~~F86~~ done (docs-health pass 2026-12-07)                                                                                                                            | ~~`STACK.md`~~                                             | ~~S~~ | ~~10~~ | ~~T20~~ |
+| ~~F87~~ done (docs-health pass 2026-12-07)                                                                                                                            | ~~`docs/DOMAIN_LANGUAGE.md`~~                              | ~~S~~ | ~~10~~ | ~~T20~~ |
+| ~~F88~~ done at `b99df6d`                                                                                                                                             | ~~ADR-0001 typed cores and erased seam~~                   | ~~S~~ | ~~8~~  | ~~T21~~ |
+| ~~F89~~ done at `b99df6d`                                                                                                                                             | ~~ADR-0002 zero dependencies~~                             | ~~S~~ | ~~6~~  | ~~T21~~ |
+| ~~F90~~ done — `docs/adr/0003-verified-algorithms-only.md` exists since 2026-12-07                                                                                    | ~~ADR-0003 verified algorithms only~~                      | ~~S~~ | ~~6~~  | ~~T21~~ |
+| ~~F91~~ done (docs-health pass 2026-12-07)                                                                                                                            | ~~`FEATURES.md`~~                                          | ~~S~~ | ~~10~~ | ~~T22~~ |
+| ~~F92~~ done (docs-health pass 2026-12-07)                                                                                                                            | ~~`TODO_LIST.md`~~                                         | ~~S~~ | ~~8~~  | ~~T22~~ |
+| ~~F93~~ done (docs-health pass 2026-12-07)                                                                                                                            | ~~`ROADMAP.md`~~                                           | ~~S~~ | ~~8~~  | ~~T22~~ |
+| ~~F94~~ done (docs-health pass 2026-12-07)                                                                                                                            | ~~`CHANGELOG.md`~~                                         | ~~S~~ | ~~6~~  | ~~T22~~ |
+| F95 **→ routed to TODO_LIST High impact T04 row**                                                                                                                     | Review: core, adapters, ledger (read-only)                 | S     | 12     | T23     |
+| F96 **→ routed to TODO_LIST High impact T05 row**                                                                                                                     | Review: algorithm packages (read-only)                     | S     | 12     | T23     |
+| F97 **→ routed to TODO_LIST High impact T04 row and TODO_LIST High impact T05 row**                                                                                   | Fix review findings                                        | S     | 12     | T23     |
+| F98 **→ routed to TODO_LIST High impact T06 row (the name gate runs with the push)**                                                                                  | Origin-name grep gate                                      | M     | 2      | T24     |
+| F99 **→ routed to TODO_LIST High impact T31 row (grouped commits with real messages)**                                                                                | Commits with detailed messages                             | M     | 5      | T24     |
+| F100 **→ routed to TODO_LIST High impact T06 row**                                                                                                                    | Create GitHub repository and push                          | M     | 5      | T24     |
+| F101 **→ routed to TODO_LIST Low impact T19 row**                                                                                                                     | Follow-up in the seeding platform's backlog                | M     | 5      | T25     |
+| ~~F102~~ done — section 12 below                                                                                                                                      | ~~Execution log appended to this plan~~                    | ~~M~~ | ~~5~~  | ~~T26~~ |
+| ~~F103~~ done at `9759d1a`                                                                                                                                            | ~~Lessons recorded in AGENTS.md~~                          | ~~S~~ | ~~10~~ | ~~T27~~ |
 
 103 items. Items F76 and F77 run only if F75 shows that reference vectors exist.
 
@@ -559,3 +560,23 @@ flowchart TD
 
 Appended by the manager after execution (section 12.1 onward). The tables above are a
 point-in-time snapshot and are not rewritten.
+
+### 12.1 Execution, 2026-12-06
+
+Executed by the manager session from 00:28 to 08:27 on 2026-12-06. Commits, in order:
+`1e12761` (this plan, the licence, `go.mod`), `ab319f8` (the `go.mod` fix), `6ad0211`
+(the core, `internal/mathx`, Elo, the Glicko-2 volatility, the Gaussian helpers, the
+dotfiles), `c4318d3` (Elo, Glicko, Glicko-2, TrueSkill and the Weng-Lin models with
+their reference tests), `b882a6c` (TrueSkill quality and predictions, the OpenSkill
+pipeline, the overflow guard and full test suites), `7cfefd6` (the batch models, the
+conformance suite, the examples and the project files). At 08:27 the finishing plan
+(`ab1cff8`) superseded the items that were still open; they were finished under it, and
+section 7 marks each item's outcome. The work up to `ead555b` is the subject of the
+first status report, `docs/status/2026-12-06_05-09_go-rating-first-execution-status.md`.
+
+### 12.2 Annotation, 2026-12-07
+
+The docs-health audit resolved every row of sections 5 and 7 in place. It cites only
+commits up to `ead555b`: the auto-commit daemon's commits after it are planned to be
+regrouped before the first push, which changes their hashes, so later work carries a
+date as its evidence instead.

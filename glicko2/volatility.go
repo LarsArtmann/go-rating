@@ -1,15 +1,17 @@
 package glicko2
 
 import (
-	"errors"
-	"fmt"
 	"math"
+
+	errorfamily "github.com/larsartmann/go-error-family"
+
+	"github.com/larsartmann/go-rating/internal/errorcontext"
 )
 
 // ErrNoConvergence is returned by newVolatility when the Illinois iteration
 // fails to narrow the bracket to the convergence tolerance within the
 // permitted number of iterations.
-var ErrNoConvergence = errors.New("glicko2: volatility iteration did not converge")
+var ErrNoConvergence error = errorfamily.NewRejection("glicko2.no_convergence", "volatility iteration did not converge")
 
 const (
 	// convergenceTolerance is epsilon in step 5 of Glickman's "Example of the
@@ -92,8 +94,7 @@ func volatilityObjective(x, a, phi, v, delta, tau float64) float64 {
 func narrowBracket(paperA, paperB, valueA, valueB float64, f func(float64) float64) (float64, error) {
 	for iteration := 1; math.Abs(paperB-paperA) > convergenceTolerance; iteration++ {
 		if iteration > maxVolatilityIterations {
-			return 0, fmt.Errorf("glicko2: no convergence after %d iterations: %w",
-				iteration-1, ErrNoConvergence)
+			return 0, errorcontext.Of(ErrNoConvergence, "no convergence after %d iterations", iteration-1)
 		}
 		// Step 5.4 (a): false-position interpolation.
 		paperC := paperA + (paperA-paperB)*valueA/(valueB-valueA)

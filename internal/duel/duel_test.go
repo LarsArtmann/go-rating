@@ -7,14 +7,17 @@ import (
 	"strings"
 	"testing"
 
+	errorfamily "github.com/larsartmann/go-error-family"
+
 	"github.com/larsartmann/go-rating/rating"
 )
 
-// errInvalid stands in for a system's ErrInvalidOption.
-var errInvalid = errors.New("invalid option")
+// errInvalid stands in for a system's ErrInvalidOption; the helpers only add
+// where an error arose to an error that carries a code.
+var errInvalid = errorfamily.NewRejection("test.invalid", "invalid option")
 
 // errSkill is the error the rejecting check reports.
-var errSkill = errors.New("unusable skill")
+var errSkill = errorfamily.NewRejection("test.unusable_skill", "unusable skill")
 
 // skill is a skill a stub can rate.
 type skill struct {

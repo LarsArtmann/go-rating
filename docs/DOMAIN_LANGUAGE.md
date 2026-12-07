@@ -71,6 +71,8 @@ A library of rating algorithms for Go applications that rank competitors from ma
 | Restore          | `Table.Restore(snapshot)`: writes a snapshot back and forgets competitors that were unknown, undoing the recording that produced it.                                                  | `rating/table.go`    |
 | Standing         | `Standing[K, S]`: one known competitor and the skill it is ranked on.                                                                                                                 | `rating/table.go`    |
 | Standings        | `Table.Standings()`: the known competitors sorted by descending `Score`; equal scores keep first-seen order.                                                                          | `rating/table.go`    |
+| InputRanks       | `InputRanks(sides)`: the ranks of a match whose finishing order is its input order; side i has rank i.                                                                                | `rating/rating.go`   |
+| RankOrder        | `RankOrder(ranks)`: the side indices in ascending rank order; sides of equal rank keep their input order.                                                                             | `rating/rating.go`   |
 
 ### Verification Terms
 
