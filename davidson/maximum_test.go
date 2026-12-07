@@ -89,13 +89,13 @@ func checkPartialFits(t *testing.T, full float64) {
 	previous := math.Inf(-1)
 
 	for updates := 1; updates <= 20; updates++ {
-		c, _ := prepared(fourWay) // fourWay is valid; the fit above already checked it
+		games, _ := prepared(fourWay) // fourWay is valid; the fit above already checked it
 		settings := fitting.Default()
 		settings.MaxIterations = updates
 
-		roots, tie, _ := c.iterate(settings)
+		roots, tie, _ := games.iterate(settings)
 
-		likelihood := c.logLikelihood(roots, tie)
+		likelihood := games.logLikelihood(roots, tie)
 		if likelihood < previous-1e-12 {
 			t.Errorf("log-likelihood fell from %v to %v after %d updates", previous, likelihood, updates)
 		}

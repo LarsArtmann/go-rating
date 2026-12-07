@@ -236,6 +236,9 @@ linters:
         - v2
       ignore-type-assert-ok: true
     wrapcheck:
+      # The last pattern is the module's own internal packages: they build
+      # their errors by wrapping the sentinel the caller hands them, so a
+      # second layer at the call site adds nothing.
       ignore-sigs:
         - .Errorf(
         - errors.New(
@@ -246,10 +249,7 @@ linters:
         - .WithMessage(
         - .WithMessagef(
         - .WithStack(
-      # The internal packages build their errors by wrapping the sentinel the
-      # caller hands them, so a second layer at the call site adds nothing.
-      ignore-package-patterns:
-        - github.com/larsartmann/go-rating/internal
+        - github.com/larsartmann/go-rating/internal/
   exclusions:
     generated: lax
     rules:
