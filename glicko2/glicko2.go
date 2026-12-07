@@ -22,7 +22,6 @@ const (
 	defaultVolatility = 0.06
 	defaultTau        = 0.5
 	minTau, maxTau    = 0.3, 1.2 // Glickman's reasonable range for tau
-	minSides          = 2
 )
 
 // Skill is one competitor's Glicko-2 strength estimate: a rating, the rating

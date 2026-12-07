@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-`go-rating` is a Go library of rating algorithms that rank competitors from match results: Elo, Glicko, Glicko-2, TrueSkill, the five Weng-Lin models of OpenSkill, Bradley-Terry, Plackett-Luce and Davidson. There is one package per algorithm, and each one is verified against published numbers or an executed reference implementation.
+`go-rating` is a Go library of rating algorithms that rank competitors from match results: the online systems Elo, Glicko, Glicko-2, TrueSkill and the five Weng-Lin models of OpenSkill, and the batch models Bradley-Terry, Plackett-Luce, Davidson and Whole-History Rating. There is one package per algorithm, and each one is verified against published numbers or an executed reference implementation.
 
 - **Go version:** 1.27
 - Standard library only, in tests too. The module has no dependencies.
@@ -12,7 +12,7 @@
 
 ## Essential Commands
 
-There is no Makefile and no justfile. BuildFlow is the entry point; it owns linting and formatting.
+There is no Makefile and no justfile. BuildFlow is the entry point; it owns linting and formatting. `flake.nix` pins the same Go toolchain for the Nix checks and apps.
 
 ```sh
 buildflow                            # quality gate: detects, repairs and verifies
@@ -27,9 +27,10 @@ go vet ./...                         # go vet
 go mod tidy -diff                    # must print nothing
 GOWORK=off go build ./...            # build without a workspace file
 golangci-lint run ./...              # lint directly
+dprint check                         # Markdown, JSON and YAML formatting, except CHANGELOG.md
 
-nix develop                          # development shell from flake.nix
-nix flake check                      # run every flake check
+nix develop                          # development shell with the pinned toolchain
+nix flake check                      # format, line budget, build, test, race, vet and lint
 nix run .#test                       # tests
 nix run .#test-race                  # tests with the race detector
 nix run .#build                      # build
@@ -42,24 +43,45 @@ nix run .#coverage                   # coverage
 
 - Package `rating` holds the core contract: `Skill`, `Uncertain`, `Outcome`, `Match`, `System`, `Duel`, `TeamSystem`, `Predictor` and `WinPredictor`. A concrete system supplies only its skill type and its update rule.
 - Adapters in `rating`: `Pairwise` turns a two-sided `Duel` into a `System` for any number of sides; `Erase` hides a system's concrete skill type behind the type alias `Any` for systems chosen at runtime; `Table` stores the skill of every competitor and applies matches to it.
-- Package `ratingtest` works for any `System`: `Assert` is the conformance suite and `Recovery` is the order-recovery simulation.
+- Package `ratingtest` works for any `System`: `Assert` is the conformance suite and `Recovery` is the order-recovery simulation. The algorithm packages do not call it themselves; `ratingtest/systems_test.go` lists every shipped system, so a new system is added there.
 - Package `internal/mathx` holds the shared numeric helpers.
-- Each algorithm package (`elo`, `glicko`, `glicko2`, `trueskill`, `openskill`, `bradleyterry`, `plackettluce`, `davidson`) owns its own skill value type, so a wrong skill type is a compile-time error.
+- The online systems (`elo`, `glicko`, `glicko2`, `trueskill`, `openskill`) implement `rating.System` and update skills match by match. The batch models (`bradleyterry`, `plackettluce`, `davidson`, `whr`) fit every skill at once over a `Dataset` and are not a `System`.
+- Each algorithm package owns its own skill value type, so a wrong skill type is a compile-time error.
 
 ## Rules
 
-- Every algorithm package must pass `ratingtest.Assert` and `ratingtest.Recovery`.
-- Expected values in tests come from published vectors or an executed reference implementation, never from the code under test.
+- Every online system must pass `ratingtest.Assert` and `ratingtest.Recovery`.
+- Expected values in tests come from published vectors or an executed reference implementation, never from the code under test. Reference material is never committed.
 - Tests are table-driven and use the standard `testing` package only: no testify, no gopter.
 - Errors are sentinel values wrapped with `%w`.
 - No panics, no `init`, no package-level mutable state, no goroutines.
 - `//nolint` only with a written reason.
 - BuildFlow owns linting and formatting, so do not add wrapper scripts or CI jobs for them.
+- Never name the application this library was seeded from, in code, docs, commit messages or metadata. Call it the seeding platform. A name gate runs before every commit and before the push.
+- The Go snippets in `README.md` are taken from the runnable examples in the tests. Change both together.
 
 ## Gotchas
 
-- The `go` directive in `go.mod`, the `go:` line in `.golangci.yml` and the Go version bullet in this file must move together, because a CI drift guard compares all three.
+- The `go` directive in `go.mod`, the `go:` line in `.golangci.yml`, the Go version bullet in this file and the Go package in `flake.nix` must move together: a CI drift guard compares the first three, and the flake pins the toolchain the checks run with.
 - The workflow policy of the `cue-vet` tool forbids `GOTOOLCHAIN` at the workflow level of a GitHub Actions workflow, so it is set per step.
-- `skip_steps` in `.buildflow.yml` must not name an update tool without a scoping, because BuildFlow warns about it.
-- When the shared Go build cache is full, point `GOCACHE` at a private directory such as `$HOME/.cache/go-rating/go-build`.
+- A `skip_steps` entry in `.buildflow.yml` that names an update tool must be scoped to a build mode. An unscoped one makes BuildFlow's preflight warn.
+- Never run `go clean -cache`. The Go build cache is shared by every session on the machine; when it is full, point `GOCACHE` at a private directory such as `$HOME/.cache/go-rating/go-build`.
 - This module has no dependencies, so `go mod tidy -diff` must print nothing.
+- The Nix flake builds only git-tracked files, so a new file that is neither staged nor committed is invisible to `nix flake check`.
+- BuildFlow runs the docs-gates battery. An open item of a status report must be harvested into `TODO_LIST.md` or `ROADMAP.md`, or annotated as done in the report itself, or the gate is red.
+
+## Documentation
+
+Each document has one job. Put a fact in exactly one of them.
+
+| Document                                      | Owns                                                                             |
+| --------------------------------------------- | -------------------------------------------------------------------------------- |
+| `README.md`                                   | What this is, why it exists, how to start                                        |
+| `AGENTS.md`                                   | The context a session needs and cannot discover from the code                   |
+| `FEATURES.md`                                 | What exists and its honest status                                                |
+| `TODO_LIST.md`                                | Open, bounded work. A finished item is removed and logged in `CHANGELOG.md`       |
+| `ROADMAP.md`                                  | Long-term direction and raw ideas                                                |
+| `CHANGELOG.md`                                | What changed in each version                                                     |
+| `docs/DOMAIN_LANGUAGE.md`                     | The definition of every term the code uses                                       |
+| `docs/adr/`                                   | The architectural decisions, with their context and consequences                 |
+| `docs/status/`, `docs/planning/`              | Dated snapshots. Never rewritten: a resolved item is struck in place with `done at <hash>` |
