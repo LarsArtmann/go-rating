@@ -30,7 +30,7 @@ The module requires nothing: `go.mod` has no `require` block at all.
   fixed PCG seed.
 - The few numerical helpers the algorithms need, the standard normal density,
   distribution and inverse, built on `math.Erfc` and `math.Erfcinv`, live in
-  `internal/mathx`: one small verified file instead of an imported numerics stack.
+  `internal/mathx`, a small verified package, instead of an imported numerics stack.
 - The dense-matrix algebra of TrueSkill, flat-slice Gaussian elimination with pivot
   selection, lives inside the `trueskill` package, private to the algorithm that
   needs it.
