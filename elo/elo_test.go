@@ -33,6 +33,8 @@ func skillsOf(ratings []float64) []Skill {
 }
 
 func TestDefault(t *testing.T) {
+	t.Parallel()
+
 	system := Default()
 	if got := system.Newcomer().Rating; got != 1500 {
 		t.Errorf("Default().Newcomer() = %v, want 1500", got)
@@ -49,6 +51,8 @@ func TestDefault(t *testing.T) {
 }
 
 func TestNew(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name   string
 		option Option
@@ -61,6 +65,8 @@ func TestNew(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+
 			if _, err := New(test.option); !errors.Is(err, ErrInvalidOption) {
 				t.Errorf("New(%s) error = %v, want ErrInvalidOption", test.name, err)
 			}
@@ -68,6 +74,8 @@ func TestNew(t *testing.T) {
 	}
 
 	t.Run("valid options", func(t *testing.T) {
+		t.Parallel()
+
 		system, err := New(K(16), Initial(1000))
 		if err != nil {
 			t.Fatalf("New(K(16), Initial(1000)) error: %v", err)
@@ -80,6 +88,8 @@ func TestNew(t *testing.T) {
 }
 
 func TestDuel(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name    string
 		a, b    float64
@@ -95,11 +105,15 @@ func TestDuel(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+
 			checkDuel(t, Default(), skill(test.a), skill(test.b), test.outcome, test.wantA, test.wantB, test.a+test.b)
 		})
 	}
 
 	t.Run("home advantage", func(t *testing.T) {
+		t.Parallel()
+
 		system, err := New(HomeAdvantage(50))
 		if err != nil {
 			t.Fatalf("New(HomeAdvantage(50)) error: %v", err)
@@ -144,15 +158,21 @@ func checkDuel(t *testing.T, system *Elo, a, b Skill, outcome rating.Outcome, wa
 }
 
 func TestDuel_Rejects(t *testing.T) {
+	t.Parallel()
+
 	system := Default()
 
 	t.Run("NaN rating", func(t *testing.T) {
+		t.Parallel()
+
 		_, _, err := system.Duel(Skill{Rating: math.NaN()}, system.Newcomer(), rating.Win)
 		if !errors.Is(err, rating.ErrNonFiniteSkill) {
 			t.Errorf("duel with NaN rating error = %v, want ErrNonFiniteSkill", err)
 		}
 	})
 	t.Run("outcome 7", func(t *testing.T) {
+		t.Parallel()
+
 		_, _, err := system.Duel(system.Newcomer(), system.Newcomer(), rating.Outcome(7))
 		if !errors.Is(err, rating.ErrUnsupported) {
 			t.Errorf("duel with outcome 7 error = %v, want ErrUnsupported", err)
@@ -161,6 +181,8 @@ func TestDuel_Rejects(t *testing.T) {
 }
 
 func TestRate(t *testing.T) {
+	t.Parallel()
+
 	system := Default()
 	newcomer := system.Newcomer()
 
@@ -178,6 +200,8 @@ func TestRate(t *testing.T) {
 }
 
 func TestExpectedScore(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name    string
 		ratings []float64
@@ -190,11 +214,15 @@ func TestExpectedScore(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+
 			checkExpectedScores(t, test.ratings, test.want)
 		})
 	}
 
 	t.Run("one side", func(t *testing.T) {
+		t.Parallel()
+
 		_, err := Default().ExpectedScore(skillsOf([]float64{1500}))
 		if !errors.Is(err, rating.ErrTooFewSides) {
 			t.Errorf("expected score of one side error = %v, want ErrTooFewSides", err)

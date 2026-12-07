@@ -8,12 +8,12 @@
 
 Every rating algorithm estimates a competitor with a different shape:
 
-| Algorithm | Skill values |
-| --- | --- |
-| Elo | a rating |
-| Glicko | a rating and a rating deviation |
-| Glicko-2 | a rating, a rating deviation and a volatility |
-| TrueSkill | a mean and a standard deviation |
+| Algorithm | Skill values                                  |
+| --------- | --------------------------------------------- |
+| Elo       | a rating                                      |
+| Glicko    | a rating and a rating deviation               |
+| Glicko-2  | a rating, a rating deviation and a volatility |
+| TrueSkill | a mean and a standard deviation               |
 
 Two pieces of the library want to be written once for all of these shapes: the ledger (`Table` in `rating/table.go`), which records a skill per competitor and applies matches with a system, and the conformance suite, which tests any system the same way.
 

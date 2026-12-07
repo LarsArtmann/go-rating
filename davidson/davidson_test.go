@@ -83,26 +83,26 @@ func TestDataset(t *testing.T) {
 		{"Add counts a win", func(d *Dataset[string]) { d.Add("x", "y") }, 1, 1, 0, 0},
 		{"AddTie counts a tie", func(d *Dataset[string]) { d.AddTie("x", "y") }, 1, 0, 0, 1},
 	}
-	for _, c := range cases {
-		t.Run(c.name, func(t *testing.T) {
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
 			data := NewDataset[string]()
-			c.record(data)
+			tc.record(data)
 
 			xWins, yWins, ties := pairCounts(data, "x", "y")
-			if data.Games() != c.wantGames || xWins != float64(c.wantX) || yWins != float64(c.wantY) ||
-				ties != float64(c.wantTies) {
+			if data.Games() != tc.wantGames || xWins != float64(tc.wantX) || yWins != float64(tc.wantY) ||
+				ties != float64(tc.wantTies) {
 				t.Errorf(
 					"games %d, wins %v and %v, ties %v; want %d, %d, %d, %d",
 					data.Games(),
 					xWins,
 					yWins,
 					ties,
-					c.wantGames,
-					c.wantX,
-					c.wantY,
-					c.wantTies,
+					tc.wantGames,
+					tc.wantX,
+					tc.wantY,
+					tc.wantTies,
 				)
 			}
 		})
@@ -121,15 +121,15 @@ func TestDataset(t *testing.T) {
 func TestFit_TwoCompetitors(t *testing.T) {
 	t.Parallel()
 
-	for _, c := range []struct{ w, l, t int }{{4, 1, 2}, {3, 2, 6}} {
-		t.Run(fmt.Sprintf("(%d,%d,%d)", c.w, c.l, c.t), func(t *testing.T) {
+	for _, tc := range []struct{ w, l, t int }{{4, 1, 2}, {3, 2, 6}} {
+		t.Run(fmt.Sprintf("(%d,%d,%d)", tc.w, tc.l, tc.t), func(t *testing.T) {
 			t.Parallel()
 
-			result := fit(t, pairDataset(c.w, c.l, c.t))
-			half := math.Log(float64(c.w)/float64(c.l)) / 2
+			result := fit(t, pairDataset(tc.w, tc.l, tc.t))
+			half := math.Log(float64(tc.w)/float64(tc.l)) / 2
 			assertClose(t, "ability of a", result.Skills["a"].Ability, half, fitTolerance)
 			assertClose(t, "ability of b", result.Skills["b"].Ability, -half, fitTolerance)
-			assertClose(t, "tie parameter", result.Tie, float64(c.t)/math.Sqrt(float64(c.w*c.l)), fitTolerance)
+			assertClose(t, "tie parameter", result.Tie, float64(tc.t)/math.Sqrt(float64(tc.w*tc.l)), fitTolerance)
 		})
 	}
 }
@@ -246,14 +246,14 @@ func TestLogLikelihood(t *testing.T) {
 func TestProbabilities(t *testing.T) {
 	t.Parallel()
 
-	for _, c := range []struct{ a, b, tie float64 }{
+	for _, tc := range []struct{ a, b, tie float64 }{
 		{0, 0, 1}, {math.Ln2, -math.Ln2, 0.5}, {2.5, -1.25, 1.75}, {-3, 4, 0.01}, {1, 1, 10},
 	} {
-		t.Run(fmt.Sprintf("%v,%v,%v", c.a, c.b, c.tie), func(t *testing.T) {
+		t.Run(fmt.Sprintf("%v,%v,%v", tc.a, tc.b, tc.tie), func(t *testing.T) {
 			t.Parallel()
 
-			x, y := Skill{Ability: c.a}, Skill{Ability: c.b}
-			total := WinProbability(x, y, c.tie) + WinProbability(y, x, c.tie) + TieProbability(x, y, c.tie)
+			x, y := Skill{Ability: tc.a}, Skill{Ability: tc.b}
+			total := WinProbability(x, y, tc.tie) + WinProbability(y, x, tc.tie) + TieProbability(x, y, tc.tie)
 			assertClose(t, "sum of probabilities", total, 1, 1e-12)
 		})
 	}

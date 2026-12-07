@@ -59,9 +59,9 @@ package and its licence, gets a new ADR before any `require` line appears.
 
 ## Alternatives considered
 
-| Candidate | Why rejected |
-| --- | --- |
-| Assertion library such as testify | Saves a few lines per case, but costs every user a module-graph entry for a need `testing` and explicit comparisons already meet. |
-| Property-testing framework such as gopter | Named by the original policy, but native `testing` fuzzing with seeded corpora and the seeded `math/rand/v2` simulation cover the need without the dependency. |
-| Functional utility package such as samber/lo | Map and filter helpers are one-line loops; the standard `slices` and `cmp` packages cover the rest. |
-| Numerics package such as gonum | Only three normal functions are needed; gonum is a large, fast-moving dependency for capability this module never reaches. |
+| Candidate                                    | Why rejected                                                                                                                                                   |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Assertion library such as testify            | Saves a few lines per case, but costs every user a module-graph entry for a need `testing` and explicit comparisons already meet.                              |
+| Property-testing framework such as gopter    | Named by the original policy, but native `testing` fuzzing with seeded corpora and the seeded `math/rand/v2` simulation cover the need without the dependency. |
+| Functional utility package such as samber/lo | Map and filter helpers are one-line loops; the standard `slices` and `cmp` packages cover the rest.                                                            |
+| Numerics package such as gonum               | Only three normal functions are needed; gonum is a large, fast-moving dependency for capability this module never reaches.                                     |

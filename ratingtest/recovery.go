@@ -30,7 +30,8 @@ const (
 func Recovery[S rating.Skill](tb testing.TB, system rating.System[S], want float64) {
 	tb.Helper()
 
-	rng := rand.New(rand.NewPCG(recoverySeed, recoverySeed)) //nolint:gosec // the seeded source is deterministic by design
+	//nolint:gosec // the seeded source is deterministic by design
+	rng := rand.New(rand.NewPCG(recoverySeed, recoverySeed))
 	strengths := trueStrengths()
 	skills := newcomers(system.Newcomer(), recoveryCompetitors)
 
@@ -53,6 +54,8 @@ func Recovery[S rating.Skill](tb testing.TB, system rating.System[S], want float
 // playMatches simulates recoveryMatches between pairs of competitors of known
 // strength and updates their skills in place.
 func playMatches[S rating.Skill](tb testing.TB, system rating.System[S], rng *rand.Rand, skills []S) {
+	tb.Helper()
+
 	strengths := trueStrengths()
 
 	for range recoveryMatches {

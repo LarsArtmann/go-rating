@@ -13,25 +13,25 @@
 
 ## Profile
 
-| Axis         | Answer                                                                        |
-| ------------ | ----------------------------------------------------------------------------- |
-| Shape        | library                                                                       |
-| Domain       | rating algorithms that rank competitors from match results                    |
-| Persistence  | none                                                                          |
-| Interfaces   | Go package API, no input or output                                            |
-| Scale target | imported by any Go service or command                                         |
+| Axis         | Answer                                                                                                               |
+| ------------ | -------------------------------------------------------------------------------------------------------------------- |
+| Shape        | library                                                                                                              |
+| Domain       | rating algorithms that rank competitors from match results                                                           |
+| Persistence  | none                                                                                                                 |
+| Interfaces   | Go package API, no input or output                                                                                   |
+| Scale target | imported by any Go service or command                                                                                |
 | Constraints  | zero dependencies (standard library only, in tests too), Go 1.27, nix flake build and checks, BuildFlow quality gate |
 
 ## Chosen foundation
 
-| Category                   | Choice (first-party = ★)                                                          | Why this, not that                                                                                                                                                                 | Owning skill / docs          | Revisit when                                              |
-| -------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | --------------------------------------------------------- |
-| Numerics and helpers       | ★ Go standard library (`math`, `math/rand/v2`, `slices`, `cmp`, `sort`)           | a numerics package such as gonum would drag a dependency graph into a zero-dependency module; the small helpers in `internal/mathx` and the dense-matrix helpers in `trueskill` suffice | Go docs (pkg.go.dev)         | an algorithm needs linear algebra the helpers cannot cover |
-| Tests and property tests   | ★ standard `testing` and `testing/quick`                                          | testify hides the expected value behind assertion helpers and gopter duplicates what `testing/quick` already does on seeded `math/rand/v2`; golden files pin the published numbers       | Go docs (pkg.go.dev)         | a test need outgrows quick checks and golden files        |
-| Quality gate               | BuildFlow (detect, repair, verify)                                                | hand-rolled Makefile targets or raw CI steps would each re-invent detect, repair and verify and drift from the fleet default; `.buildflow.yml` skips `go-mod-update` because this module is standard-library only | `buildflow` skill            | the gate's default steps change or one misfires here      |
-| Linting                    | golangci-lint with the fleet configuration in `.golangci.yml`                     | go vet alone misses the correctness and style classes the fleet config enables, and per-linter invocations would not share one pinned configuration                                    | `.golangci.yml` and AGENTS.md | the fleet config changes or a linter misfires here        |
-| Hermetic build and checks  | Nix flake `flake.nix`                                                             | host-installed Go toolchains drift from the `go` directive; the flake pins the toolchain so the flake build and checks move in lockstep with `go.mod` and CI                             | `flake.nix`                  | the pinned Go toolchain version moves                     |
-| CI                         | GitHub Actions workflow `.github/workflows/ci.yml`                                | local-only verification would not guard a public module; `GOTOOLCHAIN=local` in the workflow refuses a rogue toolchain bump                                                             | `.github/workflows/ci.yml`   | the workflow needs a release or matrix job                |
+| Category                  | Choice (first-party = ★)                                                | Why this, not that                                                                                                                                                                                                | Owning skill / docs           | Revisit when                                               |
+| ------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ---------------------------------------------------------- |
+| Numerics and helpers      | ★ Go standard library (`math`, `math/rand/v2`, `slices`, `cmp`, `sort`) | a numerics package such as gonum would drag a dependency graph into a zero-dependency module; the small helpers in `internal/mathx` and the dense-matrix helpers in `trueskill` suffice                           | Go docs (pkg.go.dev)          | an algorithm needs linear algebra the helpers cannot cover |
+| Tests and property tests  | ★ standard `testing` and `testing/quick`                                | testify hides the expected value behind assertion helpers and gopter duplicates what `testing/quick` already does on seeded `math/rand/v2`; golden files pin the published numbers                                | Go docs (pkg.go.dev)          | a test need outgrows quick checks and golden files         |
+| Quality gate              | BuildFlow (detect, repair, verify)                                      | hand-rolled Makefile targets or raw CI steps would each re-invent detect, repair and verify and drift from the fleet default; `.buildflow.yml` skips `go-mod-update` because this module is standard-library only | `buildflow` skill             | the gate's default steps change or one misfires here       |
+| Linting                   | golangci-lint with the fleet configuration in `.golangci.yml`           | go vet alone misses the correctness and style classes the fleet config enables, and per-linter invocations would not share one pinned configuration                                                               | `.golangci.yml` and AGENTS.md | the fleet config changes or a linter misfires here         |
+| Hermetic build and checks | Nix flake `flake.nix`                                                   | host-installed Go toolchains drift from the `go` directive; the flake pins the toolchain so the flake build and checks move in lockstep with `go.mod` and CI                                                      | `flake.nix`                   | the pinned Go toolchain version moves                      |
+| CI                        | GitHub Actions workflow `.github/workflows/ci.yml`                      | local-only verification would not guard a public module; `GOTOOLCHAIN=local` in the workflow refuses a rogue toolchain bump                                                                                       | `.github/workflows/ci.yml`    | the workflow needs a release or matrix job                 |
 
 Rules for this table:
 
@@ -44,13 +44,13 @@ Rules for this table:
 
 ## Deliberately excluded
 
-| Candidate                                     | Reason                                                                                             |
-| --------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| testify                                       | assertion helpers hide the expected value; the standard library is enough for a zero-dependency library |
-| gopter                                        | property tests run on `testing/quick` with seeded `math/rand/v2`                                   |
-| samber/lo                                     | a dependency for what `slices` and `cmp` do                                                        |
-| a numerics package such as gonum              | three small helpers in `internal/mathx` and dense-matrix helpers in `trueskill` replace it          |
-| vendored or copied reference implementations  | the published algorithms are read for their formulas and their numbers only; the Go code is an original implementation |
+| Candidate                                    | Reason                                                                                                                 |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| testify                                      | assertion helpers hide the expected value; the standard library is enough for a zero-dependency library                |
+| gopter                                       | property tests run on `testing/quick` with seeded `math/rand/v2`                                                       |
+| samber/lo                                    | a dependency for what `slices` and `cmp` do                                                                            |
+| a numerics package such as gonum             | three small helpers in `internal/mathx` and dense-matrix helpers in `trueskill` replace it                             |
+| vendored or copied reference implementations | the published algorithms are read for their formulas and their numbers only; the Go code is an original implementation |
 
 Every high-importance candidate the profile plausibly touched belongs here
 with a reason — silence about a known candidate is an unmade decision, not a
