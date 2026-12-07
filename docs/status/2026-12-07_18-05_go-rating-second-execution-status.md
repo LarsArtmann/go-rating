@@ -36,6 +36,8 @@
 > - The "lint at zero findings" state of my 01:17 snapshot. It rested on per-package agent reports,
 >   not on one whole-repository run. The 17:05 run supersedes it: 45 findings.
 > - Whether a finding counts as real or noise. No BuildFlow triage has happened (G43 is not started).
+- Anything after 18:05. Three other `crush` sessions started in this repository at 18:24 and are
+  changing `openskill` while this report is being finished; none of that is described here.
 
 ## Snapshot
 
