@@ -247,7 +247,8 @@ func checkWinPredictions[S rating.Skill](r *reporter, predictor rating.WinPredic
 		r.errorf("WinProbability of %v beating %v is %v, want at least %v", winner, loser, forward, fairCoin)
 	}
 
-	if draw, reversed := predictor.DrawProbability(winner, loser), predictor.DrawProbability(loser, winner); !nearlyEqual(draw, reversed) {
+	draw, reversed := predictor.DrawProbability(winner, loser), predictor.DrawProbability(loser, winner)
+	if !nearlyEqual(draw, reversed) {
 		r.errorf("DrawProbability of %v and %v is %v, but %v in the other order", winner, loser, draw, reversed)
 	}
 }
