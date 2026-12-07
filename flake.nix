@@ -84,6 +84,14 @@
               meta.description = description;
             };
 
+          # Every check that compiles Go needs a C compiler: the dependency
+          # closure reaches net/http, and its net package is built with cgo
+          # while CGO_ENABLED has its default of 1.
+          goCheckInputs = [
+            goPkg
+            pkgs.stdenv.cc
+          ];
+
           mkCheck =
             name: nativeBuildInputs: script:
             pkgs.runCommand "go-rating-${name}" { inherit nativeBuildInputs; } ''
@@ -122,30 +130,24 @@
           checks = {
             format = config.treefmt.build.check self;
 
-            build = mkCheck "build" [ goPkg ] ''
+            build = mkCheck "build" goCheckInputs ''
               go build ./...
             '';
 
-            test = mkCheck "test" [ goPkg ] ''
+            test = mkCheck "test" goCheckInputs ''
               go test ./... -count=1
             '';
 
-            # -race needs cgo, which needs a C compiler on PATH.
-            test-race = mkCheck "test-race" [
-              goPkg
-              pkgs.stdenv.cc
-            ] ''
+            # -race needs cgo for linking as well.
+            test-race = mkCheck "test-race" goCheckInputs ''
               go test ./... -race -count=1
             '';
 
-            vet = mkCheck "vet" [ goPkg ] ''
+            vet = mkCheck "vet" goCheckInputs ''
               go vet ./...
             '';
 
-            lint = mkCheck "lint" [
-              goPkg
-              pkgs.golangci-lint
-            ] ''
+            lint = mkCheck "lint" (goCheckInputs ++ [ pkgs.golangci-lint ]) ''
               export GOLANGCI_LINT_CACHE="$TMPDIR/golangci-lint-cache"
               ${pkgs.golangci-lint}/bin/golangci-lint run ./...
             '';
