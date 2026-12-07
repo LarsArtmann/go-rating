@@ -72,17 +72,15 @@
             };
           };
 
-          mkApp =
-            name: description: runtimeInputs: text:
-            {
-              type = "app";
-              program = "${
-                pkgs.writeShellApplication {
-                  inherit name runtimeInputs text;
-                }
-              }/bin/${name}";
-              meta.description = description;
-            };
+          mkApp = name: description: runtimeInputs: text: {
+            type = "app";
+            program = "${
+              pkgs.writeShellApplication {
+                inherit name runtimeInputs text;
+              }
+            }/bin/${name}";
+            meta.description = description;
+          };
 
           # Every check that compiles Go needs a C compiler: the dependency
           # closure reaches net/http, and its net package is built with cgo
@@ -198,17 +196,23 @@
               go vet ./... "$@"
             '';
 
-            lint = mkApp "lint" "Runs golangci-lint with the repository configuration." [
-              goPkg
-              pkgs.golangci-lint
-            ] ''
-              golangci-lint run ./... "$@"
-            '';
+            lint =
+              mkApp "lint" "Runs golangci-lint with the repository configuration."
+                [
+                  goPkg
+                  pkgs.golangci-lint
+                ]
+                ''
+                  golangci-lint run ./... "$@"
+                '';
 
-            coverage = mkApp "coverage" "Tests every package with atomic coverage and prints the per-function coverage." [ goPkg ] ''
-              go test ./... -covermode=atomic -coverprofile=coverage.out "$@"
-              go tool cover -func=coverage.out
-            '';
+            coverage =
+              mkApp "coverage" "Tests every package with atomic coverage and prints the per-function coverage."
+                [ goPkg ]
+                ''
+                  go test ./... -covermode=atomic -coverprofile=coverage.out "$@"
+                  go tool cover -func=coverage.out
+                '';
           };
         };
     };
