@@ -111,7 +111,7 @@
                   echo "$file: $lines lines (budget is under 300)"
                   failed=1
                 fi
-              done < <(find . -name '*.go' -type f | sort)
+              done < <(shopt -s globstar nullglob; printf '%s\n' **/*.go | sort)
               exit "$failed"
             '';
           };
