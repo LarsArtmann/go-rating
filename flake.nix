@@ -47,20 +47,58 @@
             fileset = lib.fileset.gitTracked ./.;
           };
 
-          mkApp = name: runtimeInputs: text: {
-            type = "app";
-            program = "${
-              pkgs.writeShellApplication {
-                inherit name runtimeInputs text;
-              }
-            }/bin/${name}";
+          # The package is built once; its goModules output is the fixed point
+          # every check below shares.
+          goRating = (pkgs.buildGoModule.override { go = goPkg; }) {
+            pname = "go-rating";
+            version = "0.1.0";
+            inherit src;
+            # With proxyVendor the goModules output of buildGoModule (see
+            # pkgs/build-support/go/module.nix of the pinned nixpkgs) is the
+            # content of $GOPATH/pkg/mod/cache/download, the download half of a
+            # Go module cache, instead of a vendor/ tree. Only that layout can
+            # be handed to the checks as GOMODCACHE.
+            proxyVendor = true;
+            # Harvested from the hash mismatch message of a build.
+            vendorHash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+            # The test check runs the tests.
+            doCheck = false;
+            meta = {
+              description = "Rating algorithms for Go, each one verified against its published reference";
+              homepage = "https://github.com/larsartmann/go-rating";
+              license = lib.licenses.mit;
+              maintainers = [ lib.maintainers.larsartmann ];
+              platforms = pkgs.go_1_27.meta.platforms;
+            };
           };
+
+          mkApp =
+            name: description: runtimeInputs: text:
+            {
+              type = "app";
+              program = "${
+                pkgs.writeShellApplication {
+                  inherit name runtimeInputs text;
+                }
+              }/bin/${name}";
+              meta.description = description;
+            };
 
           mkCheck =
             name: nativeBuildInputs: script:
             pkgs.runCommand "go-rating-${name}" { inherit nativeBuildInputs; } ''
               export GOWORK=off
               export GOCACHE="$TMPDIR/go-cache"
+              export GOTOOLCHAIN=local
+              # go writes lock and hash files next to the downloaded zips, so
+              # the module cache gets a writable copy of the goModules output in
+              # its original place under GOMODCACHE/cache/download.
+              export GOMODCACHE="$TMPDIR/go/pkg/mod"
+              mkdir -p "$GOMODCACHE/cache"
+              cp -r ${goRating.goModules} "$GOMODCACHE/cache/download" && chmod -R u+w "$GOMODCACHE/cache"
+              export GOFLAGS=-mod=mod
+              export GOPROXY=off
+              export GOSUMDB=off
               cp -r ${src} src && chmod -R u+w src && cd src
               ${script}
               touch $out
@@ -72,7 +110,11 @@
             programs = {
               gofumpt.enable = true;
               goimports.enable = true;
-              golines.enable = true;
+              # Same wrap width as formatters.settings.golines.max-len in .golangci.yml.
+              golines = {
+                enable = true;
+                maxLength = 120;
+              };
               nixfmt.enable = true;
             };
           };
@@ -88,7 +130,11 @@
               go test ./... -count=1
             '';
 
-            test-race = mkCheck "test-race" [ goPkg ] ''
+            # -race needs cgo, which needs a C compiler on PATH.
+            test-race = mkCheck "test-race" [
+              goPkg
+              pkgs.stdenv.cc
+            ] ''
               go test ./... -race -count=1
             '';
 
@@ -100,6 +146,7 @@
               goPkg
               pkgs.golangci-lint
             ] ''
+              export GOLANGCI_LINT_CACHE="$TMPDIR/golangci-lint-cache"
               ${pkgs.golangci-lint}/bin/golangci-lint run ./...
             '';
 
@@ -116,20 +163,7 @@
             '';
           };
 
-          packages.default = (pkgs.buildGoModule.override { go = goPkg; }) {
-            pname = "go-rating";
-            version = "0.1.0";
-            inherit src;
-            vendorHash = null;
-            doCheck = false;
-            meta = {
-              description = "Rating algorithms for Go, each one verified against its published reference";
-              homepage = "https://github.com/larsartmann/go-rating";
-              license = lib.licenses.mit;
-              maintainers = [ lib.maintainers.larsartmann ];
-              platforms = pkgs.go_1_27.meta.platforms;
-            };
-          };
+          packages.default = goRating;
 
           devShells.default = pkgs.mkShellNoCC {
             packages = [
@@ -146,30 +180,30 @@
           };
 
           apps = {
-            test = mkApp "test" [ goPkg ] ''
+            test = mkApp "test" "Runs the tests of every package once, bypassing the test cache." [ goPkg ] ''
               go test ./... -count=1 "$@"
             '';
 
-            test-race = mkApp "test-race" [ goPkg ] ''
+            test-race = mkApp "test-race" "Runs the tests of every package with the race detector." [ goPkg ] ''
               go test ./... -race -count=1 "$@"
             '';
 
-            build = mkApp "build" [ goPkg ] ''
+            build = mkApp "build" "Compiles every package of the module." [ goPkg ] ''
               go build ./... "$@"
             '';
 
-            vet = mkApp "vet" [ goPkg ] ''
+            vet = mkApp "vet" "Runs go vet on every package of the module." [ goPkg ] ''
               go vet ./... "$@"
             '';
 
-            lint = mkApp "lint" [
+            lint = mkApp "lint" "Runs golangci-lint with the repository configuration." [
               goPkg
               pkgs.golangci-lint
             ] ''
               golangci-lint run ./... "$@"
             '';
 
-            coverage = mkApp "coverage" [ goPkg ] ''
+            coverage = mkApp "coverage" "Tests every package with atomic coverage and prints the per-function coverage." [ goPkg ] ''
               go test ./... -covermode=atomic -coverprofile=coverage.out "$@"
               go tool cover -func=coverage.out
             '';
