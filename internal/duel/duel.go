@@ -4,8 +4,7 @@
 package duel
 
 import (
-	"fmt"
-
+	"github.com/larsartmann/go-rating/internal/errorcontext"
 	"github.com/larsartmann/go-rating/rating"
 )
 
@@ -35,12 +34,12 @@ func Duel[S any](a, b S, outcome rating.Outcome, rate func(S, []S, []rating.Outc
 // with check, naming the player and the offending opponent.
 func CheckPlayers[S any](player S, opponents []S, check func(S) error) error {
 	if err := check(player); err != nil {
-		return fmt.Errorf("player: %w", err)
+		return errorcontext.Of(err, "player")
 	}
 
 	for j, opponent := range opponents {
 		if err := check(opponent); err != nil {
-			return fmt.Errorf("opponent %d: %w", j, err)
+			return errorcontext.Of(err, "opponent %d", j)
 		}
 	}
 
@@ -53,7 +52,7 @@ func CheckOutcomes(outcomes []rating.Outcome) error {
 		switch outcome {
 		case rating.Win, rating.Draw, rating.Loss:
 		default:
-			return fmt.Errorf("%w: outcome %d is %v", rating.ErrUnsupported, j, outcome)
+			return errorcontext.Of(rating.ErrUnsupported, "outcome %d is %v", j, outcome)
 		}
 	}
 
@@ -64,11 +63,11 @@ func CheckOutcomes(outcomes []rating.Outcome) error {
 // player that check rejects; zero periods are valid.
 func CheckIdle[S any](player S, periods int, check func(S) error, invalid error) error {
 	if periods < 0 {
-		return fmt.Errorf("%w: periods is %d", invalid, periods)
+		return errorcontext.Of(invalid, "periods is %d", periods)
 	}
 
 	if err := check(player); err != nil {
-		return fmt.Errorf("player: %w", err)
+		return errorcontext.Of(err, "player")
 	}
 
 	return nil
@@ -78,12 +77,12 @@ func CheckIdle[S any](player S, periods int, check func(S) error, invalid error)
 // with check, naming the side.
 func CheckSides[S any](skills []S, check func(S) error) error {
 	if len(skills) < minSides {
-		return fmt.Errorf("%w: got %d", rating.ErrTooFewSides, len(skills))
+		return errorcontext.Of(rating.ErrTooFewSides, "got %d", len(skills))
 	}
 
 	for side, skill := range skills {
 		if err := check(skill); err != nil {
-			return fmt.Errorf("side %d: %w", side, err)
+			return errorcontext.Of(err, "side %d", side)
 		}
 	}
 

@@ -4,10 +4,10 @@
 package fit
 
 import (
-	"fmt"
 	"math"
 	"slices"
 
+	"github.com/larsartmann/go-rating/internal/errorcontext"
 	"github.com/larsartmann/go-rating/rating"
 )
 
@@ -71,11 +71,11 @@ func Configure[Option ~func(*Settings) error](options []Option, invalid error) (
 // from zero to one, or an update limit below one; the error wraps invalid.
 func (s Settings) Validate(invalid error) error {
 	if math.IsInf(s.Tolerance, 0) || math.IsNaN(s.Tolerance) || s.Tolerance <= 0 || s.Tolerance >= 1 {
-		return fmt.Errorf("%w: tolerance is %v", invalid, s.Tolerance)
+		return errorcontext.Of(invalid, "tolerance is %v", s.Tolerance)
 	}
 
 	if s.MaxIterations < 1 {
-		return fmt.Errorf("%w: iteration limit is %d", invalid, s.MaxIterations)
+		return errorcontext.Of(invalid, "iteration limit is %d", s.MaxIterations)
 	}
 
 	return nil
@@ -84,7 +84,7 @@ func (s Settings) Validate(invalid error) error {
 // NoConvergence returns the error of a fit that ran every update with relative
 // changes above the tolerance; it wraps cause.
 func (s Settings) NoConvergence(cause error) error {
-	return fmt.Errorf("%w: %d updates left relative changes above %v", cause, s.MaxIterations, s.Tolerance)
+	return errorcontext.Of(cause, "%d updates left relative changes above %v", s.MaxIterations, s.Tolerance)
 }
 
 // Iterate starts every competitor at StartWorth and repeats step, which
@@ -140,7 +140,7 @@ func InOrder[K comparable, S rating.Skill](competitors []K, skills map[K]S, miss
 	for i, competitor := range competitors {
 		skill, known := skills[competitor]
 		if !known {
-			return nil, fmt.Errorf("%w: competitor %v", missing, competitor)
+			return nil, errorcontext.Of(missing, "competitor %v", competitor)
 		}
 
 		ordered[i] = skill
