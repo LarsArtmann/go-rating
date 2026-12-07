@@ -226,6 +226,12 @@ func checkWinPredictor[S rating.Skill](r *reporter, system rating.System[S], a S
 		r.errorf("DrawProbability of equal skills %v and %v is %v, want a value in [0, 1]", a, a, draw)
 	}
 
+	checkRatedWin(r, system, predictor, a)
+}
+
+// checkRatedWin rates one win between two newcomers and checks the predictions
+// for the winner against the loser.
+func checkRatedWin[S rating.Skill](r *reporter, system rating.System[S], predictor rating.WinPredictor[S], a S) {
 	rated := two(r, system, []S{a, a}, rating.Match{Ranks: []int{1, 0}}, "the win")
 	if rated == nil {
 		return

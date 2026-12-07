@@ -95,7 +95,7 @@ func plA(trs []plTeam) []int {
 func plOmegaDelta(trs []plTeam, i int, scale float64, sumQ []float64, a []int) (float64, float64) {
 	var omega, delta float64
 
-	team := trs[i] // team i of the paper
+	team := trs[i]                       // team i of the paper
 	muOverC := math.Exp(team.mu / scale) // mu / c, with c the paper's scale
 
 	// q, every team of the match in the paper
