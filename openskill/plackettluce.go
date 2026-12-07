@@ -6,19 +6,21 @@ import "math"
 type plackettLuce struct{}
 
 // newPlackettLuce returns the Plackett-Luce update rule.
-func newPlackettLuce() rater { return plackettLuce{} }
+func newPlackettLuce() rater { //nolint:ireturn // the constructor deliberately hands the model's strategy to the rating system as the rater interface
+	return plackettLuce{}
+}
 
 // rate applies one match to squads given in ascending rank order.
 func (plackettLuce) rate(cfg *modelConfig, squads []squad) []squad {
 	trs := plTeamRatings(squads)
-	c := plC(cfg, trs)
-	sumQ := plSumQ(trs, c)
+	scale := plC(cfg, trs) // c, the scale of the match in the paper
+	sumQ := plSumQ(trs, scale)
 	a := plA(trs)
 	result := make([]squad, len(squads))
 
 	for i, tr := range trs {
-		omega, delta := plOmegaDelta(trs, i, c, sumQ, a)
-		gamma := math.Sqrt(tr.sigmaSquared) / c
+		omega, delta := plOmegaDelta(trs, i, scale, sumQ, a)
+		gamma := math.Sqrt(tr.sigmaSquared) / scale
 		result[i] = plUpdatedSquad(cfg, squads[i], tr, omega, delta, gamma)
 	}
 
@@ -90,38 +92,41 @@ func plA(trs []plTeam) []int {
 
 // plOmegaDelta returns the omega and delta of team i before the gamma scaling
 // of delta.
-func plOmegaDelta(trs []plTeam, i int, c float64, sumQ []float64, a []int) (omega, delta float64) {
-	ti := trs[i]
+func plOmegaDelta(trs []plTeam, i int, c float64, sumQ []float64, a []int) (float64, float64) {
+	var omega, delta float64
+	team := trs[i] // team i of the paper
 
-	muOverC := math.Exp(ti.mu / c)
-	for q := range trs {
-		quotient := muOverC / sumQ[q]
-		if trs[q].rank <= trs[i].rank {
-			delta += quotient * (1 - quotient) / float64(a[q])
-			if q == i {
-				omega += (1 - quotient) / float64(a[q])
+	muOverC := math.Exp(team.mu / c)
+	// q, every team of the match in the paper
+	for other := range trs {
+		quotient := muOverC / sumQ[other]
+		if trs[other].rank <= team.rank {
+			delta += quotient * (1 - quotient) / float64(a[other])
+			if other == i {
+				omega += (1 - quotient) / float64(a[other])
 			} else {
-				omega -= quotient / float64(a[q])
+				omega -= quotient / float64(a[other])
 			}
 		}
 	}
 
-	omega *= ti.sigmaSquared / c
-	delta *= ti.sigmaSquared / (c * c)
+	omega *= team.sigmaSquared / c
+	delta *= team.sigmaSquared / (c * c)
 
 	return omega, delta
 }
 
-// plUpdatedSquad returns a new squad holding the posterior skills of squad s.
-func plUpdatedSquad(cfg *modelConfig, s squad, tr plTeam, omega, delta, gamma float64) squad {
+// plUpdatedSquad returns a new squad holding the posterior skills of the
+// given squad.
+func plUpdatedSquad(cfg *modelConfig, original squad, tr plTeam, omega, delta, gamma float64) squad {
 	delta *= gamma
 
-	skills := make([]Skill, len(s.skills))
-	for j, skill := range s.skills {
-		skills[j] = plPosterior(cfg, skill, tr, omega, delta, plWeight(s, j))
+	skills := make([]Skill, len(original.skills))
+	for j, skill := range original.skills {
+		skills[j] = plPosterior(cfg, skill, tr, omega, delta, plWeight(original, j))
 	}
 
-	return squad{skills: skills, rank: s.rank, weights: s.weights}
+	return squad{skills: skills, rank: original.rank, weights: original.weights}
 }
 
 // plPosterior returns the posterior skill of one member.

@@ -1,25 +1,31 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
+All notable changes to this project are documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+Nothing is released yet: no tag exists, so the module cannot be fetched from a proxy. Everything below is unreleased work toward `v0.1.0`.
+
 ### Added
-- Initial project structure
 
-### Changed
-
-### Deprecated
-
-### Removed
+- `rating`: the contract every rating system implements. A `Skill` and its `Score`, an `Uncertain` skill's `Uncertainty`, an `Outcome` with `Points` and `Opposite`, a `Match` with `Tie` and `CheckMatch`, the `Conservative` score and the `Confidence` helper, sentinel errors, and the `System`, `Duel`, `TeamSystem`, `Predictor` and `WinPredictor` interfaces.
+- `rating`: the `Pairwise` adapter, which turns a two-sided `Duel` into a `System` for matches with any number of sides.
+- `rating`: type erasure for systems chosen at runtime, `Any` and `Erase`, which rejects a wrongly typed skill with `ErrSkillType` before the wrapped system runs.
+- `rating`: the keyed `Table`. It records matches with `Record` and `RecordTeams`, returns the prior `Snapshot` of every competitor, undoes a recording with `Restore`, and ranks the competitors with `Standings`.
+- `ratingtest`: the conformance suite `Assert`, with the `Sides`, `SideAdvantage` and `Collect` options, and the order-recovery simulation `Recovery`.
+- `elo`: the classic Elo system with the `K`, `Initial` and `HomeAdvantage` options, verified against closed-form values.
+- `glicko`: Glickman's original Glicko system with rating periods and inactivity and the `C` and `Initial` options, verified against the worked example of the 1999 paper.
+- `glicko2`: the Glicko-2 system with rating periods, inactivity and volatility and the `Tau` and `Initial` options, verified against the worked example of the 2012 paper.
+- `trueskill`: Microsoft's TrueSkill as a factor graph with teams, ties and partial participation. It rates matches and teams, returns the match `Quality` and the conservative `Expose` value, and predicts the win probability, the draw probability and the expected score of two competitors. Verified against the reference test suite, including the example of the Microsoft paper.
+- `openskill`: the five Weng-Lin models with team rating, the `PredictWin` and `PredictDraw` forecasts, the conservative `Ordinal` key, and the `Mu`, `Sigma`, `Beta`, `Tau` and `Kappa` options. The rating and prediction values match the reference implementation's data.
+- `bradleyterry`, `plackettluce` and `davidson`: the batch models. Each fits every ability at once over a `Dataset` with `Tolerance` and `MaxIterations` options, reports the `LogLikelihood`, predicts a `WinProbability` and converts an ability to the Elo scale. Plackett-Luce records rankings with `AddRanking`; Davidson records ties with `AddTie` and returns one tie parameter.
+- `whr`: Whole-History Rating, fitted over a whole history with the `Drift`, `Iterations` and `PriorWins` options. `Ratings` returns one rating per competitor and played day, interpolates between two played days and reports the log-likelihood. Verified against the author's reference implementation.
+- Fuzz targets for `glicko`, `glicko2`, `trueskill` and `openskill`.
+- Runnable examples for `rating` and for eight algorithm packages.
+- The project files: the CI workflow, Dependabot, the lint configuration, `CONTRIBUTING.md`, `SECURITY.md`, `STACK.md`, `AGENTS.md`, the domain language, the first two decision records, `README.md`, `FEATURES.md`, `TODO_LIST.md`, `ROADMAP.md` and this changelog.
 
 ### Fixed
 
-### Security
-
-## [0.1.0] - 2026-01-01
-
-### Added
-- Initial release
+- `rating`: `Record` and `RecordTeams` return an error that wraps `ErrResultCount` and leave the table unchanged when a system returns a wrong number of skills or teams. They used to panic.
