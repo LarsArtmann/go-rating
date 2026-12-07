@@ -3,6 +3,7 @@ package duel
 import (
 	"errors"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -10,10 +11,10 @@ import (
 )
 
 // errInvalid stands in for a system's ErrInvalidOption.
-var errInvalid = errors.New("invalid option") //nolint:err113 // a test needs an error of its own to see it pass through unchanged
+var errInvalid = errors.New("invalid option")
 
 // errSkill is the error the rejecting check reports.
-var errSkill = errors.New("unusable skill") //nolint:err113 // a test needs an error of its own to see it pass through unchanged
+var errSkill = errors.New("unusable skill")
 
 // skill is a skill a stub can rate.
 type skill struct {
@@ -50,6 +51,7 @@ func TestDuel(t *testing.T) {
 	t.Parallel()
 
 	system := &stub{}
+
 	a, b, err := Duel(skill{1}, skill{2}, rating.Win, system.rate)
 	if err != nil {
 		t.Fatalf("Duel: %v", err)
@@ -91,10 +93,8 @@ func TestDuel_Failing(t *testing.T) {
 // reject is a check that rejects the given ratings.
 func reject(ratings ...int) func(skill) error {
 	return func(s skill) error {
-		for _, rating := range ratings {
-			if s.rating == rating {
-				return errSkill
-			}
+		if slices.Contains(ratings, s.rating) {
+			return errSkill
 		}
 
 		return nil
@@ -111,11 +111,21 @@ func TestCheckPlayers(t *testing.T) {
 		t.Errorf("CheckPlayers of valid skills = %v, want no error", err)
 	}
 
-	if err := CheckPlayers(player, opponents, reject(1)); !errors.Is(err, errSkill) || !strings.Contains(err.Error(), "player:") {
+	if err := CheckPlayers(
+		player,
+		opponents,
+		reject(1),
+	); !errors.Is(err, errSkill) ||
+		!strings.Contains(err.Error(), "player:") {
 		t.Errorf("CheckPlayers of a rejected player = %v, want the error naming the player", err)
 	}
 
-	if err := CheckPlayers(player, opponents, reject(3)); !errors.Is(err, errSkill) || !strings.Contains(err.Error(), "opponent 1:") {
+	if err := CheckPlayers(
+		player,
+		opponents,
+		reject(3),
+	); !errors.Is(err, errSkill) ||
+		!strings.Contains(err.Error(), "opponent 1:") {
 		t.Errorf("CheckPlayers of a rejected opponent = %v, want the error naming the opponent", err)
 	}
 }
@@ -162,7 +172,11 @@ func TestCheckIdle(t *testing.T) {
 func TestCheckSides(t *testing.T) {
 	t.Parallel()
 
-	if err := CheckSides([]skill{{1}}, reject()); !errors.Is(err, rating.ErrTooFewSides) || !strings.Contains(err.Error(), "got 1") {
+	if err := CheckSides(
+		[]skill{{1}},
+		reject(),
+	); !errors.Is(err, rating.ErrTooFewSides) ||
+		!strings.Contains(err.Error(), "got 1") {
 		t.Errorf("CheckSides of one side = %v, want ErrTooFewSides naming the count", err)
 	}
 
@@ -170,7 +184,11 @@ func TestCheckSides(t *testing.T) {
 		t.Errorf("CheckSides of valid sides = %v, want no error", err)
 	}
 
-	if err := CheckSides([]skill{{1}, {2}}, reject(2)); !errors.Is(err, errSkill) || !strings.Contains(err.Error(), "side 1:") {
+	if err := CheckSides(
+		[]skill{{1}, {2}},
+		reject(2),
+	); !errors.Is(err, errSkill) ||
+		!strings.Contains(err.Error(), "side 1:") {
 		t.Errorf("CheckSides of a rejected side = %v, want the error naming the side", err)
 	}
 }

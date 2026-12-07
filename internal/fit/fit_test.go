@@ -8,10 +8,10 @@ import (
 )
 
 // errOption is the error a rejecting test option returns.
-var errOption = errors.New("rejected by the test option") //nolint:err113 // a test needs an error of its own to see it pass through unchanged
+var errOption = errors.New("rejected by the test option")
 
 // errInvalid stands in for a batch model's ErrInvalidOption.
-var errInvalid = errors.New("invalid option") //nolint:err113 // a test needs an error of its own to see it pass through unchanged
+var errInvalid = errors.New("invalid option")
 
 // rejecting is an option that reports errOption.
 func rejecting(*Settings) error {
@@ -121,7 +121,13 @@ func TestIterate(t *testing.T) {
 
 	worths, converged := Default().Iterate(competitors, settled)
 	if !converged || len(worths) != competitors || calls != 3 {
-		t.Errorf("Iterate = %v worths after %d steps, settled %v; want %d worths after 3 steps, settled", len(worths), calls, converged, competitors)
+		t.Errorf(
+			"Iterate = %v worths after %d steps, settled %v; want %d worths after 3 steps, settled",
+			len(worths),
+			calls,
+			converged,
+			competitors,
+		)
 	}
 
 	_, converged = Settings{Tolerance: 0.5, MaxIterations: 5}.Iterate(competitors, func([]float64) float64 { return 1 })
