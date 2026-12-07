@@ -1,7 +1,6 @@
 package openskill
 
 import (
-	"cmp"
 	"errors"
 	"fmt"
 	"math"
@@ -186,12 +185,7 @@ func (o *OpenSkill) RateTeams(teams [][]Skill, m rating.Match) ([][]Skill, error
 
 	squads := buildSquads(teams, m.Ranks, m.Weights, o.tau)
 
-	order := make([]int, len(squads))
-	for i := range order {
-		order[i] = i
-	}
-
-	slices.SortStableFunc(order, func(a, b int) int { return cmp.Compare(squads[a].rank, squads[b].rank) })
+	order := rating.RankOrder(squadRanks(squads))
 
 	sorted := make([]squad, len(order))
 	for i, index := range order {
@@ -240,6 +234,16 @@ func buildSquads(teams [][]Skill, ranks []int, weights [][]float64, tau float64)
 	}
 
 	return squads
+}
+
+// squadRanks returns the rank of every squad, in order.
+func squadRanks(squads []squad) []int {
+	ranks := make([]int, len(squads))
+	for i, s := range squads {
+		ranks[i] = s.rank
+	}
+
+	return ranks
 }
 
 // teamRatingsFor validates the teams and returns their summed team ratings.
