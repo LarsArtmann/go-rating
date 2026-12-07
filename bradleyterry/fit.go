@@ -170,4 +170,3 @@ func step(wins [][]float64, totals []float64, worths []float64) float64 {
 
 	return fit.Settle(updated, worths)
 }
-

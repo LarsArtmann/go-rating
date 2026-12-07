@@ -88,7 +88,7 @@ The first five are online systems: they update skills match by match and impleme
 
 ## Usage
 
-Every snippet below is the body of a runnable example in the package's tests, and the comment is the output the test run asserts.
+Every snippet below is the computation of a runnable example in the package's tests, without its error handling and printing; the comment is the output that the test run asserts.
 
 ### A duel
 

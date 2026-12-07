@@ -6,6 +6,8 @@ import (
 	"errors"
 	"math"
 	"testing"
+
+	"github.com/larsartmann/go-rating/internal/fit"
 )
 
 func TestFit_Maximum(t *testing.T) {
@@ -68,11 +70,12 @@ func truncatedLikelihood(t *testing.T, data *Dataset[string], limit int) float64
 	if err != nil {
 		skills = map[string]Skill{}
 		_, rankings, wins, _ := prepared(data)
-		worths, _ := (&fitter{defaultTolerance, limit}).iterate(rankings, wins)
+		settings := fit.Default()
+		settings.MaxIterations = limit
+		worths, _ := settings.Iterate(len(wins), func(worths []float64) float64 { return step(rankings, wins, worths) })
 
-		logs := abilities(worths)
-		for i, competitor := range data.Competitors() {
-			skills[competitor] = Skill{Ability: logs[i]}
+		for competitor, skill := range fit.By(data.Competitors(), fit.Abilities(worths), ability) {
+			skills[competitor] = skill
 		}
 	}
 

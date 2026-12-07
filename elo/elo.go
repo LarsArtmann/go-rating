@@ -239,4 +239,3 @@ func checkRatings(skills ...Skill) error {
 
 	return nil
 }
-

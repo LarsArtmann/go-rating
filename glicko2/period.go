@@ -101,4 +101,3 @@ func opponentSums(mu float64, opponents []Skill, outcomes []rating.Outcome) (flo
 
 	return varianceSum, deltaSum
 }
-

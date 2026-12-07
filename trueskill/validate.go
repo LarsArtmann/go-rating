@@ -5,7 +5,7 @@ package trueskill
 import (
 	"fmt"
 
-		"github.com/larsartmann/go-rating/internal/mathx"
+	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/rating"
 )
 
@@ -100,4 +100,3 @@ func (t *TrueSkill) validate() error {
 
 	return nil
 }
-

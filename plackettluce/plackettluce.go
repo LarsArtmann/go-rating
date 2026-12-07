@@ -9,13 +9,13 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"slices"
+
+	"github.com/larsartmann/go-rating/internal/mathx"
 )
 
 const (
-	minRankingLength = 2         // fewest competitors a ranking orders
-	eloOrigin        = 1500.0    // Elo rating of an ability of zero
-	eloSpan          = 400.0     // Elo difference worth a tenfold ratio of worths
-	eloBaseLog       = math.Ln10 // natural logarithm of the base of the Elo scale
+	minRankingLength = 2 // fewest competitors a ranking orders
 )
 
 var (
@@ -102,10 +102,7 @@ func checkRanking[K comparable](order []K) error {
 
 // Competitors returns a copy of the competitors in first-seen order.
 func (d *Dataset[K]) Competitors() []K {
-	competitors := make([]K, len(d.competitors))
-	copy(competitors, d.competitors)
-
-	return competitors
+	return slices.Clone(d.competitors)
 }
 
 // Rankings returns the number of rankings recorded.
@@ -131,5 +128,5 @@ func WinProbability(winner, loser Skill) float64 {
 
 // Elo converts an ability to the Elo scale.
 func Elo(s Skill) float64 {
-	return eloOrigin + s.Ability*eloSpan/eloBaseLog
+	return mathx.Elo(s.Ability)
 }

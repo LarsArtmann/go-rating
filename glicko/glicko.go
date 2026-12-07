@@ -9,8 +9,8 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/internal/duel"
+	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/rating"
 )
 
@@ -209,4 +209,3 @@ func checkSkill(skill Skill) error {
 
 	return nil
 }
-

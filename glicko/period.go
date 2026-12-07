@@ -90,4 +90,3 @@ func idleDeviation(deviation, c, periods float64) float64 {
 
 	return math.Min(math.Max(grown, minDeviation), maxDeviation)
 }
-

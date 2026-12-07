@@ -20,7 +20,7 @@ anything is against numbers produced outside this module.
 
 ## Decision
 
-A package ships in this module only when three things hold.
+A package ships in this module only when the first of these holds, and an online system, which implements `rating.System`, only when all three hold.
 
 - Its tests reproduce published numbers, or numbers that a reference implementation
   produced when it was executed, with the source named in the test file. Expected
@@ -45,10 +45,10 @@ module.
 | `glicko`       | Glickman's 1999 worked example                                                                                             | `glicko/golden_test.go`                                                                                |
 | `glicko2`      | Glickman's 2012 worked example                                                                                             | `glicko2/golden_test.go`                                                                               |
 | `trueskill`    | the reference implementation's test vectors, including the example of the Microsoft paper                                   | `trueskill/golden_test.go`, `trueskill/golden_rate_test.go`, `trueskill/golden_teams_test.go`          |
-| `openskill`    | the reference implementation's test data, four scenarios for each of its five models                                        | `openskill/golden_test.go`                                                                             |
-| `bradleyterry` | closed form for two competitors, a likelihood that never falls during the iteration, agreement with an independent optimizer | `bradleyterry/maximum_test.go`                                                                         |
-| `plackettluce` | the same three checks                                                                                                      | `plackettluce/maximum_test.go`                                                                         |
-| `davidson`     | the same three checks                                                                                                      | `davidson/maximum_test.go`                                                                             |
+| `openskill`    | the reference implementation's test data, four scenarios for each of its five models                                        | `openskill/golden_test.go`, `openskill/golden_pairwise_test.go`                                         |
+| `bradleyterry` | closed form for two competitors, a likelihood that never falls during the iteration, agreement with an independent optimizer | `bradleyterry/bradleyterry_test.go`, `bradleyterry/maximum_test.go`                                    |
+| `plackettluce` | the same three checks                                                                                                      | `plackettluce/plackettluce_test.go`, `plackettluce/maximum_test.go`                                    |
+| `davidson`     | the same three checks                                                                                                      | `davidson/davidson_test.go`, `davidson/maximum_test.go`                                                |
 | `whr`          | vectors the author's implementation produced when it was executed                                                          | `whr/golden_test.go`                                                                                   |
 
 Every online system, `elo`, `glicko`, `glicko2`, `trueskill` and the five `openskill`
@@ -71,7 +71,7 @@ Costs, accepted:
 
 Not covered:
 
-- Performance: the benchmarks measure it separately.
+- Performance: the module has no benchmarks yet.
 - The parameters a user chooses: the suite verifies a system's contract, not that a
   parameter set is sensible for a user's game.
 
