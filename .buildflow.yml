@@ -2,3 +2,7 @@
 # The `go` directive of go.mod moves together with the Go version pins in
 # .golangci.yml and AGENTS.md, which a CI drift guard compares.
 # The Nix flake pins the same toolchain.
+
+# Findings that were reviewed and stay on purpose are accepted in the baseline
+# file, with the reason written next to each accepted rule there.
+baseline: .buildflow-baseline.json

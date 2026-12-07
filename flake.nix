@@ -60,7 +60,7 @@
             # be handed to the checks as GOMODCACHE.
             proxyVendor = true;
             # Harvested from the hash mismatch message of a build.
-            vendorHash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+            vendorHash = "sha256-BY7r9uSHQVaChZCKk1nUJev3RFO8Pi3zQ5oN7wOdVE8=";
             # The test check runs the tests.
             doCheck = false;
             meta = {

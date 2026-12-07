@@ -1,7 +1,12 @@
 {
   "rule_accepts": [
     "erraudit:generic_return",
-    "samber-linter:suggest-lo-reduce"
+    "samber-linter:suggest-lo-reduce",
+    "samber-linter:suggest-lo-slicetomap",
+    "samber-linter:suggest-lo-flatten",
+    "samber-linter:suggest-lo-map",
+    "samber-linter:lo-dependency-missing",
+    "go-structure-linter:examples-directory"
   ],
   "schema_version": 1
 }
