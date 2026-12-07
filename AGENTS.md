@@ -44,7 +44,7 @@ nix run .#coverage                   # coverage
 - Package `rating` holds the core contract: `Skill`, `Uncertain`, `Outcome`, `Match`, `System`, `Duel`, `TeamSystem`, `Predictor` and `WinPredictor`. A concrete system supplies only its skill type and its update rule.
 - Adapters in `rating`: `Pairwise` turns a two-sided `Duel` into a `System` for any number of sides; `Erase` hides a system's concrete skill type behind the type alias `Any` for systems chosen at runtime; `Table` stores the skill of every competitor and applies matches to it.
 - Package `ratingtest` works for any `System`: `Assert` is the conformance suite and `Recovery` is the order-recovery simulation. The algorithm packages do not call it themselves; `ratingtest/systems_test.go` lists every shipped system, so a new system is added there.
-- Package `internal/mathx` holds the shared numeric helpers.
+- Packages under `internal/` hold what the algorithm packages share: `internal/mathx` the numeric helpers, `internal/duel` a duel seen as two one-game rating periods and the checks of a rating period, and `internal/fit` the settings and the iteration of the maximum-likelihood fits.
 - The online systems (`elo`, `glicko`, `glicko2`, `trueskill`, `openskill`) implement `rating.System` and update skills match by match. The batch models (`bradleyterry`, `plackettluce`, `davidson`, `whr`) fit every skill at once over a `Dataset` and are not a `System`.
 - Each algorithm package owns its own skill value type, so a wrong skill type is a compile-time error.
 
@@ -57,7 +57,7 @@ nix run .#coverage                   # coverage
 - No panics, no `init`, no package-level mutable state, no goroutines.
 - `//nolint` only with a written reason.
 - BuildFlow owns linting and formatting, so do not add wrapper scripts or CI jobs for them.
-- Never name the application this library was seeded from, in code, docs, commit messages or metadata. Call it the seeding platform. A name gate runs before every commit and before the push.
+- Never name the application this library was seeded from, in code, docs, commit messages or metadata. Call it the seeding platform. No hook checks this: grep the tree for that name before every commit and before the push.
 - The Go snippets in `README.md` are taken from the runnable examples in the tests. Change both together.
 
 ## Gotchas

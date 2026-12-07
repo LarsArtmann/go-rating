@@ -5,10 +5,11 @@ package davidson
 import (
 	"math"
 	"slices"
+
+	fitting "github.com/larsartmann/go-rating/internal/fit"
 )
 
 const (
-	startWorth          = 1.0 // worth every competitor starts the iteration at
 	initialTieParameter = 0.5 // starting tie parameter: half the tied-game share, or all of it without ties
 	dampingHalvings     = 20  // times a likelihood-lowering step is halved before the fit is called stationary
 	dampingFactor       = 0.5 // fraction of the way to the proposal a damped step moves
@@ -16,8 +17,8 @@ const (
 
 // iterate runs the damped fixed-point updates until the values settle, the
 // likelihood stalls at a stationary point, or the update limit is reached.
-func (c *comparisons[K]) iterate(f fitter) ([]float64, float64, bool) {
-	roots := slices.Repeat([]float64{startWorth}, len(c.competitors))
+func (c *comparisons[K]) iterate(f fitting.Settings) ([]float64, float64, bool) {
+	roots := slices.Repeat([]float64{fitting.StartWorth}, len(c.competitors))
 
 	tie := initialTieParameter
 	if c.tiesAll > 0 {
@@ -30,8 +31,8 @@ func (c *comparisons[K]) iterate(f fitter) ([]float64, float64, bool) {
 		next    []float64
 		settled bool
 	)
-	for range f.maxIterations {
-		next, tie, likelihood, settled = c.damp(roots, tie, likelihood, f.tolerance)
+	for range f.MaxIterations {
+		next, tie, likelihood, settled = c.damp(roots, tie, likelihood, f.Tolerance)
 		roots = next
 
 		if settled {

@@ -4,13 +4,12 @@ import (
 	"fmt"
 	"math"
 	"slices"
+
+	fitting "github.com/larsartmann/go-rating/internal/fit"
 )
 
-const (
-	tieHalfWeight        = 0.5   // weight of a tie beside a win in the likelihood equations
-	defaultTolerance     = 1e-10 // largest relative change still called converged
-	defaultMaxIterations = 1000  // fixed-point updates a fit runs at most
-)
+// tieHalfWeight is the weight of a tie beside a win in the likelihood equations.
+const tieHalfWeight = 0.5
 
 // comparisons holds the counted games spread over the first-seen order.
 type comparisons[K comparable] struct {
@@ -21,19 +20,6 @@ type comparisons[K comparable] struct {
 	tiesTotal   []float64
 	tiesAll     float64
 	gamesAll    float64
-}
-
-// validate rejects a tolerance outside (0, 1) or an iteration limit below one.
-func (f *fitter) validate() error {
-	if math.IsInf(f.tolerance, 0) || math.IsNaN(f.tolerance) || f.tolerance <= 0 || f.tolerance >= 1 {
-		return fmt.Errorf("%w: tolerance is %v", ErrInvalidOption, f.tolerance)
-	}
-
-	if f.maxIterations < 1 {
-		return fmt.Errorf("%w: iteration limit is %d", ErrInvalidOption, f.maxIterations)
-	}
-
-	return nil
 }
 
 // prepared validates data and spreads its counts over the first-seen order:
@@ -107,13 +93,13 @@ func (c *comparisons[K]) finiteEstimates() error {
 // worthRoots holds the square root of every competitor's worth; a
 // competitor that has no skill is rejected.
 func (c *comparisons[K]) worthRoots(skills map[K]Skill) ([]float64, error) {
-	roots := make([]float64, len(c.competitors))
-	for i, competitor := range c.competitors {
-		skill, known := skills[competitor]
-		if !known {
-			return nil, fmt.Errorf("%w: competitor %v", ErrMissingSkill, competitor)
-		}
+	ordered, err := fitting.InOrder(c.competitors, skills, ErrMissingSkill)
+	if err != nil {
+		return nil, err
+	}
 
+	roots := make([]float64, len(ordered))
+	for i, skill := range ordered {
 		roots[i] = math.Exp(skill.Ability / 2)
 	}
 
@@ -123,14 +109,7 @@ func (c *comparisons[K]) worthRoots(skills map[K]Skill) ([]float64, error) {
 // result turns the fitted square roots of worths and the tie parameter into
 // the abilities of the competitors.
 func (c *comparisons[K]) result(roots []float64, tie float64) Result[K] {
-	logs := abilities(roots)
-
-	skills := make(map[K]Skill, len(c.competitors))
-	for i, competitor := range c.competitors {
-		skills[competitor] = Skill{Ability: logs[i]}
-	}
-
-	return Result[K]{Skills: skills, Tie: tie}
+	return Result[K]{Skills: fitting.By(c.competitors, abilities(roots), ability), Tie: tie}
 }
 
 // square allocates a size by size matrix of zeros.

@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"math"
 	"testing"
+
+	fitting "github.com/larsartmann/go-rating/internal/fit"
 )
 
 // gradient returns the derivatives of the log-likelihood by every ability and by the logarithm of the tie parameter; point holds the abilities followed by that logarithm. Each component is exactly the left minus the right of one maximum-likelihood equation.
@@ -88,7 +90,10 @@ func checkPartialFits(t *testing.T, full float64) {
 
 	for updates := 1; updates <= 20; updates++ {
 		c, _ := prepared(fourWay) // fourWay is valid; the fit above already checked it
-		roots, tie, _ := c.iterate(fitter{tolerance: defaultTolerance, maxIterations: updates})
+		settings := fitting.Default()
+		settings.MaxIterations = updates
+
+		roots, tie, _ := c.iterate(settings)
 
 		likelihood := c.logLikelihood(roots, tie)
 		if likelihood < previous-1e-12 {

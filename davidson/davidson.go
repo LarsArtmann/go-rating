@@ -9,12 +9,9 @@ import (
 	"fmt"
 	"math"
 	"slices"
-)
 
-const (
-	eloOrigin  = 1500.0    // Elo rating of an ability of zero
-	eloSpan    = 400.0     // Elo difference worth a tenfold ratio of worths
-	eloBaseLog = math.Ln10 // natural logarithm of the base of the Elo scale
+	fitting "github.com/larsartmann/go-rating/internal/fit"
+	"github.com/larsartmann/go-rating/internal/mathx"
 )
 
 var (
@@ -143,34 +140,25 @@ func denominator(worthA, worthB, tie float64) float64 {
 
 // Elo converts an ability to the Elo scale.
 func Elo(s Skill) float64 {
-	return eloOrigin + s.Ability*eloSpan/eloBaseLog
-}
-
-// fitter holds the settings one Fit call runs with.
-type fitter struct {
-	tolerance     float64 // largest relative change still called converged
-	maxIterations int     // fixed-point updates the iteration runs at most
+	return mathx.Elo(s.Ability)
 }
 
 // Option changes one setting of a Fit call.
-type Option func(*fitter) error
+type Option func(*fitting.Settings) error
 
 // Tolerance returns an Option that sets the convergence tolerance.
 func Tolerance(tol float64) Option {
-	return func(f *fitter) error {
-		f.tolerance = tol
-
-		return nil
-	}
+	return fitting.Tolerance(tol)
 }
 
 // MaxIterations returns an Option that sets the update limit.
 func MaxIterations(n int) Option {
-	return func(f *fitter) error {
-		f.maxIterations = n
+	return fitting.MaxIterations(n)
+}
 
-		return nil
-	}
+// ability is the skill of one ability.
+func ability(a float64) Skill {
+	return Skill{Ability: a}
 }
 
 // Fit estimates a worth per competitor and one tie parameter, returning the
@@ -178,7 +166,7 @@ func MaxIterations(n int) Option {
 // competitor that has neither a win nor a tie, or neither a loss nor a tie,
 // is rejected with ErrNoFiniteEstimate before the iteration starts.
 func Fit[K comparable](data *Dataset[K], options ...Option) (Result[K], error) {
-	f, err := newFitter(options)
+	settings, err := fitting.Configure(options, ErrInvalidOption)
 	if err != nil {
 		return Result[K]{}, err
 	}
@@ -192,34 +180,12 @@ func Fit[K comparable](data *Dataset[K], options ...Option) (Result[K], error) {
 		return Result[K]{}, err
 	}
 
-	roots, tie, converged := comparisons.iterate(f)
+	roots, tie, converged := comparisons.iterate(settings)
 	if !converged {
-		return Result[K]{}, fmt.Errorf(
-			"%w: %d updates left relative changes above %v",
-			ErrNoConvergence,
-			f.maxIterations,
-			f.tolerance,
-		)
+		return Result[K]{}, settings.NoConvergence(ErrNoConvergence)
 	}
 
 	return comparisons.result(roots, tie), nil
-}
-
-// newFitter builds a fitter from the default settings and the options, then
-// validates it.
-func newFitter(options []Option) (fitter, error) {
-	f := fitter{tolerance: defaultTolerance, maxIterations: defaultMaxIterations}
-	for _, option := range options {
-		if err := option(&f); err != nil {
-			return fitter{}, err
-		}
-	}
-
-	if err := f.validate(); err != nil {
-		return fitter{}, err
-	}
-
-	return f, nil
 }
 
 // LogLikelihood returns the Davidson log-likelihood of a fitted model on
