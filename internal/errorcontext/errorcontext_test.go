@@ -100,6 +100,7 @@ func TestOfReturnsAnUncodedCauseUnchanged(t *testing.T) {
 
 	plain := errors.New("a plain error")
 
+	//nolint:errorlint // the test asserts that the very same value comes back, not an error that wraps it
 	if got := Of(plain, "side %d", 2); got != plain {
 		t.Errorf("Of() = %v, want the unchanged cause %v", got, plain)
 	}

@@ -16,10 +16,11 @@ docs, commit messages, or PR descriptions.
 ## Development Setup
 
 `go-rating` is a zero-dependency library (module `github.com/larsartmann/go-rating`,
-Go 1.27): the standard library only, **including tests**. Property-style checks use
-`testing/quick` and seeded `math/rand/v2`; external test helpers are deliberately
-excluded. The build and checks run through the Nix flake; the linter is driven by
-BuildFlow (`buildflow`).
+Go 1.27): the standard library only, **including tests**. Randomized checks use the
+standard library too: `testing.F` fuzz targets and one seeded `math/rand/v2`
+simulation in `ratingtest`; external test helpers are deliberately excluded. The
+checks run through the Nix flake, and locally BuildFlow (`buildflow`) drives the
+linter and the formatters.
 
 ```bash
 nix develop                        # Dev shell with the pinned toolchain
@@ -27,15 +28,17 @@ nix flake check                    # Full gate: build, tests, lint — MUST pass
 go test ./...                      # Run all tests
 go test -race ./...                # Run with the race detector
 go vet ./...                       # Static analysis
-gofmt -l .                         # Formatting (dprint covers non-Go files)
+gofmt -l .                         # Go formatting; dprint formats the other files
 go test -cover ./...               # Coverage target: at least 80% per package
 go mod tidy -diff                  # Must print nothing: the module has no dependencies
 GOWORK=off go build ./...          # Build must not rely on a Go workspace
 ```
 
-> `golangci-lint` (fleet config, run via `buildflow` in CI) is the **gating**
-> quality check — a single issue blocks merging. New third-party imports are
-> rejected by policy: a change that needs a dependency needs a better argument.
+> `golangci-lint` with the fleet configuration in `.golangci.yml` is the **gating**
+> quality check — a single issue blocks merging. Locally it runs through
+> `buildflow`; in CI, `golangci-lint-action` runs the same configuration file. New
+> third-party imports are rejected by policy: a change that needs a dependency needs
+> a better argument.
 
 ## Hard Rules
 
@@ -74,19 +77,23 @@ tight where it prints many.
 1. **Implement the core contract.** Create a package (say `myalgo/`) with a
    `Skill` value type and implement `rating.System[S]` (`Newcomer`, `Rate`).
    Implement the optional extensions you genuinely support: `rating.Duel[S]`,
-   `rating.TeamSystem[S]`, `rating.Predictor[S]`. Validate all input and return
-   errors — the `rating` package's sentinel set covers the shared cases.
-2. **Pass the conformance suite.** In your package's tests, call
-   `ratingtest.Assert(t, system)` — it checks that inputs stay unchanged,
-   results are finite and deterministic, wins reward, ties are symmetric, and
-   malformed matches produce errors. Pass `ratingtest.Sides(2)` if the system
-   only rates two-sided matches.
+   `rating.TeamSystem[S]`, `rating.Predictor[S]` and `rating.WinPredictor[S]`.
+   Validate all input and return errors — the `rating` package's sentinel set
+   covers the shared cases.
+2. **Pass the conformance suite.** Add the system to `shipped()` in
+   `ratingtest/systems_test.go`, the registry that runs the suite on every
+   shipped system; the algorithm packages do not import `ratingtest`
+   themselves. `ratingtest.Assert` checks that inputs stay unchanged, results
+   are finite and deterministic, wins reward, ties are symmetric, and malformed
+   matches produce errors. Declare a two-sided system with `ratingtest.Sides(2)`
+   and a home advantage with `ratingtest.SideAdvantage()`.
 3. **Add golden values.** A `golden_test.go` built from the algorithm's
    published reference numbers, not from your implementation's own output.
-4. **Add a recovery check.** Call `ratingtest.Recovery(t, system, want)` with
-   the rank-correlation threshold the algorithm can honestly meet; it
-   simulates matches between competitors of known strength (fixed seed, so it
-   is reproducible) and fails below `want`.
+4. **Meet the recovery bar.** The same registry runs
+   `ratingtest.Recovery(t, system, want)`: it simulates matches between
+   competitors of known strength (fixed seed, so it is reproducible) and fails
+   when the rank correlation between the final scores and the true strength is
+   below `want`, 0.8 in the registry.
 
 A system that cannot pass `ratingtest.Assert` is not merged, no matter how
 good its math is on the happy path.
