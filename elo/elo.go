@@ -5,10 +5,10 @@
 package elo
 
 import (
-	"errors"
-	"fmt"
 	"math"
 
+	errorfamily "github.com/larsartmann/go-error-family"
+	"github.com/larsartmann/go-rating/internal/errorcontext"
 	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/rating"
 )
@@ -36,7 +36,7 @@ const (
 
 // ErrInvalidOption is returned by New when an option sets a value the Elo
 // system cannot use.
-var ErrInvalidOption = errors.New("elo: invalid option")
+var ErrInvalidOption error = errorfamily.NewRejection("elo.invalid_option", "invalid option")
 
 // Skill is one competitor's Elo rating.
 type Skill struct {
@@ -118,15 +118,15 @@ func Default() *Elo {
 // validate rejects a configuration Elo cannot rate with.
 func (e *Elo) validate() error {
 	if !mathx.Finite(e.k) || e.k <= 0 {
-		return fmt.Errorf("%w: k is %v", ErrInvalidOption, e.k)
+		return errorcontext.Of(ErrInvalidOption, "k is %v", e.k)
 	}
 
 	if !mathx.Finite(e.initial) {
-		return fmt.Errorf("%w: initial rating is %v", ErrInvalidOption, e.initial)
+		return errorcontext.Of(ErrInvalidOption, "initial rating is %v", e.initial)
 	}
 
 	if !mathx.Finite(e.homeAdvantage) {
-		return fmt.Errorf("%w: home advantage is %v", ErrInvalidOption, e.homeAdvantage)
+		return errorcontext.Of(ErrInvalidOption, "home advantage is %v", e.homeAdvantage)
 	}
 
 	return nil
@@ -148,7 +148,7 @@ func (e *Elo) Duel(a, b Skill, outcome rating.Outcome) (Skill, Skill, error) {
 	}
 
 	if outcome != rating.Win && outcome != rating.Draw && outcome != rating.Loss {
-		return Skill{}, Skill{}, fmt.Errorf("%w: outcome %v", rating.ErrUnsupported, outcome)
+		return Skill{}, Skill{}, errorcontext.Of(rating.ErrUnsupported, "outcome %v", outcome)
 	}
 
 	points := outcome.Points()
@@ -167,7 +167,7 @@ func (e *Elo) Duel(a, b Skill, outcome rating.Outcome) (Skill, Skill, error) {
 func (e *Elo) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
 	rated, err := rating.Pairwise(e).Rate(skills, m)
 	if err != nil {
-		return nil, fmt.Errorf("rating the match as duels: %w", err)
+		return nil, errorcontext.Of(err, "rating the match as duels")
 	}
 
 	return rated, nil
@@ -183,7 +183,7 @@ func (e *Elo) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
 // package's errors.
 func (e *Elo) ExpectedScore(skills []Skill) ([]float64, error) {
 	if len(skills) < minSides {
-		return nil, fmt.Errorf("%w: got %d", rating.ErrTooFewSides, len(skills))
+		return nil, errorcontext.Of(rating.ErrTooFewSides, "got %d", len(skills))
 	}
 
 	if err := checkRatings(skills...); err != nil {
@@ -233,7 +233,7 @@ func roundRobinAverages(skills []Skill) []float64 {
 func checkRatings(skills ...Skill) error {
 	for side, skill := range skills {
 		if !mathx.Finite(skill.Rating) {
-			return fmt.Errorf("%w: side %d has rating %v", rating.ErrNonFiniteSkill, side, skill.Rating)
+			return errorcontext.Of(rating.ErrNonFiniteSkill, "side %d has rating %v", side, skill.Rating)
 		}
 	}
 

@@ -3,10 +3,10 @@
 package glicko
 
 import (
-	"fmt"
 	"math"
 
 	"github.com/larsartmann/go-rating/internal/duel"
+	"github.com/larsartmann/go-rating/internal/errorcontext"
 	"github.com/larsartmann/go-rating/rating"
 )
 
@@ -21,7 +21,7 @@ import (
 // that same previous period, never updated inside the period.
 func (g *Glicko) RatePeriod(player Skill, opponents []Skill, outcomes []rating.Outcome) (Skill, error) {
 	if len(opponents) != len(outcomes) {
-		return Skill{}, fmt.Errorf("%w: %d opponents, %d outcomes", ErrMismatchedResult, len(opponents), len(outcomes))
+		return Skill{}, errorcontext.Of(ErrMismatchedResult, "%d opponents, %d outcomes", len(opponents), len(outcomes))
 	}
 
 	if err := duel.CheckPlayers(player, opponents, checkSkill); err != nil {
