@@ -103,14 +103,11 @@ func (s Settings) Iterate(competitors int, step func(worths []float64) float64) 
 	return worths, false
 }
 
-// Settle finishes one update: updated holds the summed reciprocal of the
-// contests of every competitor, so the new worth of competitor i is its wins
-// over that sum. It copies the new worths into worths and returns their
-// largest relative change.
-func Settle(wins, updated, worths []float64) float64 {
+// Settle finishes one update: updated holds the new worth of every competitor.
+// It copies them into worths and returns their largest relative change.
+func Settle(updated, worths []float64) float64 {
 	change := 0.0
 	for i, worth := range worths {
-		updated[i] = wins[i] / updated[i]
 		change = math.Max(change, math.Abs(updated[i]-worth)/worth)
 	}
 

@@ -5,59 +5,32 @@ package bradleyterry
 import (
 	"fmt"
 	"math"
-)
 
-const (
-	startWorth           = 1.0   // worth every competitor starts the iteration at
-	defaultTolerance     = 1e-10 // largest relative worth change still called converged
-	defaultMaxIterations = 1000  // MM updates a fit runs at most
+	"github.com/larsartmann/go-rating/internal/fit"
 )
-
-// fitter holds the settings one Fit call runs with.
-type fitter struct {
-	tolerance     float64 // largest relative worth change still called converged
-	maxIterations int     // MM updates the iteration runs at most
-}
 
 // Option changes one setting of a Fit call.
-type Option func(*fitter) error
+type Option func(*fit.Settings) error
 
 // Tolerance returns an Option that sets the convergence tolerance.
 func Tolerance(tol float64) Option {
-	return func(f *fitter) error {
-		f.tolerance = tol
-
-		return nil
-	}
+	return fit.Tolerance(tol)
 }
 
 // MaxIterations returns an Option that sets the update limit.
 func MaxIterations(n int) Option {
-	return func(f *fitter) error {
-		f.maxIterations = n
-
-		return nil
-	}
+	return fit.MaxIterations(n)
 }
 
-// validate rejects settings the iteration cannot run with: the tolerance
-// must be finite, positive and below one, and at least one update allowed.
-func (f *fitter) validate() error {
-	if math.IsInf(f.tolerance, 0) || math.IsNaN(f.tolerance) || f.tolerance <= 0 || f.tolerance >= 1 {
-		return fmt.Errorf("%w: tolerance is %v", ErrInvalidOption, f.tolerance)
-	}
-
-	if f.maxIterations < 1 {
-		return fmt.Errorf("%w: iteration limit is %d", ErrInvalidOption, f.maxIterations)
-	}
-
-	return nil
+// ability is the skill of one ability.
+func ability(a float64) Skill {
+	return Skill{Ability: a}
 }
 
 // Fit estimates the ability of every competitor on the natural-log scale of
 // the worths, centred so that the abilities of all competitors sum to zero.
 func Fit[K comparable](data *Dataset[K], options ...Option) (map[K]Skill, error) {
-	f, err := newFitter(options)
+	settings, err := fit.Configure(options, ErrInvalidOption)
 	if err != nil {
 		return nil, err
 	}
@@ -71,44 +44,14 @@ func Fit[K comparable](data *Dataset[K], options ...Option) (map[K]Skill, error)
 		return nil, err
 	}
 
-	worths, converged := f.iterate(wins, totals)
+	worths, converged := settings.Iterate(len(totals), func(worths []float64) float64 {
+		return step(wins, totals, worths)
+	})
 	if !converged {
-		return nil, fmt.Errorf(
-			"%w: %d updates left relative changes above %v",
-			ErrNoConvergence,
-			f.maxIterations,
-			f.tolerance,
-		)
+		return nil, settings.NoConvergence(ErrNoConvergence)
 	}
 
-	return skillsFrom(competitors, abilities(worths)), nil
-}
-
-// newFitter builds a fitter from the default settings and the options, then
-// validates it.
-func newFitter(options []Option) (*fitter, error) {
-	f := fitter{tolerance: defaultTolerance, maxIterations: defaultMaxIterations}
-	for _, option := range options {
-		if err := option(&f); err != nil {
-			return nil, err
-		}
-	}
-
-	if err := f.validate(); err != nil {
-		return nil, err
-	}
-
-	return &f, nil
-}
-
-// skillsFrom maps every competitor to the skill of its ability.
-func skillsFrom[K comparable](competitors []K, abilities []float64) map[K]Skill {
-	skills := make(map[K]Skill, len(competitors))
-	for i, competitor := range competitors {
-		skills[competitor] = Skill{Ability: abilities[i]}
-	}
-
-	return skills
+	return fit.By(competitors, fit.Abilities(worths), ability), nil
 }
 
 // noMissingOutcomes enforces Ford's condition: every competitor needs a win and a loss.
@@ -135,18 +78,17 @@ func LogLikelihood[K comparable](skills map[K]Skill, data *Dataset[K]) (float64,
 		return 0, err
 	}
 
-	for _, competitor := range competitors {
-		if _, ok := skills[competitor]; !ok {
-			return 0, fmt.Errorf("%w: competitor %v", ErrMissingSkill, competitor)
-		}
+	ordered, err := fit.InOrder(competitors, skills, ErrMissingSkill)
+	if err != nil {
+		return 0, err
 	}
 
 	total := 0.0
 
-	for i, winner := range competitors {
-		for j, loser := range competitors {
+	for i := range competitors {
+		for j := range competitors {
 			if wins[i][j] > 0 {
-				total += wins[i][j] * math.Log(WinProbability(skills[winner], skills[loser]))
+				total += wins[i][j] * math.Log(WinProbability(ordered[i], ordered[j]))
 			}
 		}
 	}
@@ -214,25 +156,9 @@ func (d *Dataset[K]) connected() bool {
 	return len(reached) == len(d.competitors)
 }
 
-// iterate runs the MM updates until the worths settle or the limit is reached.
-func (f *fitter) iterate(wins [][]float64, totals []float64) ([]float64, bool) {
-	worths := make([]float64, len(totals))
-	for i := range worths {
-		worths[i] = startWorth
-	}
-
-	for range f.maxIterations {
-		if step(wins, totals, worths) <= f.tolerance {
-			return worths, true
-		}
-	}
-
-	return worths, false
-}
-
 // step performs one MM update in place and returns the largest relative change.
 func step(wins [][]float64, totals []float64, worths []float64) float64 {
-	updated, change := make([]float64, len(worths)), 0.0
+	updated := make([]float64, len(worths))
 	for i := range worths {
 		denominator := 0.0
 		for j := range worths {
@@ -240,26 +166,8 @@ func step(wins [][]float64, totals []float64, worths []float64) float64 {
 		}
 
 		updated[i] = totals[i] / denominator
-		change = math.Max(change, math.Abs(updated[i]-worths[i])/worths[i])
 	}
 
-	copy(worths, updated)
-
-	return change
+	return fit.Settle(updated, worths)
 }
 
-// abilities converts worths to abilities: natural logarithms shifted to sum to zero.
-func abilities(worths []float64) []float64 {
-	logs, total := make([]float64, len(worths)), 0.0
-	for i, worth := range worths {
-		logs[i] = math.Log(worth)
-		total += logs[i]
-	}
-
-	shift := total / float64(len(worths))
-	for i := range logs {
-		logs[i] -= shift
-	}
-
-	return logs
-}
