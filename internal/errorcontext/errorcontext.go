@@ -6,7 +6,7 @@ package errorcontext
 import (
 	"fmt"
 
-	"github.com/larsartmann/go-error-family"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // Of returns cause with a message that says where it arose, built from format
