@@ -245,6 +245,7 @@ func checkRatedWin[S rating.Skill](r *reporter, system rating.System[S], predict
 func checkWinPredictions[S rating.Skill](r *reporter, predictor rating.WinPredictor[S], winner, loser S) {
 	forward := predictor.WinProbability(winner, loser)
 	backward := predictor.WinProbability(loser, winner)
+
 	if !nearlyEqual(forward+backward, 1) {
 		r.errorf("WinProbability of %v beating %v (%v) and of the reverse (%v) sum to %v, want 1",
 			winner, loser, forward, backward, forward+backward)
