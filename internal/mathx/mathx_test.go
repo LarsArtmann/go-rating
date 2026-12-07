@@ -19,6 +19,8 @@ const (
 
 // TestNormalPDF checks the standard normal density against published values.
 func TestNormalPDF(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name string
 		x    float64
@@ -31,6 +33,8 @@ func TestNormalPDF(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			got := NormalPDF(tt.x)
 			if math.Abs(got-tt.want) > absTolTight {
 				t.Errorf("NormalPDF(%v) = %v, want %v", tt.x, got, tt.want)
@@ -42,6 +46,8 @@ func TestNormalPDF(t *testing.T) {
 // TestNormalCDF checks the standard normal distribution function against
 // published values, including the symmetric quantiles and the underflow tails.
 func TestNormalCDF(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name string
 		x    float64
@@ -56,6 +62,8 @@ func TestNormalCDF(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			got := NormalCDF(tt.x)
 			if math.Abs(got-tt.want) > absTolTight {
 				t.Errorf("NormalCDF(%v) = %v, want %v", tt.x, got, tt.want)
@@ -67,19 +75,23 @@ func TestNormalCDF(t *testing.T) {
 // TestNormalCDFFarTail checks that the far lower tail at -8 keeps its
 // published value, comparing relatively since the value itself is tiny.
 func TestNormalCDFFarTail(t *testing.T) {
+	t.Parallel()
+
 	const (
-		x    = -8
-		want = 6.220960574271786e-16
+		tailPoint = -8
+		want      = 6.220960574271786e-16
 	)
 
-	got := NormalCDF(x)
+	got := NormalCDF(tailPoint)
 	if math.Abs(got-want)/math.Abs(want) > relTolTail {
-		t.Errorf("NormalCDF(%v) = %v, want %v (relative)", x, got, want)
+		t.Errorf("NormalCDF(%v) = %v, want %v (relative)", tailPoint, got, want)
 	}
 }
 
 // TestNormalCDFInverse checks the quantile function against published values.
 func TestNormalCDFInverse(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name string
 		p    float64
@@ -92,6 +104,8 @@ func TestNormalCDFInverse(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			got := NormalCDFInverse(tt.p)
 			if math.Abs(got-tt.want) > absTolInverse {
 				t.Errorf("NormalCDFInverse(%v) = %v, want %v", tt.p, got, tt.want)
@@ -103,6 +117,8 @@ func TestNormalCDFInverse(t *testing.T) {
 // TestNormalCDFInverseRoundTrip checks that applying the distribution to the
 // quantile returns the original probability within the tight tolerance.
 func TestNormalCDFInverseRoundTrip(t *testing.T) {
+	t.Parallel()
+
 	for _, p := range []float64{0.001, 0.1, 0.3, 0.5, 0.7, 0.9, 0.999} {
 		got := NormalCDF(NormalCDFInverse(p))
 		if math.Abs(got-p) > absTolTight {

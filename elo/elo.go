@@ -94,18 +94,18 @@ func HomeAdvantage(advantage float64) Option {
 // finite. Anything else is an error wrapping ErrInvalidOption that names the
 // offending value.
 func New(options ...Option) (*Elo, error) {
-	e := Default()
+	system := Default()
 	for _, option := range options {
-		if err := option(e); err != nil {
+		if err := option(system); err != nil {
 			return nil, err
 		}
 	}
 
-	if err := e.validate(); err != nil {
+	if err := system.validate(); err != nil {
 		return nil, err
 	}
 
-	return e, nil
+	return system, nil
 }
 
 // Default returns an Elo system with the classic settings: K factor 32,
@@ -164,7 +164,12 @@ func (e *Elo) Duel(a, b Skill, outcome rating.Outcome) (Skill, Skill, error) {
 // sides are rated. The inputs are never modified and the results keep the
 // input order.
 func (e *Elo) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
-	return rating.Pairwise(e).Rate(skills, m)
+	rated, err := rating.Pairwise(e).Rate(skills, m)
+	if err != nil {
+		return nil, fmt.Errorf("rating the match as duels: %w", err)
+	}
+
+	return rated, nil
 }
 
 // ExpectedScore returns, for each side, its expected score from playing

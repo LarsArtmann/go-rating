@@ -48,7 +48,14 @@ type Dataset[K comparable] struct {
 
 // NewDataset returns an empty Dataset ready to record games.
 func NewDataset[K comparable]() *Dataset[K] {
-	return &Dataset[K]{counts: make(map[K]map[K]int), ties: make(map[K]map[K]int)}
+	return &Dataset[K]{
+		counts:      make(map[K]map[K]int),
+		ties:        make(map[K]map[K]int),
+		competitors: nil,
+		games:       0,
+		tieCount:    0,
+		broken:      false,
+	}
 }
 
 // Add records one game that winner won over loser; a competitor compared
@@ -171,27 +178,21 @@ func MaxIterations(n int) Option {
 // competitor that has neither a win nor a tie, or neither a loss nor a tie,
 // is rejected with ErrNoFiniteEstimate before the iteration starts.
 func Fit[K comparable](data *Dataset[K], options ...Option) (Result[K], error) {
-	f := fitter{tolerance: defaultTolerance, maxIterations: defaultMaxIterations}
-	for _, option := range options {
-		if err := option(&f); err != nil {
-			return Result[K]{}, err
-		}
-	}
-
-	if err := f.validate(); err != nil {
-		return Result[K]{}, err
-	}
-
-	c, err := prepared(data)
+	f, err := newFitter(options)
 	if err != nil {
 		return Result[K]{}, err
 	}
 
-	if err := c.finiteEstimates(); err != nil {
+	comparisons, err := prepared(data)
+	if err != nil {
 		return Result[K]{}, err
 	}
 
-	roots, tie, converged := c.iterate(f)
+	if err := comparisons.finiteEstimates(); err != nil {
+		return Result[K]{}, err
+	}
+
+	roots, tie, converged := comparisons.iterate(f)
 	if !converged {
 		return Result[K]{}, fmt.Errorf(
 			"%w: %d updates left relative changes above %v",
@@ -201,7 +202,24 @@ func Fit[K comparable](data *Dataset[K], options ...Option) (Result[K], error) {
 		)
 	}
 
-	return c.result(roots, tie), nil
+	return comparisons.result(roots, tie), nil
+}
+
+// newFitter builds a fitter from the default settings and the options, then
+// validates it.
+func newFitter(options []Option) (fitter, error) {
+	f := fitter{tolerance: defaultTolerance, maxIterations: defaultMaxIterations}
+	for _, option := range options {
+		if err := option(&f); err != nil {
+			return fitter{}, err
+		}
+	}
+
+	if err := f.validate(); err != nil {
+		return fitter{}, err
+	}
+
+	return f, nil
 }
 
 // LogLikelihood returns the Davidson log-likelihood of a fitted model on
@@ -212,15 +230,15 @@ func LogLikelihood[K comparable](result Result[K], data *Dataset[K]) (float64, e
 		return 0, fmt.Errorf("%w: tie parameter is %v", ErrInvalidOption, result.Tie)
 	}
 
-	c, err := prepared(data)
+	comparisons, err := prepared(data)
 	if err != nil {
 		return 0, err
 	}
 
-	roots, err := c.worthRoots(result.Skills)
+	roots, err := comparisons.worthRoots(result.Skills)
 	if err != nil {
 		return 0, err
 	}
 
-	return c.logLikelihood(roots, result.Tie), nil
+	return comparisons.logLikelihood(roots, result.Tie), nil
 }
