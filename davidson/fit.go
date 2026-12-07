@@ -55,10 +55,7 @@ func prepared[K comparable](data *Dataset[K]) (*comparisons[K], error) {
 // spread fills the win and tie matrices and the per-competitor totals from
 // the counted games.
 func (c *comparisons[K]) spread(data *Dataset[K]) {
-	position := make(map[K]int, len(data.competitors))
-	for i, competitor := range data.competitors {
-		position[competitor] = i
-	}
+	position := fitting.Positions(data.competitors)
 
 	for i, winner := range data.competitors {
 		for loser, count := range data.counts[winner] {

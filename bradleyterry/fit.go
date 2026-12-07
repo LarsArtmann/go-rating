@@ -114,10 +114,7 @@ func prepared[K comparable](data *Dataset[K]) ([]K, [][]float64, []float64, erro
 
 // winMatrix spreads the counted wins over the first-seen competitor order.
 func (d *Dataset[K]) winMatrix() ([][]float64, []float64) {
-	position := make(map[K]int, len(d.competitors))
-	for i, competitor := range d.competitors {
-		position[competitor] = i
-	}
+	position := fit.Positions(d.competitors)
 
 	wins := make([][]float64, len(d.competitors))
 

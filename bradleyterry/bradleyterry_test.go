@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"math"
 	"testing"
+
+	"github.com/larsartmann/go-rating/internal/fit"
 )
 
 const testTolerance = 1e-9
@@ -51,10 +53,7 @@ var fourCompetitorGames = [][2]string{
 }
 
 func matrices(games [][2]string, competitors []string) ([][]float64, []float64) {
-	index := make(map[string]int, len(competitors))
-	for i, competitor := range competitors {
-		index[competitor] = i
-	}
+	index := fit.Positions(competitors)
 
 	played, won := make([][]float64, len(competitors)), make([]float64, len(competitors))
 	for i := range played {

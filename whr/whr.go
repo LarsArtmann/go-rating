@@ -16,6 +16,7 @@ import (
 	"fmt"
 	"math"
 
+	fitting "github.com/larsartmann/go-rating/internal/fit"
 	"github.com/larsartmann/go-rating/rating"
 )
 
@@ -153,20 +154,10 @@ func Fit[K comparable](data *Dataset[K], options ...Option) (*Ratings[K], error)
 	history.computeVariances()
 
 	return &Ratings[K]{
-		index:     indexed(data.orderedCompetitors()),
+		index:     fitting.Positions(data.orderedCompetitors()),
 		history:   history,
 		logLikeli: history.logLikelihood(),
 	}, nil
-}
-
-// indexed returns the position of every competitor, in the order given.
-func indexed[K comparable](competitors []K) map[K]int {
-	index := make(map[K]int, len(competitors))
-	for position, competitor := range competitors {
-		index[competitor] = position
-	}
-
-	return index
 }
 
 // linkStrength returns L = 2·s²/w², the number of virtual games of a link

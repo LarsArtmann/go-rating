@@ -139,11 +139,7 @@ func pearson(xValues, yValues []float64) float64 {
 
 // ranks returns the ranks of values, starting at 1, with average ranks for ties.
 func ranks(values []float64) []float64 {
-	order := make([]int, len(values))
-	for i := range order {
-		order[i] = i
-	}
-
+	order := rating.InputRanks(len(values))
 	sort.Slice(order, func(i, j int) bool { return values[order[i]] < values[order[j]] })
 
 	result := make([]float64, len(values))

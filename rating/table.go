@@ -3,6 +3,7 @@ package rating
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 )
 
@@ -126,7 +127,7 @@ func (t *Table[K, S]) RecordTeams(teams [][]K, m Match) (Snapshot[K, S], error) 
 		return nil, ErrNotTeamSystem
 	}
 
-	prior, err := t.priors(flattenKeys(teams))
+	prior, err := t.priors(flatten(teams))
 	if err != nil {
 		return nil, err
 	}
@@ -140,7 +141,7 @@ func (t *Table[K, S]) RecordTeams(teams [][]K, m Match) (Snapshot[K, S], error) 
 		return nil, err
 	}
 
-	t.apply(flattenKeys(teams), flattenSkills(posterior))
+	t.apply(flatten(teams), flatten(posterior))
 
 	return prior, nil
 }
@@ -232,16 +233,6 @@ func byDescendingScore[K comparable, S Skill](standings []Standing[K, S]) {
 	})
 }
 
-// flattenKeys concatenates the keys of every team in order.
-func flattenKeys[K comparable](teams [][]K) []K {
-	keys := make([]K, 0)
-	for _, team := range teams {
-		keys = append(keys, team...)
-	}
-
-	return keys
-}
-
 // flattenRecorded returns the skills of a snapshot in order.
 func flattenRecorded[K comparable, S Skill](snapshot Snapshot[K, S]) []S {
 	skills := make([]S, 0, len(snapshot))
@@ -252,14 +243,9 @@ func flattenRecorded[K comparable, S Skill](snapshot Snapshot[K, S]) []S {
 	return skills
 }
 
-// flattenSkills concatenates the skills of every team in order.
-func flattenSkills[S Skill](teams [][]S) []S {
-	skills := make([]S, 0)
-	for _, team := range teams {
-		skills = append(skills, team...)
-	}
-
-	return skills
+// flatten concatenates what every team holds, in team order.
+func flatten[T any](teams [][]T) []T {
+	return slices.Concat(teams...)
 }
 
 // nestRecorded splits a snapshot into one slice per team, following the

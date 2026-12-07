@@ -149,6 +149,16 @@ func InOrder[K comparable, S rating.Skill](competitors []K, skills map[K]S, miss
 	return ordered, nil
 }
 
+// Positions returns the position of every item, in the order given.
+func Positions[K comparable](items []K) map[K]int {
+	positions := make(map[K]int, len(items))
+	for position, item := range items {
+		positions[item] = position
+	}
+
+	return positions
+}
+
 // By maps every competitor to the skill that build makes of its ability.
 func By[K comparable, S any](competitors []K, abilities []float64, build func(float64) S) map[K]S {
 	skills := make(map[K]S, len(competitors))
