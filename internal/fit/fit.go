@@ -1,0 +1,163 @@
+// Package fit holds what the iterative maximum-likelihood fits of the batch
+// models share: the settings of a fit, the iteration that repeats an update
+// until the worths settle, and the conversion of worths to abilities.
+package fit
+
+import (
+	"fmt"
+	"math"
+	"slices"
+
+	"github.com/larsartmann/go-rating/rating"
+)
+
+// Defaults of every fit.
+const (
+	// StartWorth is the worth every competitor starts the iteration at.
+	StartWorth = 1.0
+	// DefaultTolerance is the largest relative worth change still called converged.
+	DefaultTolerance = 1e-10
+	// DefaultMaxIterations is the number of updates a fit runs at most.
+	DefaultMaxIterations = 1000
+)
+
+// Settings holds what the options of a fit configure.
+type Settings struct {
+	Tolerance     float64 // largest relative worth change still called converged
+	MaxIterations int     // updates the iteration runs at most
+}
+
+// Default returns the settings a fit runs with when no option changes them.
+func Default() Settings {
+	return Settings{Tolerance: DefaultTolerance, MaxIterations: DefaultMaxIterations}
+}
+
+// Tolerance sets the convergence tolerance.
+func Tolerance(tol float64) func(*Settings) error {
+	return func(s *Settings) error {
+		s.Tolerance = tol
+
+		return nil
+	}
+}
+
+// MaxIterations sets the update limit.
+func MaxIterations(n int) func(*Settings) error {
+	return func(s *Settings) error {
+		s.MaxIterations = n
+
+		return nil
+	}
+}
+
+// Configure returns the default settings changed by every option in order, or
+// the first error an option or the validation reports.
+func Configure[Option ~func(*Settings) error](options []Option, invalid error) (Settings, error) {
+	settings := Default()
+	for _, option := range options {
+		if err := option(&settings); err != nil {
+			return Settings{}, err
+		}
+	}
+
+	if err := settings.Validate(invalid); err != nil {
+		return Settings{}, err
+	}
+
+	return settings, nil
+}
+
+// Validate rejects a tolerance that is not finite and inside the open interval
+// from zero to one, or an update limit below one; the error wraps invalid.
+func (s Settings) Validate(invalid error) error {
+	if math.IsInf(s.Tolerance, 0) || math.IsNaN(s.Tolerance) || s.Tolerance <= 0 || s.Tolerance >= 1 {
+		return fmt.Errorf("%w: tolerance is %v", invalid, s.Tolerance)
+	}
+
+	if s.MaxIterations < 1 {
+		return fmt.Errorf("%w: iteration limit is %d", invalid, s.MaxIterations)
+	}
+
+	return nil
+}
+
+// NoConvergence returns the error of a fit that ran every update with relative
+// changes above the tolerance; it wraps cause.
+func (s Settings) NoConvergence(cause error) error {
+	return fmt.Errorf("%w: %d updates left relative changes above %v", cause, s.MaxIterations, s.Tolerance)
+}
+
+// Iterate starts every competitor at StartWorth and repeats step, which
+// updates the worths in place and returns their largest relative change, until
+// the change is at most the tolerance or the update limit is reached; it
+// reports whether the worths settled.
+func (s Settings) Iterate(competitors int, step func(worths []float64) float64) ([]float64, bool) {
+	worths := slices.Repeat([]float64{StartWorth}, competitors)
+
+	for range s.MaxIterations {
+		if step(worths) <= s.Tolerance {
+			return worths, true
+		}
+	}
+
+	return worths, false
+}
+
+// Settle finishes one update: updated holds the summed reciprocal of the
+// contests of every competitor, so the new worth of competitor i is its wins
+// over that sum. It copies the new worths into worths and returns their
+// largest relative change.
+func Settle(wins, updated, worths []float64) float64 {
+	change := 0.0
+	for i, worth := range worths {
+		updated[i] = wins[i] / updated[i]
+		change = math.Max(change, math.Abs(updated[i]-worth)/worth)
+	}
+
+	copy(worths, updated)
+
+	return change
+}
+
+// Abilities converts worths to abilities: natural logarithms shifted to sum to zero.
+func Abilities(worths []float64) []float64 {
+	logs, total := make([]float64, len(worths)), 0.0
+	for i, worth := range worths {
+		logs[i] = math.Log(worth)
+		total += logs[i]
+	}
+
+	shift := total / float64(len(worths))
+	for i := range logs {
+		logs[i] -= shift
+	}
+
+	return logs
+}
+
+// InOrder returns the skill of every competitor, in the order the competitors
+// are given; a competitor without a skill is rejected with an error that
+// wraps missing.
+func InOrder[K comparable, S rating.Skill](competitors []K, skills map[K]S, missing error) ([]S, error) {
+	ordered := make([]S, len(competitors))
+	for i, competitor := range competitors {
+		skill, known := skills[competitor]
+		if !known {
+			return nil, fmt.Errorf("%w: competitor %v", missing, competitor)
+		}
+
+		ordered[i] = skill
+	}
+
+	return ordered, nil
+}
+
+// By maps every competitor to the skill that build makes of its ability.
+func By[K comparable, S any](competitors []K, abilities []float64, build func(float64) S) map[K]S {
+	skills := make(map[K]S, len(competitors))
+	for i, competitor := range competitors {
+		skills[competitor] = build(abilities[i])
+	}
+
+	return skills
+}
