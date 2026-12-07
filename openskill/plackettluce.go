@@ -92,11 +92,12 @@ func plA(trs []plTeam) []int {
 
 // plOmegaDelta returns the omega and delta of team i before the gamma scaling
 // of delta.
-func plOmegaDelta(trs []plTeam, i int, c float64, sumQ []float64, a []int) (float64, float64) {
+func plOmegaDelta(trs []plTeam, i int, scale float64, sumQ []float64, a []int) (float64, float64) {
 	var omega, delta float64
-	team := trs[i] // team i of the paper
 
-	muOverC := math.Exp(team.mu / c)
+	team := trs[i] // team i of the paper
+	muOverC := math.Exp(team.mu / scale) // mu / c, with c the paper's scale
+
 	// q, every team of the match in the paper
 	for other := range trs {
 		quotient := muOverC / sumQ[other]
@@ -110,8 +111,8 @@ func plOmegaDelta(trs []plTeam, i int, c float64, sumQ []float64, a []int) (floa
 		}
 	}
 
-	omega *= team.sigmaSquared / c
-	delta *= team.sigmaSquared / (c * c)
+	omega *= team.sigmaSquared / scale
+	delta *= team.sigmaSquared / (scale * scale)
 
 	return omega, delta
 }
