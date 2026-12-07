@@ -5,9 +5,11 @@
 package rating
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"math"
+	"slices"
 	"strconv"
 )
 
@@ -203,4 +205,24 @@ func Confidence[S Uncertain](skill, newcomer S) float64 {
 	c := maxConfiden - skill.Uncertainty()/limit
 
 	return math.Max(0, math.Min(maxConfiden, c))
+}
+
+// InputRanks returns the ranks of a match whose finishing order is its input
+// order: side i has rank i.
+func InputRanks(sides int) []int {
+	ranks := make([]int, sides)
+	for side := range ranks {
+		ranks[side] = side
+	}
+
+	return ranks
+}
+
+// RankOrder returns the side indices in ascending rank order, sides of equal
+// rank keeping their input order.
+func RankOrder(ranks []int) []int {
+	order := InputRanks(len(ranks))
+	slices.SortStableFunc(order, func(a, b int) int { return cmp.Compare(ranks[a], ranks[b]) })
+
+	return order
 }

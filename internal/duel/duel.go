@@ -16,17 +16,15 @@ const minSides = 2
 // outcome, seen from a's side: each side is rated in its own rating period
 // against the other's pre-match skill by rate, with outcome and its Opposite().
 func Duel[S any](a, b S, outcome rating.Outcome, rate func(S, []S, []rating.Outcome) (S, error)) (S, S, error) {
+	var zero S
+
 	aSkill, err := rate(a, []S{b}, []rating.Outcome{outcome})
 	if err != nil {
-		var zero S
-
 		return zero, zero, err
 	}
 
 	bSkill, err := rate(b, []S{a}, []rating.Outcome{outcome.Opposite()})
 	if err != nil {
-		var zero S
-
 		return zero, zero, err
 	}
 
