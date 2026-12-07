@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"math"
 
+	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/rating"
 )
 
@@ -100,11 +101,11 @@ func Default() *Glicko2 {
 
 // validate rejects a configuration the Glicko-2 system cannot rate with.
 func (g *Glicko2) validate() error {
-	if !finite(g.tau) || g.tau < minTau || g.tau > maxTau {
+	if !mathx.Finite(g.tau) || g.tau < minTau || g.tau > maxTau {
 		return fmt.Errorf("%w: tau is %v", ErrInvalidOption, g.tau)
 	}
 
-	if !finite(g.initial.Rating) || !finite(g.initial.Deviation) || !finite(g.initial.Volatility) ||
+	if !mathx.Finite(g.initial.Rating) || !mathx.Finite(g.initial.Deviation) || !mathx.Finite(g.initial.Volatility) ||
 		g.initial.Deviation <= 0 || g.initial.Volatility <= 0 {
 		return fmt.Errorf("%w: initial rating %v, deviation %v, volatility %v",
 			ErrInvalidOption, g.initial.Rating, g.initial.Deviation, g.initial.Volatility)
@@ -204,7 +205,7 @@ func expectedOf(mu, muJ, g float64) float64 {
 
 // checkSkill validates one skill: everything finite, deviation and volatility positive.
 func checkSkill(skill Skill) error {
-	if !finite(skill.Rating) || !finite(skill.Deviation) || !finite(skill.Volatility) {
+	if !mathx.Finite(skill.Rating) || !mathx.Finite(skill.Deviation) || !mathx.Finite(skill.Volatility) {
 		return fmt.Errorf("%w: rating %v, deviation %v, volatility %v",
 			rating.ErrNonFiniteSkill, skill.Rating, skill.Deviation, skill.Volatility)
 	}
@@ -216,5 +217,3 @@ func checkSkill(skill Skill) error {
 	return nil
 }
 
-// finite reports whether v is a usable number: neither NaN nor infinite.
-func finite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }

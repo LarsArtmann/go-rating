@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"math"
 
+	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/rating"
 )
 
@@ -110,15 +111,15 @@ func Default() *Glicko {
 
 // validate rejects a configuration the Glicko system cannot rate with.
 func (g *Glicko) validate() error {
-	if !finite(g.c) || g.c <= 0 {
+	if !mathx.Finite(g.c) || g.c <= 0 {
 		return fmt.Errorf("%w: c is %v", ErrInvalidOption, g.c)
 	}
 
-	if !finite(g.initial.Rating) {
+	if !mathx.Finite(g.initial.Rating) {
 		return fmt.Errorf("%w: initial rating is %v", ErrInvalidOption, g.initial.Rating)
 	}
 
-	if !finite(g.initial.Deviation) || g.initial.Deviation <= 0 {
+	if !mathx.Finite(g.initial.Deviation) || g.initial.Deviation <= 0 {
 		return fmt.Errorf("%w: initial deviation is %v", ErrInvalidOption, g.initial.Deviation)
 	}
 
@@ -214,7 +215,7 @@ func expectedOf(r, rJ, gJ float64) float64 {
 
 // checkSkill validates one skill: finite rating, finite positive deviation.
 func checkSkill(skill Skill) error {
-	if !finite(skill.Rating) || !finite(skill.Deviation) {
+	if !mathx.Finite(skill.Rating) || !mathx.Finite(skill.Deviation) {
 		return fmt.Errorf("%w: rating %v, deviation %v", rating.ErrNonFiniteSkill, skill.Rating, skill.Deviation)
 	}
 
@@ -225,5 +226,3 @@ func checkSkill(skill Skill) error {
 	return nil
 }
 
-// finite reports whether v is a usable number: neither NaN nor infinite.
-func finite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }

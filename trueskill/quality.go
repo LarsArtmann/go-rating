@@ -98,7 +98,7 @@ func memberStats(teams [][]Skill) ([]float64, []float64, bool) {
 		}
 
 		for _, skill := range team {
-			if !finite(skill.Mu) || !finite(skill.Sigma) {
+			if !mathx.Finite(skill.Mu) || !mathx.Finite(skill.Sigma) {
 				return nil, nil, false
 			}
 
@@ -160,7 +160,7 @@ func (t *TrueSkill) ExpectedScore(skills []Skill) ([]float64, error) {
 	}
 
 	a, b := skills[earlierIndex], skills[laterIndex]
-	if !finite(a.Mu) || !finite(a.Sigma) || !finite(b.Mu) || !finite(b.Sigma) {
+	if !mathx.Finite(a.Mu) || !mathx.Finite(a.Sigma) || !mathx.Finite(b.Mu) || !mathx.Finite(b.Sigma) {
 		return nil, fmt.Errorf("trueskill: %w: mean or deviation is not finite", rating.ErrNonFiniteSkill)
 	}
 

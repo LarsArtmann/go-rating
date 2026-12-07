@@ -6,6 +6,7 @@ import (
 	"math"
 	"testing"
 
+	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/rating"
 )
 
@@ -253,7 +254,7 @@ func FuzzRate(f *testing.F) {
 				t.Errorf("skill %d has a non-finite mean %v", i, skill.Mu)
 			}
 
-			if !finite(skill.Sigma) || !(skill.Sigma > 0) {
+			if !mathx.Finite(skill.Sigma) || !(skill.Sigma > 0) {
 				t.Errorf("skill %d has a deviation %v that is not finite and positive", i, skill.Sigma)
 			}
 		}

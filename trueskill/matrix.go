@@ -2,7 +2,11 @@
 
 package trueskill
 
-import "math"
+import (
+	"math"
+
+	"github.com/larsartmann/go-rating/internal/mathx"
+)
 
 // noMatrixEntry is the value of a cell that stays empty.
 const noMatrixEntry = 0.0
@@ -80,7 +84,7 @@ func qualityParts(scaled, middle, start []float64) (float64, float64, float64, b
 		form += start[i] * rhs[i]
 	}
 
-	return form, detScaled, detMiddle, finite(form)
+	return form, detScaled, detMiddle, mathx.Finite(form)
 }
 
 // eliminate reduces the square matrix a of order n to upper triangular form
@@ -93,7 +97,7 @@ func eliminate(a []float64, n int, b []float64) (float64, bool) {
 
 	for col := range n {
 		pivot := largestPivot(a, n, col)
-		if !(a[pivot*n+col] > noQuality) || !finite(a[pivot*n+col]) {
+		if !(a[pivot*n+col] > noQuality) || !mathx.Finite(a[pivot*n+col]) {
 			return noQuality, false
 		}
 

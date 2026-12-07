@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"math"
 
+	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/rating"
 )
 
@@ -116,15 +117,15 @@ func Default() *Elo {
 
 // validate rejects a configuration Elo cannot rate with.
 func (e *Elo) validate() error {
-	if !finite(e.k) || e.k <= 0 {
+	if !mathx.Finite(e.k) || e.k <= 0 {
 		return fmt.Errorf("%w: k is %v", ErrInvalidOption, e.k)
 	}
 
-	if !finite(e.initial) {
+	if !mathx.Finite(e.initial) {
 		return fmt.Errorf("%w: initial rating is %v", ErrInvalidOption, e.initial)
 	}
 
-	if !finite(e.homeAdvantage) {
+	if !mathx.Finite(e.homeAdvantage) {
 		return fmt.Errorf("%w: home advantage is %v", ErrInvalidOption, e.homeAdvantage)
 	}
 
@@ -231,7 +232,7 @@ func roundRobinAverages(skills []Skill) []float64 {
 // checkRatings rejects any skill whose rating is not finite, naming its side.
 func checkRatings(skills ...Skill) error {
 	for side, skill := range skills {
-		if !finite(skill.Rating) {
+		if !mathx.Finite(skill.Rating) {
 			return fmt.Errorf("%w: side %d has rating %v", rating.ErrNonFiniteSkill, side, skill.Rating)
 		}
 	}
@@ -239,7 +240,3 @@ func checkRatings(skills ...Skill) error {
 	return nil
 }
 
-// finite reports whether v is a usable number: neither NaN nor infinite.
-func finite(v float64) bool {
-	return !math.IsNaN(v) && !math.IsInf(v, 0)
-}

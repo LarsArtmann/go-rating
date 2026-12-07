@@ -112,7 +112,7 @@
                   failed=1
                 fi
               done < <(shopt -s globstar nullglob; printf '%s\n' **/*.go | sort)
-              exit "$failed"
+              [ "$failed" -eq 0 ] || exit 1
             '';
           };
 
@@ -122,6 +122,11 @@
             inherit src;
             vendorHash = null;
             doCheck = false;
+            meta = {
+              description = "Rating algorithms for Go, each one verified against its published reference";
+              license = lib.licenses.mit;
+              platforms = pkgs.go_1_27.meta.platforms;
+            };
           };
 
           devShells.default = pkgs.mkShellNoCC {
