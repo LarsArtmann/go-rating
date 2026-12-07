@@ -2,7 +2,8 @@
 
 > **Scope.** Written 2026-12-07 18:05 CET. It covers this session's run only: the manager
 > session that executed plan 2 (`docs/planning/2026-12-06_08-27_from-first-green-to-a-clean-public-v0.1.0.md`)
-> from 2026-12-06 10:48 to 2026-12-07 18:05, plus what I noticed while verifying. The commit
+> from 2026-12-06 08:27, when plan 2 was written, to 2026-12-07 18:05, plus what I noticed while
+> verifying. The commit
 > described is `4a502df` (`git rev-parse --short HEAD` at report time); the working tree is clean.
 >
 > **Verified at report time.** Every line below was run between 17:05 and 17:40 CET on that
@@ -116,9 +117,10 @@ two internal packages means "no test file of its own", not "never executed".
   known recipe. Open: 45 findings in 12 files, listed in section d, item 3. Blocker: none
   technically; one ruling on `wrapcheck` (section e, item 5). Effort: S per file, about 6 files.
 - **Lint waves A and B (M05, M06)**. Worked: ten packages at zero at my 01:17 snapshot. Open: the
-  later edits from outside my session put 38 of the 45 findings into packages I had cleaned
-  (`glicko`, `glicko2`, `bradleyterry`, `davidson`, `plackettluce`, `openskill`). Effort: covered
-  by the item above.
+  45 findings split three ways. 18 are in five packages that were at zero (`glicko` 5, `glicko2` 3,
+  `bradleyterry` 3, `davidson` 4, `plackettluce` 3). 19 come from the two dead files in `openskill`.
+  8 are in the two `openskill` files that were never finished (`thurstonemostellerfull.go` 1,
+  `thurstonemostellerpart.go` 7). Effort: covered by the item above.
 - **WinPredictor controls in `ratingtest/conformance_test.go` (G15)**. Works: the positive and the
   negative control are written (`conformance_test.go:184` to `:349`), the tests pass. Open: the
   file has 350 lines (budget 300), so the flake's `line-budget` check fails; the agent died before
@@ -169,17 +171,18 @@ error-wrap normalization; the history cleanup; untracking `.docs-gates-preflight
 - **Other sessions edited the same repository while I managed it, and I did not notice for
   hours.** Three `crush` processes had the repository as working directory at 04:25; none at 16:49
   and 17:05. They added `internal/duel/duel.go` (91 lines) and `internal/fit/fit.go` (160 lines),
-  neither with a test file, moved `glicko`, `glicko2`, `bradleyterry`, `davidson`, `plackettluce`,
-  `openskill`, `trueskill`, `elo` and `rating/pairwise.go` onto them, and left `openskill/pair.go`
-  and `openskill/team.go` behind as dead code. They also wrote the five documents of section b and
-  `flake.nix`. Severity: nothing breaks at runtime (build, tests, race and the golden vectors are
-  green), but the lint state of ten packages went backwards, `openskill` coverage fell from 93.5%
-  to 81.6%, and 251 lines of untested shared code sit under nine packages. Root cause: I dismissed
+  neither with a test file, moved `glicko`, `glicko2`, `bradleyterry`, `davidson` and
+  `plackettluce` onto them, edited `openskill`, `trueskill`, `elo` and `rating/pairwise.go`, and
+  left `openskill/pair.go` and `openskill/team.go` behind as dead code. They also wrote the five
+  documents of section b and `flake.nix`. Severity: nothing breaks at runtime (build, tests, race
+  and the golden vectors are green), but the lint state of six packages went backwards, `openskill`
+  coverage fell from 93.5% to 81.6%, and 251 lines of untested shared code sit under five
+  packages. Root cause: I dismissed
   the first signal (an agent's note about interference at 12-06 11:22) and never checked for other
   sessions before a dispatch. Mitigation: gates run over the result today; the keep-or-revert
   decision is question 1.
 - **Four agents died mid-item on the Z.ai five-hour quota (the third hit) and nothing of theirs
-  was finished for thirteen hours.** State now: `.buildflow.yml` is done; `flake.nix` is written
+  was finished for thirteen hours.** State now: `.buildflow.yml` is in the wanted state; `flake.nix` is written
   with four red checks; `thurstonemostellerfull.go` keeps one finding; `conformance_test.go` is
   over the budget. Severity: medium. Root cause: I ran four `glm-5.4` agents in parallel into a
   quota I knew had been hit twice, and did not apply the fallback rule (retry the failed agents
@@ -192,8 +195,8 @@ error-wrap normalization; the history cleanup; untracking `.docs-gates-preflight
   - `varnamelen` (6): `thurstonemostellerpart.go` 4, `thurstonemostellerfull.go` 1,
     `davidson/maximum_test.go` 1.
   - `thurstonemostellerpart.go`: `ireturn` 1, `nonamedreturns` 2.
-- **`nix flake check` is red on four of seven checks**, and nobody had run it since the flake was
-  written at 03:56:
+- **`nix flake check` is red on four of seven checks**, and no run I know of had it green (the two
+  `result` links from 03:56 show two outputs built then, not these checks):
   - `lint`: `mkdir /homeless-shelter: permission denied`. The check sets `GOCACHE` but not
     `GOLANGCI_LINT_CACHE`, so the linter wants a cache under a home that does not exist.
   - `test-race`: `cgo: C compiler "gcc" not found`. The race detector needs cgo, and the check
@@ -226,10 +229,10 @@ error-wrap normalization; the history cleanup; untracking `.docs-gates-preflight
 
   All `branching-flow` rules by package: `trueskill` 98, `openskill` 65, `whr` 54, `davidson` 26,
   `plackettluce` 12, `ratingtest` 12, `bradleyterry` 10, `rating` 10, `internal/fit` 4, `glicko`
-  3, `glicko2` 2. The largest files are `whr/update.go` (45), `trueskill/matrix.go` (28),
-  `trueskill/schedule.go` (27) and `davidson/fit.go` (16). My 04:07 dry run counted 250 findings;
-  the growth comes from files it could not parse at the time and from `erraudit`, which it did not
-  list. Preflight warnings of the 17:17 run: no remote (twice), state DB 1.30 GB, stale `result`
+  3, `glicko2` 2. The largest files for these rules are `whr/update.go` (45),
+  `trueskill/matrix.go` (28), `trueskill/schedule.go` (27) and `davidson/fit.go` (16). My 04:07
+  dry run counted 250 findings; the likely causes of the growth are files it could not parse at
+  the time and `erraudit`, which it did not list. Preflight warnings of the 17:17 run: no remote (twice), state DB 1.30 GB, stale `result`
   symlink, I/O history ratchet. Severity: the largest block between here and the tag. Root cause:
   G43 and G44 were never started.
 - **History**: 65 commits, 47 from the daemon, several of them mid-edit states; `8278fef` did not
@@ -273,10 +276,10 @@ error-wrap normalization; the history cleanup; untracking `.docs-gates-preflight
   fallback rule from the global instructions (resume a failed agent through another provider, at
   most four in flight); keep one item to one file so a kill loses one file.
 - **Decide lint policy once per finding class instead of per site.** Impact: 17 `wrapcheck` sites
-  and 73 BuildFlow warnings depend on it. Fix: a written ruling that errors from the module's own
-  `internal/` packages need no extra wrap, that a public function may return a bare `error`, and
-  that `sampler/lo` style rewrites are refused by the zero-dependency rule; then configure or
-  baseline, with the reason.
+  and 81 BuildFlow warnings (`stdlib2lo` 24, `erraudit` 56, `go-structure-linter` 1) hang on such
+  rulings. Fix: a written ruling that errors from the module's own `internal/` packages need no
+  extra wrap, that a public function may return a bare `error`, and that `samber/lo` rewrites are
+  refused by the zero-dependency rule; then configure or baseline, with the reason.
 - **Function budget: scope it.** Impact: 52 test functions are over 30 lines, 4 production
   functions are. Fix: write the budget as "production code; test functions are bounded by the
   300-line file budget" into `AGENTS.md` and `CONTRIBUTING.md`, or plan 52 table-test splits.
@@ -318,7 +321,7 @@ Impact: C critical, H high, M medium, L low. Effort: S under 30 min, M 30 min to
 | 19  | docs-gates: harvest or annotate the first report's items 3, 10 and 16; then harvest this report (M13)                                                 | H      | S      | Documentation |
 | 20  | Preflight: remove the stale `result` and `result-1` symlinks, vacuum the state DB when no BuildFlow process runs, add the remote                       | M      | S      | Cleanup       |
 | 21  | Review `internal/duel` and `internal/fit`: API, error semantics, convergence loop; then decide their tests                                             | H      | M      | Quality       |
-| 22  | Review the diffs since `ead555b` in the nine packages moved onto `internal/duel` and `internal/fit` for behaviour and message changes                   | H      | M      | Quality       |
+| 22  | Review the production diffs since `ead555b` in `glicko`, `glicko2`, `bradleyterry`, `davidson`, `plackettluce`, `openskill`, `trueskill`, `elo` and `rating` | H      | M      | Quality       |
 | 23  | Read `README.md`, `FEATURES.md`, `TODO_LIST.md`, `ROADMAP.md`, `CHANGELOG.md`; fix the two false `FEATURES.md` rows and the stale `TODO_LIST.md` rows | H      | M      | Documentation |
 | 24  | Read the later edits to `AGENTS.md`, `STACK.md`, `docs/DOMAIN_LANGUAGE.md`                                                                            | H      | M      | Documentation |
 | 25  | Untrack `.docs-gates-preflight.json` and ignore it; decide on the empty `reports/` directory                                                          | L      | S      | Cleanup       |
