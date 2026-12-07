@@ -131,3 +131,13 @@ func windowOmegaDelta(cfg *modelConfig, teams []team, i int, pair pairFunc) (flo
 
 	return omega / count, delta / count
 }
+
+// tmPairing returns the pair contribution of a Thurstone-Mosteller model on
+// the scale factor times the scale of the pair: the full pairing uses the
+// scale itself, the partial pairing twice the scale, as the reference
+// implementation computes them.
+func tmPairing(factor float64) pairFunc {
+	return func(cfg *modelConfig, ti, tq team) (float64, float64) {
+		return tmPairSum(cfg, ti, tq, factor*pairC(cfg, ti.teamRating, tq.teamRating))
+	}
+}

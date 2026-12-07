@@ -97,7 +97,8 @@ two internal packages means "no test file of its own", not "never executed".
   completed by BuildFlow's auto-configure; formatter baseline committed in `174b931`.
 - **File splits** (waves 3 to 5, G05 to G11 and the follow-up splits): 18 files over the budget
   were split, among them `glicko/period.go`, `glicko2/period.go`, `trueskill/{schedule,matrix,
-  quality,validate}.go`, `ratingtest/cases.go`. Evidence: at 17:05 one file is over 300 lines.
+  quality,validate}.go`, `ratingtest/cases.go`. Evidence: at 17:05 the only file over 300 lines is
+  a test file that grew after its split.
 - **Smaller plan items**: G03 (`Any` alias), G04 (CI policy fix), G11 and G12 (`ErrResultCount`
   guard and its test), G13 (the `RatePeriod` contract comment, read today at `glicko/period.go:19`),
   G22 (tolerance comment at `trueskill/trueskill_test.go:13`), G28 (`.buildflow.yml` is comments
@@ -182,7 +183,8 @@ error-wrap normalization; the history cleanup; untracking `.docs-gates-preflight
   sessions before a dispatch. Mitigation: gates run over the result today; the keep-or-revert
   decision is question 1.
 - **Four agents died mid-item on the Z.ai five-hour quota (the third hit) and nothing of theirs
-  was finished for thirteen hours.** State now: `.buildflow.yml` is in the wanted state; `flake.nix` is written
+  was finished for thirteen hours.** State now: `.buildflow.yml` is in the wanted state;
+  `flake.nix` is written
   with four red checks; `thurstonemostellerfull.go` keeps one finding; `conformance_test.go` is
   over the budget. Severity: medium. Root cause: I ran four `glm-5.4` agents in parallel into a
   quota I knew had been hit twice, and did not apply the fallback rule (retry the failed agents
@@ -357,12 +359,13 @@ Impact: C critical, H high, M medium, L low. Effort: S under 30 min, M 30 min to
    they wrote?** Tried: the process list at 04:25 showed three `crush` processes with the
    repository as working directory, none at 16:49 and 17:05; their commits carry only the daemon's
    message; nothing in the repository names an author. Affected: `internal/duel`, `internal/fit`,
-   the nine moved packages, `README.md`, `FEATURES.md`, `TODO_LIST.md`, `ROADMAP.md`,
+   the five moved packages and the four edited ones (section d, item 1), `README.md`,
+   `FEATURES.md`, `TODO_LIST.md`, `ROADMAP.md`,
    `CHANGELOG.md`, `flake.nix`, and edits in `AGENTS.md`, `STACK.md`,
    `docs/DOMAIN_LANGUAGE.md`. My recommendation: keep and review. Tests, race and the golden
    vectors stay green, and a shared option handler for the three batch models looks like the right
    intent from the exported names (I have not read the code). Reverting would restore the lint
-   state of ten packages and drop whatever the documents are worth.
+   state of six packages and drop whatever the documents are worth.
 
 2. **Does "no error or warning line" accept a reasoned `buildflow baseline` for rule families the
    project declines on principle, or must those findings disappear through code and
