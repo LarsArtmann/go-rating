@@ -230,7 +230,8 @@ func checkWinPredictor[S rating.Skill](r *reporter, system rating.System[S], a S
 		return
 	}
 
-	checkWinPredictions(r, predictor, rated[0], rated[1])
+	// Rank 0 is the best rank, so the side listed second is the winner.
+	checkWinPredictions(r, predictor, rated[1], rated[0])
 }
 
 // checkWinPredictions checks the predictions for a winner against a loser.
