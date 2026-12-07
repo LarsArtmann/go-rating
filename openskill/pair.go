@@ -1,0 +1,131 @@
+package openskill
+
+import "math"
+
+// pairFunc returns the contribution of one comparison with team q to the mean
+// shift omega and the variance shrinkage delta of team i.
+type pairFunc func(cfg *modelConfig, ti, tq team) (float64, float64)
+
+// Named constants of the pair approximations, as the reference implementation
+// defaults them.
+const (
+	// pairTieScore is the outcome score of two teams that share a rank: a tie
+	// counts half a win.
+	pairTieScore = 0.5
+	// tmEpsilon is the draw margin of the Thurstone-Mosteller models: half the
+	// width of the performance difference within which two teams count as level.
+	tmEpsilon = 0.1
+	// pairingWindow is the window size of a partial pairing: each team is
+	// compared only with the teams this many places away or closer in rank order.
+	pairingWindow = 4
+)
+
+// pairC returns the square root of the variances of the two teams plus twice
+// the squared beta: the scale of their difference in performance.
+func pairC(cfg *modelConfig, ti, tq teamRating) float64 {
+	betaSquared := cfg.beta * cfg.beta
+
+	return math.Sqrt(ti.sigmaSquared + tq.sigmaSquared + 2*betaSquared)
+}
+
+// btPiq returns the probability that team i outperforms team q in the
+// Bradley-Terry models.
+func btPiq(cfg *modelConfig, ti, tq teamRating) float64 {
+	ciq := pairC(cfg, ti, tq)
+
+	return 1 / (1 + math.Exp((tq.mu-ti.mu)/ciq))
+}
+
+// btOutcomeScore returns 1 when team q ranks better than team i, pairTieScore
+// when they share a rank and 0 when team q ranks worse.
+func btOutcomeScore(teamI, teamQ team) float64 {
+	switch {
+	case teamQ.rank > teamI.rank:
+		return 1
+	case teamQ.rank == teamI.rank:
+		return pairTieScore
+	}
+
+	return 0
+}
+
+// btPairSum returns the pair's contribution to omega and delta of team i in
+// the Bradley-Terry models: the team's variance over the scale of the pair,
+// times the surprise of the outcome for omega and the variance of that
+// surprise for delta.
+func btPairSum(cfg *modelConfig, ti, tq team) (float64, float64) {
+	ciq := pairC(cfg, ti.teamRating, tq.teamRating)
+	piq := btPiq(cfg, ti.teamRating, tq.teamRating)
+	sigmaSquaredToCiq := ti.sigmaSquared / ciq
+	gamma := math.Sqrt(ti.sigmaSquared) / ciq
+
+	omega := sigmaSquaredToCiq * (btOutcomeScore(ti, tq) - piq)
+
+	return omega, ((gamma * sigmaSquaredToCiq) / ciq) * piq * (1 - piq)
+}
+
+// tmPairSum returns the pair's contribution to omega and delta of team i in
+// the Thurstone-Mosteller models, with ciq the scale of the pair as the model
+// computes it: v and w when team q ranks better, their mirrors when team q
+// ranks worse, and the tilde forms when the ranks are equal.
+func tmPairSum(cfg *modelConfig, ti, tq team, ciq float64) (float64, float64) {
+	meanDifference := (ti.mu - tq.mu) / ciq
+	epsilonOverC := tmEpsilon / ciq
+	sigmaSquaredToCiq := ti.sigmaSquared / ciq
+
+	scale := math.Sqrt(ti.sigmaSquared) / ciq * sigmaSquaredToCiq / ciq
+	switch {
+	case tq.rank > ti.rank:
+		return sigmaSquaredToCiq * v(meanDifference, epsilonOverC), scale * w(meanDifference, epsilonOverC)
+	case tq.rank < ti.rank:
+		return -sigmaSquaredToCiq * v(-meanDifference, epsilonOverC), scale * w(-meanDifference, epsilonOverC)
+	default:
+		return sigmaSquaredToCiq * vt(meanDifference, epsilonOverC), scale * wt(meanDifference, epsilonOverC)
+	}
+}
+
+// fullOmegaDelta sums, over every other team, the contributions pair gives to
+// the mean shift omega and the variance shrinkage delta of team i.
+func fullOmegaDelta(cfg *modelConfig, teams []team, i int, pair pairFunc) (float64, float64) {
+	var omega, delta float64
+
+	for q, tq := range teams {
+		if q == i {
+			continue
+		}
+
+		pairOmega, pairDelta := pair(cfg, teams[i], tq)
+		omega += pairOmega
+		delta += pairDelta
+	}
+
+	return omega, delta
+}
+
+// windowOmegaDelta averages, over the teams within pairingWindow places of
+// team i, the contributions pair gives to the mean shift omega and the
+// variance shrinkage delta of team i.
+func windowOmegaDelta(cfg *modelConfig, teams []team, i int, pair pairFunc) (float64, float64) {
+	start, end := max(0, i-pairingWindow), min(len(teams), i+pairingWindow+1)
+	var omega, delta float64
+
+	comparisons := 0
+	for q := start; q < end; q++ {
+		if q == i {
+			continue
+		}
+
+		pairOmega, pairDelta := pair(cfg, teams[i], teams[q])
+		omega += pairOmega
+		delta += pairDelta
+		comparisons++
+	}
+
+	if comparisons == 0 {
+		return 0, 0
+	}
+
+	count := float64(comparisons)
+
+	return omega / count, delta / count
+}
