@@ -11,6 +11,9 @@ import (
 	"github.com/larsartmann/go-rating/rating"
 )
 
+// fairCoin is the probability of either of two equally likely outcomes.
+const fairCoin = 0.5
+
 // perform runs one check as a subtest, or plainly while collecting.
 func perform(t *testing.T, r *reporter, check func(*reporter)) {
 	t.Helper()
@@ -171,32 +174,37 @@ func checkPredictor[S rating.Skill](r *reporter, system rating.System[S], a S, s
 	}
 
 	for n := 2; n <= min(sides, defaultSides); n++ {
-		got, err := predictor.ExpectedScore(newcomers(a, n))
-		if errors.Is(err, rating.ErrUnsupported) {
-			continue // the system may decline to predict a match it cannot handle
-		}
-
-		if err != nil {
-			r.errorf("ExpectedScore on %d newcomers returned an error: %v", n, err)
-
-			return
-		}
-
-		if len(got) != n {
-			r.errorf("ExpectedScore on %d newcomers returned %d values", n, len(got))
-
-			continue
-		}
-
-		for i, score := range got {
-			if !finite(score) {
-				r.errorf("expected score of side %d of %d is not finite: %v", i, n, score)
-			}
-		}
+		checkExpectedScores(r, predictor, a, n)
 	}
 
 	if got, err := predictor.ExpectedScore([]S{a}); err == nil {
 		r.errorf("ExpectedScore on a single side returned %v and no error", got)
+	}
+}
+
+// checkExpectedScores checks the expected scores of n newcomers of equal skill.
+func checkExpectedScores[S rating.Skill](r *reporter, predictor rating.Predictor[S], a S, n int) {
+	got, err := predictor.ExpectedScore(newcomers(a, n))
+	if errors.Is(err, rating.ErrUnsupported) {
+		return // the system may decline to predict a match it cannot handle
+	}
+
+	if err != nil {
+		r.errorf("ExpectedScore on %d newcomers returned an error: %v", n, err)
+
+		return
+	}
+
+	if len(got) != n {
+		r.errorf("ExpectedScore on %d newcomers returned %d values", n, len(got))
+
+		return
+	}
+
+	for i, score := range got {
+		if !finite(score) {
+			r.errorf("expected score of side %d of %d is not finite: %v", i, n, score)
+		}
 	}
 }
 
@@ -209,13 +217,37 @@ func checkWinPredictor[S rating.Skill](r *reporter, system rating.System[S], a S
 	}
 
 	win := predictor.WinProbability(a, a)
-	if win < 0 || win > 1 {
-		r.errorf("WinProbability of equal skills is %v, want a value in [0, 1]", win)
+	if !nearlyEqual(win, fairCoin) {
+		r.errorf("WinProbability of equal skills %v and %v is %v, want %v", a, a, win, fairCoin)
 	}
 
-	draw := predictor.DrawProbability(a, a)
-	if draw < 0 || draw > 1 {
-		r.errorf("DrawProbability of equal skills is %v, want a value in [0, 1]", draw)
+	if draw := predictor.DrawProbability(a, a); draw < 0 || draw > 1 {
+		r.errorf("DrawProbability of equal skills %v and %v is %v, want a value in [0, 1]", a, a, draw)
+	}
+
+	rated := two(r, system, []S{a, a}, rating.Match{Ranks: []int{1, 0}}, "the win")
+	if rated == nil {
+		return
+	}
+
+	checkWinPredictions(r, predictor, rated[0], rated[1])
+}
+
+// checkWinPredictions checks the predictions for a winner against a loser.
+func checkWinPredictions[S rating.Skill](r *reporter, predictor rating.WinPredictor[S], winner, loser S) {
+	forward := predictor.WinProbability(winner, loser)
+	backward := predictor.WinProbability(loser, winner)
+	if !nearlyEqual(forward+backward, 1) {
+		r.errorf("WinProbability of %v beating %v (%v) and of the reverse (%v) sum to %v, want 1",
+			winner, loser, forward, backward, forward+backward)
+	}
+
+	if forward < fairCoin {
+		r.errorf("WinProbability of %v beating %v is %v, want at least %v", winner, loser, forward, fairCoin)
+	}
+
+	if draw, reversed := predictor.DrawProbability(winner, loser), predictor.DrawProbability(loser, winner); !nearlyEqual(draw, reversed) {
+		r.errorf("DrawProbability of %v and %v is %v, but %v in the other order", winner, loser, draw, reversed)
 	}
 }
 
