@@ -68,16 +68,16 @@ func btPairSum(cfg *modelConfig, teamI, teamQ team) (float64, float64) {
 // the Thurstone-Mosteller models, with ciq the scale of the pair as the model
 // computes it: v and w when team q ranks better, their mirrors when team q
 // ranks worse, and the tilde forms when the ranks are equal.
-func tmPairSum(ti, tq team, ciq float64) (float64, float64) {
-	meanDifference := (ti.mu - tq.mu) / ciq
+func tmPairSum(teamI, teamQ team, ciq float64) (float64, float64) {
+	meanDifference := (teamI.mu - teamQ.mu) / ciq
 	epsilonOverC := tmEpsilon / ciq
-	sigmaSquaredToCiq := ti.sigmaSquared / ciq
+	sigmaSquaredToCiq := teamI.sigmaSquared / ciq
 
-	scale := math.Sqrt(ti.sigmaSquared) / ciq * sigmaSquaredToCiq / ciq
+	scale := math.Sqrt(teamI.sigmaSquared) / ciq * sigmaSquaredToCiq / ciq
 	switch {
-	case tq.rank > ti.rank:
+	case teamQ.rank > teamI.rank:
 		return sigmaSquaredToCiq * v(meanDifference, epsilonOverC), scale * w(meanDifference, epsilonOverC)
-	case tq.rank < ti.rank:
+	case teamQ.rank < teamI.rank:
 		return -sigmaSquaredToCiq * v(-meanDifference, epsilonOverC), scale * w(-meanDifference, epsilonOverC)
 	default:
 		return sigmaSquaredToCiq * vt(meanDifference, epsilonOverC), scale * wt(meanDifference, epsilonOverC)
