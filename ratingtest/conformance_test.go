@@ -192,6 +192,43 @@ func (p failingPredictor) ExpectedScore(skills []score) ([]float64, error) {
 	return p.correct.ExpectedScore(skills)
 }
 
+// bradleyTerry is the Bradley-Terry win probability that a beats b.
+func bradleyTerry(a, b score) float64 { return 1 / (1 + math.Exp(b.Score() - a.Score())) }
+
+// noDraws is a draw probability of zero.
+func noDraws(a, b score) float64 { return 0 }
+
+// capped caps the Bradley-Terry probability at 0.4, so equal skills are not a coin flip.
+func capped(a, b score) float64 { return math.Min(0.4, bradleyTerry(a, b)) }
+
+// reversed swaps the Bradley-Terry arguments, so the loser of a duel is the favourite.
+func reversed(a, b score) float64 { return 1 / (1 + math.Exp(a.Score() - b.Score())) }
+
+// firstSideDraws answers 0.25 only when the first side has the higher score.
+func firstSideDraws(a, b score) float64 {
+	if a.Score() > b.Score() {
+		return 0.25
+	}
+
+	return 0
+}
+
+// winPredictorControl implements rating.WinPredictor with two swappable formulas.
+type winPredictorControl struct {
+	correct
+	win  func(a, b score) float64
+	draw func(a, b score) float64
+}
+
+func (p winPredictorControl) WinProbability(a, b score) float64 { return p.win(a, b) }
+
+func (p winPredictorControl) DrawProbability(a, b score) float64 { return p.draw(a, b) }
+
+// winPredictor builds a win predictor control from a win and a draw formula.
+func winPredictor(win, draw func(a, b score) float64) winPredictorControl {
+	return winPredictorControl{correct: newCorrect(), win: win, draw: draw}
+}
+
 // failedCases runs the suite without failing t and returns the sorted names
 // of the cases that reported a violation, each once however many violations
 // it reported.
@@ -201,7 +238,7 @@ func failedCases(t *testing.T, system rating.System[score], options ...Option) [
 	var failures []string
 	Assert(t, system, append(options, Collect(&failures))...)
 
-	var names []string
+	names := make([]string, 0, len(failures))
 
 	for _, failure := range failures {
 		name, _, _ := strings.Cut(failure, ":")
@@ -224,14 +261,27 @@ func assertCases(t *testing.T, got []string, want ...string) {
 }
 
 func TestAssert_Passes(t *testing.T) {
+	t.Parallel()
+
 	for name, options := range map[string][]Option{"default": nil, "two sides": {Sides(2)}} {
 		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
 			assertCases(t, failedCases(t, newCorrect(), options...))
 		})
 	}
+
+	// The positive control for the win predictor check must report no violation.
+	t.Run("win predictor", func(t *testing.T) {
+		t.Parallel()
+
+		assertCases(t, failedCases(t, winPredictor(bradleyTerry, noDraws)))
+	})
 }
 
 func TestAssert_SkipsThreeSideCases(t *testing.T) {
+	t.Parallel()
+
 	system := twoSided{newCorrect()}
 	assertCases(t, failedCases(t, system, Sides(2)))
 	// Without the declaration the suite runs its three-side cases, and the
@@ -260,17 +310,29 @@ var rejections = []struct {
 	{"NaN newcomer", nanNewcomer{newCorrect()}, []string{
 		"inputs unchanged", "mirror", "newcomer", "three sides", "tie is symmetric",
 	}},
+	// WinProbability is capped below a coin flip, for equal skills and after the win alike.
+	{"capped win probability", winPredictor(capped, noDraws), []string{"win predictor"}},
+	// WinProbability reverses the Bradley-Terry formula, so the rated winner is predicted below a coin flip.
+	{"reversed favourite", winPredictor(reversed, noDraws), []string{"win predictor"}},
+	// DrawProbability answers for the first, higher-scored side only, so the pair differs per order.
+	{"one-sided draws", winPredictor(bradleyTerry, firstSideDraws), []string{"win predictor"}},
 }
 
 func TestAssert_Rejects(t *testing.T) {
+	t.Parallel()
+
 	for _, c := range rejections {
 		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+
 			assertCases(t, failedCases(t, c.system), c.want...)
 		})
 	}
 }
 
 func TestAssert_SideAdvantage(t *testing.T) {
+	t.Parallel()
+
 	system := newHomeAdvantage()
 	// Declared, the tie symmetry checks are skipped and every other case passes.
 	assertCases(t, failedCases(t, system, SideAdvantage()))
@@ -279,6 +341,8 @@ func TestAssert_SideAdvantage(t *testing.T) {
 }
 
 func TestAcceptsDeclinedPrediction(t *testing.T) {
+	t.Parallel()
+
 	assertCases(t, failedCases(t, declining{newCorrect()}))
 	// An error that does not wrap ErrUnsupported is a defect of the predictor.
 	assertCases(t, failedCases(t, failingPredictor{newCorrect()}), "predictor")

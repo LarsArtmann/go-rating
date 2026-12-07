@@ -9,6 +9,7 @@ import (
 	"math"
 
 	"github.com/larsartmann/go-rating/internal/mathx"
+	"github.com/larsartmann/go-rating/internal/duel"
 	"github.com/larsartmann/go-rating/rating"
 )
 
@@ -117,20 +118,11 @@ func (g *Glicko2) validate() error {
 // Newcomer returns the skill of a competitor with no history.
 func (g *Glicko2) Newcomer() Skill { return g.initial }
 
-// Duel rates each side in its own rating period against the other's pre-match
-// skill: a with outcome and b with the outcome's Opposite().
+// Duel returns both skills after a played against b and finished with
+// outcome, seen from a's side: each side is rated in its own rating period
+// against the other's pre-match skill, with outcome and its Opposite().
 func (g *Glicko2) Duel(a, b Skill, outcome rating.Outcome) (Skill, Skill, error) {
-	aSkill, err := g.RatePeriod(a, []Skill{b}, []rating.Outcome{outcome})
-	if err != nil {
-		return Skill{}, Skill{}, err
-	}
-
-	bSkill, err := g.RatePeriod(b, []Skill{a}, []rating.Outcome{outcome.Opposite()})
-	if err != nil {
-		return Skill{}, Skill{}, err
-	}
-
-	return aSkill, bSkill, nil
+	return duel.Duel(a, b, outcome, g.RatePeriod)
 }
 
 // Rate replays m as one duel per ordered pair of sides in rank order, so
@@ -150,14 +142,8 @@ func (g *Glicko2) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
 // is that side's expected score against the other; the values keep the input
 // order and two sides' values sum to one only when their deviations are equal.
 func (g *Glicko2) ExpectedScore(skills []Skill) ([]float64, error) {
-	if len(skills) < minSides {
-		return nil, fmt.Errorf("%w: got %d", rating.ErrTooFewSides, len(skills))
-	}
-
-	for side, skill := range skills {
-		if err := checkSkill(skill); err != nil {
-			return nil, fmt.Errorf("side %d: %w", side, err)
-		}
+	if err := duel.CheckSides(skills, checkSkill); err != nil {
+		return nil, err
 	}
 
 	return expectedScores(skills), nil

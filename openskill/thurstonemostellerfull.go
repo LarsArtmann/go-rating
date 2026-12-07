@@ -14,7 +14,9 @@ const tmfEpsilon = 0.1
 type thurstoneMostellerFull struct{}
 
 // newThurstoneMostellerFull returns the Thurstone-Mosteller full-pairing update rule.
-func newThurstoneMostellerFull() rater { return thurstoneMostellerFull{} }
+func newThurstoneMostellerFull() rater { //nolint:ireturn // the constructor deliberately hands the model's strategy to the rating system as the rater interface
+	return thurstoneMostellerFull{}
+}
 
 // rate applies one match to squads given in ascending rank order.
 func (thurstoneMostellerFull) rate(cfg *modelConfig, squads []squad) []squad {
@@ -51,23 +53,25 @@ func tmfTeams(squads []squad) []tmfTeam {
 // tmfPairSum returns the pair's contribution to omega and delta, from the
 // point of view of team i: v and w when team q ranks better, their mirrors
 // when team q ranks worse, and the tilde forms when the ranks are equal.
-func tmfPairSum(cfg *modelConfig, ti, tq tmfTeam) (omega, delta float64) {
+func tmfPairSum(cfg *modelConfig, ti, tq tmfTeam) (float64, float64) {
 	ciq := tmfC(cfg, ti.teamRating, tq.teamRating)
-	x := (ti.mu - tq.mu) / ciq
-	e := tmfEpsilon / ciq
+	meanDifference := (ti.mu - tq.mu) / ciq // x, the standardized difference (mu_i - mu_q)/c of the paper
+	epsilonOverC := tmfEpsilon / ciq         // e, the draw margin epsilon over c of the paper
 	sigmaSquaredToCiq := ti.sigmaSquared / ciq
+
+	var omega, delta float64
 
 	scale := tmfGamma(cfg, ti.teamRating, tq.teamRating) * sigmaSquaredToCiq / ciq
 	switch {
 	case tq.rank > ti.rank:
-		omega = sigmaSquaredToCiq * v(x, e)
-		delta = scale * w(x, e)
+		omega = sigmaSquaredToCiq * v(meanDifference, epsilonOverC)
+		delta = scale * w(meanDifference, epsilonOverC)
 	case tq.rank < ti.rank:
-		omega = -sigmaSquaredToCiq * v(-x, e)
-		delta = scale * w(-x, e)
+		omega = -sigmaSquaredToCiq * v(-meanDifference, epsilonOverC)
+		delta = scale * w(-meanDifference, epsilonOverC)
 	default:
-		omega = sigmaSquaredToCiq * vt(x, e)
-		delta = scale * wt(x, e)
+		omega = sigmaSquaredToCiq * vt(meanDifference, epsilonOverC)
+		delta = scale * wt(meanDifference, epsilonOverC)
 	}
 
 	return omega, delta
@@ -89,7 +93,9 @@ func tmfGamma(cfg *modelConfig, ti, tq teamRating) float64 {
 
 // tmfOmegaDelta sums, over every other team, the mean shift omega and the
 // variance shrinkage delta of team i.
-func tmfOmegaDelta(cfg *modelConfig, teams []tmfTeam, i int) (omega, delta float64) {
+func tmfOmegaDelta(cfg *modelConfig, teams []tmfTeam, i int) (float64, float64) {
+	var omega, delta float64
+
 	for q, tq := range teams {
 		if q == i {
 			continue
@@ -103,14 +109,15 @@ func tmfOmegaDelta(cfg *modelConfig, teams []tmfTeam, i int) (omega, delta float
 	return omega, delta
 }
 
-// tmfUpdatedSquad returns a new squad holding the posterior skills of squad s.
-func tmfUpdatedSquad(cfg *modelConfig, s squad, team tmfTeam, omega, delta float64) squad {
-	skills := make([]Skill, len(s.skills))
-	for j, skill := range s.skills {
-		skills[j] = tmfPosterior(cfg, skill, team, omega, delta, tmfWeight(s, j))
+// tmfUpdatedSquad returns a new squad holding the posterior skills of the
+// given squad.
+func tmfUpdatedSquad(cfg *modelConfig, original squad, team tmfTeam, omega, delta float64) squad {
+	skills := make([]Skill, len(original.skills))
+	for j, skill := range original.skills {
+		skills[j] = tmfPosterior(cfg, skill, team, omega, delta, tmfWeight(original, j))
 	}
 
-	return squad{skills: skills, rank: s.rank, weights: s.weights}
+	return squad{skills: skills, rank: original.rank, weights: original.weights}
 }
 
 // tmfPosterior returns the posterior skill of one member. A member counts

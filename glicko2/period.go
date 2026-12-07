@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 
+	"github.com/larsartmann/go-rating/internal/duel"
 	"github.com/larsartmann/go-rating/rating"
 )
 
@@ -20,11 +21,11 @@ func (g *Glicko2) RatePeriod(player Skill, opponents []Skill, outcomes []rating.
 		return Skill{}, fmt.Errorf("%w: %d opponents, %d outcomes", ErrMismatchedResult, len(opponents), len(outcomes))
 	}
 
-	if err := checkPlayers(player, opponents); err != nil {
+	if err := duel.CheckPlayers(player, opponents, checkSkill); err != nil {
 		return Skill{}, fmt.Errorf("rating period: %w", err)
 	}
 
-	if err := checkOutcomes(outcomes); err != nil {
+	if err := duel.CheckOutcomes(outcomes); err != nil {
 		return Skill{}, fmt.Errorf("rating period: %w", err)
 	}
 
@@ -51,12 +52,8 @@ func (g *Glicko2) RatePeriod(player Skill, opponents []Skill, outcomes []rating.
 // without competition: rating and volatility stay unchanged and the deviation
 // grows each period per the paper's idle rule, capped at the newcomer deviation.
 func (g *Glicko2) Idle(player Skill, periods int) (Skill, error) {
-	if periods < 0 {
-		return Skill{}, fmt.Errorf("%w: periods is %d", ErrInvalidOption, periods)
-	}
-
-	if err := checkSkill(player); err != nil {
-		return Skill{}, fmt.Errorf("player: %w", err)
+	if err := duel.CheckIdle(player, periods, checkSkill, ErrInvalidOption); err != nil {
+		return Skill{}, err
 	}
 
 	if periods == 0 {
@@ -105,30 +102,3 @@ func opponentSums(mu float64, opponents []Skill, outcomes []rating.Outcome) (flo
 	return varianceSum, deltaSum
 }
 
-// checkPlayers validates the player and every opponent of a rating period.
-func checkPlayers(player Skill, opponents []Skill) error {
-	if err := checkSkill(player); err != nil {
-		return fmt.Errorf("player: %w", err)
-	}
-
-	for j, opponent := range opponents {
-		if err := checkSkill(opponent); err != nil {
-			return fmt.Errorf("opponent %d: %w", j, err)
-		}
-	}
-
-	return nil
-}
-
-// checkOutcomes rejects any outcome other than win, draw or loss.
-func checkOutcomes(outcomes []rating.Outcome) error {
-	for j, outcome := range outcomes {
-		switch outcome {
-		case rating.Win, rating.Draw, rating.Loss:
-		default:
-			return fmt.Errorf("%w: outcome %d is %v", rating.ErrUnsupported, j, outcome)
-		}
-	}
-
-	return nil
-}

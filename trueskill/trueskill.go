@@ -5,7 +5,6 @@ package trueskill
 
 import (
 	"errors"
-	"sort"
 
 	"github.com/larsartmann/go-rating/rating"
 )
@@ -172,8 +171,12 @@ func (t *TrueSkill) RateTeams(teams [][]Skill, m rating.Match) ([][]Skill, error
 		return nil, err
 	}
 
-	ranks := ranksOf(teams, m)
-	order := sortedOrder(ranks)
+	ranks := m.Ranks
+	if ranks == nil { // nil ranks mean the input order is the finishing order
+		ranks = rating.InputRanks(len(teams))
+	}
+
+	order := rating.RankOrder(ranks)
 	sortedTeams, sortedRanks, sortedWeights := reorder(teams, ranks, m.Weights, order)
 	input := scheduleInput{beta: t.beta, tau: t.tau, drawProbability: t.drawProbability}
 
@@ -183,36 +186,6 @@ func (t *TrueSkill) RateTeams(teams [][]Skill, m rating.Match) ([][]Skill, error
 	}
 
 	return restore(rated, order), nil
-}
-
-// ranksOf returns the rank of every team: the ranks of the match, or the
-// input order when the match gives none.
-func ranksOf(teams [][]Skill, m rating.Match) []int {
-	if m.Ranks != nil {
-		return m.Ranks
-	}
-
-	ranks := make([]int, len(teams))
-	for i := range ranks {
-		ranks[i] = i
-	}
-
-	return ranks
-}
-
-// sortedOrder returns the team positions that sort the ranks ascending, ties
-// keeping their input order.
-func sortedOrder(ranks []int) []int {
-	order := make([]int, len(ranks))
-	for i := range order {
-		order[i] = i
-	}
-
-	sort.SliceStable(order, func(a, b int) bool {
-		return ranks[order[a]] < ranks[order[b]]
-	})
-
-	return order
 }
 
 // reorder sorts the teams, their ranks and their weights into ascending rank

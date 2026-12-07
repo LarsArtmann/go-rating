@@ -124,7 +124,9 @@
             doCheck = false;
             meta = {
               description = "Rating algorithms for Go, each one verified against its published reference";
+              homepage = "https://github.com/larsartmann/go-rating";
               license = lib.licenses.mit;
+              maintainers = [ lib.maintainers.larsartmann ];
               platforms = pkgs.go_1_27.meta.platforms;
             };
           };

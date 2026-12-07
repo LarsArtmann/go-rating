@@ -1,7 +1,6 @@
 package rating
 
 import (
-	"cmp"
 	"fmt"
 	"slices"
 )
@@ -42,11 +41,13 @@ func (p pairwise[S]) Rate(skills []S, m Match) ([]S, error) {
 		return nil, err
 	}
 
-	states := make([]S, len(skills))
-	copy(states, skills)
-	ranks := rankBySide(len(states), m.Ranks)
+	states := slices.Clone(skills)
+	ranks := m.Ranks
+	if ranks == nil { // nil ranks mean the input order is the finishing order
+		ranks = InputRanks(len(states))
+	}
 
-	order := finishingOrder(ranks)
+	order := RankOrder(ranks)
 	if err := p.playAll(states, order, ranks); err != nil {
 		return nil, err
 	}
@@ -75,34 +76,6 @@ func (p pairwise[S]) check(skills []S, m Match) error {
 	}
 
 	return nil
-}
-
-// rankBySide returns each side's finishing rank; nil ranks means the input
-// order is the finishing order, so side i gets rank i.
-func rankBySide(sides int, ranks []int) []int {
-	if ranks != nil {
-		return ranks
-	}
-
-	bySide := make([]int, sides)
-	for side := range bySide {
-		bySide[side] = side
-	}
-
-	return bySide
-}
-
-// finishingOrder returns the side indices sorted by rank ascending, with a
-// stable sort so equal ranks keep input order.
-func finishingOrder(ranks []int) []int {
-	order := make([]int, len(ranks))
-	for side := range order {
-		order[side] = side
-	}
-
-	slices.SortStableFunc(order, func(a, b int) int { return cmp.Compare(ranks[a], ranks[b]) })
-
-	return order
 }
 
 // playAll runs one duel for every pair of sides in finishing order, earlier

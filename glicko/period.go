@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 
+	"github.com/larsartmann/go-rating/internal/duel"
 	"github.com/larsartmann/go-rating/rating"
 )
 
@@ -23,11 +24,11 @@ func (g *Glicko) RatePeriod(player Skill, opponents []Skill, outcomes []rating.O
 		return Skill{}, fmt.Errorf("%w: %d opponents, %d outcomes", ErrMismatchedResult, len(opponents), len(outcomes))
 	}
 
-	if err := checkPlayers(player, opponents); err != nil {
+	if err := duel.CheckPlayers(player, opponents, checkSkill); err != nil {
 		return Skill{}, err
 	}
 
-	if err := checkOutcomes(outcomes); err != nil {
+	if err := duel.CheckOutcomes(outcomes); err != nil {
 		return Skill{}, err
 	}
 
@@ -52,12 +53,8 @@ func (g *Glicko) RatePeriod(player Skill, opponents []Skill, outcomes []rating.O
 // A negative periods is an error wrapping ErrInvalidOption and zero returns
 // the player unchanged.
 func (g *Glicko) Idle(player Skill, periods int) (Skill, error) {
-	if periods < 0 {
-		return Skill{}, fmt.Errorf("%w: periods is %d", ErrInvalidOption, periods)
-	}
-
-	if err := checkSkill(player); err != nil {
-		return Skill{}, fmt.Errorf("player: %w", err)
+	if err := duel.CheckIdle(player, periods, checkSkill, ErrInvalidOption); err != nil {
+		return Skill{}, err
 	}
 
 	if periods == 0 {
@@ -94,30 +91,3 @@ func idleDeviation(deviation, c, periods float64) float64 {
 	return math.Min(math.Max(grown, minDeviation), maxDeviation)
 }
 
-// checkPlayers validates the player and every opponent of a rating period.
-func checkPlayers(player Skill, opponents []Skill) error {
-	if err := checkSkill(player); err != nil {
-		return fmt.Errorf("player: %w", err)
-	}
-
-	for j, opponent := range opponents {
-		if err := checkSkill(opponent); err != nil {
-			return fmt.Errorf("opponent %d: %w", j, err)
-		}
-	}
-
-	return nil
-}
-
-// checkOutcomes rejects any outcome other than win, draw or loss.
-func checkOutcomes(outcomes []rating.Outcome) error {
-	for j, outcome := range outcomes {
-		switch outcome {
-		case rating.Win, rating.Draw, rating.Loss:
-		default:
-			return fmt.Errorf("%w: outcome %d is %v", rating.ErrUnsupported, j, outcome)
-		}
-	}
-
-	return nil
-}

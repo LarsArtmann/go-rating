@@ -145,34 +145,32 @@ func (m *match) stepSingle() (float64, error) {
 // stepForward sweeps left to right, sending every difference towards its
 // later team, and returns the largest change of the sweep.
 func (m *match) stepForward() (float64, error) {
-	largest := 0.0
-
-	for diff := 0; diff+1 < len(m.diffs); diff++ {
-		change, err := m.fold(diff)
-		if err != nil {
-			return 0, err
-		}
-
-		sumUp(m.diffs[diff], m.pair(diff), []float64{earlierTerm, laterTerm}, laterIndex)
-
-		largest = math.Max(largest, change)
-	}
-
-	return largest, nil
+	return m.sweep(0, len(m.diffs)-1, laterIndex)
 }
 
 // stepBackward sweeps right to left over every difference except the first,
 // sending each towards its earlier team, and returns the largest change.
 func (m *match) stepBackward() (float64, error) {
-	largest := 0.0
+	return m.sweep(len(m.diffs)-1, 0, earlierIndex)
+}
 
-	for diff := len(m.diffs) - 1; diff > 0; diff-- {
+// sweep folds in the result of the differences from first up to last, which it
+// does not reach, walking towards it, and sends each difference to the pair
+// node's term at index towards; it returns the largest change of the sweep.
+func (m *match) sweep(first, last, towards int) (float64, error) {
+	step := 1
+	if last < first {
+		step = -1
+	}
+
+	largest := 0.0
+	for diff := first; diff != last; diff += step {
 		change, err := m.fold(diff)
 		if err != nil {
 			return 0, err
 		}
 
-		sumUp(m.diffs[diff], m.pair(diff), []float64{earlierTerm, laterTerm}, earlierIndex)
+		sumUp(m.diffs[diff], m.pair(diff), []float64{earlierTerm, laterTerm}, towards)
 
 		largest = math.Max(largest, change)
 	}

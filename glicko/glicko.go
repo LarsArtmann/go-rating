@@ -10,6 +10,7 @@ import (
 	"math"
 
 	"github.com/larsartmann/go-rating/internal/mathx"
+	"github.com/larsartmann/go-rating/internal/duel"
 	"github.com/larsartmann/go-rating/rating"
 )
 
@@ -25,7 +26,6 @@ const (
 	minDeviation     = 30                // the paper's recommended deviation floor
 	typicalDeviation = 50                // the deviation of a typical established player
 	driftPeriods     = 30                // idle periods that take typicalDeviation up to maxDeviation
-	minSides         = 2                 // fewest sides an expected score can be predicted for
 )
 
 // Skill is one competitor's Glicko strength estimate: a rating and the rating
@@ -133,17 +133,7 @@ func (g *Glicko) Newcomer() Skill { return g.initial }
 // outcome, seen from a's side: each side is rated in its own rating period
 // against the other's pre-match skill, with outcome and its Opposite().
 func (g *Glicko) Duel(a, b Skill, outcome rating.Outcome) (Skill, Skill, error) {
-	aSkill, err := g.RatePeriod(a, []Skill{b}, []rating.Outcome{outcome})
-	if err != nil {
-		return Skill{}, Skill{}, err
-	}
-
-	bSkill, err := g.RatePeriod(b, []Skill{a}, []rating.Outcome{outcome.Opposite()})
-	if err != nil {
-		return Skill{}, Skill{}, err
-	}
-
-	return aSkill, bSkill, nil
+	return duel.Duel(a, b, outcome, g.RatePeriod)
 }
 
 // Rate returns the posterior skills after the sides finished the match m,
@@ -164,14 +154,8 @@ func (g *Glicko) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
 // and the two values sum to one only when the sides' deviations are equal. At
 // least two sides are needed, else an error wrapping rating.ErrTooFewSides.
 func (g *Glicko) ExpectedScore(skills []Skill) ([]float64, error) {
-	if len(skills) < minSides {
-		return nil, fmt.Errorf("%w: got %d", rating.ErrTooFewSides, len(skills))
-	}
-
-	for side, skill := range skills {
-		if err := checkSkill(skill); err != nil {
-			return nil, fmt.Errorf("side %d: %w", side, err)
-		}
+	if err := duel.CheckSides(skills, checkSkill); err != nil {
+		return nil, err
 	}
 
 	return expectedScores(skills), nil
