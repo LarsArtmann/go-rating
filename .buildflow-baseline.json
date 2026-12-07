@@ -1,6 +1,7 @@
 {
   "rule_accepts": [
-    "erraudit:generic_return"
+    "erraudit:generic_return",
+    "samber-linter:suggest-lo-reduce"
   ],
   "schema_version": 1
 }
