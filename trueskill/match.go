@@ -87,9 +87,14 @@ func newNode() *node {
 func (m *match) addTeam(i int, team []Skill) error {
 	for j, skill := range team {
 		if !(skill.Sigma > 0) || math.IsNaN(skill.Mu) {
-			return errorcontext.Of(ErrInvalidOption,
+			return errorcontext.Of(
+				ErrInvalidOption,
 				"member %d of team %d has mean %v and deviation %v, the mean must not be NaN and the deviation must be positive",
-				j, i, skill.Mu, skill.Sigma)
+				j,
+				i,
+				skill.Mu,
+				skill.Sigma,
+			)
 		}
 
 		m.skills = append(m.skills, newNode())

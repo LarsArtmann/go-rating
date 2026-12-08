@@ -6,6 +6,7 @@ package trueskill
 import (
 	errorfamily "github.com/larsartmann/go-error-family"
 
+	"github.com/larsartmann/go-rating/internal/errorcontext"
 	"github.com/larsartmann/go-rating/rating"
 )
 
