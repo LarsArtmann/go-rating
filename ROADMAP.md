@@ -30,6 +30,17 @@ executed reference implementation.
 - Migration of the seeding platform to this library. The work belongs to that
   platform's own backlog, and the platform is never named in this repository.
 
+### 4. Errors
+
+- What, why and fix templates and structured context for the codes of the library,
+  as an opt-in registration, once an application asks for them
+  (`docs/adr/0004-coded-errors-and-first-party-dependencies.md` keeps them out
+  until then).
+- The closure of a consumer: a program that imports only `elo` links 210
+  packages instead of 63, because the root package of go-error-family imports
+  `net/http`. The numbers fall by themselves when that library moves its HTTP
+  handler out of the root package.
+
 ## Open questions
 
 - The `trueskill` package name. The licence file of the reference implementation,
@@ -38,7 +49,6 @@ executed reference implementation.
   permits only Xbox Live games or non-commercial projects to use TrueSkill(TM)."
   The owner has to confirm whether a public library may carry the name, or
   whether the package needs a rename before the repository is pushed.
-- One dependency for error families. Since 2026-12-07 `go.mod` requires `github.com/larsartmann/go-error-family`, used by `internal/errorcontext`, while `docs/adr/0002-zero-dependencies.md` still rules that the module requires nothing. The owner decides whether a new decision record supersedes ADR-0002 or the dependency goes again.
 - Does "no error or warning line" for the BuildFlow gate accept a reasoned baseline (`buildflow baseline add <tool:rule>`) for rule families the project declines on principle, such as `stdlib2lo` in a module that does not want `samber/lo`? Until the owner rules, a finding counts as open until it disappears through code and configuration.
 - Parallel sessions in one repository. On 2026-12-07 at least four `crush`
   sessions edited this repository at the same time, while the auto-commit daemon
@@ -57,9 +67,10 @@ executed reference implementation.
 
 ## Non-goals
 
-- **Dependencies:** `docs/adr/0002-zero-dependencies.md` rules that the module requires
-  nothing, in tests too. Whether one first-party library for error families is allowed
-  is the open question above.
+- **Dependencies beyond the first-party ones:** `docs/adr/0004-coded-errors-and-first-party-dependencies.md`
+  allows a module under `github.com/LarsArtmann/*` when it carries a concrete need
+  of this library; any other dependency needs its own decision record, and the
+  standard library stays the first choice.
 - **A registry of systems:** a package-level `Register` would be mutable global
   state; the seam for a system chosen at runtime is `Erase` plus any map the
   consumer writes.
