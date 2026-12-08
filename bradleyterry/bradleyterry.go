@@ -5,30 +5,41 @@
 package bradleyterry
 
 import (
-	"errors"
 	"math"
 	"slices"
+
+	errorfamily "github.com/larsartmann/go-error-family"
 
 	"github.com/larsartmann/go-rating/internal/mathx"
 )
 
 var (
 	// ErrInvalidOption is returned when an option sets an unusable value.
-	ErrInvalidOption = errors.New("bradleyterry: invalid option")
+	ErrInvalidOption error = errorfamily.NewRejection("bradleyterry.invalid_option", "invalid option")
 	// ErrSelfComparison is returned when a competitor was compared with itself.
-	ErrSelfComparison = errors.New("bradleyterry: a competitor was compared with itself")
+	ErrSelfComparison error = errorfamily.NewRejection(
+		"bradleyterry.self_comparison",
+		"a competitor was compared with itself",
+	)
 	// ErrNoGames is returned when the dataset holds no games.
-	ErrNoGames = errors.New("bradleyterry: the dataset holds no games")
+	ErrNoGames error = errorfamily.NewRejection("bradleyterry.no_games", "the dataset holds no games")
 	// ErrDisconnected is returned when the comparison graph is not connected.
-	ErrDisconnected = errors.New("bradleyterry: the comparison graph is not connected")
+	ErrDisconnected error = errorfamily.NewRejection(
+		"bradleyterry.disconnected",
+		"the comparison graph is not connected",
+	)
 	// ErrMissingSkill is returned when a competitor of the dataset has no skill.
-	ErrMissingSkill = errors.New("bradleyterry: a competitor of the dataset has no skill")
+	ErrMissingSkill error = errorfamily.NewRejection(
+		"bradleyterry.missing_skill",
+		"a competitor of the dataset has no skill",
+	)
 	// ErrNoFiniteEstimate is returned when a competitor never wins or never loses.
-	ErrNoFiniteEstimate = errors.New(
-		"bradleyterry: a competitor that never wins or never loses has no finite maximum-likelihood ability",
+	ErrNoFiniteEstimate error = errorfamily.NewRejection(
+		"bradleyterry.no_finite_estimate",
+		"a competitor that never wins or never loses has no finite maximum-likelihood ability",
 	)
 	// ErrNoConvergence is returned when the fit reaches its iteration limit.
-	ErrNoConvergence = errors.New("bradleyterry: the fit did not converge")
+	ErrNoConvergence error = errorfamily.NewRejection("bradleyterry.no_convergence", "the fit did not converge")
 )
 
 // Dataset counts the pairwise comparisons behind a fit.

@@ -3,9 +3,9 @@
 package bradleyterry
 
 import (
-	"fmt"
 	"math"
 
+	"github.com/larsartmann/go-rating/internal/errorcontext"
 	"github.com/larsartmann/go-rating/internal/fit"
 )
 
@@ -63,7 +63,7 @@ func noMissingOutcomes[K comparable](competitors []K, wins [][]float64, totals [
 		}
 
 		if totals[i] == 0 || losses == 0 {
-			return fmt.Errorf("%w: competitor %v", ErrNoFiniteEstimate, competitor)
+			return errorcontext.Of(ErrNoFiniteEstimate, "competitor %v", competitor)
 		}
 	}
 
