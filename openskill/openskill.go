@@ -1,11 +1,13 @@
 package openskill
 
 import (
-	"errors"
 	"fmt"
 	"math"
 	"slices"
 
+	errorfamily "github.com/larsartmann/go-error-family"
+
+	"github.com/larsartmann/go-rating/internal/errorcontext"
 	"github.com/larsartmann/go-rating/rating"
 )
 
@@ -94,10 +96,10 @@ func Kappa(kappa float64) Option {
 }
 
 // ErrInvalidOption is returned for a configuration value or skill a system cannot use.
-var ErrInvalidOption = errors.New("openskill: invalid option")
+var ErrInvalidOption error = errorfamily.NewRejection("openskill.invalid_option", "invalid option")
 
 // ErrOverflow is returned when the update overflowed for these skills.
-var ErrOverflow = errors.New("openskill: the update overflowed for these skills")
+var ErrOverflow error = errorfamily.NewRejection("openskill.overflow", "the update overflowed for these skills")
 
 // OpenSkill is a rating system using one of the Weng-Lin models.
 type OpenSkill struct {
@@ -116,7 +118,7 @@ var (
 // New returns a system for model configured with options. A model outside the five constants returns rating.ErrUnsupported; a value that is not finite or breaks its sign rule returns an error wrapping ErrInvalidOption.
 func New(model Model, options ...Option) (*OpenSkill, error) {
 	if model > ThurstoneMostellerPartial {
-		return nil, fmt.Errorf("%w: model %d", rating.ErrUnsupported, uint8(model))
+		return nil, errorcontext.Of(rating.ErrUnsupported, "model %d, it must be one of the five Model constants", model)
 	}
 
 	models := [...]rater{
@@ -194,9 +196,9 @@ func (o *OpenSkill) RateTeams(teams [][]Skill, m rating.Match) ([][]Skill, error
 
 	rated := o.model.rate(&o.modelConfig, sorted)
 	for i, squad := range rated {
-		for _, skill := range squad.skills {
-			if err := checkSkill(skill); err != nil {
-				return nil, fmt.Errorf("%w: team %d: %w", ErrOverflow, order[i], err)
+		for member, skill := range squad.skills {
+			if err := checkPosterior(order[i], member, skill); err != nil {
+				return nil, err
 			}
 		}
 	}

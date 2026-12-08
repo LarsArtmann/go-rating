@@ -3,41 +3,73 @@
 package openskill
 
 import (
-	"errors"
 	"fmt"
 	"math"
+	"slices"
+	"strings"
 
+	"github.com/larsartmann/go-rating/internal/errorcontext"
 	"github.com/larsartmann/go-rating/rating"
 )
 
-// validate checks every configuration value of the system.
+// validate checks every configuration value of the system and reports each
+// one that is out of range in one error wrapping ErrInvalidOption.
 func (o *OpenSkill) validate() error {
-	return errors.Join(
-		checkNumber("mu", o.mu, false, false),
-		checkNumber("sigma", o.sigma, true, false),
-		checkNumber("beta", o.beta, true, false),
-		checkNumber("tau", o.tau, false, false),
-		checkNumber("kappa", o.kappa, false, true),
-	)
-}
+	problems := []string{
+		numberProblem("mu", o.mu, false, false),
+		numberProblem("sigma", o.sigma, true, false),
+		numberProblem("beta", o.beta, true, false),
+		numberProblem("tau", o.tau, false, false),
+		numberProblem("kappa", o.kappa, false, true),
+	}
+	problems = slices.DeleteFunc(problems, func(problem string) bool { return problem == "" })
 
-// checkNumber requires a finite value, optionally positive, optionally below one.
-func checkNumber(name string, value float64, positive, belowOne bool) error {
-	if math.IsNaN(value) || math.IsInf(value, 0) || (positive && value <= 0) || (!positive && value < 0) ||
-		(belowOne && value >= 1) {
-		return fmt.Errorf("%w: %s %v", ErrInvalidOption, name, value)
+	if len(problems) > 0 {
+		return errorcontext.Of(ErrInvalidOption, "%s", strings.Join(problems, "; "))
 	}
 
 	return nil
+}
+
+// numberProblem returns what is wrong with a setting, or an empty string when
+// the value is valid: finite, not negative, and positive or below one where
+// the setting requires it.
+func numberProblem(name string, value float64, positive, belowOne bool) string {
+	switch {
+	case math.IsNaN(value) || math.IsInf(value, 0):
+		return fmt.Sprintf("%s is %v, it must be finite", name, value)
+	case positive && value <= 0:
+		return fmt.Sprintf("%s is %v, it must be positive", name, value)
+	case !positive && value < 0:
+		return fmt.Sprintf("%s is %v, it must not be negative", name, value)
+	case belowOne && value >= 1:
+		return fmt.Sprintf("%s is %v, it must be below 1", name, value)
+	default:
+		return ""
+	}
 }
 
 // checkSkill requires a finite mean and a finite positive sigma.
 func checkSkill(skill Skill) error {
 	switch {
 	case math.IsNaN(skill.Mu) || math.IsInf(skill.Mu, 0) || math.IsNaN(skill.Sigma) || math.IsInf(skill.Sigma, 0):
-		return fmt.Errorf("%w: mu %v sigma %v", rating.ErrNonFiniteSkill, skill.Mu, skill.Sigma)
+		return errorcontext.Of(rating.ErrNonFiniteSkill, "mu is %v and sigma is %v, they must be finite",
+			skill.Mu, skill.Sigma)
 	case skill.Sigma <= 0:
-		return fmt.Errorf("%w: sigma %v", ErrInvalidOption, skill.Sigma)
+		return errorcontext.Of(ErrInvalidOption, "sigma is %v, it must be positive", skill.Sigma)
+	}
+
+	return nil
+}
+
+// checkPosterior rejects a skill the update produced that no system can use:
+// a mean or deviation that is not finite, or a deviation that is not positive.
+// Such a skill means the update overflowed, so the error wraps ErrOverflow.
+func checkPosterior(team, member int, skill Skill) error {
+	if math.IsNaN(skill.Mu) || math.IsInf(skill.Mu, 0) || math.IsNaN(skill.Sigma) || math.IsInf(skill.Sigma, 0) ||
+		skill.Sigma <= 0 {
+		return errorcontext.Of(ErrOverflow, "team %d member %d came out as mu %v and sigma %v",
+			team, member, skill.Mu, skill.Sigma)
 	}
 
 	return nil
@@ -48,13 +80,13 @@ func checkTeams(teams [][]Skill, m *rating.Match) error {
 	members := make([]int, len(teams))
 	for i, team := range teams {
 		if len(team) == 0 {
-			return fmt.Errorf("%w: team %d is empty", rating.ErrUnsupported, i)
+			return errorcontext.Of(rating.ErrUnsupported, "team %d is empty", i)
 		}
 
 		members[i] = len(team)
-		for _, skill := range team {
+		for member, skill := range team {
 			if err := checkSkill(skill); err != nil {
-				return err
+				return errorcontext.Of(err, "team %d member %d", i, member)
 			}
 		}
 	}
@@ -63,9 +95,5 @@ func checkTeams(teams [][]Skill, m *rating.Match) error {
 		m = &rating.Match{}
 	}
 
-	if err := rating.CheckMatch(members, *m); err != nil {
-		return fmt.Errorf("openskill: the match does not fit %d teams: %w", len(teams), err)
-	}
-
-	return nil
+	return rating.CheckMatch(members, *m)
 }
