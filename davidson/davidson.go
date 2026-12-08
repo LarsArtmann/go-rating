@@ -204,7 +204,11 @@ func Fit[K comparable](data *Dataset[K], options ...Option) (Result[K], error) {
 // competitor of the dataset must have a skill; the error wraps ErrMissingSkill.
 func LogLikelihood[K comparable](result Result[K], data *Dataset[K]) (float64, error) {
 	if result.Tie < 0 || math.IsNaN(result.Tie) || math.IsInf(result.Tie, 0) {
-		return 0, errorcontext.Of(ErrInvalidOption, "tie parameter is %v, it must not be negative or non-finite", result.Tie)
+		return 0, errorcontext.Of(
+			ErrInvalidOption,
+			"tie parameter is %v, it must not be negative or non-finite",
+			result.Tie,
+		)
 	}
 
 	comparisons, err := prepared(data)
