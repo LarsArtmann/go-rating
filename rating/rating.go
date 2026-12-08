@@ -6,8 +6,8 @@
 // Every error the library returns is a coded error of go-error-family: it wraps one
 // of the package's sentinel values, so errors.Is recognizes it, and its code and
 // family let a caller classify it without reading the message. Data the library
-// cannot use is a Rejection that changed nothing; an Orchestration error reports a
-// bug in the calling program or in a System.
+// cannot use is a Rejection that changed nothing; an Orchestration error reports
+// an error in the calling program or in a System.
 package rating
 
 import (
