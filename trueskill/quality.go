@@ -5,9 +5,9 @@
 package trueskill
 
 import (
-	"fmt"
 	"math"
 
+	"github.com/larsartmann/go-rating/internal/errorcontext"
 	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/rating"
 )
@@ -155,15 +155,18 @@ func (t *TrueSkill) Expose(s Skill) float64 {
 // non-finite skill one wrapping rating.ErrNonFiniteSkill.
 func (t *TrueSkill) ExpectedScore(skills []Skill) ([]float64, error) {
 	if len(skills) != leastTeams {
-		return nil, fmt.Errorf("trueskill: %w: expected score needs %d competitors, got %d",
-			rating.ErrUnsupported, leastTeams, len(skills))
+		return nil, errorcontext.Of(rating.ErrUnsupported, "expected score needs %d competitors, got %d",
+			leastTeams, len(skills))
+	}
+
+	for i, s := range skills {
+		if !mathx.Finite(s.Mu) || !mathx.Finite(s.Sigma) {
+			return nil, errorcontext.Of(rating.ErrNonFiniteSkill, "competitor %d has mean %v and deviation %v",
+				i, s.Mu, s.Sigma)
+		}
 	}
 
 	a, b := skills[earlierIndex], skills[laterIndex]
-	if !mathx.Finite(a.Mu) || !mathx.Finite(a.Sigma) || !mathx.Finite(b.Mu) || !mathx.Finite(b.Sigma) {
-		return nil, fmt.Errorf("trueskill: %w: mean or deviation is not finite", rating.ErrNonFiniteSkill)
-	}
-
 	margin, spread := t.drawMargin(), t.performanceSpread(a, b)
 	draw := t.drawWithin(margin, spread)
 	win := mathx.NormalCDF((a.Mu - b.Mu - margin) / spread)
