@@ -84,6 +84,7 @@ var ErrMismatchedResult error = errorfamily.NewRejection(
 // ErrInvalidOption and names the value or the option.
 func New(options ...Option) (*Glicko2, error) {
 	g := Default()
+
 	for position, option := range options {
 		if option == nil {
 			return nil, errorcontext.NilOption(ErrInvalidOption, position)
