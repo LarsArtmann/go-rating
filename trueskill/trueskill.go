@@ -4,7 +4,7 @@
 package trueskill
 
 import (
-	"errors"
+	errorfamily "github.com/larsartmann/go-error-family"
 
 	"github.com/larsartmann/go-rating/rating"
 )
@@ -94,7 +94,7 @@ func DrawProbability(p float64) Option {
 
 // ErrInvalidOption reports that a setting of the system or a skill deviation
 // is outside its valid range.
-var ErrInvalidOption = errors.New("trueskill: invalid option")
+var ErrInvalidOption error = errorfamily.NewRejection("trueskill.invalid_option", "invalid option")
 
 // TrueSkill is Microsoft's TrueSkill rating system.
 type TrueSkill struct {

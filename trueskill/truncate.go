@@ -1,17 +1,21 @@
 package trueskill
 
 import (
-	"errors"
-	"fmt"
 	"math"
 
+	errorfamily "github.com/larsartmann/go-error-family"
+
+	"github.com/larsartmann/go-rating/internal/errorcontext"
 	"github.com/larsartmann/go-rating/internal/mathx"
 )
 
 // ErrFloatingPoint reports that the truncated Gaussian update underflowed the
 // standard normal distribution or left its valid range, so no reliable
 // variance update exists.
-var ErrFloatingPoint = errors.New("trueskill: floating point underflow in the truncated Gaussian update")
+var ErrFloatingPoint error = errorfamily.NewRejection(
+	"trueskill.floating_point",
+	"floating point underflow in the truncated Gaussian update",
+)
 
 // vWin is V for a decided match: the standardized mean shift of a performance
 // difference with standardized mean diff and draw margin margin. When the
@@ -41,8 +45,9 @@ func wWin(diff, margin float64) (float64, error) {
 
 	w := v * (v + x)
 	if !(noRemoval < w && w < allRemoval) {
-		return 0, fmt.Errorf("trueskill: wWin computed %g for diff %g, margin %g: %w",
-			w, diff, margin, ErrFloatingPoint)
+		return 0, errorcontext.Of(ErrFloatingPoint,
+			"the match removes a variance fraction of %g for standardized difference %g and draw margin %g",
+			w, diff, margin)
 	}
 
 	return w, nil
@@ -88,8 +93,8 @@ func wDraw(diff, margin float64) (float64, error) {
 
 	denom := mathx.NormalCDF(a) - mathx.NormalCDF(b)
 	if denom == 0 {
-		return 0, fmt.Errorf("trueskill: wDraw found a zero denominator for diff %g, margin %g: %w",
-			diff, margin, ErrFloatingPoint)
+		return 0, errorcontext.Of(ErrFloatingPoint,
+			"a zero denominator for standardized difference %g and draw margin %g", diff, margin)
 	}
 
 	v := vDraw(abs, margin)

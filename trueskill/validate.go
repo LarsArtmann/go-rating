@@ -3,8 +3,7 @@
 package trueskill
 
 import (
-	"fmt"
-
+	"github.com/larsartmann/go-rating/internal/errorcontext"
 	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/rating"
 )
@@ -12,20 +11,20 @@ import (
 // checkTeams validates the match shape, every prior skill and weight.
 func (t *TrueSkill) checkTeams(teams [][]Skill, m rating.Match) error {
 	if len(teams) < leastTeams {
-		return fmt.Errorf("trueskill: %w: got %d teams", rating.ErrTooFewSides, len(teams))
+		return errorcontext.Of(rating.ErrTooFewSides, "got %d teams", len(teams))
 	}
 
 	members := make([]int, len(teams))
 	for i, team := range teams {
 		if len(team) == 0 {
-			return fmt.Errorf("trueskill: %w: team %d is empty", rating.ErrUnsupported, i)
+			return errorcontext.Of(rating.ErrUnsupported, "team %d is empty", i)
 		}
 
 		members[i] = len(team)
 	}
 
 	if err := rating.CheckMatch(members, m); err != nil {
-		return fmt.Errorf("trueskill: %w", err)
+		return err
 	}
 
 	if err := checkSkills(teams); err != nil {
@@ -41,13 +40,13 @@ func checkSkills(teams [][]Skill) error {
 	for i, team := range teams {
 		for member, skill := range team {
 			if !mathx.Finite(skill.Mu) || !mathx.Finite(skill.Sigma) {
-				return fmt.Errorf("trueskill: member %d of team %d: %w: mean %v deviation %v",
-					member, i, rating.ErrNonFiniteSkill, skill.Mu, skill.Sigma)
+				return errorcontext.Of(rating.ErrNonFiniteSkill, "member %d of team %d has mean %v and deviation %v",
+					member, i, skill.Mu, skill.Sigma)
 			}
 
 			if !(skill.Sigma > 0) {
-				return fmt.Errorf("trueskill: member %d of team %d has a deviation %v that is not positive: %w",
-					member, i, skill.Sigma, ErrInvalidOption)
+				return errorcontext.Of(ErrInvalidOption,
+					"member %d of team %d has deviation %v, it must be finite and positive", member, i, skill.Sigma)
 			}
 		}
 	}
@@ -61,13 +60,8 @@ func checkWeights(weights [][]float64) error {
 	for i, side := range weights {
 		for j, weight := range side {
 			if weight > fullParticipation {
-				return fmt.Errorf(
-					"trueskill: %w: member %d of team %d has weight %v: partial play cannot exceed full participation",
-					rating.ErrInvalidWeight,
-					j,
-					i,
-					weight,
-				)
+				return errorcontext.Of(rating.ErrInvalidWeight,
+					"member %d of team %d has weight %v, partial play cannot exceed full participation", j, i, weight)
 			}
 		}
 	}
@@ -78,24 +72,24 @@ func checkWeights(weights [][]float64) error {
 // validate checks the settings of t and names the first value out of range.
 func (t *TrueSkill) validate() error {
 	if !mathx.Finite(t.mu) {
-		return fmt.Errorf("trueskill: mu %v is not finite: %w", t.mu, ErrInvalidOption)
+		return errorcontext.Of(ErrInvalidOption, "mu is %v, it must be finite", t.mu)
 	}
 
 	if !mathx.Finite(t.sigma) || !(t.sigma > 0) {
-		return fmt.Errorf("trueskill: sigma %v is not finite and positive: %w", t.sigma, ErrInvalidOption)
+		return errorcontext.Of(ErrInvalidOption, "sigma is %v, it must be finite and positive", t.sigma)
 	}
 
 	if !mathx.Finite(t.beta) || !(t.beta > 0) {
-		return fmt.Errorf("trueskill: beta %v is not finite and positive: %w", t.beta, ErrInvalidOption)
+		return errorcontext.Of(ErrInvalidOption, "beta is %v, it must be finite and positive", t.beta)
 	}
 
 	if !mathx.Finite(t.tau) || t.tau < 0 {
-		return fmt.Errorf("trueskill: tau %v is not finite and non-negative: %w", t.tau, ErrInvalidOption)
+		return errorcontext.Of(ErrInvalidOption, "tau is %v, it must be finite and non-negative", t.tau)
 	}
 
 	if !mathx.Finite(t.drawProbability) || !(t.drawProbability >= 0) || t.drawProbability >= certainDraw {
-		return fmt.Errorf("trueskill: draw probability %v is not in the range from 0 to 1: %w",
-			t.drawProbability, ErrInvalidOption)
+		return errorcontext.Of(ErrInvalidOption,
+			"draw probability is %v, it must be in the range from 0 to 1", t.drawProbability)
 	}
 
 	return nil
