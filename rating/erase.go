@@ -38,13 +38,13 @@ func (e erasedSystem[S]) Newcomer() Skill {
 func (e erasedSystem[S]) Rate(skills []Skill, m Match) ([]Skill, error) {
 	typed := make([]S, len(skills))
 	for pos, skill := range skills {
-		s, ok := skill.(S)
+		concrete, ok := skill.(S)
 		if skill == nil || !ok {
 			return nil, errorcontext.Of(ErrSkillType,
 				"position %d holds %T, it must hold a skill of the wrapped system's type", pos, skill)
 		}
 
-		typed[pos] = s
+		typed[pos] = concrete
 	}
 
 	posterior, err := e.system.Rate(typed, m)
