@@ -1,9 +1,9 @@
 package trueskill
 
 import (
-	"fmt"
 	"math"
 
+	"github.com/larsartmann/go-rating/internal/errorcontext"
 	"github.com/larsartmann/go-rating/internal/mathx"
 )
 
@@ -131,7 +131,8 @@ func (m *match) fold(diff int) (float64, error) {
 
 	change, err := truncateUp(m.diffs[diff], m.ties[diff], m.margins[diff])
 	if err != nil {
-		return 0, fmt.Errorf("trueskill: folding in the result of the teams %d and %d: %w", diff, diff+1, err)
+		return 0, errorcontext.Of(err, "folding in the result between the teams in rank positions %d and %d",
+			diff, diff+1)
 	}
 
 	return change, nil

@@ -3,9 +3,9 @@
 package trueskill
 
 import (
-	"fmt"
 	"math"
 
+	"github.com/larsartmann/go-rating/internal/errorcontext"
 	"github.com/larsartmann/go-rating/rating"
 )
 
@@ -33,11 +33,11 @@ type match struct {
 // slice matches the teams; a nil one means that no pair of teams tied.
 func buildMatch(teams [][]Skill, ranks []int) (*match, error) {
 	if len(teams) < leastTeams {
-		return nil, fmt.Errorf("trueskill: %w: got %d", rating.ErrTooFewSides, len(teams))
+		return nil, errorcontext.Of(rating.ErrTooFewSides, "got %d teams", len(teams))
 	}
 
 	if ranks != nil && len(ranks) != len(teams) {
-		return nil, fmt.Errorf("trueskill: %w: got %d ranks for %d teams", rating.ErrRankCount, len(ranks), len(teams))
+		return nil, errorcontext.Of(rating.ErrRankCount, "got %d ranks for %d teams", len(ranks), len(teams))
 	}
 
 	m := newMatch(len(teams))
@@ -85,8 +85,9 @@ func newNode() *node {
 func (m *match) addTeam(i int, team []Skill) error {
 	for j, skill := range team {
 		if !(skill.Sigma > 0) || math.IsNaN(skill.Mu) {
-			return fmt.Errorf("trueskill: member %d of team %d has an invalid prior %.4g ± %.4g: %w",
-				j, i, skill.Mu, skill.Sigma, ErrInvalidOption)
+			return errorcontext.Of(ErrInvalidOption,
+				"member %d of team %d has prior %v ± %v, the mean must not be NaN and the deviation positive",
+				j, i, skill.Mu, skill.Sigma)
 		}
 
 		m.skills = append(m.skills, newNode())
@@ -125,8 +126,8 @@ func participation(weights [][]float64, i, members int) ([]float64, error) {
 	}
 
 	if len(weights[i]) != members {
-		return nil, fmt.Errorf("trueskill: team %d with %d members has a weight row of length %d: %w",
-			i, members, len(weights[i]), rating.ErrWeightCount)
+		return nil, errorcontext.Of(rating.ErrWeightCount, "team %d with %d members has a weight row of length %d",
+			i, members, len(weights[i]))
 	}
 
 	for j, weight := range weights[i] {
