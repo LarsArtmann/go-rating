@@ -12,8 +12,9 @@
 | `IN_PROGRESS` | Being worked on.                                                            |
 | `BLOCKED`     | Cannot proceed until an external dependency or an owner decision clears it. |
 
-The evidence was verified on 2026-12-07. Counts are a snapshot: re-run the named
-command before working on a row.
+The evidence of T01 to T19 was verified on 2026-12-07, that of T30 to T53 on
+2026-12-08. Counts are a snapshot: re-run the named command before working on a
+row.
 
 ## High impact
 
@@ -27,6 +28,11 @@ command before working on a row.
 | T06 | Name gate, create the public GitHub repository, add the remote and push                                                                                                                                             | `BLOCKED`     | High   | 30m    | `git remote -v` is empty; the owner ruled the repository public; it waits for T02, T03 and the history cleanup before the push                                        |
 | T07 | Cut the first release through the release skill: tag `v0.1.0`                                                                                                                                                       | `BLOCKED`     | High   | 30m    | The owner ruled that the tag waits until every item of the finishing plan is done and the BuildFlow gate prints no error or warning line; it needs the owner's go     |
 | T08 | Register the project in the fleet inventory: `meta set --project go-rating`                                                                                                                                         | `TODO`        | Medium | 10m    | `meta get --project go-rating` answers that the project is unknown; it follows the push                                                                               |
+| T30 | Harvest or annotate the 16 open items of the reports of 2026-12-07 18:05 (7 items) and 22:42 (9 items), so the docs gates `freshness`, `audit-all` and `annotate` are green; drop T09, and re-check T01 and T10, which the code has overtaken | `TODO` | High | 1h | `docs-gates freshness . --audit-all` on 2026-12-08 11:17: 16 unharvested; `docs/status/2026-12-08_11-09_deduplication-run-status.md`, d1 and d2 |
+| T31 | Finish the deduplication of the rating periods: `duel.Idle` (CheckIdle, the zero-periods shortcut, a growth callback) and `duel.CheckPeriod` (length check, CheckPlayers, CheckOutcomes) replace the four prologues in `glicko/period.go` and `glicko2/period.go` | `TODO` | High | 30m | `art-dupl -t 1` on 2026-12-08: groups at `glicko/period.go:23` and `:56`, `glicko2/period.go:20` and `:55`; the report above, b1 and f5 |
+| T32 | Fix or baseline the 10 `art-dupl` findings of BuildFlow, with the exact command and the threshold in the baseline, so the gate can print no warning | `BLOCKED` | High | 1h | `buildflow -s art-dupl --format finding` on 2026-12-08: 10 findings; waits for the `art-dupl` standard, ROADMAP, Open questions; the report above, f4 |
+| T33 | Bring the dependency and error claims in line with `go.mod:5`: `AGENTS.md:8`, `AGENTS.md:70` and its `%w` rule, `STACK.md:23`, `README.md:12`, `CONTRIBUTING.md:19` and `:33`, the header of `.buildflow.yml`, ADR 0002 | `BLOCKED` | High | 1h | `go.mod` requires `go-error-family v0.12.0`; waits for the dependency answer, ROADMAP, Open questions; the report above, d3, f7 and f8 |
+| T34 | Write the session-concurrency rule into `AGENTS.md` once the owner has chosen one | `BLOCKED` | High | 10m | The report above, d6 and f19; the question is in ROADMAP, Open questions |
 
 ## Medium impact
 
@@ -41,6 +47,16 @@ command before working on a row.
 | T15 | Benchmarks per system: one `bench_test.go` each for `rating`, `elo`, `glicko`, `glicko2`, `trueskill` and `openskill`                                                                      | `TODO` | Medium | 2h     | No `Benchmark` function exists in the module                                                                                                                                                            |
 | T16 | Bring the functions over the 30-line budget under it, or scope the rule to production code                                                                                                 | `TODO` | Medium | 3h     | Measured 2026-12-07 with `go/parser`: 56 functions over 30 lines, four of them in production code (`whr/update.go`, `openskill/openskill.go`, `glicko2/period.go`); the rest are tests and test helpers |
 | T17 | Resolve the `skip_steps` warning in `.buildflow.yml`: scope the `go-mod-update` skip to the build mode that needs it, without letting the `go` directive move                              | `TODO` | Medium | 20m    | BuildFlow preflight warning `quality/skipped-update-tools`                                                                                                                                              |
+| T35 | Deduplicate the coded error blocks the error migration created: `bradleyterry/bradleyterry.go:17` and `davidson/davidson.go:19` are 14-token clones, and `plackettluce` and `whr` have the same shape | `TODO` | Medium | 30m | BuildFlow `art-dupl` on 2026-12-08: 14 tokens in 2 instances at each; `docs/status/2026-12-08_11-09_deduplication-run-status.md`, e10 and f13 |
+| T36 | Resolve the three clones that `art-dupl -t 5` still reports: the fit glue of `bradleyterry/fit.go:13` and `plackettluce/fit.go:14`, and `Add`, `Competitors` and `Games` of the `bradleyterry` and `davidson` datasets | `TODO` | Medium | 1h | `art-dupl -t 5` on 2026-12-08: 3 groups, 6 clones; the report above, f14 |
+| T37 | Look at the two test-file clones of BuildFlow's `art-dupl`: `glicko/glicko_test.go:157` and `openskill/openskill_test.go:158` | `TODO` | Medium | 30m | `buildflow -s art-dupl --format finding` on 2026-12-08; the report above, b3 and f15 |
+| T38 | Add direct unit tests for `InputRanks` and `RankOrder` to `rating/rating_test.go`: empty input, nil ranks against the input order, equal ranks keeping input order | `TODO` | Medium | 30m | `rating/rating.go`; no test names them; the report above, b6 and f16 |
+| T39 | Narrow the `wrapcheck` entry `github.com/larsartmann/go-rating/internal/` in `.golangci.yml` to `internal/duel` and `internal/fit`, or wrap explicitly at the call sites | `TODO` | Medium | 30m | `.golangci.yml`, `wrapcheck.ignore-sigs`; the report above, e7 and f18 |
+| T40 | Write ADR 0004 on the shared internal packages: what moves to `internal/` and what stays package-owned, and why | `TODO` | Medium | 1h | `docs/adr/` holds three records; the report above, c7 and f21 |
+| T41 | Build all 37 commits between `91c3834` and `8199728` (`git archive` each, then `go build ./...`), since the auto-commit daemon commits half-finished trees | `TODO` | Medium | 30m | Four of them were built on 2026-12-08; the report above, a12 and f22 |
+| T42 | Fuzz the refactored hot paths for a few minutes each: `FuzzRate` in `openskill` and `trueskill`, `FuzzRatePeriod` in `glicko` and `glicko2` | `TODO` | Medium | 30m | The report above, f23 |
+| T43 | Write a `Changed` entry in the `Unreleased` section of `CHANGELOG.md` for the shared helpers `internal/duel`, `internal/fit`, `openskill/team.go` and `openskill/pair.go` | `TODO` | Medium | 20m | The report above, b5 and f20 |
+| T44 | Fix the `nix flake show` parse failure that makes BuildFlow skip the stale-hash check of the other packages | `TODO` | Medium | 20m | `buildflow --dry-run` on 2026-12-08 11:36; the report above, f37 |
 
 ## Low impact
 
@@ -48,3 +64,12 @@ command before working on a row.
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | ------ | ---------------------------------------------- |
 | T18 | Append the execution log to both plans: section 12 of the first plan and a closing section of the second                                                                   | `TODO` | Low    | 30m    | `docs/planning/`: both files end without a log |
 | T19 | Follow-up entry in the seeding platform's own backlog: its in-house rating package still uses the simplified TrueSkill, and the platform is never named in this repository | `TODO` | Low    | 10m    | Plan 1, section 1.2 and item F101; plan 2, M19 |
+| T45 | Split `TestIterate` in `internal/fit/fit_test.go` (38 lines) under the 30-line budget | `TODO` | Low | 20m | The report above, b4 and f26 |
+| T46 | Use one import alias for `internal/fit`: `fit` in three packages, `fitting` in `davidson` and `whr` | `TODO` | Low | 20m | The report above, e9 and f27 |
+| T47 | Record two lint facts in `AGENTS.md`: golangci-lint rejects the wrapcheck setting `ignore-package-patterns`, and `ignore-sigs` entries are regular expressions over the call signature | `TODO` | Low | 10m | The report above, e12 and f28 |
+| T48 | Decide the `branching-flow` hint that `openskill.squad` and `openskill.team` share `rank` and `weights`: embed, or accept | `TODO` | Low | 20m | `buildflow --dry-run` on 2026-12-08: the info at `openskill/common.go:33`; the report above, e11 and f29 |
+| T49 | Find the flags of BuildFlow's `art-dupl` step, so its 10 findings can be compared with the 13 groups at `-t 1` and the 3 at `-t 5` | `TODO` | Low | 20m | The report above, f30 |
+| T50 | Add `mainProgram` to the meta block at `flake.nix:66`, or document why the package has none | `TODO` | Low | 10m | BuildFlow finding of 2026-12-08 11:36; the report above, f38 |
+| T51 | Run `dprint fmt .buildflow-baseline.json`, and remove or re-verify the six accepts of that file that matched no finding | `TODO` | Low | 20m | `dprint check` and `buildflow --dry-run` on 2026-12-08; the report above, f39 and f40 |
+| T52 | Check that `README.md` and `CONTRIBUTING.md` still name the packages that exist (`internal/duel`, `internal/fit`, `internal/errorcontext`) and the helpers `InputRanks` and `RankOrder` | `TODO` | Low | 20m | The report above, f41 |
+| T53 | Re-measure both `art-dupl` tools on one commit once T31 is done, and put the date and the numbers into the deduplication rule of `AGENTS.md` | `TODO` | Low | 20m | The report above, f44 |

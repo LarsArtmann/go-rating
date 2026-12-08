@@ -40,6 +40,20 @@ executed reference implementation.
   whether the package needs a rename before the repository is pushed.
 - One dependency for error families. Since 2026-12-07 `go.mod` requires `github.com/larsartmann/go-error-family`, used by `internal/errorcontext`, while `docs/adr/0002-zero-dependencies.md` still rules that the module requires nothing. The owner decides whether a new decision record supersedes ADR-0002 or the dependency goes again.
 - Does "no error or warning line" for the BuildFlow gate accept a reasoned baseline (`buildflow baseline add <tool:rule>`) for rule families the project declines on principle, such as `stdlib2lo` in a module that does not want `samber/lo`? Until the owner rules, a finding counts as open until it disappears through code and configuration.
+- Parallel sessions in one repository. On 2026-12-07 at least four `crush`
+  sessions edited this repository at the same time, while the auto-commit daemon
+  committed every intermediate state (`docs/status/2026-12-08_11-09_deduplication-run-status.md`,
+  d6). The owner has to say whether that is wanted and, if not, which rule
+  applies: one session per repository, a per-package claim in `AGENTS.md`, or a
+  lock file.
+- `rating.InputRanks` and `rating.RankOrder` in the public API. They were added
+  on 2026-12-07 for the pairwise adapter, `trueskill`, `openskill` and
+  `ratingtest`. Before `v0.1.0` the owner has to decide whether they stay public
+  or move to a package under `internal/`.
+- The `art-dupl` standard. Three measures exist: the CLI at `-t 1` (13 groups on
+  2026-12-08), the default of `-t 5` (3 groups) and BuildFlow's `art-dupl` step
+  (10 findings, its flags unknown). The owner has to name the standard and say
+  whether the accepted groups are pinned in a committed baseline.
 
 ## Non-goals
 
