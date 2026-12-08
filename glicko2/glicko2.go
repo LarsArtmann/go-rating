@@ -118,9 +118,13 @@ func (g *Glicko2) validate() error {
 
 	initial := g.initial
 	if !mathx.Finite(initial.Rating) || !mathx.Finite(initial.Deviation) || !mathx.Finite(initial.Volatility) {
-		return errorcontext.Of(ErrInvalidOption,
+		return errorcontext.Of(
+			ErrInvalidOption,
 			"the initial rating is %v, the initial deviation is %v and the initial volatility is %v, they must be finite",
-			initial.Rating, initial.Deviation, initial.Volatility)
+			initial.Rating,
+			initial.Deviation,
+			initial.Volatility,
+		)
 	}
 
 	if initial.Deviation <= 0 || initial.Volatility <= 0 {
