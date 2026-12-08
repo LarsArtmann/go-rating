@@ -146,8 +146,11 @@ func InOrder[K comparable, S rating.Skill](competitors []K, skills map[K]S, miss
 	for i, competitor := range competitors {
 		skill, known := skills[competitor]
 		if !known {
-			return nil, errorcontext.Of(missing, "competitor %v has no skill, but every competitor of the dataset needs one",
-				competitor)
+			return nil, errorcontext.Of(
+				missing,
+				"competitor %v has no skill, but every competitor of the dataset needs one",
+				competitor,
+			)
 		}
 
 		ordered[i] = skill
