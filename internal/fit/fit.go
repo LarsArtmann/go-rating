@@ -71,11 +71,11 @@ func Configure[Option ~func(*Settings) error](options []Option, invalid error) (
 // from zero to one, or an update limit below one; the error wraps invalid.
 func (s Settings) Validate(invalid error) error {
 	if math.IsInf(s.Tolerance, 0) || math.IsNaN(s.Tolerance) || s.Tolerance <= 0 || s.Tolerance >= 1 {
-		return errorcontext.Of(invalid, "tolerance is %v", s.Tolerance)
+		return errorcontext.Of(invalid, "tolerance is %v, it must be finite and between 0 and 1", s.Tolerance)
 	}
 
 	if s.MaxIterations < 1 {
-		return errorcontext.Of(invalid, "iteration limit is %d", s.MaxIterations)
+		return errorcontext.Of(invalid, "iteration limit is %d, it must be at least 1", s.MaxIterations)
 	}
 
 	return nil
@@ -84,7 +84,8 @@ func (s Settings) Validate(invalid error) error {
 // NoConvergence returns the error of a fit that ran every update with relative
 // changes above the tolerance; it wraps cause.
 func (s Settings) NoConvergence(cause error) error {
-	return errorcontext.Of(cause, "%d updates left relative changes above %v", s.MaxIterations, s.Tolerance)
+	return errorcontext.Of(cause, "the largest relative change is still above %v after %d updates",
+		s.Tolerance, s.MaxIterations)
 }
 
 // Iterate starts every competitor at StartWorth and repeats step, which

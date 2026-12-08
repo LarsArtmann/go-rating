@@ -52,7 +52,7 @@ func CheckOutcomes(outcomes []rating.Outcome) error {
 		switch outcome {
 		case rating.Win, rating.Draw, rating.Loss:
 		default:
-			return errorcontext.Of(rating.ErrUnsupported, "outcome %d is %v", j, outcome)
+			return errorcontext.Of(rating.ErrUnsupported, "outcome %d is %v, it must be Win, Draw or Loss", j, outcome)
 		}
 	}
 
@@ -63,7 +63,7 @@ func CheckOutcomes(outcomes []rating.Outcome) error {
 // player that check rejects; zero periods are valid.
 func CheckIdle[S any](player S, periods int, check func(S) error, invalid error) error {
 	if periods < 0 {
-		return errorcontext.Of(invalid, "periods is %d", periods)
+		return errorcontext.Of(invalid, "periods is %d, it must not be negative", periods)
 	}
 
 	if err := check(player); err != nil {
@@ -77,7 +77,7 @@ func CheckIdle[S any](player S, periods int, check func(S) error, invalid error)
 // with check, naming the side.
 func CheckSides[S any](skills []S, check func(S) error) error {
 	if len(skills) < minSides {
-		return errorcontext.Of(rating.ErrTooFewSides, "got %d", len(skills))
+		return errorcontext.Of(rating.ErrTooFewSides, "got %d sides", len(skills))
 	}
 
 	for side, skill := range skills {
