@@ -4,11 +4,12 @@ import (
 	errorfamily "github.com/larsartmann/go-error-family"
 )
 
-// Sentinel errors of the package. A Rejection says the data handed to the
-// library is unacceptable and nothing changed; an Orchestration error says a
-// system broke the contract of System, which is a bug in that system. Every
-// code names its package and its condition, and a call site adds where the
-// problem sits with errorcontext.Of.
+// Sentinel errors of the package. Every sentinel is a coded error whose code
+// names its package and its condition; a call site adds where the problem sits
+// with errorcontext.Of. A Rejection says the data handed to the library is
+// unacceptable and nothing changed. An Orchestration error says the calling
+// program or a System broke the contract of the package, which is a bug in
+// that program or system and not in the data.
 var (
 	// ErrTooFewSides is returned when a match has fewer than two sides.
 	ErrTooFewSides error = errorfamily.NewRejection("rating.too_few_sides", "a match needs at least two sides")
@@ -34,8 +35,8 @@ var (
 	// of one match.
 	ErrDuplicateKey error = errorfamily.NewRejection("rating.duplicate_key", "a competitor cannot appear on two sides")
 	// ErrNotTeamSystem is returned by RecordTeams when the table's system does
-	// not implement TeamSystem.
-	ErrNotTeamSystem error = errorfamily.NewRejection("rating.not_team_system", "the system does not rate teams")
+	// not implement TeamSystem, which the calling program can know beforehand.
+	ErrNotTeamSystem error = errorfamily.NewOrchestration("rating.not_team_system", "the system does not rate teams")
 	// ErrResultCount is returned when a system returns a different number of
 	// skills than the match has sides, a different number of teams than the
 	// match has, or a team result with a different number of skills than the
