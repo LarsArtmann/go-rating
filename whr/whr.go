@@ -12,10 +12,11 @@
 package whr
 
 import (
-	"errors"
-	"fmt"
 	"math"
 
+	errorfamily "github.com/larsartmann/go-error-family"
+
+	"github.com/larsartmann/go-rating/internal/errorcontext"
 	fitting "github.com/larsartmann/go-rating/internal/fit"
 	"github.com/larsartmann/go-rating/rating"
 )
@@ -41,7 +42,7 @@ const (
 )
 
 // ErrInvalidOption is returned when an option sets an unusable value.
-var ErrInvalidOption = errors.New("whr: invalid option")
+var ErrInvalidOption error = errorfamily.NewRejection("whr.invalid_option", "invalid option")
 
 var _ rating.Uncertain = Skill{Rating: 0, Deviation: 0}
 
@@ -105,15 +106,15 @@ func PriorWins(count float64) Option {
 // validate rejects a setting the fit cannot use.
 func (s settings) validate() error {
 	if math.IsNaN(s.drift) || math.IsInf(s.drift, 0) || s.drift <= 0 {
-		return fmt.Errorf("%w: drift is %v", ErrInvalidOption, s.drift)
+		return errorcontext.Of(ErrInvalidOption, "drift is %v, it must be finite and positive", s.drift)
 	}
 
 	if s.iterations <= 0 {
-		return fmt.Errorf("%w: iterations is %d", ErrInvalidOption, s.iterations)
+		return errorcontext.Of(ErrInvalidOption, "iterations is %d, it must be positive", s.iterations)
 	}
 
 	if math.IsNaN(s.priorWins) || math.IsInf(s.priorWins, 0) || s.priorWins < 0 {
-		return fmt.Errorf("%w: prior wins is %v", ErrInvalidOption, s.priorWins)
+		return errorcontext.Of(ErrInvalidOption, "prior wins is %v, it must be finite and not negative", s.priorWins)
 	}
 
 	return nil
@@ -134,9 +135,9 @@ type Ratings[K comparable] struct {
 func Fit[K comparable](data *Dataset[K], options ...Option) (*Ratings[K], error) {
 	config := settings{drift: DefaultDrift, iterations: DefaultIterations, priorWins: DefaultPriorWins}
 
-	for _, option := range options {
+	for i, option := range options {
 		if err := option(&config); err != nil {
-			return nil, fmt.Errorf("whr: cannot apply option: %w", err)
+			return nil, errorcontext.Of(err, "applying option %d", i)
 		}
 	}
 
@@ -145,7 +146,7 @@ func Fit[K comparable](data *Dataset[K], options ...Option) (*Ratings[K], error)
 	}
 
 	if data == nil || len(data.games) == 0 {
-		return nil, fmt.Errorf("%w", ErrNoGames)
+		return nil, ErrNoGames
 	}
 
 	history := buildModel(data.orderedGames(), data.orderedCompetitors())
