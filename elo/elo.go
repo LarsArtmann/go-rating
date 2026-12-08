@@ -36,7 +36,7 @@ const (
 )
 
 // ErrInvalidOption is returned by New when an option sets a value the Elo
-// system cannot use.
+// system cannot use, or when an option is nil.
 var ErrInvalidOption error = errorfamily.NewRejection("elo.invalid_option", "invalid option")
 
 // Skill is one competitor's Elo rating.
@@ -93,11 +93,15 @@ func HomeAdvantage(advantage float64) Option {
 // New returns an Elo system configured by the options in order on top of
 // Default's settings, and validates the result afterwards: K must be finite
 // and greater than zero, the initial rating and the home advantage must be
-// finite. Anything else is an error wrapping ErrInvalidOption that names the
-// offending value.
+// finite, and no option may be nil. Anything else is an error wrapping
+// ErrInvalidOption that names the offending value or option.
 func New(options ...Option) (*Elo, error) {
 	system := Default()
-	for _, option := range options {
+	for position, option := range options {
+		if option == nil {
+			return nil, errorcontext.NilOption(ErrInvalidOption, position)
+		}
+
 		if err := option(system); err != nil {
 			return nil, err
 		}
@@ -169,7 +173,7 @@ func (e *Elo) Duel(a, b Skill, outcome rating.Outcome) (Skill, Skill, error) {
 func (e *Elo) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
 	rated, err := rating.Pairwise(e).Rate(skills, m)
 	if err != nil {
-		return nil, errorcontext.Of(err, "rating the match as duels")
+		return nil, err
 	}
 
 	return rated, nil
@@ -185,7 +189,8 @@ func (e *Elo) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
 // package's errors.
 func (e *Elo) ExpectedScore(skills []Skill) ([]float64, error) {
 	if len(skills) < minSides {
-		return nil, errorcontext.Of(rating.ErrTooFewSides, "got %d sides", len(skills))
+		return nil, errorcontext.Of(rating.ErrTooFewSides, "the match has %s, it needs at least two",
+			errorcontext.Count(len(skills), "side"))
 	}
 
 	if err := checkRatings(skills...); err != nil {
@@ -235,7 +240,7 @@ func roundRobinAverages(skills []Skill) []float64 {
 func checkRatings(skills ...Skill) error {
 	for side, skill := range skills {
 		if !mathx.Finite(skill.Rating) {
-			return errorcontext.Of(rating.ErrNonFiniteSkill, "side %d has rating %v", side, skill.Rating)
+			return errorcontext.Of(rating.ErrNonFiniteSkill, "side %d has rating %v, it must be finite", side, skill.Rating)
 		}
 	}
 

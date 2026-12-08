@@ -155,14 +155,14 @@ func (t *TrueSkill) Expose(s Skill) float64 {
 // non-finite skill one wrapping rating.ErrNonFiniteSkill.
 func (t *TrueSkill) ExpectedScore(skills []Skill) ([]float64, error) {
 	if len(skills) != leastTeams {
-		return nil, errorcontext.Of(rating.ErrUnsupported, "expected score needs %d competitors, got %d",
-			leastTeams, len(skills))
+		return nil, errorcontext.Of(rating.ErrUnsupported, "the expected score is for %s, but the match has %s",
+			errorcontext.Count(leastTeams, "competitor"), errorcontext.Count(len(skills), "competitor"))
 	}
 
 	for i, s := range skills {
 		if !mathx.Finite(s.Mu) || !mathx.Finite(s.Sigma) {
-			return nil, errorcontext.Of(rating.ErrNonFiniteSkill, "competitor %d has mean %v and deviation %v",
-				i, s.Mu, s.Sigma)
+			return nil, errorcontext.Of(rating.ErrNonFiniteSkill,
+				"competitor %d has mean %v and deviation %v, they must be finite", i, s.Mu, s.Sigma)
 		}
 	}
 

@@ -116,7 +116,7 @@ func Tie(sides int) Match {
 // A nil Ranks or Weights is valid; otherwise both must describe every side.
 func CheckMatch(members []int, m Match) error {
 	if len(members) < minSides {
-		return errorcontext.Of(ErrTooFewSides, "got %d sides", len(members))
+		return errorcontext.Of(ErrTooFewSides, "the match has %s, it needs at least two", errorcontext.Count(len(members), "side"))
 	}
 
 	if err := checkRanks(len(members), m.Ranks); err != nil {
@@ -132,12 +132,13 @@ func checkRanks(sides int, ranks []int) error {
 	}
 
 	if len(ranks) != sides {
-		return errorcontext.Of(ErrRankCount, "got %d ranks for %d sides", len(ranks), sides)
+		return errorcontext.Of(ErrRankCount, "Ranks has %s for %s, but every side needs one",
+			errorcontext.Count(len(ranks), "entry"), errorcontext.Count(sides, "side"))
 	}
 
 	for side, rank := range ranks {
 		if rank < 0 {
-			return errorcontext.Of(ErrNegativeRank, "side %d has rank %d", side, rank)
+			return errorcontext.Of(ErrNegativeRank, "side %d has rank %d, but a rank cannot be negative", side, rank)
 		}
 	}
 
@@ -150,7 +151,8 @@ func checkWeights(members []int, weights [][]float64) error {
 	}
 
 	if len(weights) != len(members) {
-		return errorcontext.Of(ErrWeightCount, "got %d sides of weights for %d sides", len(weights), len(members))
+		return errorcontext.Of(ErrWeightCount, "Weights has %s for %s, but every side needs one",
+			errorcontext.Count(len(weights), "entry"), errorcontext.Count(len(members), "side"))
 	}
 
 	for side, sideWeights := range weights {
@@ -164,12 +166,14 @@ func checkWeights(members []int, weights [][]float64) error {
 
 func checkSideWeights(side, want int, weights []float64) error {
 	if len(weights) != want {
-		return errorcontext.Of(ErrWeightCount, "side %d has %d weights for %d members", side, len(weights), want)
+		return errorcontext.Of(ErrWeightCount, "side %d has %s for %s, but every member needs one",
+			side, errorcontext.Count(len(weights), "weight"), errorcontext.Count(want, "member"))
 	}
 
 	for member, w := range weights {
 		if w < 0 || math.IsNaN(w) || math.IsInf(w, 0) {
-			return errorcontext.Of(ErrInvalidWeight, "side %d member %d has weight %v", side, member, w)
+			return errorcontext.Of(ErrInvalidWeight, "side %d member %d has weight %v, it must be finite and non-negative",
+				side, member, w)
 		}
 	}
 

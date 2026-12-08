@@ -67,7 +67,8 @@ func Initial(rating, deviation, volatility float64) Option {
 	}
 }
 
-// ErrInvalidOption is returned when a value is one the system cannot use.
+// ErrInvalidOption is returned when an option or a skill holds a value the
+// system cannot use, or when an option is nil.
 var ErrInvalidOption error = errorfamily.NewRejection("glicko2.invalid_option", "invalid option")
 
 // ErrMismatchedResult is returned when opponents and outcomes differ in length.
@@ -79,10 +80,15 @@ var ErrMismatchedResult error = errorfamily.NewRejection(
 // New returns a Glicko2 system configured by the options in order on top of
 // Default's settings and validated afterwards: tau must be finite and in the
 // closed range 0.3 to 1.2, the initial values finite with positive deviation
-// and volatility; anything else wraps ErrInvalidOption and names the value.
+// and volatility, and no option may be nil; anything else wraps
+// ErrInvalidOption and names the value or the option.
 func New(options ...Option) (*Glicko2, error) {
 	g := Default()
-	for _, option := range options {
+	for position, option := range options {
+		if option == nil {
+			return nil, errorcontext.NilOption(ErrInvalidOption, position)
+		}
+
 		if err := option(g); err != nil {
 			return nil, err
 		}
@@ -110,15 +116,17 @@ func (g *Glicko2) validate() error {
 			g.tau, minTau, maxTau)
 	}
 
-	if !mathx.Finite(g.initial.Rating) || !mathx.Finite(g.initial.Deviation) || !mathx.Finite(g.initial.Volatility) ||
-		g.initial.Deviation <= 0 || g.initial.Volatility <= 0 {
-		return errorcontext.Of(
-			ErrInvalidOption,
-			"initial rating %v, deviation %v, volatility %v, they must be finite with a positive deviation and volatility",
-			g.initial.Rating,
-			g.initial.Deviation,
-			g.initial.Volatility,
-		)
+	initial := g.initial
+	if !mathx.Finite(initial.Rating) || !mathx.Finite(initial.Deviation) || !mathx.Finite(initial.Volatility) {
+		return errorcontext.Of(ErrInvalidOption,
+			"the initial rating is %v, the initial deviation is %v and the initial volatility is %v, they must be finite",
+			initial.Rating, initial.Deviation, initial.Volatility)
+	}
+
+	if initial.Deviation <= 0 || initial.Volatility <= 0 {
+		return errorcontext.Of(ErrInvalidOption,
+			"the initial deviation is %v and the initial volatility is %v, they must be positive",
+			initial.Deviation, initial.Volatility)
 	}
 
 	return nil
@@ -138,11 +146,12 @@ func (g *Glicko2) Duel(a, b Skill, outcome rating.Outcome) (Skill, Skill, error)
 // matches with any number of sides are rated; inputs are never modified and
 // the results keep the input order.
 func (g *Glicko2) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
-	if rated, err := rating.Pairwise(g).Rate(skills, m); err != nil {
-		return nil, errorcontext.Of(err, "rating the match as duels")
-	} else {
-		return rated, nil
+	rated, err := rating.Pairwise(g).Rate(skills, m)
+	if err != nil {
+		return nil, err
 	}
+
+	return rated, nil
 }
 
 // ExpectedScore returns each side's expected score per game when every side
@@ -201,7 +210,8 @@ func expectedOf(mu, muJ, g float64) float64 {
 // checkSkill validates one skill: everything finite, deviation and volatility positive.
 func checkSkill(skill Skill) error {
 	if !mathx.Finite(skill.Rating) || !mathx.Finite(skill.Deviation) || !mathx.Finite(skill.Volatility) {
-		return errorcontext.Of(rating.ErrNonFiniteSkill, "rating is %v, deviation is %v and volatility is %v",
+		return errorcontext.Of(rating.ErrNonFiniteSkill,
+			"rating is %v, deviation is %v and volatility is %v, they must be finite",
 			skill.Rating, skill.Deviation, skill.Volatility)
 	}
 

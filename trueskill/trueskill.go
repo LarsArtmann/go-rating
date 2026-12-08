@@ -93,7 +93,7 @@ func DrawProbability(p float64) Option {
 }
 
 // ErrInvalidOption reports that a setting of the system or a skill deviation
-// is outside its valid range.
+// is outside its valid range, or that an option is nil.
 var ErrInvalidOption error = errorfamily.NewRejection("trueskill.invalid_option", "invalid option")
 
 // TrueSkill is Microsoft's TrueSkill rating system.
@@ -107,11 +107,16 @@ type TrueSkill struct {
 
 // New returns a TrueSkill system with Microsoft's settings changed by the
 // options, which apply in order, or an error wrapping ErrInvalidOption when a
-// setting is out of range: mu, sigma and beta must be finite (sigma and beta
-// positive), tau finite and non-negative, and the draw probability in [0, 1).
+// setting is out of range or an option is nil: mu, sigma and beta must be
+// finite (sigma and beta positive), tau finite and non-negative, and the draw
+// probability in [0, 1).
 func New(options ...Option) (*TrueSkill, error) {
 	t := Default()
-	for _, option := range options {
+	for position, option := range options {
+		if option == nil {
+			return nil, errorcontext.NilOption(ErrInvalidOption, position)
+		}
+
 		if err := option(t); err != nil {
 			return nil, err
 		}

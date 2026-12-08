@@ -2,11 +2,11 @@
 
 This file is the ubiquitous language of this library in the sense of Domain-Driven Design: one shared vocabulary that users, contributors, documentation, code comments and conversations all use with exactly one meaning. When a word is defined here, it is always meant as defined here and never as a looser synonym. A competitor's strength estimate is a `Skill`, its point estimate is a `Score`, and a description of how a match finished is a `Match`; other words are not used for those things.
 
-The file describes the intended model, and the code is the source of truth for what exists. Every definition below was taken from the Go declarations and their doc comments; nothing here is aspirational. Where the two drift apart, the code wins and this file is corrected in the same change. Every definition was re-verified 2026-12-07 against the exported declarations of all twelve packages.
+The file describes the intended model, and the code is the source of truth for what exists. Every definition below was taken from the Go declarations and their doc comments; nothing here is aspirational. Where the two drift apart, the code wins and this file is corrected in the same change. The definitions were re-verified 2026-12-07 against the exported declarations of the algorithm packages; the error terms and the row of the shared helpers were added on 2026-12-08.
 
 ## Product Vision
 
-A library of rating algorithms for Go applications that rank competitors from match results. Every online system implements the same contract and is verified against the same conformance suite and recovery simulation. The library has no dependencies beyond the standard library.
+A library of rating algorithms for Go applications that rank competitors from match results. Every online system implements the same contract and is verified against the same conformance suite and recovery simulation. The library builds on the standard library and on one first-party dependency, go-error-family, so that every error it returns is a coded error.
 
 ## Glossary
 
@@ -44,7 +44,7 @@ A library of rating algorithms for Go applications that rank competitors from ma
 | Draw Probability   | `DrawProbability(a, b)`: the probability that a match between a and b is a draw. Not the TrueSkill `Option` of the same name.                                                                              | `rating`, `trueskill`, `openskill`                   |
 | Conservative score | `Conservative(s, z)` (`rating/rating.go`): `Score` minus z standard deviations; the pessimistic ranking key. `openskill.Ordinal` and `trueskill.Expose` are fixed forms.                                   | `rating`, `openskill`, `trueskill`                   |
 | Confidence         | `Confidence(s, newcomer)`: 0 at a newcomer's uncertainty, approaching 1 as uncertainty shrinks; clamped to 0..1.                                                                                           | `rating`                                             |
-| Sentinel error     | One of the package-level `Err` values (`ErrTooFewSides`, `ErrRankCount`, `ErrNegativeRank`, `ErrWeightCount`, `ErrInvalidWeight`, `ErrNonFiniteSkill`, `ErrUnsupported`, ...) that a rejected input wraps. | all packages                                         |
+| Sentinel error     | One of the package-level `Err` values (`ErrTooFewSides`, `ErrRankCount`, `ErrNegativeRank`, `ErrWeightCount`, `ErrInvalidWeight`, `ErrNonFiniteSkill`, `ErrUnsupported`, ...), each a coded error with an error code and an error family, that a rejected input wraps. | all packages                                         |
 | Option             | A function that sets one setting while a system or a fit is built: `elo.Option`, `glicko.Option`, `whr.Option`, and so on.                                                                                 | all packages                                         |
 | Default            | `Default()`: the system with its author's or reference implementation's settings.                                                                                                                          | `elo`, `glicko`, `glicko2`, `trueskill`, `openskill` |
 | Initial            | An `Option` that sets the skill a `Newcomer` starts from.                                                                                                                                                  | `elo`, `glicko`, `glicko2`                           |
@@ -73,6 +73,18 @@ A library of rating algorithms for Go applications that rank competitors from ma
 | Standings        | `Table.Standings()`: the known competitors sorted by descending `Score`; equal scores keep first-seen order.                                                                          | `rating/table.go`    |
 | InputRanks       | `InputRanks(sides)`: the ranks of a match whose finishing order is its input order; side i has rank i.                                                                                | `rating/rating.go`   |
 | RankOrder        | `RankOrder(ranks)`: the side indices in ascending rank order; sides of equal rank keep their input order.                                                                             | `rating/rating.go`   |
+
+### Error Terms and Shared Internals
+
+| Term             | Definition                                                                                                                                                                                                                                      | Context                               |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| Error code       | `<package>.<condition>`, the identity of a sentinel as `errorfamily.Code` reports it; unique in the module, for example `rating.rank_count`.                                                                                                     | every package with sentinels          |
+| Error family     | The behavioural class of an error, its `Family` in go-error-family: a `Rejection` or an `Orchestration`.                                                                                                                                        | every package with sentinels          |
+| Rejection        | The family of every sentinel that rejects data the library cannot use; nothing changed and the caller must not retry.                                                                                                                           | every package with sentinels          |
+| Orchestration    | The family of `ErrSkillType`, `ErrNotTeamSystem` and `ErrResultCount`: the calling program or a `System` broke the contract of the package.                                                                                                       | `rating`                              |
+| Error context    | What `errorcontext.Of(cause, format, args...)` adds to an error: where it arose, in a message that keeps the error code and the error family of the cause.                                                                                       | `internal/errorcontext`               |
+| Error contract   | The rules every sentinel keeps, stated in `internal/errcontract`: an error code of its package, its documented family, not retryable, a message in plain words, and reachable through `errors.Is` once an error context was added.             | `internal/errcontract`                |
+| Shared helpers   | The packages under `internal/` that the algorithm packages share: `mathx` computes the normal distribution, `duel` rates a duel as two one-game rating periods and checks a rating period, and `fit` holds the settings and the iteration of the fits. | `internal/`                           |
 
 ### Verification Terms
 

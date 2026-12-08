@@ -1,24 +1,85 @@
 // Package errorcontext holds what the packages of the library share to say
-// where an error arose: a wrap that keeps the family and the code of the
-// wrapped error.
+// what is wrong and where: Of states what is wrong in place of the generic
+// message of a sentinel, and In puts the place in front of the message of an
+// error. Both keep the family and the code of the error they build on, so the
+// result prints its code exactly once.
 package errorcontext
 
 import (
+	"errors"
 	"fmt"
+	"strconv"
 
 	errorfamily "github.com/larsartmann/go-error-family"
 )
 
-// Of returns cause with a message that says where it arose, built from format
-// and args; cause stays reachable through errors.Is. The result keeps the
-// family and the code of cause, so errorfamily.Classify and errorfamily.Code
-// answer for it as they do for cause. A cause without a code, an error that
-// comes from outside the library, is returned unchanged.
+// Of returns an error with the family and the code of cause whose message is
+// built from format and args: what is wrong, stated completely, with the
+// offending value and the requirement, for example "k is -1, it must be
+// finite and positive". cause is a sentinel of the library, whose own message
+// is the generic statement of its condition; the formatted message replaces
+// it. The result still matches cause through errors.Is, which compares the
+// code and the family. A cause that is not an Error of go-error-family, nil
+// included, is returned unchanged.
 func Of(cause error, format string, args ...any) error {
-	code := errorfamily.Code(cause)
-	if code == "" {
+	named, ok := familyError(cause)
+	if !ok {
 		return cause
 	}
 
-	return errorfamily.New(errorfamily.Classify(cause), code, fmt.Sprintf(format, args...)).WithCause(cause)
+	return withMessage(named, fmt.Sprintf(format, args...))
+}
+
+// In returns an error with the family and the code of err whose message is
+// the text built from format and args, a colon, and the message of err. The
+// text names the place where err arose, for example "the duel between sides 0
+// and 1: side 0 has rating NaN". An err that is not an Error of
+// go-error-family, for example an error of another program, is returned
+// unchanged.
+func In(err error, format string, args ...any) error {
+	named, ok := familyError(err)
+	if !ok {
+		return err
+	}
+
+	return withMessage(named, fmt.Sprintf(format, args...)+": "+named.Message())
+}
+
+// NilOption returns, for a package whose invalid-option sentinel is invalid,
+// the error for the option at position that is nil: a nil function would
+// panic when the package applies it.
+func NilOption(invalid error, position int) error {
+	return Of(invalid, "option %d is nil, it must be one of the option functions of the package", position+1)
+}
+
+// Count names n things for a message: Count(1, "side") is "1 side" and
+// Count(2, "side") is "2 sides". Give the noun in its singular form.
+func Count(n int, noun string) string {
+	if n == 1 {
+		return strconv.Itoa(n) + " " + noun
+	}
+
+	return strconv.Itoa(n) + " " + noun + "s"
+}
+
+// familyError returns err when err itself is the Error of go-error-family,
+// the only kind of error this package rebuilds. An error that wraps such an
+// error is not one: its own message would be lost.
+func familyError(err error) (*errorfamily.Error, bool) {
+	named, ok := errors.AsType[*errorfamily.Error](err)
+	if !ok || named != err {
+		return nil, false
+	}
+
+	return named, true
+}
+
+// withMessage returns named with another message. Everything else named
+// carries stays: its cause, its context, its exit code and its HTTP status.
+func withMessage(named *errorfamily.Error, message string) *errorfamily.Error {
+	return errorfamily.New(named.Family(), named.Code(), message).
+		WithCause(named.Cause()).
+		WithContextMap(named.ErrorContext()).
+		WithExitCode(named.ExitCode()).
+		WithHTTPStatus(named.HTTPStatus())
 }

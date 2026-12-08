@@ -33,11 +33,13 @@ type match struct {
 // slice matches the teams; a nil one means that no pair of teams tied.
 func buildMatch(teams [][]Skill, ranks []int) (*match, error) {
 	if len(teams) < leastTeams {
-		return nil, errorcontext.Of(rating.ErrTooFewSides, "got %d teams", len(teams))
+		return nil, errorcontext.Of(rating.ErrTooFewSides, "the match has %s, it needs at least two",
+			errorcontext.Count(len(teams), "team"))
 	}
 
 	if ranks != nil && len(ranks) != len(teams) {
-		return nil, errorcontext.Of(rating.ErrRankCount, "got %d ranks for %d teams", len(ranks), len(teams))
+		return nil, errorcontext.Of(rating.ErrRankCount, "Ranks has %s for %s, but every team needs one",
+			errorcontext.Count(len(ranks), "entry"), errorcontext.Count(len(teams), "team"))
 	}
 
 	m := newMatch(len(teams))
@@ -86,7 +88,7 @@ func (m *match) addTeam(i int, team []Skill) error {
 	for j, skill := range team {
 		if !(skill.Sigma > 0) || math.IsNaN(skill.Mu) {
 			return errorcontext.Of(ErrInvalidOption,
-				"member %d of team %d has prior %v ± %v, the mean must not be NaN and the deviation positive",
+				"member %d of team %d has mean %v and deviation %v, the mean must not be NaN and the deviation must be positive",
 				j, i, skill.Mu, skill.Sigma)
 		}
 
@@ -126,8 +128,8 @@ func participation(weights [][]float64, i, members int) ([]float64, error) {
 	}
 
 	if len(weights[i]) != members {
-		return nil, errorcontext.Of(rating.ErrWeightCount, "team %d with %d members has a weight row of length %d",
-			i, members, len(weights[i]))
+		return nil, errorcontext.Of(rating.ErrWeightCount, "team %d has %s in its row of Weights, but it has %s",
+			i, errorcontext.Count(len(weights[i]), "weight"), errorcontext.Count(members, "member"))
 	}
 
 	for j, weight := range weights[i] {

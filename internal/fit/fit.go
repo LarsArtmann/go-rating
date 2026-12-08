@@ -51,10 +51,15 @@ func MaxIterations(n int) func(*Settings) error {
 }
 
 // Configure returns the default settings changed by every option in order, or
-// the first error an option or the validation reports.
+// the first error an option or the validation reports. A nil option is
+// rejected with an error that wraps invalid and names its position.
 func Configure[Option ~func(*Settings) error](options []Option, invalid error) (Settings, error) {
 	settings := Default()
-	for _, option := range options {
+	for position, option := range options {
+		if option == nil {
+			return Settings{}, errorcontext.NilOption(invalid, position)
+		}
+
 		if err := option(&settings); err != nil {
 			return Settings{}, err
 		}
@@ -84,8 +89,8 @@ func (s Settings) Validate(invalid error) error {
 // NoConvergence returns the error of a fit that ran every update with relative
 // changes above the tolerance; it wraps cause.
 func (s Settings) NoConvergence(cause error) error {
-	return errorcontext.Of(cause, "the largest relative change is still above %v after %d updates",
-		s.Tolerance, s.MaxIterations)
+	return errorcontext.Of(cause, "the fit ran %s and the largest relative change is still above %v",
+		errorcontext.Count(s.MaxIterations, "update"), s.Tolerance)
 }
 
 // Iterate starts every competitor at StartWorth and repeats step, which
@@ -141,7 +146,8 @@ func InOrder[K comparable, S rating.Skill](competitors []K, skills map[K]S, miss
 	for i, competitor := range competitors {
 		skill, known := skills[competitor]
 		if !known {
-			return nil, errorcontext.Of(missing, "competitor %v", competitor)
+			return nil, errorcontext.Of(missing, "competitor %v has no skill, but every competitor of the dataset needs one",
+				competitor)
 		}
 
 		ordered[i] = skill

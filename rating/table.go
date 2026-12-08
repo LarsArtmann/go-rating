@@ -93,7 +93,7 @@ func (t *Table[K, S]) Record(keys []K, m Match) (Snapshot[K, S], error) {
 	}
 
 	if len(posterior) != len(keys) {
-		return nil, resultCountError(len(keys), len(posterior))
+		return nil, resultCountError("skill", len(keys), len(posterior))
 	}
 
 	t.apply(keys, posterior)
@@ -180,7 +180,8 @@ func (t *Table[K, S]) priors(keys []K) (Snapshot[K, S], error) {
 	seen := make(map[K]struct{}, len(keys))
 	for _, key := range keys {
 		if _, dup := seen[key]; dup {
-			return nil, errorcontext.Of(ErrDuplicateKey, "competitor %v", key)
+			return nil, errorcontext.Of(ErrDuplicateKey,
+				"competitor %v is on two sides of the match, but a competitor can be on only one", key)
 		}
 
 		seen[key] = struct{}{}
@@ -248,21 +249,24 @@ func nestRecorded[K comparable, S Skill](snapshot Snapshot[K, S], teams [][]K) [
 	return nested
 }
 
-// resultCountError wraps ErrResultCount with the counts that disagree.
-func resultCountError(want, got int) error {
-	return errorcontext.Of(ErrResultCount, "got %d, want %d", got, want)
+// resultCountError wraps ErrResultCount with how many of thing the system
+// returned and how many the match needs.
+func resultCountError(thing string, want, got int) error {
+	return errorcontext.Of(ErrResultCount, "the system returned %s, but the match has %s",
+		errorcontext.Count(got, thing), errorcontext.Count(want, thing))
 }
 
 // checkTeamResultCount reports whether posterior holds one skill team per
 // team and one skill per member, wrapping ErrResultCount when it does not.
 func checkTeamResultCount[K comparable, S Skill](posterior [][]S, teams [][]K) error {
 	if len(posterior) != len(teams) {
-		return resultCountError(len(teams), len(posterior))
+		return resultCountError("team", len(teams), len(posterior))
 	}
 
 	for i, team := range teams {
 		if len(posterior[i]) != len(team) {
-			return resultCountError(len(team), len(posterior[i]))
+			return errorcontext.Of(ErrResultCount, "the system returned %s for team %d, but the team has %s",
+				errorcontext.Count(len(posterior[i]), "skill"), i, errorcontext.Count(len(team), "member"))
 		}
 	}
 

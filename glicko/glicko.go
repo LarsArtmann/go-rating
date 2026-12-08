@@ -72,7 +72,7 @@ func Initial(rating, deviation float64) Option {
 
 var (
 	// ErrInvalidOption is returned when a configuration or skill value is one
-	// the Glicko system cannot use.
+	// the Glicko system cannot use, or when an option is nil.
 	ErrInvalidOption error = errorfamily.NewRejection("glicko.invalid_option", "invalid option")
 
 	// ErrMismatchedResult is returned when the opponents and the outcomes of a
@@ -85,12 +85,16 @@ var (
 
 // New returns a Glicko system configured by the options in order on top of
 // Default's settings, and validates it afterwards: c must be finite and
-// positive, the initial rating finite and the initial deviation finite and
-// positive. Anything else is an error wrapping ErrInvalidOption that names
-// the offending value.
+// positive, the initial rating finite, the initial deviation finite and
+// positive, and no option may be nil. Anything else is an error wrapping
+// ErrInvalidOption that names the offending value or option.
 func New(options ...Option) (*Glicko, error) {
 	g := Default()
-	for _, option := range options {
+	for position, option := range options {
+		if option == nil {
+			return nil, errorcontext.NilOption(ErrInvalidOption, position)
+		}
+
 		if err := option(g); err != nil {
 			return nil, err
 		}
@@ -146,7 +150,7 @@ func (g *Glicko) Duel(a, b Skill, outcome rating.Outcome) (Skill, Skill, error) 
 func (g *Glicko) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
 	rated, err := rating.Pairwise(g).Rate(skills, m)
 	if err != nil {
-		return nil, errorcontext.Of(err, "rating the match as duels")
+		return nil, err
 	}
 
 	return rated, nil
@@ -205,7 +209,7 @@ func expectedOf(r, rJ, gJ float64) float64 {
 // checkSkill validates one skill: finite rating, finite positive deviation.
 func checkSkill(skill Skill) error {
 	if !mathx.Finite(skill.Rating) || !mathx.Finite(skill.Deviation) {
-		return errorcontext.Of(rating.ErrNonFiniteSkill, "rating is %v and deviation is %v",
+		return errorcontext.Of(rating.ErrNonFiniteSkill, "rating is %v and deviation is %v, they must be finite",
 			skill.Rating, skill.Deviation)
 	}
 

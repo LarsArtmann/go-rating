@@ -21,7 +21,9 @@ import (
 // that same previous period, never updated inside the period.
 func (g *Glicko) RatePeriod(player Skill, opponents []Skill, outcomes []rating.Outcome) (Skill, error) {
 	if len(opponents) != len(outcomes) {
-		return Skill{}, errorcontext.Of(ErrMismatchedResult, "%d opponents, %d outcomes", len(opponents), len(outcomes))
+		return Skill{}, errorcontext.Of(ErrMismatchedResult,
+			"the period lists %s but %s, and every opponent needs an outcome",
+			errorcontext.Count(len(opponents), "opponent"), errorcontext.Count(len(outcomes), "outcome"))
 	}
 
 	if err := duel.CheckPlayers(player, opponents, checkSkill); err != nil {

@@ -204,3 +204,42 @@ func TestTableStandings(t *testing.T) {
 		})
 	}
 }
+
+// TestTableStandingsAfterRestore lists every known competitor once after a
+// restored newcomer was recorded again, at the position of its first sight.
+func TestTableStandingsAfterRestore(t *testing.T) {
+	t.Parallel()
+
+	table := NewTable[string, tally](newTallyDuel(10))
+
+	if _, err := table.Record([]string{"x", "y"}, Match{}); err != nil {
+		t.Fatalf("first Record returned error: %v", err)
+	}
+
+	second, err := table.Record([]string{"p", "q"}, Match{})
+	if err != nil {
+		t.Fatalf("second Record returned error: %v", err)
+	}
+
+	table.Restore(second)
+
+	if _, err := table.Record([]string{"p", "q"}, Match{}); err != nil {
+		t.Fatalf("repeated Record returned error: %v", err)
+	}
+
+	standings := table.Standings()
+	want := []string{"x", "p", "y", "q"}
+	if len(standings) != len(want) {
+		t.Fatalf("Standings length = %d, want %d: %v", len(standings), len(want), standings)
+	}
+
+	for i, key := range want {
+		if standings[i].Key != key {
+			t.Errorf("Standings[%d] = %v, want %v", i, standings[i].Key, key)
+		}
+	}
+
+	if got := table.Len(); got != len(want) {
+		t.Errorf("Len() = %d, want %d", got, len(want))
+	}
+}

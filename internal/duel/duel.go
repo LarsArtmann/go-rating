@@ -34,12 +34,12 @@ func Duel[S any](a, b S, outcome rating.Outcome, rate func(S, []S, []rating.Outc
 // with check, naming the player and the offending opponent.
 func CheckPlayers[S any](player S, opponents []S, check func(S) error) error {
 	if err := check(player); err != nil {
-		return errorcontext.Of(err, "player")
+		return errorcontext.In(err, "the player")
 	}
 
 	for j, opponent := range opponents {
 		if err := check(opponent); err != nil {
-			return errorcontext.Of(err, "opponent %d", j)
+			return errorcontext.In(err, "opponent %d", j)
 		}
 	}
 
@@ -67,7 +67,7 @@ func CheckIdle[S any](player S, periods int, check func(S) error, invalid error)
 	}
 
 	if err := check(player); err != nil {
-		return errorcontext.Of(err, "player")
+		return errorcontext.In(err, "the player")
 	}
 
 	return nil
@@ -77,12 +77,13 @@ func CheckIdle[S any](player S, periods int, check func(S) error, invalid error)
 // with check, naming the side.
 func CheckSides[S any](skills []S, check func(S) error) error {
 	if len(skills) < minSides {
-		return errorcontext.Of(rating.ErrTooFewSides, "got %d sides", len(skills))
+		return errorcontext.Of(rating.ErrTooFewSides, "the match has %s, it needs at least two",
+			errorcontext.Count(len(skills), "side"))
 	}
 
 	for side, skill := range skills {
 		if err := check(skill); err != nil {
-			return errorcontext.Of(err, "side %d", side)
+			return errorcontext.In(err, "side %d", side)
 		}
 	}
 

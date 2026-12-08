@@ -73,7 +73,7 @@ func (p pairwise[S]) check(skills []S, m Match) error {
 		for member, w := range sideWeights {
 			if w != fullParticipation {
 				return errorcontext.Of(ErrUnsupported,
-					"side %d member %d has weight %v, a pairwise duel needs every weight to be 1", side, member, w)
+					"side %d member %d has weight %v, but a pairwise duel rates only a weight of 1", side, member, w)
 			}
 		}
 	}
@@ -94,7 +94,7 @@ func (p pairwise[S]) playAll(states []S, order, ranks []int) error {
 
 			a, b, err := p.duel.Duel(states[earlier], states[later], outcome)
 			if err != nil {
-				return errorcontext.Of(err, "duel between sides %d and %d", earlier, later)
+				return errorcontext.In(err, "the duel between sides %d and %d", earlier, later)
 			}
 
 			states[earlier], states[later] = a, b

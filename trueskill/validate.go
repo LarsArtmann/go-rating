@@ -11,13 +11,14 @@ import (
 // checkTeams validates the match shape, every prior skill and weight.
 func (t *TrueSkill) checkTeams(teams [][]Skill, m rating.Match) error {
 	if len(teams) < leastTeams {
-		return errorcontext.Of(rating.ErrTooFewSides, "got %d teams", len(teams))
+		return errorcontext.Of(rating.ErrTooFewSides, "the match has %s, it needs at least two",
+			errorcontext.Count(len(teams), "team"))
 	}
 
 	members := make([]int, len(teams))
 	for i, team := range teams {
 		if len(team) == 0 {
-			return errorcontext.Of(rating.ErrUnsupported, "team %d is empty", i)
+			return errorcontext.Of(rating.ErrUnsupported, "team %d is empty, but every team needs a member", i)
 		}
 
 		members[i] = len(team)
@@ -40,7 +41,8 @@ func checkSkills(teams [][]Skill) error {
 	for i, team := range teams {
 		for member, skill := range team {
 			if !mathx.Finite(skill.Mu) || !mathx.Finite(skill.Sigma) {
-				return errorcontext.Of(rating.ErrNonFiniteSkill, "member %d of team %d has mean %v and deviation %v",
+				return errorcontext.Of(rating.ErrNonFiniteSkill,
+					"member %d of team %d has mean %v and deviation %v, they must be finite",
 					member, i, skill.Mu, skill.Sigma)
 			}
 
@@ -61,7 +63,7 @@ func checkWeights(weights [][]float64) error {
 		for j, weight := range side {
 			if weight > fullParticipation {
 				return errorcontext.Of(rating.ErrInvalidWeight,
-					"member %d of team %d has weight %v, partial play cannot exceed full participation", j, i, weight)
+					"member %d of team %d has weight %v, it must not exceed 1", j, i, weight)
 			}
 		}
 	}
@@ -89,7 +91,7 @@ func (t *TrueSkill) validate() error {
 
 	if !mathx.Finite(t.drawProbability) || !(t.drawProbability >= 0) || t.drawProbability >= certainDraw {
 		return errorcontext.Of(ErrInvalidOption,
-			"draw probability is %v, it must be in the range from 0 to 1", t.drawProbability)
+			"draw probability is %v, it must be at least 0 and below 1", t.drawProbability)
 	}
 
 	return nil

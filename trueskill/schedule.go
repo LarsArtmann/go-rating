@@ -131,8 +131,7 @@ func (m *match) fold(diff int) (float64, error) {
 
 	change, err := truncateUp(m.diffs[diff], m.ties[diff], m.margins[diff])
 	if err != nil {
-		return 0, errorcontext.Of(err, "folding in the result between the teams in rank positions %d and %d",
-			diff, diff+1)
+		return 0, errorcontext.In(err, "the result between the teams in rank positions %d and %d", diff, diff+1)
 	}
 
 	return change, nil
