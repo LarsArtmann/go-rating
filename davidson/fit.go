@@ -1,10 +1,10 @@
 package davidson
 
 import (
-	"fmt"
 	"math"
 	"slices"
 
+	"github.com/larsartmann/go-rating/internal/errorcontext"
 	fitting "github.com/larsartmann/go-rating/internal/fit"
 )
 
@@ -80,7 +80,7 @@ func (c *comparisons[K]) finiteEstimates() error {
 		}
 
 		if c.winsTotal[i]+c.tiesTotal[i] == 0 || losses+c.tiesTotal[i] == 0 {
-			return fmt.Errorf("%w: competitor %v", ErrNoFiniteEstimate, competitor)
+			return errorcontext.Of(ErrNoFiniteEstimate, "competitor %v", competitor)
 		}
 	}
 

@@ -5,32 +5,43 @@
 package davidson
 
 import (
-	"errors"
-	"fmt"
 	"math"
 	"slices"
 
+	errorfamily "github.com/larsartmann/go-error-family"
+
+	"github.com/larsartmann/go-rating/internal/errorcontext"
 	fitting "github.com/larsartmann/go-rating/internal/fit"
 	"github.com/larsartmann/go-rating/internal/mathx"
 )
 
 var (
 	// ErrInvalidOption is returned when an option or tie parameter is unusable.
-	ErrInvalidOption = errors.New("davidson: invalid option")
+	ErrInvalidOption error = errorfamily.NewRejection("davidson.invalid_option", "invalid option")
 	// ErrSelfComparison is returned when a competitor was compared with itself.
-	ErrSelfComparison = errors.New("davidson: a competitor was compared with itself")
+	ErrSelfComparison error = errorfamily.NewRejection(
+		"davidson.self_comparison",
+		"a competitor was compared with itself",
+	)
 	// ErrNoGames is returned when the dataset holds no games.
-	ErrNoGames = errors.New("davidson: the dataset holds no games")
+	ErrNoGames error = errorfamily.NewRejection("davidson.no_games", "the dataset holds no games")
 	// ErrDisconnected is returned when the comparison graph is not connected.
-	ErrDisconnected = errors.New("davidson: the comparison graph is not connected")
+	ErrDisconnected error = errorfamily.NewRejection(
+		"davidson.disconnected",
+		"the comparison graph is not connected",
+	)
 	// ErrMissingSkill is returned when a competitor of the dataset has no skill.
-	ErrMissingSkill = errors.New("davidson: a competitor of the dataset has no skill")
+	ErrMissingSkill error = errorfamily.NewRejection(
+		"davidson.missing_skill",
+		"a competitor of the dataset has no skill",
+	)
 	// ErrNoFiniteEstimate is returned when a competitor never wins or never loses.
-	ErrNoFiniteEstimate = errors.New(
-		"davidson: a competitor that never wins or never loses has no finite maximum-likelihood ability",
+	ErrNoFiniteEstimate error = errorfamily.NewRejection(
+		"davidson.no_finite_estimate",
+		"a competitor that never wins or never loses has no finite maximum-likelihood ability",
 	)
 	// ErrNoConvergence is returned when the fit reaches its iteration limit.
-	ErrNoConvergence = errors.New("davidson: the fit did not converge")
+	ErrNoConvergence error = errorfamily.NewRejection("davidson.no_convergence", "the fit did not converge")
 )
 
 // Dataset counts decided games and tied games between pairs of competitors.
@@ -193,7 +204,7 @@ func Fit[K comparable](data *Dataset[K], options ...Option) (Result[K], error) {
 // competitor of the dataset must have a skill; the error wraps ErrMissingSkill.
 func LogLikelihood[K comparable](result Result[K], data *Dataset[K]) (float64, error) {
 	if result.Tie < 0 || math.IsNaN(result.Tie) || math.IsInf(result.Tie, 0) {
-		return 0, fmt.Errorf("%w: tie parameter is %v", ErrInvalidOption, result.Tie)
+		return 0, errorcontext.Of(ErrInvalidOption, "tie parameter is %v, it must not be negative or non-finite", result.Tie)
 	}
 
 	comparisons, err := prepared(data)
