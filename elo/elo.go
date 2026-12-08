@@ -119,15 +119,15 @@ func Default() *Elo {
 // validate rejects a configuration Elo cannot rate with.
 func (e *Elo) validate() error {
 	if !mathx.Finite(e.k) || e.k <= 0 {
-		return errorcontext.Of(ErrInvalidOption, "k is %v", e.k)
+		return errorcontext.Of(ErrInvalidOption, "k is %v, it must be finite and positive", e.k)
 	}
 
 	if !mathx.Finite(e.initial) {
-		return errorcontext.Of(ErrInvalidOption, "initial rating is %v", e.initial)
+		return errorcontext.Of(ErrInvalidOption, "initial rating is %v, it must be finite", e.initial)
 	}
 
 	if !mathx.Finite(e.homeAdvantage) {
-		return errorcontext.Of(ErrInvalidOption, "home advantage is %v", e.homeAdvantage)
+		return errorcontext.Of(ErrInvalidOption, "home advantage is %v, it must be finite", e.homeAdvantage)
 	}
 
 	return nil
@@ -149,7 +149,8 @@ func (e *Elo) Duel(a, b Skill, outcome rating.Outcome) (Skill, Skill, error) {
 	}
 
 	if outcome != rating.Win && outcome != rating.Draw && outcome != rating.Loss {
-		return Skill{}, Skill{}, errorcontext.Of(rating.ErrUnsupported, "outcome %v", outcome)
+		return Skill{}, Skill{}, errorcontext.Of(rating.ErrUnsupported,
+			"outcome is %v, it must be Win, Draw or Loss", outcome)
 	}
 
 	points := outcome.Points()
@@ -184,7 +185,7 @@ func (e *Elo) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
 // package's errors.
 func (e *Elo) ExpectedScore(skills []Skill) ([]float64, error) {
 	if len(skills) < minSides {
-		return nil, errorcontext.Of(rating.ErrTooFewSides, "got %d", len(skills))
+		return nil, errorcontext.Of(rating.ErrTooFewSides, "got %d sides", len(skills))
 	}
 
 	if err := checkRatings(skills...); err != nil {
