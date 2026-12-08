@@ -240,7 +240,12 @@ func roundRobinAverages(skills []Skill) []float64 {
 func checkRatings(skills ...Skill) error {
 	for side, skill := range skills {
 		if !mathx.Finite(skill.Rating) {
-			return errorcontext.Of(rating.ErrNonFiniteSkill, "side %d has rating %v, it must be finite", side, skill.Rating)
+			return errorcontext.Of(
+				rating.ErrNonFiniteSkill,
+				"side %d has rating %v, it must be finite",
+				side,
+				skill.Rating,
+			)
 		}
 	}
 
