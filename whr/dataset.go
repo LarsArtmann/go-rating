@@ -4,18 +4,21 @@ package whr
 
 import (
 	"cmp"
-	"errors"
 	"fmt"
 	"slices"
+
+	errorfamily "github.com/larsartmann/go-error-family"
+
+	"github.com/larsartmann/go-rating/internal/errorcontext"
 )
 
 var (
 	// ErrNegativeDay is returned when a game is dated before day zero.
-	ErrNegativeDay = errors.New("whr: a game is dated before day zero")
+	ErrNegativeDay error = errorfamily.NewRejection("whr.negative_day", "a game is dated before day zero")
 	// ErrSelfGame is returned when a competitor plays against themselves.
-	ErrSelfGame = errors.New("whr: a competitor plays against themselves")
+	ErrSelfGame error = errorfamily.NewRejection("whr.self_game", "a competitor plays against themselves")
 	// ErrNoGames is returned when the dataset holds no games.
-	ErrNoGames = errors.New("whr: the dataset holds no games")
+	ErrNoGames error = errorfamily.NewRejection("whr.no_games", "the dataset holds no games")
 )
 
 // Dataset holds the games a fit rates.
@@ -42,11 +45,11 @@ func NewDataset[K comparable]() *Dataset[K] {
 // AddGame calls does not matter: a fit depends only on the set of games.
 func (d *Dataset[K]) AddGame(day int, winner, loser K) error {
 	if day < 0 {
-		return fmt.Errorf("%w: day %d", ErrNegativeDay, day)
+		return errorcontext.Of(ErrNegativeDay, "day is %d, days start at zero", day)
 	}
 
 	if winner == loser {
-		return fmt.Errorf("%w: %v on day %d", ErrSelfGame, winner, day)
+		return errorcontext.Of(ErrSelfGame, "%v plays against themselves on day %d", winner, day)
 	}
 
 	d.firstSeen(winner)
