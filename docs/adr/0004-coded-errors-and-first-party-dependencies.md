@@ -1,0 +1,83 @@
+# ADR-0004: Coded errors through go-error-family, first-party dependencies allowed
+
+**Date:** 2026-12-08
+**Status:** Accepted. Supersedes ADR-0002 where the two differ: the module may require a first-party library, and errors are no longer built with the standard library. Everything else ADR-0002 decided stays in force: the standard library remains the default, tests use `testing` only, and a third-party dependency still needs its own record.
+**Plan:** [the coded errors migration](../status/2026-12-07_22-40_coded-errors-migration-status.md), [the plan for a public v0.1.0](../planning/2026-12-08_11-52_everything-left-for-a-public-verified-v0.1.0.md)
+
+## Context
+
+ADR-0002 made the module require nothing and built every error with `errors.New` and `fmt.Errorf`. That worked while the library was judged on its own, and it failed at the boundary where a program hands the library's errors to the rest of the fleet.
+
+- An error without a code has no identity. A caller could only read the message, and the message was the only thing that differed between `trueskill: ...` and `openskill: ...`.
+- Every boundary built on `github.com/larsartmann/go-error-family`, which 588 modules of the fleet pin at v0.12.0, classifies an uncoded error as `Transient`: retryable, an internal server error at HTTP, "a system issue, not something you caused". A rejected match that left this library uncoded was therefore retried and reported as an outage, although the same input fails every time.
+- `erraudit lint ./... --max` reported 152 such construction sites in 26 files on 2026-12-06: 46 `errors.New` and 106 `fmt.Errorf` with `%w`.
+
+On 2026-12-07 the owner chose to adopt the library for error families and ruled that a dependency on a module under `github.com/LarsArtmann/*` is allowed; "zero dependencies" stops being a goal.
+
+## Decision
+
+### Dependencies
+
+A module under `github.com/LarsArtmann/*` is allowed when it carries a concrete need of this library, and it gets a row in `STACK.md`. Any other dependency still needs a decision record that names the need, the candidate and its licence, as ADR-0002 says. The standard library stays the first choice for everything it covers.
+
+### Errors
+
+Every error the library returns is a coded error of go-error-family.
+
+1. **Sentinels.** Each package declares its errors as
+   `var ErrX error = errorfamily.NewRejection("<package>.<condition>", "<what is wrong>")`.
+   The code names the package and a lower snake case condition; the message says what is wrong and does not repeat the package.
+2. **Families.** Data the library cannot use is a `Rejection`: a match, a skill, a setting or a dataset, and nothing changed. Three errors are an `Orchestration`, because the calling program or a `System` broke the contract of the package and the data is not at fault: `rating.ErrSkillType`, `rating.ErrNotTeamSystem` and `rating.ErrResultCount`.
+3. **Where it arose.** A call site adds what it found and where with `errorcontext.Of(cause, format, args...)`: the result keeps the family and the code of the cause and the cause stays reachable through `errors.Is`. When the sentinel is the generic `invalid option`, the message of the call site also states the requirement, for example `tau is 0.2, it must be finite and in the range from 0.3 to 1.2`.
+4. **Seams.** A call site with nothing to add passes the error on unchanged.
+5. **Matching.** `errors.Is` stays the way to recognize a sentinel. It is the standard API for matching a value, and the migration to `errors.AsType` that erraudit suggests for it would be wrong here.
+6. **Never.** `errors.New`, `fmt.Errorf` and `errors.Join` do not appear in production code.
+
+The result reads `[rejection:glicko2.invalid_option] tau is 0.2, it must be finite and in the range from 0.3 to 1.2: [rejection:glicko2.invalid_option] invalid option`.
+
+### What guards it
+
+| Guard                                                                                                               | Fails when                                                                                                                                              |
+| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `erraudit lint ./... --max`, run by BuildFlow                                                                        | production code builds an error with the standard library or declares a sentinel with a concrete type                                                    |
+| `TestEverySentinelDeclarationKeepsTheContract` in `internal/errcontract`, which parses the production code            | an exported `Err` variable is not declared as `error`, is not built by a `New` constructor with a literal code of its package, shares a code, or is missing from the `errors_test.go` of its package |
+| `TestSentinels` in every package that has sentinels, through `errcontract.Assert`                                    | a sentinel does not carry its code or family, is retryable, says nothing in plain words, or is not found by `errors.Is` after a wrap                     |
+| `TestViolations` in `internal/errcontract`, the negative control                                                      | a rule of the contract stops failing a sentinel that breaks it                                                                                            |
+
+### Decided against, for now
+
+- **What, why and fix templates** are not shipped. They word an error for the end user of an application, and the end user never sees a match or a rating period: the application owns that wording for its own domain. A template registration can be added later as an opt-in without breaking the API.
+- **Structured context** (`ErrorContext` entries) is not filled. The detail lives in the message until a consumer reads the entries.
+
+## Consequences
+
+Gained:
+
+- A caller classifies an error without reading it: `errorfamily.Code`, `errorfamily.Classify`, `errorfamily.IsRetryable`, `HTTPStatus` and `ExitCode` answer for every error of the library.
+- A rejection is no longer retried or reported as an outage: it maps to the client's side at every boundary of the fleet.
+- One message format in every package, and each message says what was found and what is required.
+- A new sentinel is checked without anyone remembering to: the scan of the declarations fails until the package's `errors_test.go` lists it.
+
+Costs, measured on 2026-12-08 and accepted:
+
+- A program that imports only `elo` links 210 packages instead of 63, and its binary grows from 2.4 MB to 5.7 MB. The root package of go-error-family imports `net/http`, `database/sql`, `log/slog` and `encoding/json`, and a compiled check of the library now needs a C compiler for the `net` package. The module graph itself grows by one module, because go-error-family v0.12.0 requires nothing.
+- One wrapped error costs 0.7 to 1.7 microseconds, 336 bytes and 5 allocations, where `fmt.Errorf` with `%w` costs 0.6 to 1.0 microseconds, 64 bytes and 2 allocations (`BenchmarkOf`, run three times on a loaded machine and removed after the measurement). A rejection path creates one error per call, so the cost is irrelevant next to the rating it prevented.
+- `Error()` repeats the `[family:code]` prefix of its cause once per wrap. That is the format of the library.
+- The message of every error changed, before the first tag: `rating: ranks need one entry per side: got 3 for 2 sides` became `[rejection:rating.rank_count] got 3 ranks for 2 sides: [rejection:rating.rank_count] ranks need one entry per side`.
+- Two behaviours changed with the format. `openskill.New` reports every unusable setting in one error instead of a joined error per setting. `openskill.ErrOverflow` matches only itself; it used to match the sentinel of the posterior skill's defect as well.
+
+Revisit triggers:
+
+- go-error-family moves `HTTPHandler`, `LogError` and `RegisterStdlibDefaults` out of its root package: the closure of a consumer shrinks by itself, and this record notes the new numbers.
+- An application asks for templates or structured context: add the opt-in registration, and the entries, as a new record.
+
+## Alternatives considered
+
+| Candidate                                                                | Why rejected                                                                                                                                                                              |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Keep the sentinels of ADR-0002                                           | An uncoded rejection is retryable and a server error at every go-error-family boundary; 152 construction sites carried no identity.                                                      |
+| An own error type that implements the interfaces of go-error-family      | Same code and family, but not a `*errorfamily.Error`: `errors.AsType[*errorfamily.Error]` and the tools built on the concrete type do not see it, and the library would leave the house pattern. |
+| One coded error per site with the code of its sentinel and no cause      | A clean message without the repeated prefix, but the sentinel leaves the chain: `errors.Is` would rely on code equality alone and `errors.Unwrap` would return nothing.                |
+| `errors.Join` of coded errors, as `openskill.validate` used it            | `errorfamily.Code` cannot look through a joined error, so the result is uncoded to every consumer. `errorfamily.Compose` is a thin wrapper around `errors.Join` in v0.12.0 and shares the blind spot. |
+| Templates for every code, registered by the library                      | The templates speak to the end user of an application, who never sees the vocabulary of this library.                                                                                   |
+| `errors.AsType` instead of `errors.Is`                                   | `errors.Is` is the standard API for matching a sentinel value; the advisory of erraudit is right for types, not for values.                                                            |
