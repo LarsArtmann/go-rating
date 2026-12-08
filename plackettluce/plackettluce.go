@@ -6,11 +6,12 @@
 package plackettluce
 
 import (
-	"errors"
-	"fmt"
 	"math"
 	"slices"
 
+	errorfamily "github.com/larsartmann/go-error-family"
+
+	"github.com/larsartmann/go-rating/internal/errorcontext"
 	"github.com/larsartmann/go-rating/internal/mathx"
 )
 
@@ -20,23 +21,31 @@ const (
 
 var (
 	// ErrInvalidOption is returned when an option sets an unusable value.
-	ErrInvalidOption = errors.New("plackettluce: invalid option")
+	ErrInvalidOption error = errorfamily.NewRejection("plackettluce.invalid_option", "invalid option")
 	// ErrInvalidRanking is returned when a ranking is too short or repeats a competitor.
-	ErrInvalidRanking = errors.New("plackettluce: a ranking needs at least two distinct competitors")
+	ErrInvalidRanking error = errorfamily.NewRejection(
+		"plackettluce.invalid_ranking",
+		"a ranking needs at least two distinct competitors",
+	)
 	// ErrNoRankings is returned when the dataset holds no rankings.
-	ErrNoRankings = errors.New("plackettluce: the dataset holds no rankings")
+	ErrNoRankings error = errorfamily.NewRejection("plackettluce.no_rankings", "the dataset holds no rankings")
 	// ErrNeverFirst is returned when no ranking places a competitor first.
-	ErrNeverFirst = errors.New(
-		"plackettluce: a competitor is never ranked first, so its ability has no finite estimate",
+	ErrNeverFirst error = errorfamily.NewRejection(
+		"plackettluce.never_first",
+		"a competitor is never ranked first, so its ability has no finite estimate",
 	)
 	// ErrMissingSkill is returned when a competitor of the dataset has no skill.
-	ErrMissingSkill = errors.New("plackettluce: a competitor of the dataset has no skill")
+	ErrMissingSkill error = errorfamily.NewRejection(
+		"plackettluce.missing_skill",
+		"a competitor of the dataset has no skill",
+	)
 	// ErrNoFiniteEstimate is returned when a competitor never loses a ranking.
-	ErrNoFiniteEstimate = errors.New(
-		"plackettluce: a competitor that never loses has no finite maximum-likelihood ability",
+	ErrNoFiniteEstimate error = errorfamily.NewRejection(
+		"plackettluce.no_finite_estimate",
+		"a competitor that never loses has no finite maximum-likelihood ability",
 	)
 	// ErrNoConvergence is returned when the fit reaches its iteration limit.
-	ErrNoConvergence = errors.New("plackettluce: the fit did not converge")
+	ErrNoConvergence error = errorfamily.NewRejection("plackettluce.no_convergence", "the fit did not converge")
 )
 
 // Dataset holds the rankings behind a fit.
@@ -85,13 +94,13 @@ func (d *Dataset[K]) AddRanking(order []K) error {
 // checkRanking rejects a ranking with fewer than two competitors or a repeated one.
 func checkRanking[K comparable](order []K) error {
 	if len(order) < minRankingLength {
-		return fmt.Errorf("%w: got %d competitors", ErrInvalidRanking, len(order))
+		return errorcontext.Of(ErrInvalidRanking, "got %d competitors", len(order))
 	}
 
 	seen := make(map[K]bool, len(order))
 	for _, competitor := range order {
 		if seen[competitor] {
-			return fmt.Errorf("%w: %v twice", ErrInvalidRanking, competitor)
+			return errorcontext.Of(ErrInvalidRanking, "%v appears twice", competitor)
 		}
 
 		seen[competitor] = true
