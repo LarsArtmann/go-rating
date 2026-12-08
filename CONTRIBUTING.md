@@ -15,12 +15,12 @@ docs, commit messages, or PR descriptions.
 
 ## Development Setup
 
-`go-rating` is a zero-dependency library (module `github.com/larsartmann/go-rating`,
-Go 1.27): the standard library only, **including tests**. Randomized checks use the
-standard library too: `testing.F` fuzz targets and one seeded `math/rand/v2`
-simulation in `ratingtest`; external test helpers are deliberately excluded. The
-checks run through the Nix flake, and locally BuildFlow (`buildflow`) drives the
-linter and the formatters.
+`go-rating` (module `github.com/larsartmann/go-rating`, Go 1.27) builds on the
+standard library and on one first-party dependency, `github.com/larsartmann/go-error-family`,
+for coded errors. Tests use the standard library only: table-driven tests on `testing`,
+`testing.F` fuzz targets and one seeded `math/rand/v2` simulation in `ratingtest`;
+external test helpers are deliberately excluded. The checks run through the Nix flake,
+and locally BuildFlow (`buildflow`) drives the linter and the formatters.
 
 ```bash
 nix develop                        # Dev shell with the pinned toolchain
@@ -30,15 +30,17 @@ go test -race ./...                # Run with the race detector
 go vet ./...                       # Static analysis
 gofmt -l .                         # Go formatting; dprint formats the other files
 go test -cover ./...               # Coverage target: at least 80% per package
-go mod tidy -diff                  # Must print nothing: the module has no dependencies
+go mod tidy -diff                  # Must print nothing: only go-error-family is required
+erraudit lint ./... --max            # Must exit 0: every error is a coded error
 GOWORK=off go build ./...          # Build must not rely on a Go workspace
 ```
 
 > `golangci-lint` with the fleet configuration in `.golangci.yml` is the **gating**
 > quality check — a single issue blocks merging. Locally it runs through
-> `buildflow`; in CI, `golangci-lint-action` runs the same configuration file. New
-> third-party imports are rejected by policy: a change that needs a dependency needs
-> a better argument.
+> `buildflow`; in CI, `golangci-lint-action` runs the same configuration file. A new
+> import is judged by [ADR-0004](docs/adr/0004-coded-errors-and-first-party-dependencies.md):
+> a module under `github.com/LarsArtmann/*` needs a concrete need and a row in
+> `STACK.md`, and any other dependency needs its own decision record.
 
 ## Hard Rules
 
@@ -49,6 +51,11 @@ GOWORK=off go build ./...          # Build must not rely on a Go workspace
 - Every update is deterministic: same input, same output, always.
 - Invalid input returns an error (prefer the sentinel errors of the `rating`
   package) — never a panic, never an invented value.
+- Errors are coded errors of go-error-family. A package declares a sentinel as
+  `var ErrX error = errorfamily.NewRejection("<package>.<condition>", "<what is wrong>")`,
+  a call site says where it arose with `errorcontext.Of`, and `errors.New`, `fmt.Errorf`
+  and `errors.Join` stay out of production code. A new sentinel is listed in the
+  `errors_test.go` of its package; the test of `internal/errcontract` fails until it is.
 
 ## Testing Conventions
 
@@ -79,7 +86,8 @@ tight where it prints many.
    Implement the optional extensions you genuinely support: `rating.Duel[S]`,
    `rating.TeamSystem[S]`, `rating.Predictor[S]` and `rating.WinPredictor[S]`.
    Validate all input and return errors — the `rating` package's sentinel set
-   covers the shared cases.
+   covers the shared cases; wrap one with `errorcontext.Of` so the message says
+   where it arose, and declare the package's own conditions as coded sentinels.
 2. **Pass the conformance suite.** Add the system to `shipped()` in
    `ratingtest/systems_test.go`, the registry that runs the suite on every
    shipped system; the algorithm packages do not import `ratingtest`
