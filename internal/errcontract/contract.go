@@ -6,6 +6,7 @@ package errcontract
 
 import (
 	"errors"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -33,72 +34,97 @@ func Orchestration(code string, err error) Sentinel {
 	return Sentinel{Err: err, Code: code, Family: errorfamily.Orchestration}
 }
 
-// Assert fails t for every sentinel of want that breaks the contract: it is
-// coded with the name of package and its condition, belongs to its family, is
-// not retryable, says what is wrong without naming its package, and stays
-// reachable through errors.Is once a call site says where it arose. Two
-// sentinels of want must not share a code.
+// Assert fails t for every sentinel of want that breaks the contract; it
+// reports what Violations finds.
 func Assert(t *testing.T, pkg string, want ...Sentinel) {
 	t.Helper()
 
+	for _, violation := range Violations(pkg, want...) {
+		t.Error(violation)
+	}
+}
+
+// Violations returns how the sentinels of want break the contract: a sentinel
+// is coded with the name of pkg and its condition, belongs to its family, is
+// not retryable, says what is wrong without repeating its code, and stays
+// reachable through errors.Is once a call site says where it arose. Two
+// sentinels of want must not share a code.
+func Violations(pkg string, want ...Sentinel) []string {
+	var found []string
+
 	seen := make(map[string]bool, len(want))
-	for _, s := range want {
-		assertCode(t, pkg, s, seen)
-		assertFamily(t, s)
-		assertMessage(t, s)
-		assertWrapped(t, s)
+	for _, sentinel := range want {
+		found = append(found, codeViolations(pkg, sentinel, seen)...)
+		found = append(found, familyViolations(sentinel)...)
+		found = append(found, messageViolations(sentinel)...)
+		found = append(found, wrapViolations(sentinel)...)
 	}
+
+	return found
 }
 
-func assertCode(t *testing.T, pkg string, s Sentinel, seen map[string]bool) {
-	t.Helper()
+func codeViolations(pkg string, sentinel Sentinel, seen map[string]bool) []string {
+	var found []string
 
-	if got := errorfamily.Code(s.Err); got != s.Code {
-		t.Errorf("sentinel %q: code is %q, want %q", s.Code, got, s.Code)
+	if got := errorfamily.Code(sentinel.Err); got != sentinel.Code {
+		found = append(found, fmt.Sprintf("sentinel %q: code is %q, want %q", sentinel.Code, got, sentinel.Code))
 	}
 
-	if !strings.HasPrefix(s.Code, pkg+".") {
-		t.Errorf("sentinel %q: the code does not start with its package %q", s.Code, pkg)
+	if !strings.HasPrefix(sentinel.Code, pkg+".") {
+		found = append(
+			found,
+			fmt.Sprintf("sentinel %q: the code does not start with its package %q", sentinel.Code, pkg),
+		)
 	}
 
-	if seen[s.Code] {
-		t.Errorf("sentinel %q: two sentinels share this code", s.Code)
+	if seen[sentinel.Code] {
+		found = append(found, fmt.Sprintf("sentinel %q: two sentinels share this code", sentinel.Code))
 	}
 
-	seen[s.Code] = true
+	seen[sentinel.Code] = true
+
+	return found
 }
 
-func assertFamily(t *testing.T, s Sentinel) {
-	t.Helper()
+func familyViolations(sentinel Sentinel) []string {
+	var found []string
 
-	if family := errorfamily.Classify(s.Err); family != s.Family {
-		t.Errorf("sentinel %q: family is %v, want %v", s.Code, family, s.Family)
+	if family := errorfamily.Classify(sentinel.Err); family != sentinel.Family {
+		found = append(found, fmt.Sprintf("sentinel %q: family is %v, want %v",
+			sentinel.Code, family, sentinel.Family))
 	}
 
-	if errorfamily.IsRetryable(s.Err) {
-		t.Errorf("sentinel %q: it is retryable, want a sentinel the caller must not retry", s.Code)
+	if errorfamily.IsRetryable(sentinel.Err) {
+		found = append(found, fmt.Sprintf("sentinel %q: it is retryable, want one the caller must not retry",
+			sentinel.Code))
 	}
+
+	return found
 }
 
-func assertMessage(t *testing.T, s Sentinel) {
-	t.Helper()
+func messageViolations(sentinel Sentinel) []string {
+	var found []string
 
-	prefix := "[" + s.Family.String() + ":" + s.Code + "] "
-	message := s.Err.Error()
+	prefix := "[" + sentinel.Family.String() + ":" + sentinel.Code + "] "
+	message := sentinel.Err.Error()
 	if !strings.HasPrefix(message, prefix) {
-		t.Errorf("sentinel %q: message %q does not start with %q", s.Code, message, prefix)
+		found = append(found, fmt.Sprintf("sentinel %q: message %q does not start with %q",
+			sentinel.Code, message, prefix))
 	}
 
-	if said := strings.TrimPrefix(message, prefix); said == "" || strings.Contains(said, s.Code) {
-		t.Errorf("sentinel %q: message %q does not say what is wrong in plain words", s.Code, message)
+	if said := strings.TrimPrefix(message, prefix); said == "" || strings.Contains(said, sentinel.Code) {
+		found = append(found, fmt.Sprintf("sentinel %q: message %q does not say what is wrong in plain words",
+			sentinel.Code, message))
 	}
+
+	return found
 }
 
-func assertWrapped(t *testing.T, s Sentinel) {
-	t.Helper()
-
-	wrapped := errorcontext.Of(s.Err, "at the place the test names")
-	if !errors.Is(wrapped, s.Err) {
-		t.Errorf("sentinel %q: errors.Is does not find it once errorcontext.Of wrapped it: %v", s.Code, wrapped)
+func wrapViolations(sentinel Sentinel) []string {
+	if errors.Is(errorcontext.Of(sentinel.Err, "at the place the test names"), sentinel.Err) {
+		return nil
 	}
+
+	return []string{fmt.Sprintf("sentinel %q: errors.Is does not find it once errorcontext.Of wrapped it",
+		sentinel.Code)}
 }
