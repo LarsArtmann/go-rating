@@ -116,7 +116,11 @@ func Tie(sides int) Match {
 // A nil Ranks or Weights is valid; otherwise both must describe every side.
 func CheckMatch(members []int, m Match) error {
 	if len(members) < minSides {
-		return errorcontext.Of(ErrTooFewSides, "the match has %s, it needs at least two", errorcontext.Count(len(members), "side"))
+		return errorcontext.Of(
+			ErrTooFewSides,
+			"the match has %s, it needs at least two",
+			errorcontext.Count(len(members), "side"),
+		)
 	}
 
 	if err := checkRanks(len(members), m.Ranks); err != nil {
@@ -172,8 +176,13 @@ func checkSideWeights(side, want int, weights []float64) error {
 
 	for member, w := range weights {
 		if w < 0 || math.IsNaN(w) || math.IsInf(w, 0) {
-			return errorcontext.Of(ErrInvalidWeight, "side %d member %d has weight %v, it must be finite and non-negative",
-				side, member, w)
+			return errorcontext.Of(
+				ErrInvalidWeight,
+				"side %d member %d has weight %v, it must be finite and non-negative",
+				side,
+				member,
+				w,
+			)
 		}
 	}
 
