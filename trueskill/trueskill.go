@@ -113,6 +113,7 @@ type TrueSkill struct {
 // probability in [0, 1).
 func New(options ...Option) (*TrueSkill, error) {
 	t := Default()
+
 	for position, option := range options {
 		if option == nil {
 			return nil, errorcontext.NilOption(ErrInvalidOption, position)
