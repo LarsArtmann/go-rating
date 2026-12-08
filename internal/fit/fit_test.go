@@ -14,7 +14,7 @@ var errOption = errors.New("rejected by the test option")
 
 // errInvalid stands in for a batch model's ErrInvalidOption; the fit only adds
 // what is wrong to an error that carries a code.
-var errInvalid = errorfamily.NewRejection("test.invalid", "invalid option")
+var errInvalid error = errorfamily.NewRejection("test.invalid", "invalid option")
 
 // rejecting is an option that reports errOption.
 func rejecting(*Settings) error {
@@ -93,7 +93,8 @@ func TestNoConvergence(t *testing.T) {
 	t.Parallel()
 
 	err := Settings{Tolerance: 0.5, MaxIterations: 3}.NoConvergence(errInvalid)
-	if !errors.Is(err, errInvalid) || !strings.Contains(err.Error(), "3 updates left relative changes above 0.5") {
+	if !errors.Is(err, errInvalid) ||
+		!strings.Contains(err.Error(), "largest relative change is still above 0.5 after 3 updates") {
 		t.Errorf("NoConvergence = %v, want the sentinel and the settings named", err)
 	}
 }
