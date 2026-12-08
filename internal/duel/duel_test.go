@@ -14,10 +14,10 @@ import (
 
 // errInvalid stands in for a system's ErrInvalidOption; the helpers only add
 // where an error arose to an error that carries a code.
-var errInvalid = errorfamily.NewRejection("test.invalid", "invalid option")
+var errInvalid error = errorfamily.NewRejection("test.invalid", "invalid option")
 
 // errSkill is the error the rejecting check reports.
-var errSkill = errorfamily.NewRejection("test.unusable_skill", "unusable skill")
+var errSkill error = errorfamily.NewRejection("test.unusable_skill", "unusable skill")
 
 // skill is a skill a stub can rate.
 type skill struct {
