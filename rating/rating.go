@@ -2,6 +2,12 @@
 // a skill value, a description of how a match finished, validation of that description
 // and the helpers shared by all systems. Concrete systems only supply the Skill type
 // and the update rule; everything else is built on the declarations here.
+//
+// Every error the library returns is a coded error of go-error-family: it wraps one
+// of the package's sentinel values, so errors.Is recognizes it, and its code and
+// family let a caller classify it without reading the message. Data the library
+// cannot use is a Rejection that changed nothing; an Orchestration error reports a
+// bug in the calling program or in a System.
 package rating
 
 import (

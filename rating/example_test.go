@@ -1,11 +1,34 @@
 package rating_test
 
 import (
+	"errors"
 	"fmt"
+
+	errorfamily "github.com/larsartmann/go-error-family"
 
 	"github.com/larsartmann/go-rating/elo"
 	"github.com/larsartmann/go-rating/rating"
 )
+
+// Example_errors shows what a rejected match reports: a message that says
+// what is wrong and where, a sentinel for errors.Is, and a code and a family
+// for a caller that classifies errors through go-error-family.
+func Example_errors() {
+	err := rating.CheckMatch([]int{1, 1}, rating.Match{Ranks: []int{0}})
+	if err == nil {
+		fmt.Println("the match is valid")
+
+		return
+	}
+
+	fmt.Println(err)
+	fmt.Println(errors.Is(err, rating.ErrRankCount))
+	fmt.Println(errorfamily.Code(err), errorfamily.Classify(err))
+	// Output:
+	// [rejection:rating.rank_count] got 1 ranks for 2 sides: [rejection:rating.rank_count] ranks need one entry per side
+	// true
+	// rating.rank_count rejection
+}
 
 func ExamplePairwise() {
 	system := rating.Pairwise(elo.Default())
