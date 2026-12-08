@@ -228,6 +228,7 @@ func TestTableStandingsAfterRestore(t *testing.T) {
 	}
 
 	standings := table.Standings()
+
 	want := []string{"x", "p", "y", "q"}
 	if len(standings) != len(want) {
 		t.Fatalf("Standings length = %d, want %d: %v", len(standings), len(want), standings)
