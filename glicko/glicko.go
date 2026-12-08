@@ -116,15 +116,16 @@ func Default() *Glicko {
 // validate rejects a configuration the Glicko system cannot rate with.
 func (g *Glicko) validate() error {
 	if !mathx.Finite(g.c) || g.c <= 0 {
-		return errorcontext.Of(ErrInvalidOption, "c is %v", g.c)
+		return errorcontext.Of(ErrInvalidOption, "c is %v, it must be finite and positive", g.c)
 	}
 
 	if !mathx.Finite(g.initial.Rating) {
-		return errorcontext.Of(ErrInvalidOption, "initial rating is %v", g.initial.Rating)
+		return errorcontext.Of(ErrInvalidOption, "initial rating is %v, it must be finite", g.initial.Rating)
 	}
 
 	if !mathx.Finite(g.initial.Deviation) || g.initial.Deviation <= 0 {
-		return errorcontext.Of(ErrInvalidOption, "initial deviation is %v", g.initial.Deviation)
+		return errorcontext.Of(ErrInvalidOption, "initial deviation is %v, it must be finite and positive",
+			g.initial.Deviation)
 	}
 
 	return nil
@@ -204,11 +205,12 @@ func expectedOf(r, rJ, gJ float64) float64 {
 // checkSkill validates one skill: finite rating, finite positive deviation.
 func checkSkill(skill Skill) error {
 	if !mathx.Finite(skill.Rating) || !mathx.Finite(skill.Deviation) {
-		return errorcontext.Of(rating.ErrNonFiniteSkill, "rating %v, deviation %v", skill.Rating, skill.Deviation)
+		return errorcontext.Of(rating.ErrNonFiniteSkill, "rating is %v and deviation is %v",
+			skill.Rating, skill.Deviation)
 	}
 
 	if skill.Deviation <= 0 {
-		return errorcontext.Of(ErrInvalidOption, "deviation is %v", skill.Deviation)
+		return errorcontext.Of(ErrInvalidOption, "deviation is %v, it must be positive", skill.Deviation)
 	}
 
 	return nil
