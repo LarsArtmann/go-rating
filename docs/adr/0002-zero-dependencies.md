@@ -1,7 +1,7 @@
 # ADR-0002: Zero dependencies, the standard library only
 
 **Date:** 2026-12-06
-**Status:** Accepted
+**Status:** Accepted on 2026-12-06. Superseded in part by [ADR-0004](0004-coded-errors-and-first-party-dependencies.md) on 2026-12-08: the module may require a first-party library, and errors are coded errors of go-error-family. The decision below otherwise stands, and its revisit trigger for any other dependency still applies.
 **Plan:** [the library plan](../planning/2026-12-06_00-28_every-rating-algorithm-in-go-verified.md) section 1.3
 
 ## Context
