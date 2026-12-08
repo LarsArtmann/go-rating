@@ -5,7 +5,7 @@
 `go-rating` is a Go library of rating algorithms that rank competitors from match results: the online systems Elo, Glicko, Glicko-2, TrueSkill and the five Weng-Lin models of OpenSkill, and the batch models Bradley-Terry, Plackett-Luce, Davidson and Whole-History Rating. There is one package per algorithm, and each one is verified against published numbers or an executed reference implementation.
 
 - **Go version:** 1.27
-- Standard library only, in tests too. The module has no dependencies.
+- Standard library first. The one dependency is the first-party `github.com/larsartmann/go-error-family`, for coded errors. A module under `github.com/LarsArtmann/*` is allowed when it carries a concrete need of this library; anything else needs a decision record (`docs/adr/0004`). Tests use the standard `testing` package only.
 - Files stay under 300 lines and functions under 30 lines.
 - Inputs are never mutated, results are never rounded and every update is deterministic.
 - Doc comments start with the identifier they describe.
@@ -27,6 +27,7 @@ go vet ./...                         # go vet
 go mod tidy -diff                    # must print nothing
 GOWORK=off go build ./...            # build without a workspace file
 golangci-lint run ./...              # lint directly
+erraudit lint ./... --max            # must exit 0: no error is built with the standard library
 dprint check                         # Markdown, JSON and YAML formatting, except CHANGELOG.md
 
 nix develop                          # development shell with the pinned toolchain
@@ -44,7 +45,7 @@ nix run .#coverage                   # coverage
 - Package `rating` holds the core contract: `Skill`, `Uncertain`, `Outcome`, `Match`, `System`, `Duel`, `TeamSystem`, `Predictor` and `WinPredictor`. A concrete system supplies only its skill type and its update rule.
 - Adapters in `rating`: `Pairwise` turns a two-sided `Duel` into a `System` for any number of sides; `Erase` hides a system's concrete skill type behind the type alias `Any` for systems chosen at runtime; `Table` stores the skill of every competitor and applies matches to it.
 - Package `ratingtest` works for any `System`: `Assert` is the conformance suite and `Recovery` is the order-recovery simulation. The algorithm packages do not call it themselves; `ratingtest/systems_test.go` lists every shipped system, so a new system is added there.
-- Packages under `internal/` hold what the algorithm packages share: `internal/mathx` the numeric helpers, `internal/duel` a duel seen as two one-game rating periods and the checks of a rating period, and `internal/fit` the settings and the iteration of the maximum-likelihood fits.
+- Packages under `internal/` hold what the algorithm packages share: `internal/mathx` the numeric helpers, `internal/duel` a duel seen as two one-game rating periods and the checks of a rating period, `internal/fit` the settings and the iteration of the maximum-likelihood fits, `internal/errorcontext` the wrap that says where an error arose, and `internal/errcontract` the error contract with the check the tests import.
 - The online systems (`elo`, `glicko`, `glicko2`, `trueskill`, `openskill`) implement `rating.System` and update skills match by match. The batch models (`bradleyterry`, `plackettluce`, `davidson`, `whr`) fit every skill at once over a `Dataset` and are not a `System`.
 - Each algorithm package owns its own skill value type, so a wrong skill type is a compile-time error.
 
@@ -53,7 +54,8 @@ nix run .#coverage                   # coverage
 - Every online system must pass `ratingtest.Assert` and `ratingtest.Recovery`.
 - Expected values in tests come from published vectors or an executed reference implementation, never from the code under test. Reference material is never committed.
 - Tests are table-driven and use the standard `testing` package only: no testify, no gopter.
-- Errors are sentinel values wrapped with `%w`.
+- Errors are coded errors of go-error-family. A package declares each sentinel as `var ErrX error = errorfamily.NewRejection("<package>.<condition>", "<what is wrong>")`; only an error that reports the calling program or a `System` breaking the contract is an `Orchestration`. A call site says what it found and where with `errorcontext.Of`, and it states the requirement when the sentinel is `invalid option`. `errors.New`, `fmt.Errorf` and `errors.Join` stay out of production code.
+- A new sentinel is listed in the `errors_test.go` of its package. `TestEverySentinelDeclarationKeepsTheContract` in `internal/errcontract` fails until it is, and it also requires the code to be the package name, a dot and a lower snake case condition.
 - No panics, no `init`, no package-level mutable state, no goroutines.
 - `//nolint` only with a written reason.
 - BuildFlow owns linting and formatting, so do not add wrapper scripts or CI jobs for them.
@@ -67,7 +69,11 @@ nix run .#coverage                   # coverage
 - The workflow policy of the `cue-vet` tool forbids `GOTOOLCHAIN` at the workflow level of a GitHub Actions workflow, so it is set per step.
 - A `skip_steps` entry in `.buildflow.yml` that names an update tool must be scoped to a build mode. An unscoped one makes BuildFlow's preflight warn.
 - Never run `go clean -cache`. The Go build cache is shared by every session on the machine; when it is full, point `GOCACHE` at a private directory such as `$HOME/.cache/go-rating/go-build`.
-- This module has no dependencies, so `go mod tidy -diff` must print nothing.
+- `go mod tidy -diff` must print nothing: the module requires `go-error-family` and nothing else, so a diff means a stray import or a stale require.
+- The flake's `vendorHash` changes with every dependency change. Repair it with `buildflow -s nix-hash-fix --fix`, never by pasting a hash. The root package of go-error-family imports `net/http`, so every Nix check that compiles Go needs the C compiler that `goCheckInputs` lists.
+- `erraudit --max` ignores `//nolint:erraudit`. Its `generic_return` rule flags a function that creates an error with `errors.New`, `fmt.Errorf`, `errors.Join` or a call named exactly `Wrap` or `Wrapf`; a call to `errorcontext.Of` does not count, which is why the helper carries that name.
+- `errorcontext.Of` is a printf wrapper: `go vet` checks the format string of every call to it.
+- `gci` and `goimports` disagree about the import groups as soon as a third-party import sits next to a local one, unless `formatters.settings.gci.sections` names the local prefix as `.golangci.yml` does.
 - The Nix flake builds only git-tracked files, so a new file that is neither staged nor committed is invisible to `nix flake check`.
 - BuildFlow runs the docs-gates battery. An open item of a status report must be harvested into `TODO_LIST.md` or `ROADMAP.md`, or annotated as done in the report itself, or the gate is red.
 - `gofmt` alone is not the format gate: the flake's `format` check runs treefmt with gofumpt, goimports and golines. Format with the flake before a commit wave, then re-run lint and the line budget, because golines adds lines.
