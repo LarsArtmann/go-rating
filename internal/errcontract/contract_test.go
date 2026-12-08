@@ -1,6 +1,7 @@
 package errcontract
 
 import (
+	"slices"
 	"testing"
 
 	errorfamily "github.com/larsartmann/go-error-family"
@@ -77,7 +78,7 @@ func TestViolations(t *testing.T) {
 				return
 			}
 
-			if !contains(found, tt.violation) {
+			if !slices.Contains(found, tt.violation) {
 				t.Errorf("Violations() = %q, want it to contain %q", found, tt.violation)
 			}
 		})
@@ -93,14 +94,4 @@ func soon() error {
 // is wrong.
 func bare() error {
 	return errorfamily.NewRejection("sample.bare", "sample.bare")
-}
-
-func contains(found []string, violation string) bool {
-	for _, candidate := range found {
-		if candidate == violation {
-			return true
-		}
-	}
-
-	return false
 }
