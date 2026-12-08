@@ -90,6 +90,7 @@ var (
 // ErrInvalidOption that names the offending value or option.
 func New(options ...Option) (*Glicko, error) {
 	g := Default()
+
 	for position, option := range options {
 		if option == nil {
 			return nil, errorcontext.NilOption(ErrInvalidOption, position)
