@@ -89,7 +89,6 @@ func (t *Table[K, S]) Record(keys []K, m Match) (Snapshot[K, S], error) {
 
 	posterior, err := t.system.Rate(skills, m)
 	if err != nil {
-		//nolint:wrapcheck // the system's error already carries the code of what it rejected; a second layer would only repeat it
 		return nil, err
 	}
 
@@ -121,7 +120,6 @@ func (t *Table[K, S]) RecordTeams(teams [][]K, m Match) (Snapshot[K, S], error) 
 
 	posterior, err := teamSystem.RateTeams(nestRecorded(prior, teams), m)
 	if err != nil {
-		//nolint:wrapcheck // the team system's error already carries the code of what it rejected; a second layer would only repeat it
 		return nil, err
 	}
 

@@ -48,7 +48,6 @@ func (e erasedSystem[S]) Rate(skills []Skill, m Match) ([]Skill, error) {
 
 	posterior, err := e.system.Rate(typed, m)
 	if err != nil {
-		//nolint:wrapcheck // the wrapped system's error already carries the code of what it rejected; a second layer would only repeat it
 		return nil, err
 	}
 
