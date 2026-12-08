@@ -15,6 +15,10 @@ import (
 	"github.com/larsartmann/go-rating/internal/errorcontext"
 )
 
+// violationsPerSentinel bounds how many violations one sentinel can have: one
+// per rule of the contract.
+const violationsPerSentinel = 8
+
 // Sentinel is one sentinel error with the code and the family the callers of
 // the library may rely on.
 type Sentinel struct {
@@ -50,7 +54,7 @@ func Assert(t *testing.T, pkg string, want ...Sentinel) {
 // reachable through errors.Is once a call site says where it arose. Two
 // sentinels of want must not share a code.
 func Violations(pkg string, want ...Sentinel) []string {
-	var found []string
+	found := make([]string, 0, violationsPerSentinel*len(want))
 
 	seen := make(map[string]bool, len(want))
 	for _, sentinel := range want {
@@ -106,6 +110,7 @@ func messageViolations(sentinel Sentinel) []string {
 	var found []string
 
 	prefix := "[" + sentinel.Family.String() + ":" + sentinel.Code + "] "
+
 	message := sentinel.Err.Error()
 	if !strings.HasPrefix(message, prefix) {
 		found = append(found, fmt.Sprintf("sentinel %q: message %q does not start with %q",
