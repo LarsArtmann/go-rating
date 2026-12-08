@@ -118,7 +118,8 @@ var (
 // New returns a system for model configured with options. A model outside the five constants returns rating.ErrUnsupported; a value that is not finite or breaks its sign rule returns an error wrapping ErrInvalidOption.
 func New(model Model, options ...Option) (*OpenSkill, error) {
 	if model > ThurstoneMostellerPartial {
-		return nil, errorcontext.Of(rating.ErrUnsupported, "model %d, it must be one of the five Model constants", model)
+		return nil, errorcontext.Of(rating.ErrUnsupported,
+			"model %d, it must be one of the five Model constants", model)
 	}
 
 	models := [...]rater{
