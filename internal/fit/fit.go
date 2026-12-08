@@ -55,6 +55,7 @@ func MaxIterations(n int) func(*Settings) error {
 // rejected with an error that wraps invalid and names its position.
 func Configure[Option ~func(*Settings) error](options []Option, invalid error) (Settings, error) {
 	settings := Default()
+
 	for position, option := range options {
 		if option == nil {
 			return Settings{}, errorcontext.NilOption(invalid, position)

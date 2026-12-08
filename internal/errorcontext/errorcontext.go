@@ -67,7 +67,7 @@ func Count(n int, noun string) string {
 // error is not one: its own message would be lost.
 func familyError(err error) (*errorfamily.Error, bool) {
 	named, ok := errors.AsType[*errorfamily.Error](err)
-	if !ok || named != err {
+	if !ok || !errors.Is(err, named) {
 		return nil, false
 	}
 
