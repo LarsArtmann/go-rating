@@ -40,7 +40,8 @@ func (e erasedSystem[S]) Rate(skills []Skill, m Match) ([]Skill, error) {
 	for pos, skill := range skills {
 		s, ok := skill.(S)
 		if skill == nil || !ok {
-			return nil, errorcontext.Of(ErrSkillType, "position %d has type %T", pos, skill)
+			return nil, errorcontext.Of(ErrSkillType,
+				"position %d holds %T, it must hold a skill of the wrapped system's type", pos, skill)
 		}
 
 		typed[pos] = s

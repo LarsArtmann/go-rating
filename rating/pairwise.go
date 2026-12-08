@@ -72,7 +72,8 @@ func (p pairwise[S]) check(skills []S, m Match) error {
 	for side, sideWeights := range m.Weights {
 		for member, w := range sideWeights {
 			if w != fullParticipation {
-				return errorcontext.Of(ErrUnsupported, "side %d member %d has weight %v", side, member, w)
+				return errorcontext.Of(ErrUnsupported,
+					"side %d member %d has weight %v, a pairwise duel needs every weight to be 1", side, member, w)
 			}
 		}
 	}

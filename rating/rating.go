@@ -110,7 +110,7 @@ func Tie(sides int) Match {
 // A nil Ranks or Weights is valid; otherwise both must describe every side.
 func CheckMatch(members []int, m Match) error {
 	if len(members) < minSides {
-		return errorcontext.Of(ErrTooFewSides, "got %d", len(members))
+		return errorcontext.Of(ErrTooFewSides, "got %d sides", len(members))
 	}
 
 	if err := checkRanks(len(members), m.Ranks); err != nil {
@@ -126,7 +126,7 @@ func checkRanks(sides int, ranks []int) error {
 	}
 
 	if len(ranks) != sides {
-		return errorcontext.Of(ErrRankCount, "got %d for %d sides", len(ranks), sides)
+		return errorcontext.Of(ErrRankCount, "got %d ranks for %d sides", len(ranks), sides)
 	}
 
 	for side, rank := range ranks {
@@ -144,7 +144,7 @@ func checkWeights(members []int, weights [][]float64) error {
 	}
 
 	if len(weights) != len(members) {
-		return errorcontext.Of(ErrWeightCount, "got %d sides for %d", len(weights), len(members))
+		return errorcontext.Of(ErrWeightCount, "got %d sides of weights for %d sides", len(weights), len(members))
 	}
 
 	for side, sideWeights := range weights {
@@ -158,12 +158,12 @@ func checkWeights(members []int, weights [][]float64) error {
 
 func checkSideWeights(side, want int, weights []float64) error {
 	if len(weights) != want {
-		return errorcontext.Of(ErrWeightCount, "side %d got %d for %d members", side, len(weights), want)
+		return errorcontext.Of(ErrWeightCount, "side %d has %d weights for %d members", side, len(weights), want)
 	}
 
 	for member, w := range weights {
 		if w < 0 || math.IsNaN(w) || math.IsInf(w, 0) {
-			return errorcontext.Of(ErrInvalidWeight, "side %d member %d is %v", side, member, w)
+			return errorcontext.Of(ErrInvalidWeight, "side %d member %d has weight %v", side, member, w)
 		}
 	}
 
