@@ -36,42 +36,43 @@
 > - The "lint at zero findings" state of my 01:17 snapshot. It rested on per-package agent reports,
 >   not on one whole-repository run. The 17:05 run supersedes it: 45 findings.
 > - Whether a finding counts as real or noise. No BuildFlow triage has happened (G43 is not started).
+
 - Anything after 18:05. Three other `crush` sessions started in this repository at 18:24 and are
   changing `openskill` while this report is being finished; none of that is described here.
 
 ## Snapshot
 
-| Measure                       | Value                                                                                                                   |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Commits                       | 65. 47 are the daemon's `chore: auto-commit ...`, all 47 after `ead555b`, my last commit verified in a clean worktree    |
-| Remote, tag, pushes           | none, none, nothing                                                                                                     |
-| Go gates                      | build, vet, test, race, gofmt, tidy: green                                                                              |
-| Packages green                | 12 of 12 with tests. `internal/duel` and `internal/fit` have no test files                                              |
-| Coverage                      | 81.6% to 100% in the 12 tested packages                                                                                 |
-| golangci-lint                 | 45 findings in 12 files                                                                                                 |
-| File budget (under 300 lines) | 1 file over: `ratingtest/conformance_test.go`, 350 lines                                                                |
-| Function budget (under 30)    | 4 production functions and 52 test functions over                                                                       |
-| `nix flake check`             | red: `lint`, `test-race`, `format`, `line-budget` fail. `build`, `test`, `vet` pass                                     |
-| BuildFlow                     | red: 2 errors, 364 warnings, 28 info                                                                                     |
-| docs-gates                    | red: 3 unharvested items                                                                                                 |
-| Plan 2 (64 items)             | 30 done, 13 partial, 21 not started, by my mapping of the item table (lines 123 to 221 of the plan)                      |
+| Measure                       | Value                                                                                                                 |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Commits                       | 65. 47 are the daemon's `chore: auto-commit ...`, all 47 after `ead555b`, my last commit verified in a clean worktree |
+| Remote, tag, pushes           | none, none, nothing                                                                                                   |
+| Go gates                      | build, vet, test, race, gofmt, tidy: green                                                                            |
+| Packages green                | 12 of 12 with tests. `internal/duel` and `internal/fit` have no test files                                            |
+| Coverage                      | 81.6% to 100% in the 12 tested packages                                                                               |
+| golangci-lint                 | 45 findings in 12 files                                                                                               |
+| File budget (under 300 lines) | 1 file over: `ratingtest/conformance_test.go`, 350 lines                                                              |
+| Function budget (under 30)    | 4 production functions and 52 test functions over                                                                     |
+| `nix flake check`             | red: `lint`, `test-race`, `format`, `line-budget` fail. `build`, `test`, `vet` pass                                   |
+| BuildFlow                     | red: 2 errors, 364 warnings, 28 info                                                                                  |
+| docs-gates                    | red: 3 unharvested items                                                                                              |
+| Plan 2 (64 items)             | 30 done, 13 partial, 21 not started, by my mapping of the item table (lines 123 to 221 of the plan)                   |
 
-| Package          | Test and race | Coverage | golangci findings | Production functions over 30 lines            |
-| ---------------- | ------------- | -------- | ----------------- | --------------------------------------------- |
-| `internal/mathx` | ok            | 100.0%   | 0                 | 0                                             |
-| `whr`            | ok            | 98.1%    | 0                 | 1 (`newSystem`, 53)                           |
-| `davidson`       | ok            | 97.6%    | 4                 | 0                                             |
-| `plackettluce`   | ok            | 96.7%    | 3                 | 0                                             |
-| `bradleyterry`   | ok            | 96.6%    | 3                 | 0                                             |
-| `rating`         | ok            | 95.9%    | 0                 | 0                                             |
-| `glicko`         | ok            | 94.7%    | 5                 | 0                                             |
-| `elo`            | ok            | 93.5%    | 0                 | 0                                             |
-| `trueskill`      | ok            | 93.3%    | 0                 | 0                                             |
-| `glicko2`        | ok            | 92.1%    | 3                 | 1 (`RatePeriod`, 31)                          |
-| `ratingtest`     | ok            | 86.7%    | 0                 | 0, but one file over 300 lines                |
-| `openskill`      | ok            | 81.6%    | 27                | 2 (`RateTeams` 35, `New` 32)                  |
-| `internal/duel`  | no tests      | 0.0%     | 0                 | 0                                             |
-| `internal/fit`   | no tests      | 0.0%     | 0                 | 0                                             |
+| Package          | Test and race | Coverage | golangci findings | Production functions over 30 lines |
+| ---------------- | ------------- | -------- | ----------------- | ---------------------------------- |
+| `internal/mathx` | ok            | 100.0%   | 0                 | 0                                  |
+| `whr`            | ok            | 98.1%    | 0                 | 1 (`newSystem`, 53)                |
+| `davidson`       | ok            | 97.6%    | 4                 | 0                                  |
+| `plackettluce`   | ok            | 96.7%    | 3                 | 0                                  |
+| `bradleyterry`   | ok            | 96.6%    | 3                 | 0                                  |
+| `rating`         | ok            | 95.9%    | 0                 | 0                                  |
+| `glicko`         | ok            | 94.7%    | 5                 | 0                                  |
+| `elo`            | ok            | 93.5%    | 0                 | 0                                  |
+| `trueskill`      | ok            | 93.3%    | 0                 | 0                                  |
+| `glicko2`        | ok            | 92.1%    | 3                 | 1 (`RatePeriod`, 31)               |
+| `ratingtest`     | ok            | 86.7%    | 0                 | 0, but one file over 300 lines     |
+| `openskill`      | ok            | 81.6%    | 27                | 2 (`RateTeams` 35, `New` 32)       |
+| `internal/duel`  | no tests      | 0.0%     | 0                 | 0                                  |
+| `internal/fit`   | no tests      | 0.0%     | 0                 | 0                                  |
 
 Per-package coverage does not count the exercises that come from other packages, so 0.0% for the
 two internal packages means "no test file of its own", not "never executed".
@@ -214,22 +215,22 @@ error-wrap normalization; the history cleanup; untracking `.docs-gates-preflight
     after it.
 - **The BuildFlow gate is far from the owner's rule** ("no error or warning line"):
 
-  | Tool and rule                           | Severity | Count | Note                                              |
-  | --------------------------------------- | -------- | ----- | ------------------------------------------------- |
-  | `branching-flow` `INDEX_OUT_OF_RANGE`   | warning  | 267   | not triaged; by package below                     |
-  | `erraudit` `generic_return`             | warning  | 56    | "returns bare error interface"                     |
-  | `art-dupl` duplicate code               | warning  | 15    | the five OpenSkill models and the batch models     |
-  | `branching-flow` `DUPLICATE_TYPE`       | warning  | 10    |                                                   |
-  | `stdlib2lo` (`reduce`, `slicetomap`)    | warning  | 11    | wants `samber/lo`; the module has zero dependencies |
-  | `stdlib2lo` `lo-dependency-missing`     | warning  | 1     | same rule                                         |
-  | `branching-flow` `PHANTOM-COLLISION`    | warning  | 2     |                                                   |
-  | `branching-flow` `FLAG_PARAM`           | warning  | 1     |                                                   |
-  | `go-structure-linter` examples-directory| warning  | 1     |                                                   |
-  | `docs-gates` `audit-all`, `freshness`   | error    | 2     | 3 unharvested items of the first report (3, 10, 16) |
-  | `stdlib2lo` (4 rules, info)             | info     | 12    |                                                   |
-  | `branching-flow` `COMPOSITION_mixin`    | info     | 13    |                                                   |
-  | `branching-flow` `DIVISION_BY_ZERO`     | info     | 2     |                                                   |
-  | `branching-flow` `FLAG_PARAM`           | info     | 1     |                                                   |
+  | Tool and rule                            | Severity | Count | Note                                                |
+  | ---------------------------------------- | -------- | ----- | --------------------------------------------------- |
+  | `branching-flow` `INDEX_OUT_OF_RANGE`    | warning  | 267   | not triaged; by package below                       |
+  | `erraudit` `generic_return`              | warning  | 56    | "returns bare error interface"                      |
+  | `art-dupl` duplicate code                | warning  | 15    | the five OpenSkill models and the batch models      |
+  | `branching-flow` `DUPLICATE_TYPE`        | warning  | 10    |                                                     |
+  | `stdlib2lo` (`reduce`, `slicetomap`)     | warning  | 11    | wants `samber/lo`; the module has zero dependencies |
+  | `stdlib2lo` `lo-dependency-missing`      | warning  | 1     | same rule                                           |
+  | `branching-flow` `PHANTOM-COLLISION`     | warning  | 2     |                                                     |
+  | `branching-flow` `FLAG_PARAM`            | warning  | 1     |                                                     |
+  | `go-structure-linter` examples-directory | warning  | 1     |                                                     |
+  | `docs-gates` `audit-all`, `freshness`    | error    | 2     | 3 unharvested items of the first report (3, 10, 16) |
+  | `stdlib2lo` (4 rules, info)              | info     | 12    |                                                     |
+  | `branching-flow` `COMPOSITION_mixin`     | info     | 13    |                                                     |
+  | `branching-flow` `DIVISION_BY_ZERO`      | info     | 2     |                                                     |
+  | `branching-flow` `FLAG_PARAM`            | info     | 1     |                                                     |
 
   All `branching-flow` rules by package: `trueskill` 98, `openskill` 65, `whr` 54, `davidson` 26,
   `plackettluce` 12, `ratingtest` 12, `bradleyterry` 10, `rating` 10, `internal/fit` 4, `glicko`
@@ -302,58 +303,58 @@ error-wrap normalization; the history cleanup; untracking `.docs-gates-preflight
 
 Impact: C critical, H high, M medium, L low. Effort: S under 30 min, M 30 min to 2 h, L over 2 h.
 
-| #   | Task                                                                                                                                                 | Impact | Effort | Category      |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | ------------- |
-| 1   | Owner answers the three questions in section g                                                                                                       | C      | S      | Decision      |
-| 2   | `openskill/pair.go` and `openskill/team.go`: delete the two dead files (19 findings) or wire them back in                                             | C      | S      | Cleanup       |
-| 3   | `openskill/thurstonemostellerpart.go`: 7 findings (`varnamelen` 4, `nonamedreturns` 2, `ireturn` 1)                                                   | H      | S      | Quality       |
-| 4   | `openskill/thurstonemostellerfull.go`: 1 `varnamelen`; `davidson/maximum_test.go`: 1 `varnamelen`                                                      | H      | S      | Quality       |
-| 5   | `wrapcheck`: one ruling, then `.golangci.yml` for the module's own `internal/` packages or 17 wrapped sites                                          | H      | S      | Quality       |
-| 6   | `ratingtest/conformance_test.go`: move the WinPredictor control into its own file (350 lines to under 300)                                            | H      | S      | Quality       |
-| 7   | `openskill/openskill.go`: `RateTeams` (35 lines) and `New` (32) under 30; `glicko2/period.go` `RatePeriod` (31)                                       | M      | S      | Quality       |
-| 8   | `whr/update.go`: `newSystem` (53 lines) split into helpers                                                                                           | M      | S      | Quality       |
-| 9   | Whole-repository `golangci-lint run ./...` prints `0 issues`, output saved                                                                            | C      | S      | Gate          |
-| 10  | `flake.nix`: `lint` check exports `GOLANGCI_LINT_CACHE` under the sandbox temp dir                                                                    | C      | S      | Bug           |
-| 11  | `flake.nix`: `test-race` check declares a C compiler                                                                                                  | C      | S      | Bug           |
-| 12  | Format the tree with the flake's treefmt, then re-run lint and the line budget                                                                        | H      | M      | Quality       |
-| 13  | `flake.nix`: `meta.description` on the six apps; re-check whether a flake-level `meta` block is asked for                                             | M      | S      | Quality       |
-| 14  | `nix flake check` green on `x86_64-linux`; evaluate on the two other systems                                                                          | H      | S      | Gate          |
-| 15  | One golangci-lint version for flake, local binary (v2.15.0) and `ci.yml` (v2.14.0)                                                                   | M      | S      | Quality       |
-| 16  | BuildFlow triage (G43): classify all 394 findings as real or noise, per group with a reason, `INDEX_OUT_OF_RANGE` first                               | C      | L      | Quality       |
-| 17  | Fix every `INDEX_OUT_OF_RANGE` site the triage calls real                                                                                            | C      | M      | Bug           |
-| 18  | `buildflow baseline add <tool:rule>` with a reason per accepted family, after question 2 (G44)                                                        | H      | S      | Quality       |
-| 19  | docs-gates: harvest or annotate the first report's items 3, 10 and 16; then harvest this report (M13)                                                 | H      | S      | Documentation |
-| 20  | Preflight: remove the stale `result` and `result-1` symlinks, vacuum the state DB when no BuildFlow process runs, add the remote                       | M      | S      | Cleanup       |
-| 21  | Review `internal/duel` and `internal/fit`: API, error semantics, convergence loop; then decide their tests                                             | H      | M      | Quality       |
-| 22  | Review the production diffs since `ead555b` in `glicko`, `glicko2`, `bradleyterry`, `davidson`, `plackettluce`, `openskill`, `trueskill`, `elo` and `rating` | H      | M      | Quality       |
-| 23  | Read `README.md`, `FEATURES.md`, `TODO_LIST.md`, `ROADMAP.md`, `CHANGELOG.md`; fix the two false `FEATURES.md` rows and the stale `TODO_LIST.md` rows | H      | M      | Documentation |
-| 24  | Read the later edits to `AGENTS.md`, `STACK.md`, `docs/DOMAIN_LANGUAGE.md`                                                                            | H      | M      | Documentation |
-| 25  | Untrack `.docs-gates-preflight.json` and ignore it; decide on the empty `reports/` directory                                                          | L      | S      | Cleanup       |
-| 26  | Coverage with `-coverpkg=./...` for `internal/duel` and `internal/fit`; tests for the gaps it shows                                                   | M      | M      | Feature       |
-| 27  | `elo/bench_test.go` (G16)                                                                                                                             | M      | S      | Feature       |
-| 28  | `glicko2/bench_test.go` (G17)                                                                                                                         | M      | S      | Feature       |
-| 29  | `trueskill/bench_test.go` (G18)                                                                                                                       | M      | S      | Feature       |
-| 30  | `openskill/bench_test.go` (G19)                                                                                                                       | M      | S      | Feature       |
-| 31  | `glicko/bench_test.go` and `rating/bench_test.go` (G20)                                                                                               | M      | S      | Feature       |
-| 32  | `whr/bench_test.go`                                                                                                                                   | M      | S      | Feature       |
-| 33  | `ci.yml`: short fuzz job for the four targets (G21)                                                                                                   | H      | S      | Feature       |
-| 34  | Fuzz run with a time budget on the four targets before the tag                                                                                        | M      | M      | Quality       |
-| 35  | `internal/mathx/mathx.go`: document the inverse's limits (G14)                                                                                        | M      | S      | Documentation |
-| 36  | Error contexts: one shape, then fix the six sites that use the other                                                                                   | M      | S      | Quality       |
-| 37  | ADR-0002 fuzz file names, `whr/whr_test.go` header comment, `whr` key ordering through `fmt.Sprint` (fix or backlog)                                  | L      | S      | Documentation |
-| 38  | Review the 9 `//nolint` directives (7 production, 2 tests) against their written reasons                                                              | M      | S      | Quality       |
-| 39  | Function budget for tests: write the ruling into `AGENTS.md` and `CONTRIBUTING.md`                                                                    | M      | S      | Documentation |
-| 40  | README examples equal `rating/example_test.go`, as a test (G23)                                                                                       | M      | S      | Feature       |
-| 41  | `go test -shuffle=on` a few times, and the gates with `GOWORK=off` from the repository root                                                            | M      | S      | Quality       |
-| 42  | Independent review of the core: `rating`, `ratingtest`, `whr` (G41); fix the findings                                                                 | H      | L      | Quality       |
-| 43  | Independent review of the eight algorithm packages (G42); fix the findings                                                                            | H      | L      | Quality       |
-| 44  | `stack-drift-check.sh` and the link check (M09)                                                                                                       | M      | S      | Documentation |
-| 45  | `AGENTS.md`: lessons of this run (G45)                                                                                                               | M      | S      | Documentation |
-| 46  | Execution log appended to both plans (M16)                                                                                                           | M      | S      | Documentation |
-| 47  | History cleanup after question 3: `git reset --soft ead555b`, then grouped commits with real messages                                                  | H      | M      | Cleanup       |
-| 48  | `gh repo create LarsArtmann/go-rating --public`, ssh remote, push, first green CI run (M12, M17)                                                      | H      | S      | Feature       |
-| 49  | `env -u GOEXPERIMENT buildflow --fix --build-mode=full --budget 15m --log-level warn --max-time 15m` prints no error or warning line (M15)             | C      | M      | Gate          |
-| 50  | `meta set --project go-rating`; tag `v0.1.0` through the release skill, only after 49; follow-up entry in the seeding platform's backlog (M18, M19)     | C      | S      | Feature       |
+| #  | Task                                                                                                                                                         | Impact | Effort | Category      |
+| -- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ | ------ | ------------- |
+| 1  | Owner answers the three questions in section g                                                                                                               | C      | S      | Decision      |
+| 2  | `openskill/pair.go` and `openskill/team.go`: delete the two dead files (19 findings) or wire them back in                                                    | C      | S      | Cleanup       |
+| 3  | `openskill/thurstonemostellerpart.go`: 7 findings (`varnamelen` 4, `nonamedreturns` 2, `ireturn` 1)                                                          | H      | S      | Quality       |
+| 4  | `openskill/thurstonemostellerfull.go`: 1 `varnamelen`; `davidson/maximum_test.go`: 1 `varnamelen`                                                            | H      | S      | Quality       |
+| 5  | `wrapcheck`: one ruling, then `.golangci.yml` for the module's own `internal/` packages or 17 wrapped sites                                                  | H      | S      | Quality       |
+| 6  | `ratingtest/conformance_test.go`: move the WinPredictor control into its own file (350 lines to under 300)                                                   | H      | S      | Quality       |
+| 7  | `openskill/openskill.go`: `RateTeams` (35 lines) and `New` (32) under 30; `glicko2/period.go` `RatePeriod` (31)                                              | M      | S      | Quality       |
+| 8  | `whr/update.go`: `newSystem` (53 lines) split into helpers                                                                                                   | M      | S      | Quality       |
+| 9  | Whole-repository `golangci-lint run ./...` prints `0 issues`, output saved                                                                                   | C      | S      | Gate          |
+| 10 | `flake.nix`: `lint` check exports `GOLANGCI_LINT_CACHE` under the sandbox temp dir                                                                           | C      | S      | Bug           |
+| 11 | `flake.nix`: `test-race` check declares a C compiler                                                                                                         | C      | S      | Bug           |
+| 12 | Format the tree with the flake's treefmt, then re-run lint and the line budget                                                                               | H      | M      | Quality       |
+| 13 | `flake.nix`: `meta.description` on the six apps; re-check whether a flake-level `meta` block is asked for                                                    | M      | S      | Quality       |
+| 14 | `nix flake check` green on `x86_64-linux`; evaluate on the two other systems                                                                                 | H      | S      | Gate          |
+| 15 | One golangci-lint version for flake, local binary (v2.15.0) and `ci.yml` (v2.14.0)                                                                           | M      | S      | Quality       |
+| 16 | BuildFlow triage (G43): classify all 394 findings as real or noise, per group with a reason, `INDEX_OUT_OF_RANGE` first                                      | C      | L      | Quality       |
+| 17 | Fix every `INDEX_OUT_OF_RANGE` site the triage calls real                                                                                                    | C      | M      | Bug           |
+| 18 | `buildflow baseline add <tool:rule>` with a reason per accepted family, after question 2 (G44)                                                               | H      | S      | Quality       |
+| 19 | docs-gates: harvest or annotate the first report's items 3, 10 and 16; then harvest this report (M13)                                                        | H      | S      | Documentation |
+| 20 | Preflight: remove the stale `result` and `result-1` symlinks, vacuum the state DB when no BuildFlow process runs, add the remote                             | M      | S      | Cleanup       |
+| 21 | Review `internal/duel` and `internal/fit`: API, error semantics, convergence loop; then decide their tests                                                   | H      | M      | Quality       |
+| 22 | Review the production diffs since `ead555b` in `glicko`, `glicko2`, `bradleyterry`, `davidson`, `plackettluce`, `openskill`, `trueskill`, `elo` and `rating` | H      | M      | Quality       |
+| 23 | Read `README.md`, `FEATURES.md`, `TODO_LIST.md`, `ROADMAP.md`, `CHANGELOG.md`; fix the two false `FEATURES.md` rows and the stale `TODO_LIST.md` rows        | H      | M      | Documentation |
+| 24 | Read the later edits to `AGENTS.md`, `STACK.md`, `docs/DOMAIN_LANGUAGE.md`                                                                                   | H      | M      | Documentation |
+| 25 | Untrack `.docs-gates-preflight.json` and ignore it; decide on the empty `reports/` directory                                                                 | L      | S      | Cleanup       |
+| 26 | Coverage with `-coverpkg=./...` for `internal/duel` and `internal/fit`; tests for the gaps it shows                                                          | M      | M      | Feature       |
+| 27 | `elo/bench_test.go` (G16)                                                                                                                                    | M      | S      | Feature       |
+| 28 | `glicko2/bench_test.go` (G17)                                                                                                                                | M      | S      | Feature       |
+| 29 | `trueskill/bench_test.go` (G18)                                                                                                                              | M      | S      | Feature       |
+| 30 | `openskill/bench_test.go` (G19)                                                                                                                              | M      | S      | Feature       |
+| 31 | `glicko/bench_test.go` and `rating/bench_test.go` (G20)                                                                                                      | M      | S      | Feature       |
+| 32 | `whr/bench_test.go`                                                                                                                                          | M      | S      | Feature       |
+| 33 | `ci.yml`: short fuzz job for the four targets (G21)                                                                                                          | H      | S      | Feature       |
+| 34 | Fuzz run with a time budget on the four targets before the tag                                                                                               | M      | M      | Quality       |
+| 35 | `internal/mathx/mathx.go`: document the inverse's limits (G14)                                                                                               | M      | S      | Documentation |
+| 36 | Error contexts: one shape, then fix the six sites that use the other                                                                                         | M      | S      | Quality       |
+| 37 | ADR-0002 fuzz file names, `whr/whr_test.go` header comment, `whr` key ordering through `fmt.Sprint` (fix or backlog)                                         | L      | S      | Documentation |
+| 38 | Review the 9 `//nolint` directives (7 production, 2 tests) against their written reasons                                                                     | M      | S      | Quality       |
+| 39 | Function budget for tests: write the ruling into `AGENTS.md` and `CONTRIBUTING.md`                                                                           | M      | S      | Documentation |
+| 40 | README examples equal `rating/example_test.go`, as a test (G23)                                                                                              | M      | S      | Feature       |
+| 41 | `go test -shuffle=on` a few times, and the gates with `GOWORK=off` from the repository root                                                                  | M      | S      | Quality       |
+| 42 | Independent review of the core: `rating`, `ratingtest`, `whr` (G41); fix the findings                                                                        | H      | L      | Quality       |
+| 43 | Independent review of the eight algorithm packages (G42); fix the findings                                                                                   | H      | L      | Quality       |
+| 44 | `stack-drift-check.sh` and the link check (M09)                                                                                                              | M      | S      | Documentation |
+| 45 | `AGENTS.md`: lessons of this run (G45)                                                                                                                       | M      | S      | Documentation |
+| 46 | Execution log appended to both plans (M16)                                                                                                                   | M      | S      | Documentation |
+| 47 | History cleanup after question 3: `git reset --soft ead555b`, then grouped commits with real messages                                                        | H      | M      | Cleanup       |
+| 48 | `gh repo create LarsArtmann/go-rating --public`, ssh remote, push, first green CI run (M12, M17)                                                             | H      | S      | Feature       |
+| 49 | `env -u GOEXPERIMENT buildflow --fix --build-mode=full --budget 15m --log-level warn --max-time 15m` prints no error or warning line (M15)                   | C      | M      | Gate          |
+| 50 | `meta set --project go-rating`; tag `v0.1.0` through the release skill, only after 49; follow-up entry in the seeding platform's backlog (M18, M19)          | C      | S      | Feature       |
 
 ## g) Questions I cannot answer myself
 
