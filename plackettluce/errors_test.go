@@ -84,11 +84,13 @@ func paths() []errcontract.Path {
 				data.AddRanking([]string{"a", "b", "c"})
 				data.AddRanking([]string{"b", "c", "a"})
 				data.AddRanking([]string{"c", "a", "b"})
+				data.AddRanking([]string{"a", "b", "c"})
 				_, err := plackettluce.Fit(data, plackettluce.MaxIterations(1))
 
 				return err
 			},
-			Message: "the fit ran 1 update and the largest relative change is still above 1e-10",
+			Message: "the fit ran 1 update and the largest relative change is still above the tolerance 1e-10, " +
+				"but the change must end below it",
 		},
 		{
 			Name:     "no rankings",
