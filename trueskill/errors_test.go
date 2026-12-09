@@ -36,6 +36,16 @@ func sentinels() []errcontract.Sentinel {
 func paths() []errcontract.Path {
 	return []errcontract.Path{
 		{
+			Name:     "nil option",
+			Sentinel: trueskill.ErrInvalidOption,
+			Trigger: func() error {
+				_, err := trueskill.New(trueskill.Option(nil))
+
+				return err
+			},
+			Message: "option 1 is nil, it must be one of the option functions of the package",
+		},
+		{
 			Name:     "one competitor",
 			Sentinel: rating.ErrUnsupported,
 			Trigger: func() error {
