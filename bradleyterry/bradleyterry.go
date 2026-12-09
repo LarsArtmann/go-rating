@@ -14,7 +14,7 @@ import (
 )
 
 var (
-	// ErrInvalidOption is returned when an option sets an unusable value.
+	// ErrInvalidOption is returned when an option sets an unusable value or is nil.
 	ErrInvalidOption error = errorfamily.NewRejection("bradleyterry.invalid_option", "invalid option")
 	// ErrSelfComparison is returned when a competitor was compared with itself.
 	ErrSelfComparison error = errorfamily.NewRejection(
@@ -50,7 +50,8 @@ type Dataset[K comparable] struct {
 	broken      bool            // a competitor was compared with itself
 }
 
-// NewDataset returns an empty Dataset ready to record comparisons.
+// NewDataset returns an empty Dataset ready to record comparisons. The zero
+// value and the nil pointer are not: recording on them panics.
 func NewDataset[K comparable]() *Dataset[K] {
 	return &Dataset[K]{
 		counts:      make(map[K]map[K]int),
