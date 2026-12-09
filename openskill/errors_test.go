@@ -36,7 +36,7 @@ func sentinels() []errcontract.Sentinel {
 func paths() []errcontract.Path {
 	return []errcontract.Path{
 		{
-			Name:    "nil option",
+			Name:     "nil option",
 			Sentinel: openskill.ErrInvalidOption,
 			Trigger: func() error {
 				_, err := openskill.New(openskill.PlackettLuce, openskill.Option(nil))
@@ -46,7 +46,7 @@ func paths() []errcontract.Path {
 			Message: "option 1 is nil, it must be one of the option functions of the package",
 		},
 		{
-			Name:    "unknown model",
+			Name:     "unknown model",
 			Sentinel: rating.ErrUnsupported,
 			Trigger: func() error {
 				_, err := openskill.New(openskill.Model(5))
@@ -56,7 +56,7 @@ func paths() []errcontract.Path {
 			Message: "model is 5, it must be one of the five Model constants",
 		},
 		{
-			Name:    "NaN mu",
+			Name:     "NaN mu",
 			Sentinel: openskill.ErrInvalidOption,
 			Trigger: func() error {
 				_, err := openskill.New(openskill.PlackettLuce, openskill.Mu(math.NaN()))
@@ -66,7 +66,7 @@ func paths() []errcontract.Path {
 			Message: "mu is NaN, it must be finite",
 		},
 		{
-			Name:    "zero sigma",
+			Name:     "zero sigma",
 			Sentinel: openskill.ErrInvalidOption,
 			Trigger: func() error {
 				_, err := openskill.New(openskill.PlackettLuce, openskill.Sigma(0))
@@ -76,7 +76,7 @@ func paths() []errcontract.Path {
 			Message: "sigma is 0, it must be positive",
 		},
 		{
-			Name:    "negative tau",
+			Name:     "negative tau",
 			Sentinel: openskill.ErrInvalidOption,
 			Trigger: func() error {
 				_, err := openskill.New(openskill.PlackettLuce, openskill.Tau(-1))
@@ -86,7 +86,7 @@ func paths() []errcontract.Path {
 			Message: "tau is -1, it must not be negative",
 		},
 		{
-			Name:    "kappa of one",
+			Name:     "kappa of one",
 			Sentinel: openskill.ErrInvalidOption,
 			Trigger: func() error {
 				_, err := openskill.New(openskill.PlackettLuce, openskill.Kappa(1))
@@ -96,7 +96,7 @@ func paths() []errcontract.Path {
 			Message: "kappa is 1, it must be below 1",
 		},
 		{
-			Name:    "two settings",
+			Name:     "two settings",
 			Sentinel: openskill.ErrInvalidOption,
 			Trigger: func() error {
 				_, err := openskill.New(openskill.PlackettLuce, openskill.Sigma(0), openskill.Kappa(1))
@@ -106,7 +106,7 @@ func paths() []errcontract.Path {
 			Message: "sigma is 0, it must be positive; kappa is 1, it must be below 1",
 		},
 		{
-			Name:    "NaN skill",
+			Name:     "NaN skill",
 			Sentinel: rating.ErrNonFiniteSkill,
 			Trigger: func() error {
 				system, err := openskill.New(openskill.PlackettLuce)
@@ -125,7 +125,7 @@ func paths() []errcontract.Path {
 			Message: "team 0 member 0: mu is NaN and sigma is 0, they must be finite",
 		},
 		{
-			Name:    "zero sigma of a skill",
+			Name:     "zero sigma of a skill",
 			Sentinel: openskill.ErrInvalidOption,
 			Trigger: func() error {
 				system, err := openskill.New(openskill.PlackettLuce)
@@ -144,7 +144,7 @@ func paths() []errcontract.Path {
 			Message: "team 0 member 0: sigma is 0, it must be positive",
 		},
 		{
-			Name:    "empty team",
+			Name:     "empty team",
 			Sentinel: rating.ErrUnsupported,
 			Trigger: func() error {
 				system, err := openskill.New(openskill.PlackettLuce)
@@ -163,7 +163,7 @@ func paths() []errcontract.Path {
 			Message: "team 0 is empty, but every team needs a member",
 		},
 		{
-			Name:    "overflow",
+			Name:     "overflow",
 			Sentinel: openskill.ErrOverflow,
 			Trigger: func() error {
 				system, err := openskill.New(openskill.PlackettLuce)
@@ -179,7 +179,8 @@ func paths() []errcontract.Path {
 
 				return err
 			},
-			Message: "MUTATION CHECK",
+			Message: "team 1 member 0 came out as mu NaN and sigma NaN, " +
+				"but mu must be finite and sigma finite and positive",
 		},
 	}
 }
