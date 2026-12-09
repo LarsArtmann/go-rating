@@ -76,8 +76,8 @@ func (duel) Duel(a, b tally, _ rating.Outcome) (tally, tally, error) {
 	return tally{score: a.score + 1}, tally{score: b.score - 1}, nil
 }
 
-// teamDuel is a team system that answers every match with teams of members
-// skills each.
+// teamDuel is a team system that answers Rate with teams skills and
+// RateTeams with teams of members skills each, whatever the match.
 type teamDuel struct {
 	teams   int
 	members int
@@ -87,8 +87,8 @@ func (teamDuel) Newcomer() tally {
 	return tally{score: 1500}
 }
 
-func (teamDuel) Rate(skills []tally, _ rating.Match) ([]tally, error) {
-	return skills, nil
+func (t teamDuel) Rate(_ []tally, _ rating.Match) ([]tally, error) {
+	return make([]tally, t.teams), nil
 }
 
 func (teamDuel) Duel(a, b tally, _ rating.Outcome) (tally, tally, error) {
@@ -104,7 +104,8 @@ func (t teamDuel) RateTeams(_ [][]tally, _ rating.Match) ([][]tally, error) {
 	return answer, nil
 }
 
-// paths lists every error path of the package, in the order of the source.
+// paths lists every error path of the package, file by file in the order of
+// the source.
 func paths() []errcontract.Path {
 	return []errcontract.Path{
 		{
@@ -216,7 +217,18 @@ func paths() []errcontract.Path {
 
 				return err
 			},
-			Message: "the system does not rate teams",
+			Message: "rating_test.duel does not rate teams, but RecordTeams needs a system that does",
+		},
+		{
+			Name:     "skill count",
+			Sentinel: rating.ErrResultCount,
+			Trigger: func() error {
+				table := rating.NewTable[string, tally](teamDuel{teams: 1, members: 1})
+				_, err := table.Record([]string{"a", "b"}, rating.Match{})
+
+				return err
+			},
+			Message: "the system returned 1 skill, but the match has 2 sides",
 		},
 		{
 			Name:     "team count",
