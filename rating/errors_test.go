@@ -11,7 +11,20 @@ import (
 func TestSentinels(t *testing.T) {
 	t.Parallel()
 
-	errcontract.Assert(t, "rating",
+	errcontract.Assert(t, "rating", sentinels()...)
+}
+
+// TestMessages pins, for every error path of the package, the sentinel the
+// error matches and the exact text a caller sees after the code.
+func TestMessages(t *testing.T) {
+	t.Parallel()
+
+	errcontract.AssertPaths(t, sentinels(), paths()...)
+}
+
+// sentinels lists every sentinel of the package with its code and family.
+func sentinels() []errcontract.Sentinel {
+	return []errcontract.Sentinel{
 		errcontract.Rejection("rating.too_few_sides", rating.ErrTooFewSides),
 		errcontract.Rejection("rating.rank_count", rating.ErrRankCount),
 		errcontract.Rejection("rating.negative_rank", rating.ErrNegativeRank),
@@ -23,5 +36,209 @@ func TestSentinels(t *testing.T) {
 		errcontract.Rejection("rating.duplicate_key", rating.ErrDuplicateKey),
 		errcontract.Orchestration("rating.not_team_system", rating.ErrNotTeamSystem),
 		errcontract.Orchestration("rating.result_count", rating.ErrResultCount),
-	)
+	}
+}
+
+// tally is the skill of the test systems: an integer score.
+type tally struct {
+	score int
+}
+
+func (t tally) Score() float64 {
+	return float64(t.score)
+}
+
+// scaled is a skill of another type than tally.
+type scaled struct {
+	value float64
+}
+
+func (s scaled) Score() float64 {
+	return s.value
+}
+
+// duel is a duel system that refuses a negative score with ErrNonFiniteSkill.
+type duel struct{}
+
+func (duel) Newcomer() tally {
+	return tally{score: 1500}
+}
+
+func (d duel) Rate(skills []tally, m rating.Match) ([]tally, error) {
+	return rating.Pairwise(d).Rate(skills, m)
+}
+
+func (duel) Duel(a, b tally, _ rating.Outcome) (tally, tally, error) {
+	if a.score < 0 || b.score < 0 {
+		return tally{}, tally{}, rating.ErrNonFiniteSkill
+	}
+
+	return tally{score: a.score + 1}, tally{score: b.score - 1}, nil
+}
+
+// teamDuel is a team system that answers every match with teams of members
+// skills each.
+type teamDuel struct {
+	teams   int
+	members int
+}
+
+func (teamDuel) Newcomer() tally {
+	return tally{score: 1500}
+}
+
+func (teamDuel) Rate(skills []tally, _ rating.Match) ([]tally, error) {
+	return skills, nil
+}
+
+func (teamDuel) Duel(a, b tally, _ rating.Outcome) (tally, tally, error) {
+	return a, b, nil
+}
+
+func (t teamDuel) RateTeams(_ [][]tally, _ rating.Match) ([][]tally, error) {
+	answer := make([][]tally, t.teams)
+	for index := range answer {
+		answer[index] = make([]tally, t.members)
+	}
+
+	return answer, nil
+}
+
+// paths lists every error path of the package, in the order of the source.
+func paths() []errcontract.Path {
+	return []errcontract.Path{
+		{
+			Name:    "one side",
+			Sentinel: rating.ErrTooFewSides,
+			Trigger: func() error {
+				return rating.CheckMatch([]int{1}, rating.Match{})
+			},
+			Message: "the match has 1 side, it needs at least two",
+		},
+		{
+			Name:    "rank count",
+			Sentinel: rating.ErrRankCount,
+			Trigger: func() error {
+				return rating.CheckMatch([]int{1, 1}, rating.Match{Ranks: []int{0}})
+			},
+			Message: "Ranks has 1 entry for 2 sides, but every side needs one",
+		},
+		{
+			Name:    "negative rank",
+			Sentinel: rating.ErrNegativeRank,
+			Trigger: func() error {
+				return rating.CheckMatch([]int{1, 1}, rating.Match{Ranks: []int{0, -1}})
+			},
+			Message: "side 1 has rank -1, but a rank cannot be negative",
+		},
+		{
+			Name:    "weight count",
+			Sentinel: rating.ErrWeightCount,
+			Trigger: func() error {
+				return rating.CheckMatch([]int{1, 1}, rating.Match{Weights: [][]float64{{1}}})
+			},
+			Message: "Weights has 1 entry for 2 sides, but every side needs one",
+		},
+		{
+			Name:    "weight count of a side",
+			Sentinel: rating.ErrWeightCount,
+			Trigger: func() error {
+				return rating.CheckMatch([]int{2, 1}, rating.Match{Weights: [][]float64{{1}, {1}}})
+			},
+			Message: "side 0 has 1 weight for 2 members, but every member needs one",
+		},
+		{
+			Name:    "negative weight",
+			Sentinel: rating.ErrInvalidWeight,
+			Trigger: func() error {
+				return rating.CheckMatch([]int{1}, rating.Match{Weights: [][]float64{{-1}}})
+			},
+			Message: "side 0 member 0 has weight -1, it must be finite and non-negative",
+		},
+		{
+			Name:    "partial play in a pairwise duel",
+			Sentinel: rating.ErrUnsupported,
+			Trigger: func() error {
+				skills := []tally{{score: 1500}, {score: 1500}}
+				_, err := rating.Pairwise(duel{}).Rate(skills, rating.Match{Weights: [][]float64{{0.5}, {1}}})
+
+				return err
+			},
+			Message: "side 0 member 0 has weight 0.5, but a pairwise duel rates only a weight of 1",
+		},
+		{
+			Name:    "duel that refuses a skill",
+			Sentinel: rating.ErrNonFiniteSkill,
+			Trigger: func() error {
+				skills := []tally{{score: -1}, {score: 1500}}
+				_, err := rating.Pairwise(duel{}).Rate(skills, rating.Match{})
+
+				return err
+			},
+			Message: "the duel between sides 0 and 1: skill is not a finite number",
+		},
+		{
+			Name:    "nil skill",
+			Sentinel: rating.ErrSkillType,
+			Trigger: func() error {
+				_, err := rating.Erase(duel{}).Rate([]rating.Skill{nil}, rating.Match{})
+
+				return err
+			},
+			Message: "position 0 holds <nil>, it must hold a skill of the wrapped system's type",
+		},
+		{
+			Name:    "skill of another type",
+			Sentinel: rating.ErrSkillType,
+			Trigger: func() error {
+				_, err := rating.Erase(duel{}).Rate([]rating.Skill{scaled{value: 1500}}, rating.Match{})
+
+				return err
+			},
+			Message: "position 0 holds rating_test.scaled, it must hold a skill of the wrapped system's type",
+		},
+		{
+			Name:    "competitor on two sides",
+			Sentinel: rating.ErrDuplicateKey,
+			Trigger: func() error {
+				_, err := rating.NewTable[string, tally](duel{}).Record([]string{"a", "a"}, rating.Match{})
+
+				return err
+			},
+			Message: "competitor a is on two sides of the match, but a competitor can be on only one",
+		},
+		{
+			Name:    "system that rates no teams",
+			Sentinel: rating.ErrNotTeamSystem,
+			Trigger: func() error {
+				table := rating.NewTable[string, tally](duel{})
+				_, err := table.RecordTeams([][]string{{"a"}, {"b"}}, rating.Match{})
+
+				return err
+			},
+			Message: "the system does not rate teams",
+		},
+		{
+			Name:    "team count",
+			Sentinel: rating.ErrResultCount,
+			Trigger: func() error {
+				table := rating.NewTable[string, tally](teamDuel{teams: 1, members: 1})
+				_, err := table.RecordTeams([][]string{{"a"}, {"b"}}, rating.Match{})
+
+				return err
+			},
+			Message: "the system returned 1 team, but the match has 2 sides",
+		},
+		{
+			Name:    "member count of a team",
+			Sentinel: rating.ErrResultCount,
+			Trigger: func() error {
+				table := rating.NewTable[string, tally](teamDuel{teams: 2, members: 1})
+				_, err := table.RecordTeams([][]string{{"a"}, {"b", "c"}}, rating.Match{})
+
+				return err
+			},
+			Message: "the system returned 1 skill for team 1, but the team has 2 members",
+		},
+	}
 }
