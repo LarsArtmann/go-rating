@@ -97,7 +97,7 @@ func paths() []errcontract.Path {
 			Trigger: func() error {
 				return whr.NewDataset[string]().AddGame(0, "a", "a")
 			},
-			Message: "a plays against themselves on day 0",
+			Message: "a plays against themselves on day 0, but a game needs two competitors",
 		},
 		{
 			Name:     "no games",
