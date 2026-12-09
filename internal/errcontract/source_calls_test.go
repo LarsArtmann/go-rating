@@ -190,7 +190,7 @@ func sentinelProblem(function string, first ast.Expr) string {
 	argument, ok := first.(*ast.Ident)
 	if !ok {
 		if _, isCall := first.(*ast.CallExpr); isCall {
-			return fmt.Sprintf("%s must name a sentinel, not build one with a call", function)
+			return function + " must name a sentinel, not build one with a call"
 		}
 
 		return ""
@@ -198,9 +198,9 @@ func sentinelProblem(function string, first ast.Expr) string {
 
 	switch argument.Name {
 	case "err":
-		return fmt.Sprintf("%s must name a sentinel, not err, the error of a call: In places that error", function)
+		return function + " must name a sentinel, not err, the error of a call: In places that error"
 	case "nil":
-		return fmt.Sprintf("%s must name a sentinel, not nil", function)
+		return function + " must name a sentinel, not nil"
 	}
 
 	return ""
