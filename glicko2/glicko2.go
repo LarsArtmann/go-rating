@@ -133,7 +133,11 @@ func (g *Glicko2) validate() error {
 	case initial.Deviation <= 0:
 		return errorcontext.Of(ErrInvalidOption, "the initial deviation is %v, it must be positive", initial.Deviation)
 	case initial.Volatility <= 0:
-		return errorcontext.Of(ErrInvalidOption, "the initial volatility is %v, it must be positive", initial.Volatility)
+		return errorcontext.Of(
+			ErrInvalidOption,
+			"the initial volatility is %v, it must be positive",
+			initial.Volatility,
+		)
 	}
 
 	return nil
