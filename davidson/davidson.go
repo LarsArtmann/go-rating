@@ -16,7 +16,7 @@ import (
 )
 
 var (
-	// ErrInvalidOption is returned when an option or tie parameter is unusable.
+	// ErrInvalidOption is returned when an option or tie parameter is unusable, or an option is nil.
 	ErrInvalidOption error = errorfamily.NewRejection("davidson.invalid_option", "invalid option")
 	// ErrSelfComparison is returned when a competitor was compared with itself.
 	ErrSelfComparison error = errorfamily.NewRejection(
@@ -54,7 +54,8 @@ type Dataset[K comparable] struct {
 	broken      bool // a competitor was compared with itself
 }
 
-// NewDataset returns an empty Dataset ready to record games.
+// NewDataset returns an empty Dataset ready to record games. The zero value
+// and the nil pointer are not: recording on them panics.
 func NewDataset[K comparable]() *Dataset[K] {
 	return &Dataset[K]{
 		counts:      make(map[K]map[K]int),
@@ -175,7 +176,8 @@ func ability(a float64) Skill {
 // Fit estimates a worth per competitor and one tie parameter, returning the
 // logarithms of the worths centred so that all abilities sum to zero. A
 // competitor that has neither a win nor a tie, or neither a loss nor a tie,
-// is rejected with ErrNoFiniteEstimate before the iteration starts.
+// is rejected with ErrNoFiniteEstimate before the iteration starts. A nil
+// option, or a setting out of range, is an error wrapping ErrInvalidOption.
 func Fit[K comparable](data *Dataset[K], options ...Option) (Result[K], error) {
 	settings, err := fitting.Configure(options, ErrInvalidOption)
 	if err != nil {
@@ -206,7 +208,7 @@ func LogLikelihood[K comparable](result Result[K], data *Dataset[K]) (float64, e
 	if result.Tie < 0 || math.IsNaN(result.Tie) || math.IsInf(result.Tie, 0) {
 		return 0, errorcontext.Of(
 			ErrInvalidOption,
-			"tie parameter is %v, it must not be negative or non-finite",
+			"tie parameter is %v, it must be finite and not negative",
 			result.Tie,
 		)
 	}
