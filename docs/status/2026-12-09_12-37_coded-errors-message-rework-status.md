@@ -1,0 +1,300 @@
+# Status: the rework of the error messages, 2026-12-09 12:37
+
+> **Scope.** Written 2026-12-09 at 12:37 CET on the tree of `b9729d5`
+> (`git rev-parse --short HEAD`; the working tree was clean). It covers this
+> session only: the resumed run of the coded-errors task, which began on
+> 2026-12-08 in the evening on the tree of `856ef17`, was cut by its context
+> limit after the TrueSkill edits, and was resumed at 12:37 on 2026-12-09 for
+> this report. It reports what that run did, what it left open, and what I
+> noticed while verifying. The two earlier reports of the task stand:
+> `2026-12-07_22-40_coded-errors-migration-status.md` (the migration) and
+> `2026-12-09_02-54_data-model-review-and-standings-fix-status.md` (another
+> session, which saw this run's half-finished tree and counted its failures).
+>
+> **Verified at report time** (every line run between 12:37 and 12:55 CET on
+> 2026-12-09 on the tree of `b9729d5`, Go 1.27.4):
+>
+> - `go build ./...`: no output. `go vet ./...`: no output.
+> - `go test ./... -count=1 -cover`: **exit 1**. Twelve packages pass, four
+>   fail: `internal/duel`, `internal/errorcontext`, `internal/fit` and
+>   `rating`. Four test functions fail; their output is in section d. The file
+>   is `~/.cache/go-rating/error-migration/go-test-2026-12-09-status.txt`.
+> - `erraudit lint ./... --max`: **exit 0**, no finding. The file is
+>   `~/.cache/go-rating/error-migration/erraudit-2026-12-09-status.txt`.
+> - `golangci-lint run ./internal/... ./rating/... ./elo/... ./glicko/...
+>   ./glicko2/... ./trueskill/...`: `0 issues`, exit 0. The whole module was
+>   not linted by this session; the other session measured `0 issues` for it
+>   at 02:48 on `b70a0a0` plus a fix.
+> - `go run .` of a catalogue program outside the repository, at 12:50: it
+>   calls 118 error paths of the library and prints each message. The output
+>   is `~/.cache/go-rating/error-migration/catalogue/catalogue-2026-12-09.txt`.
+> - `git status --short`: empty. `git log`, `git show 6cff843`,
+>   `git show 77a5b67`: the commits named below.
+>
+> **NOT verified here:**
+>
+> - `go test ./... -race`, `nix flake check`, the BuildFlow gate, `dprint
+>   check`, `goimports`, `gofumpt`, `golines`, `go mod tidy -diff`: not run on
+>   the tree of `b9729d5`.
+> - The messages of the error paths the catalogue does not reach: the Glicko-2
+>   volatility that does not converge, the TrueSkill floating point underflow,
+>   the OpenSkill overflow from realistic skills, a Bradley-Terry competitor
+>   that never loses, a Davidson dataset that is not connected.
+> - A negative `openskill.Model` passed to `openskill.New`: I read that it
+>   indexes an array out of range and panics; I did not execute it.
+> - Which linter made the other session change `familyError` (section d, d3).
+
+## What this session was asked, and what it did
+
+The owner's instruction was, again: read, understand, research, reflect, break
+the work into steps, execute and verify them one at a time, and keep going
+until everything works. The work left from the resumed summary was the
+documentation: `README.md`, `FEATURES.md`, `CHANGELOG.md`, `TODO_LIST.md`, the
+annotation of the status report of 2026-12-07, and the final verification.
+
+Before documenting, I read what the library prints. I wrote a program outside
+the repository that triggers every error path I could reach and prints the
+message, the code, the family and the retry flag of each. Its first run, on
+2026-12-08 at 21:08 CET, showed four things that the migration had left:
+
+1. Every wrap printed the `[family:code]` prefix again. A non-finite Elo
+   rating printed its code four times in one line:
+   `[rejection:rating.non_finite_skill] rating the match as duels: [rejection:rating.non_finite_skill] duel between sides 0 and 1: [rejection:rating.non_finite_skill] side 0 has rating NaN: [rejection:rating.non_finite_skill] skill is not a finite number`.
+   The documentation of `WrapOnce` in go-error-family names exactly that
+   chain as something to prevent.
+2. Generic sentinel messages trailed a complete statement: `k is -1, it must
+   be finite and positive: [rejection:elo.invalid_option] invalid option`.
+3. Singulars were printed as plurals: `got 1 ranks for 2 sides`.
+4. A nil `Option` panicked in all nine functions that apply options.
+
+I then reversed one decision of my own record. ADR-0004, written the day
+before, rejected "one coded error per site with the code of its sentinel and
+no cause" because `errors.Is` would rely on code equality alone. Reading the
+library again showed that `errors.Is` on its `Error` **is** code and family
+equality, so the chain adds nothing to matching, and that the chain costs the
+repeated prefix. The rework therefore builds one flat error per call site.
+
+The new shape of `internal/errorcontext`, all in the tree:
+
+- `Of(cause, format, args...)` states what is wrong. The formatted text
+  replaces the generic message of the sentinel; the result has its family and
+  its code and prints the code once. `errors.Is` still finds the sentinel.
+- `In(err, format, args...)` says where an error arose. The text is put in
+  front of the message of `err`, followed by a colon.
+- `Count(n, noun)` names things with the right plural: `1 side`, `2 sides`.
+- `NilOption(invalid, position)` builds the error for a nil option, counted
+  from one.
+
+The run rewrote the call sites of `rating`, `internal/duel`, `internal/fit`,
+`elo`, `glicko`, `glicko2` and `trueskill`, and added the nil-option guard to
+`elo.New`, `glicko.New`, `glicko2.New`, `trueskill.New` and
+`fit.Configure`, which serves `bradleyterry.Fit`, `plackettluce.Fit` and
+`davidson.Fit`. It was cut before `openskill`, `whr` and the three batch
+models, before the tests that pin old wording were updated, and before the
+documentation. I made no commit. The auto-commit daemon committed the working
+tree in pieces; `6cff843` (2026-12-09 00:28) holds most of it, together with
+two changes that are not mine: the import that makes `trueskill/trueskill.go`
+compile, and `docs/DOMAIN_LANGUAGE.md`.
+
+The same line now reads:
+
+`[rejection:rating.non_finite_skill] the duel between sides 0 and 1: side 0 has rating NaN, it must be finite`
+
+and the most common error of the library reads:
+
+`[rejection:rating.rank_count] Ranks has 1 entry for 2 sides, but every side needs one`
+
+## What I forgot, and what I could have done better
+
+- **I did not test after each change.** I ran the tests of
+  `internal/errorcontext` once and `go build` and `go vet` on the edited
+  packages, but never `go test ./...` after rewriting messages that tests
+  pin. Three tests were bound to fail and I would have seen it in ten seconds.
+  The instruction was to execute and verify one step at a time; I executed a
+  sweep across seven packages and verified none of them.
+- **I worked horizontally.** Messages were rewritten in every package before
+  any package was finished with its tests, its example and its review. One
+  finished package at a time would have left a green tree at every commit.
+- **I reversed a recorded decision without rewriting the record.** ADR-0004
+  now says the opposite of the code: it lists the implemented design as
+  rejected, states as an accepted cost that `Error()` repeats the prefix once
+  per wrap, and says the cause stays reachable through `errors.Is`.
+  `AGENTS.md`, `CONTRIBUTING.md` and `docs/DOMAIN_LANGUAGE.md` describe the
+  old `Of` as well.
+- **I left a half-done rework in a tree that other sessions edit** without a
+  note anywhere that a rework was in flight. One of them changed the guard of
+  `familyError` and broke it (d3).
+- **I chose a guard a linter would not tolerate.** `named != err` compares an
+  error with `==`; some linter flags that, and a parallel session replaced it
+  with `errors.Is`, which is true for a wrapped error and defeats the guard.
+  The replacement must be one nobody wants to fix.
+- **I kept the context too long.** The session was cut by its length. The
+  catalogue, the design and the rework were the right work, but I should have
+  handed over after the design, with the rework as the next session's first
+  step.
+
+## a) FULLY DONE
+
+| #   | What was done                                                                                                                                                                                                                                      | Evidence                                                                                                                                 |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| a1  | A catalogue program outside the repository triggers 118 error paths, a third of them with a `recover`, and prints message, code, family and retry flag. It found the repeated prefix, the location-only messages, the plurals and the nil panics | `~/.cache/go-rating/error-migration/catalogue/main.go`; `catalogue.txt` of 2026-12-08, `catalogue-2026-12-09.txt`                        |
+| a2  | `internal/errorcontext`: `Of` builds one flat error whose message is the statement; `In` puts a place in front of the message; `Count` pluralizes; `NilOption` builds the nil-option error. An error of another program is returned unchanged         | `internal/errorcontext/errorcontext.go`; eight test functions in `errorcontext_test.go`; `go test ./internal/errorcontext/ -race -cover` was `ok, 100.0%` on my version at 21:50 on 2026-12-08 |
+| a3  | `rating`: the ten call sites of `CheckMatch`, the pairwise replay and the table state the value and the requirement; the pairwise replay says where with `In`; `resultCountError` names the thing counted                                       | `rating/rating.go`, `rating/pairwise.go`, `rating/table.go`; the catalogue lines `rating.*`                                              |
+| a4  | `internal/duel`: the places use `In` (`the player`, `opponent %d`, `side %d`); the statements are complete                                                                                                                                          | `internal/duel/duel.go`; catalogue lines `glicko skill nan`, `elo ExpectedScore one side`                                               |
+| a5  | `internal/fit`: a nil option is rejected in `Configure`, which covers the three batch models; `NoConvergence` and `InOrder` state the problem                                                                                                       | `internal/fit/fit.go`; catalogue line `bradleyterry nil option`                                                                           |
+| a6  | `elo`: nil-option guard; the wrap `rating the match as duels` removed; every statement complete                                                                                                                                                     | `elo/elo.go`; catalogue lines `elo *`                                                                                                     |
+| a7  | `glicko`: nil-option guard; the same wrap removed; the statements of `checkSkill` and of the rating period complete                                                                                                                                | `glicko/glicko.go`, `glicko/period.go`; catalogue lines `glicko *`                                                                        |
+| a8  | `glicko2`: nil-option guard; the same wrap removed and `Rate` put in the common form; the initial values checked in two statements; the volatility iteration names its bracket                                                                       | `glicko2/glicko2.go`, `glicko2/period.go`, `glicko2/volatility.go`; catalogue lines `glicko2 *`                                          |
+| a9  | `trueskill`: nil-option guard; the statements of `match.go`, `validate.go`, `quality.go` and `truncate.go` complete; the schedule says where with `In`                                                                                               | `trueskill/*.go`; catalogue lines `trueskill *`                                                                                           |
+| a10 | `go build ./...` and `go vet ./...` print nothing; `erraudit lint ./... --max` exits 0; golangci-lint reports 0 issues on the edited packages, all on `b9729d5`                                                                                      | section Scope                                                                                                                             |
+
+## b) PARTIALLY DONE
+
+| #  | What is half done                                                                                                                                                                                    | What is missing                                                                                                                                         |
+| -- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| b1 | `openskill` is untouched by the rework. Its two skill errors now print a place and nothing else: `[rejection:openskill.invalid_option] team 0 member 0`                                               | `In` at `openskill/validate.go:89`; the statements of `checkPosterior` and of the empty team; the nil-option guard in `New`; the doc of `ErrInvalidOption` |
+| b2 | `whr` is untouched. Its nil option still panics; `whr/whr.go:140` still wraps an option error with `Of`                                                                                              | nil-option guard; that wrap is unreachable, because no option of the package returns an error: pass the error on, or say where with `In`                |
+| b3 | The batch models get the nil-option guard through `fit.Configure` and the new statement of `InOrder`, but four call sites still pass a place to `Of`: `bradleyterry/fit.go:66`, `plackettluce/fit.go:119` and `:125`, `davidson/fit.go:83`. Their message is now `competitor ada` and lost its rule; `plackettluce/plackettluce.go:97` still says `got 1 competitors` | complete statements at those five call sites                                                                                                            |
+| b4 | `rating.Example_errors` prints the new line; its asserted output is the old one                                                                                                                       | the `// Output:` comment                                                                                                                                |
+| b5 | Two tests pin wording: `TestCheckSides` in `internal/duel` wants `got 1`, `TestNoConvergence` in `internal/fit` wants `largest relative change is still above 0.5 after 3 updates`                    | both substrings                                                                                                                                         |
+| b6 | `familyError` must return false for an error of another program that wraps a coded error. My test for it fails on the tree (d3)                                                                       | a guard nobody replaces: a type assertion with a written `nolint` reason, or a comparison through `any`                                                 |
+| b7 | The nil-option error exists in seven packages. No test of any package asserts it; only the catalogue run shows it                                                                                     | one table test per package that takes options, `errors.Is` against `ErrInvalidOption` and the position in the message                                    |
+| b8 | `internal/errcontract` checks a sentinel through `Of` only                                                                                                                                                             | a check through `In`; the rule that a statement prints its code once; a negative control for each                                                       |
+| b9 | The documents of the earlier part of the task are committed: ADR-0004, ADR-0002's status line, `AGENTS.md`, `STACK.md`, `CONTRIBUTING.md`, `ROADMAP.md`, `docs/DOMAIN_LANGUAGE.md`                      | they describe the nested design: ADR-0004 rules 3 and 4, its result line, one cost and one alternatives row; the error rule of `AGENTS.md:57` and `CONTRIBUTING.md:54`; the row `Error context` |
+
+## c) NOT STARTED
+
+| #  | What is not started                                                                                                                                                      |
+| -- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| c1 | `README.md`: line 12 still says the module requires the standard library only; no `### Errors` section exists, and the snippets must equal `Example_errors`               |
+| c2 | `FEATURES.md`: rows 24, 67, 74, 85, 87 and 98, new rows for the coded errors, the error contract tests and the nil-option guard, and the verification snapshot              |
+| c3 | `CHANGELOG.md`: the `Added`, `Changed` and `Removed` entries of `[Unreleased]`                                                                                            |
+| c4 | `TODO_LIST.md`: remove T12, T33, T39, T43, T55 and T62 to T65; add the rows for nil and zero-value systems and for the zero value of `openskill`                           |
+| c5 | Annotate `docs/status/2026-12-07_22-40_coded-errors-migration-status.md` in place with `~~fN~~ done at <hash>`                                                            |
+| c6 | Rewrite ADR-0004 to the design that is in the code; align `AGENTS.md`, `CONTRIBUTING.md` and `docs/DOMAIN_LANGUAGE.md`                                                     |
+| c7 | Golden-message tests: one asserted message per sentinel, so that a wording change is deliberate. Not decided                                                              |
+| c8 | A guard in the source scan of `internal/errcontract` that the first argument of `errorcontext.Of` is never an `err`. Not decided                                          |
+| c9 | The cost numbers of ADR-0004: `withMessage` chains `New` with four copy-on-write methods, so one error now allocates more than the 336 bytes and 5 allocations measured on 2026-12-08. Not measured |
+| c10 | `dprint fmt` and `dprint check`; `goimports`, `gofumpt`, `golines` on the current tree; `go test ./... -race`; `nix flake check`, needed because Go files changed; the BuildFlow gate; the docs gates; the stack drift check |
+
+## d) TOTALLY FUCKED UP
+
+**The tree is red, and five messages are worse than before the rework.**
+
+`go test ./... -count=1 -cover` on `b9729d5`: exit 1, four packages.
+
+| Package                | Test                                                   | Output                                                                                                                                                                                                                                                                              |
+| ---------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `internal/duel`        | `TestCheckSides`                                       | `CheckSides of one side = [rejection:rating.too_few_sides] the match has 1 side, it needs at least two, want ErrTooFewSides naming the count`                                                                                                                                          |
+| `internal/errorcontext`| `TestAnErrorOfAnotherProgramIsReturnedUnchanged`, subtest `wrapping a coded error` | `Of() = [rejection:sample.inside] side 2, want the unchanged error a foreign wrapper: [rejection:sample.inside] inside` and the same for `In()`. **A real defect**: the guard is broken, see d3                                                                                            |
+| `internal/fit`         | `TestNoConvergence`                                    | `NoConvergence = [rejection:test.invalid] the fit ran 3 updates and the largest relative change is still above 0.5, want the sentinel and the settings named`                                                                                                                        |
+| `rating`               | `Example_errors`                                       | got `[rejection:rating.rank_count] Ranks has 1 entry for 2 sides, but every side needs one`; want `[rejection:rating.rank_count] got 1 ranks for 2 sides: [rejection:rating.rank_count] ranks need one entry per side`                                                               |
+
+Three of the four are stale expectations of a change that was intended; the
+second is a defect:
+
+- **d1. Five messages lost their rule.** A place passed to `Of` now replaces
+  the message instead of sitting in front of it. Before the rework these
+  lines ended with the rule of their sentinel; now they are:
+  `[rejection:openskill.invalid_option] team 0 member 0`,
+  `[rejection:rating.non_finite_skill] team 0 member 0`,
+  `[rejection:bradleyterry.no_finite_estimate] competitor ada`,
+  `[rejection:plackettluce.never_first] competitor bob`,
+  `[rejection:davidson.no_finite_estimate] competitor bob`. They are the
+  first thing to fix.
+- **d2. Two packages still panic on a nil option**: `openskill.New` and
+  `whr.Fit`.
+- **d3. A parallel session broke the guard of `familyError`.** My version,
+  in `6cff843`, was `if !ok || named != err`. The daemon commit `77a5b67`
+  (2026-12-09 00:54) holds `if !ok || !errors.Is(err, named)`. `errors.Is`
+  walks the chain and matches by code and family, so it is true for an error
+  that wraps a coded error: `Of` and `In` now rebuild such an error and drop
+  the message of the program that made it. I do not know which linter led to
+  the replacement; the guard was written for exactly this case and its test
+  fails since.
+- **d4. ADR-0004 contradicts the code** (section "What I forgot").
+- **d5. I committed nothing and left a red tree to the daemon**, which
+  committed it in about fifteen pieces between 00:28 and 02:47. Another
+  session measured the failures at 02:54 and attributed them to
+  `6cff843`, a commit I did not make.
+- **d6. Nine panics on bad input remain** that are not error paths today:
+  `Add`, `AddRanking` and `AddGame` on a nil `*Dataset`; `Erase(nil)`,
+  `Pairwise(nil)` and `NewTable(nil)` at the first `Rate` or `Record`; the
+  zero value of `openskill.OpenSkill` at `Rate`; and, read but not executed,
+  a negative `openskill.Model` in `New`. Whether they become coded errors or
+  documented panics is question g2.
+
+## e) WHAT WE SHOULD IMPROVE
+
+| #   | Improve                                                                                                                                                                                                          | Why                                                                                                                                 |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| e1  | Finish the rework before anything else: d1, d2, d3, the three stale expectations, then `go test ./... -race` green                                                                                                  | a red tree blocks every other session and every gate                                                                                 |
+| e2  | Make the wrap guard lint-proof and say in a comment why `errors.Is` is wrong there                                                                                                                                 | a guard that a linter flags will be changed again by the next session                                                                 |
+| e3  | Extend the error contract: `In` beside `Of`; a statement prints its code once; a nil option is rejected in every package that takes options                                                                        | the rules of the contract are what stopped the old messages from coming back                                                                        |
+| e4  | Decide whether the wording of a message is a contract. If yes, one golden message per sentinel; if no, say so in ADR-0004 and keep the catalogue as the review tool                                                | today nothing pins a message, so a location-only statement can return unnoticed (d1)                                                 |
+| e5  | One package at a time, with its tests, its example and the catalogue line, verified before the next                                                                                                              | the sweep left seven packages half-verified                                                                                          |
+| e6  | A rule for parallel sessions: run the tests of a package before committing an edit to a file another session is changing, and never replace a comparison in a guard without reading its test (T34 asks for the rule) | d3 happened because two sessions edited one file within half an hour without a rule                                                   |
+| e7  | `withMessage` copies the context map, the exit code and the HTTP status of an error that never carries them. Measure; if it costs, skip the copies of what is empty                                                            | a rejection path allocates one error per call; the ADR quotes the old numbers (c9)                                                   |
+| e8  | `openskill.New` must reject a model below `PlackettLuce` with `rating.ErrUnsupported`, not panic                                                                                                                 | the library promises no panic on bad input; the fix is one comparison                                                                  |
+| e9  | Take the catalogue into the repository as a test or a documented command, or trash it when the rework is done                                                                                                     | a review tool in a cache directory is lost with the cache                                                                             |
+| e10 | The build cache of this module was slow on 2026-12-08 evening: one package's race test took 6 minutes 49 seconds of wall time. `AGENTS.md` names the remedy, a private `GOCACHE`, when the shared cache is full | verification took minutes per step and invited skipping it (first bullet of "What I forgot")                                          |
+| e11 | Notes for go-error-family (T67): its root package imports `net/http`, `database/sql`, `log/slog` and `encoding/json`; its `Error()` prints the prefix of its cause again; `WrapOnce` is documented against the chain | the consumer closure and the repeated prefix are costs of this library paid in every consumer                                         |
+
+## f) Next things, in execution order
+
+1. Fix `familyError`: return false for anything that is not itself the `Error` of go-error-family, in a form no linter rewrites. `go test ./internal/errorcontext` green.
+2. Update the `// Output:` of `rating.Example_errors` to the new line.
+3. Update the two substrings in `internal/duel/duel_test.go` and `internal/fit/fit_test.go`.
+4. `go test ./... -count=1` and `go test ./... -race -count=1`: green, all sixteen packages.
+5. `openskill/validate.go`: `In` for `team %d member %d`; complete statements for `checkPosterior` and the empty team.
+6. `openskill.New`: nil-option guard; reject a model below `PlackettLuce`; doc of `New` and `ErrInvalidOption`.
+7. `whr.Fit`: nil-option guard; replace the unreachable `Of(err, "applying option %d")` by passing the error on.
+8. The five location-only statements of the batch models (b3), and the two of `plackettluce.AddRanking` with `Count`.
+9. Re-run the catalogue and read every line; add the paths it does not reach yet (the five in "NOT verified").
+10. A nil-option test in each of the nine functions that take options.
+11. `errcontract`: `wrapViolations` through `In`; the one-prefix rule; negative controls in `TestViolations`.
+12. Decide c8, the guard that `Of` never gets an `err`; implement it if yes.
+13. Decide c7, golden-message tests; implement them if yes.
+14. Benchmark `Of` and `In` on the new code; simplify `withMessage` if the copies cost; write the numbers into ADR-0004.
+15. `gofmt`, `goimports`, `gofumpt` and `golines` on the tree; the line budget of 300 lines per file and 30 per function for the files that grew.
+16. `go vet ./...`, which checks the format strings of the new call sites.
+17. `golangci-lint run ./... --timeout 30m`: 0 issues.
+18. `erraudit lint ./... --max`: exit 0.
+19. `go mod tidy -diff`: nothing.
+20. `nix flake check --no-write-lock-file`: the Go files changed since the last pass.
+21. ADR-0004: rule 3 becomes two rules, statement and place; the nil-option rule; the result line; drop the cost of the repeated prefix; move the flat design from the alternatives to the decision and add the nested wrap as the rejected alternative.
+22. `AGENTS.md`: the error rule at line 57; a gotcha that `errors.Is` compares code and family and that a statement keeps no chain; the printf note for `Of`, `In` and `NilOption`.
+23. `docs/DOMAIN_LANGUAGE.md`: the row `Error context` becomes `Error statement` and `Error place`; a row for the nil option.
+24. `CONTRIBUTING.md`: the coded-error rule at line 54 and line 89.
+25. `README.md`: line 12; the `### Errors` section, its code equal to `Example_errors`.
+26. `FEATURES.md`: the rows named in c2; the coverage of the final run.
+27. `CHANGELOG.md`: the entries named in c3, including the nil-option guard and the two behaviour changes of the message format.
+28. `TODO_LIST.md`: the removals and the additions named in c4; extend T61 with the zero value of `openskill`.
+29. Annotate the status report of 2026-12-07 with `done at <hash>`.
+30. `dprint fmt` on every edited document; `dprint check` on the tree.
+31. The BuildFlow gate; triage what remains, and name who owns it.
+32. `docs-gates freshness . --audit-all`, with this report counted.
+33. `stack-drift-check.sh`: exit 0.
+34. Delete or commit the catalogue program (e9).
+35. A final run of every gate on one tree, and the final report with the hashes.
+
+## g) Questions I cannot answer myself
+
+1. **The flat error is a reversal of ADR-0004.** A statement now prints its
+   code once and keeps no chain: `errors.Unwrap` returns nil and `errors.Is`
+   finds the sentinel by code and family only. One day earlier the record
+   rejected exactly that. I recommend keeping it: the library defines `Is` as
+   code and family, and its own `WrapOnce` is documented against the nested
+   chain. Keep it, or restore the chain and the repeated prefix?
+2. **Is the wording of a message a contract?** With a golden message per
+   sentinel, a wording change must update a table, and a location-only
+   statement such as d1 cannot land unnoticed. Without it, codes, families and
+   `errors.Is` are the contract and the wording stays free. I lean to the
+   golden messages. Which do you want?
+3. **Nil and zero-value systems.** `Erase(nil)`, `Pairwise(nil)`,
+   `NewTable(nil)` and the zero value of `openskill.OpenSkill` panic at the
+   first call, and so does `Add` on a nil `*Dataset`. Return an
+   `Orchestration` error with a new sentinel in each case, or keep the panic
+   and document it as the fault of the calling program? I lean to documenting
+   the panic: a nil system is a wiring bug that fails at first use, and the
+   sentinels would grow the API for a case no data can produce.
