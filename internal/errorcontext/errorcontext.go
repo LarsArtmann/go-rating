@@ -74,10 +74,27 @@ func familyError(err error) (*errorfamily.Error, bool) {
 
 // withMessage returns named with another message. Everything else named
 // carries stays: its cause, its context, its exit code and its HTTP status.
+// Each is copied only when named carries it, because every With method of
+// go-error-family clones the error, and a sentinel of the library carries
+// none of them.
 func withMessage(named *errorfamily.Error, message string) *errorfamily.Error {
-	return errorfamily.New(named.Family(), named.Code(), message).
-		WithCause(named.Cause()).
-		WithContextMap(named.ErrorContext()).
-		WithExitCode(named.ExitCode()).
-		WithHTTPStatus(named.HTTPStatus())
+	rebuilt := errorfamily.New(named.Family(), named.Code(), message)
+
+	if cause := named.Cause(); cause != nil {
+		rebuilt = rebuilt.WithCause(cause)
+	}
+
+	if details := named.ErrorContext(); len(details) > 0 {
+		rebuilt = rebuilt.WithContextMap(details)
+	}
+
+	if code := named.ExitCode(); code != 0 {
+		rebuilt = rebuilt.WithExitCode(code)
+	}
+
+	if status := named.HTTPStatus(); status != 0 {
+		rebuilt = rebuilt.WithHTTPStatus(status)
+	}
+
+	return rebuilt
 }
