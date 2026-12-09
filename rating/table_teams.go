@@ -18,7 +18,8 @@ import (
 func (t *Table[K, S]) RecordTeams(teams [][]K, m Match) (Snapshot[K, S], error) {
 	teamSystem, ok := t.system.(TeamSystem[S])
 	if !ok {
-		return nil, ErrNotTeamSystem
+		return nil, errorcontext.Of(ErrNotTeamSystem,
+			"%T does not rate teams, but RecordTeams needs a system that does", t.system)
 	}
 
 	prior, err := t.priors(flatten(teams))
