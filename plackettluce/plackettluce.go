@@ -20,7 +20,7 @@ const (
 )
 
 var (
-	// ErrInvalidOption is returned when an option sets an unusable value.
+	// ErrInvalidOption is returned when an option sets an unusable value or is nil.
 	ErrInvalidOption error = errorfamily.NewRejection("plackettluce.invalid_option", "invalid option")
 	// ErrInvalidRanking is returned when a ranking is too short or repeats a competitor.
 	ErrInvalidRanking error = errorfamily.NewRejection(
@@ -55,7 +55,8 @@ type Dataset[K comparable] struct {
 	rankings    [][]int   // each ranking as competitor numbers, best first
 }
 
-// NewDataset returns an empty Dataset ready to record rankings.
+// NewDataset returns an empty Dataset ready to record rankings. The zero
+// value and the nil pointer are not: recording on them panics.
 func NewDataset[K comparable]() *Dataset[K] {
 	return &Dataset[K]{
 		competitors: nil,
@@ -94,13 +95,15 @@ func (d *Dataset[K]) AddRanking(order []K) error {
 // checkRanking rejects a ranking with fewer than two competitors or a repeated one.
 func checkRanking[K comparable](order []K) error {
 	if len(order) < minRankingLength {
-		return errorcontext.Of(ErrInvalidRanking, "got %d competitors", len(order))
+		return errorcontext.Of(ErrInvalidRanking, "the ranking has %s, it needs at least two",
+			errorcontext.Count(len(order), "competitor"))
 	}
 
 	seen := make(map[K]bool, len(order))
 	for _, competitor := range order {
 		if seen[competitor] {
-			return errorcontext.Of(ErrInvalidRanking, "%v appears twice", competitor)
+			return errorcontext.Of(ErrInvalidRanking,
+				"competitor %v appears twice in the ranking, but every competitor may appear once", competitor)
 		}
 
 		seen[competitor] = true
