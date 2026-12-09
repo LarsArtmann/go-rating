@@ -139,6 +139,7 @@ func New(model Model, options ...Option) (*OpenSkill, error) {
 		defaultTau,
 		models[model],
 	}
+
 	for position, option := range options {
 		if option == nil {
 			return nil, errorcontext.NilOption(ErrInvalidOption, position)
