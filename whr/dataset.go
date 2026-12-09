@@ -34,7 +34,8 @@ type storedGame[K comparable] struct {
 	winner, loser K
 }
 
-// NewDataset returns an empty Dataset ready to record games.
+// NewDataset returns an empty Dataset ready to record games. The zero value
+// is ready too; the nil pointer is not: recording on it panics.
 func NewDataset[K comparable]() *Dataset[K] {
 	return &Dataset[K]{games: nil, competitors: nil, index: make(map[K]int)}
 }
