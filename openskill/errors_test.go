@@ -122,7 +122,7 @@ func paths() []errcontract.Path {
 
 				return err
 			},
-			Message: "team 0 member 0: mu is NaN and sigma is 8.333333333333334, they must be finite",
+			Message: "team 0 member 0: mu is NaN and sigma is 8, they must be finite",
 		},
 		{
 			Name:     "zero sigma of a skill",
