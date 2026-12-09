@@ -34,10 +34,10 @@ const (
 // ascending rank order and returns every member's posterior skill in the same
 // team and member order.
 func runSchedule(input scheduleInput, teams []team) ([][]Skill, error) {
-	m := buildMatch(teams)
+	m := buildMatch(input, teams)
 
 	downwardPass(m, input)
-	buildDifferences(m, input)
+	sendDifferences(m)
 
 	if err := iterate(m); err != nil {
 		return nil, err
@@ -48,26 +48,17 @@ func runSchedule(input scheduleInput, teams []team) ([][]Skill, error) {
 	return posterior(m), nil
 }
 
-// downwardPass sends the priors, the likelihoods and the team performances.
+// downwardPass sends the priors, the likelihoods and the team performances of
+// every side.
 func downwardPass(m *match, input scheduleInput) {
-	betaSquared := input.beta * input.beta
-
 	for i := range m.sides {
-		s := &m.sides[i]
-		for j := range s.members {
-			priorDown(s.members[j].skill, s.members[j].prior.Mu, s.members[j].prior.Sigma, input.tau)
-			likelihoodDown(s.members[j].skill, s.members[j].perf, betaSquared)
-		}
-
-		sumDown(s.total, s.performances(), s.participations())
+		m.sides[i].sendDown(input.tau, input.beta*input.beta)
 	}
 }
 
-// buildDifferences sends the team performances into the difference nodes.
-func buildDifferences(m *match, input scheduleInput) {
+// sendDifferences sends the team performances into the difference nodes.
+func sendDifferences(m *match) {
 	for x := range m.between {
-		size := float64(len(m.sides[x].members) + len(m.sides[x+1].members))
-		m.between[x].margin = drawMargin(input.drawProbability, size, input.beta)
 		sumDown(m.between[x].node, m.pair(x), differenceCoeffs())
 	}
 }
@@ -184,15 +175,7 @@ func finalUpward(m *match, input scheduleInput) {
 	betaSquared := input.beta * input.beta
 
 	for i := range m.sides {
-		s := &m.sides[i]
-		perfs, weights := s.performances(), s.participations()
-		for j := range s.members {
-			sumUp(s.total, perfs, weights, j)
-		}
-
-		for j := range s.members {
-			likelihoodUp(s.members[j].skill, s.members[j].perf, betaSquared)
-		}
+		m.sides[i].sendUp(betaSquared)
 	}
 }
 

@@ -56,7 +56,7 @@ type match struct {
 
 // buildMatch creates the nodes of the game from its teams in rank order. Two
 // adjacent teams tie when their ranks are equal.
-func buildMatch(teams []team) *match {
+func buildMatch(input scheduleInput, teams []team) *match {
 	m := &match{
 		sides:   make([]side, len(teams)),
 		between: make([]difference, max(len(teams)-1, 0)),
@@ -66,24 +66,34 @@ func buildMatch(teams []team) *match {
 	}
 
 	for x := range m.between {
-		m.between[x] = difference{node: newNode(), tie: teams[x].rank == teams[x+1].rank}
+		tie := teams[x].rank == teams[x+1].rank
+		m.between[x] = newDifference(input, m.sides[x], m.sides[x+1], tie)
 	}
 
 	return m
+}
+
+// newDifference returns the difference between two adjacent sides: its node,
+// the margin within which a match of their members draws, and whether they
+// drew.
+func newDifference(input scheduleInput, earlier, later side, tie bool) difference {
+	size := float64(len(earlier.members) + len(later.members))
+
+	return difference{node: newNode(), margin: drawMargin(input.drawProbability, size, input.beta), tie: tie}
 }
 
 // newSide returns a side with a non-informative node for the team performance
 // and for the skill and the performance of every member, who plays as much as
 // the team's row of Weights says and in full when the row is nil.
 func newSide(from team) side {
-	s := side{total: newNode(), members: make([]member, len(from.skills))}
+	built := side{total: newNode(), members: make([]member, len(from.skills))}
 	for j, prior := range from.skills {
-		s.members[j] = member{
+		built.members[j] = member{
 			prior: prior, skill: newNode(), perf: newNode(), weight: participation(from.weights, j),
 		}
 	}
 
-	return s
+	return built
 }
 
 // participation returns how much of the match member j of a team plays: the
@@ -122,4 +132,29 @@ func (s *side) participations() []float64 {
 	}
 
 	return weights
+}
+
+// sendDown sends every member's prior and likelihood down the graph and the
+// performances into the team performance.
+func (s *side) sendDown(tau, betaSquared float64) {
+	for j := range s.members {
+		priorDown(s.members[j].skill, s.members[j].prior.Mu, s.members[j].prior.Sigma, tau)
+		likelihoodDown(s.members[j].skill, s.members[j].perf, betaSquared)
+	}
+
+	sumDown(s.total, s.performances(), s.participations())
+}
+
+// sendUp sends the team performance to every member and the performances to
+// the skills.
+func (s *side) sendUp(betaSquared float64) {
+	perfs, weights := s.performances(), s.participations()
+
+	for j := range s.members {
+		sumUp(s.total, perfs, weights, j)
+	}
+
+	for j := range s.members {
+		likelihoodUp(s.members[j].skill, s.members[j].perf, betaSquared)
+	}
 }
