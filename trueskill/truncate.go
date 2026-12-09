@@ -47,7 +47,7 @@ func wWin(diff, margin float64) (float64, error) {
 	if !(noRemoval < w && w < allRemoval) {
 		return 0, errorcontext.Of(ErrFloatingPoint,
 			"the match removes a variance fraction of %g, but a fraction must be between 0 and 1 "+
-				"(standardized difference %g, draw margin %g)",
+				"(standardized difference %.3g, standardized draw margin %.3g)",
 			w, diff, margin)
 	}
 
@@ -95,7 +95,8 @@ func wDraw(diff, margin float64) (float64, error) {
 	denom := mathx.NormalCDF(a) - mathx.NormalCDF(b)
 	if denom == 0 {
 		return 0, errorcontext.Of(ErrFloatingPoint,
-			"the draw interval underflows to a zero denominator for standardized difference %g and draw margin %g",
+			"the draw interval has denominator 0 for standardized difference %.3g and standardized draw margin %.3g, "+
+				"but a denominator must not be 0",
 			diff, margin)
 	}
 
