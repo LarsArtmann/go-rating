@@ -170,8 +170,13 @@ func (e *Elo) Duel(a, b Skill, outcome rating.Outcome) (Skill, Skill, error) {
 // skills finished the match described by m: the match is replayed as one duel
 // per ordered pair of sides in rank order, so matches with any number of
 // sides are rated. The inputs are never modified and the results keep the
-// input order.
+// input order. A skill with a non-finite rating is rejected first, naming
+// its side.
 func (e *Elo) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
+	if err := checkRatings(skills...); err != nil {
+		return nil, err
+	}
+
 	rated, err := rating.Pairwise(e).Rate(skills, m)
 	if err != nil {
 		return nil, err
