@@ -52,7 +52,7 @@ func CheckOutcomes(outcomes []rating.Outcome) error {
 		switch outcome {
 		case rating.Win, rating.Draw, rating.Loss:
 		default:
-			return errorcontext.Of(rating.ErrUnsupported, "outcome %d is %v, it must be Win, Draw or Loss", j, outcome)
+			return errorcontext.Of(rating.ErrUnsupported, "outcome %d is %d, it must be Win, Draw or Loss", j, outcome)
 		}
 	}
 
