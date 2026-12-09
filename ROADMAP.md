@@ -41,6 +41,20 @@ executed reference implementation.
   `net/http`. The numbers fall by themselves when that library moves its HTTP
   handler out of the root package.
 
+### 5. Data model
+
+The shape of a match, a game and a rejected value. The bounded work is in
+`TODO_LIST.md` (rows T74 to T90) and the decisions in Open questions.
+
+- One rule for rejected input: every value is rejected at the call that
+  receives it, with one sentinel per kind of value and a message that names
+  the value.
+- One shape for the result of a fit: today `map[K]Skill`, `Result[K]` with its
+  `Skills` and `Tie`, and `*Ratings[K]`.
+- One home for the errors the four datasets share (`ErrNoGames`,
+  `ErrNoConvergence`, `ErrSelfComparison`), or one per package as ADR 0004
+  decides the codes.
+
 ## Open questions
 
 - The `trueskill` package name. The licence file of the reference implementation,
@@ -64,6 +78,18 @@ executed reference implementation.
   2026-12-08), the default of `-t 5` (3 groups) and BuildFlow's `art-dupl` step
   (10 findings, its flags unknown). The owner has to name the standard and say
   whether the accepted groups are pinned in a committed baseline.
+- The public data model before `v0.1.0`. May `glicko.RatePeriod` and
+  `glicko2.RatePeriod` take the games of a rating period as pairs
+  (`RatePeriod(player, games ...Game)`), may `Add` and `AddTie` of
+  `bradleyterry` and `davidson` return an error, and may
+  `rating.ErrNonFiniteSkill` become one sentinel for every unusable skill
+  value? The recommendation is yes to all three, recorded in ADR 0005
+  (`docs/status/2026-12-09_16-14_data-model-second-run-status.md`, question 1).
+- A system that was never built. `trueskill.TrueSkill{}` rates and returns
+  numbers, and `openskill.OpenSkill{}` holds a nil model. Reject the zero
+  value of the five online systems with the package's `ErrInvalidOption`, or
+  document it as the fault of the calling program
+  (`docs/status/2026-12-09_16-14_data-model-second-run-status.md`, question 2).
 
 ## Non-goals
 
