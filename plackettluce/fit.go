@@ -124,9 +124,11 @@ func estimable[K comparable](competitors []K, first, lost []bool) error {
 
 	for i, everLost := range lost {
 		if !everLost {
-			return errorcontext.Of(ErrNoFiniteEstimate,
+			return errorcontext.Of(
+				ErrNoFiniteEstimate,
 				"competitor %v is never ranked below first, but every competitor needs to be below first in one ranking",
-				competitors[i])
+				competitors[i],
+			)
 		}
 	}
 
