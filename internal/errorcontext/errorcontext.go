@@ -6,7 +6,6 @@
 package errorcontext
 
 import (
-	"errors"
 	"fmt"
 	"strconv"
 
@@ -64,14 +63,13 @@ func Count(n int, noun string) string {
 
 // familyError returns err when err itself is the Error of go-error-family,
 // the only kind of error this package rebuilds. An error that wraps such an
-// error is not one: its own message would be lost.
+// error is not one: its own message would be lost. errors.Is cannot tell the
+// two apart, because it answers for every error of the same family and code.
 func familyError(err error) (*errorfamily.Error, bool) {
-	named, ok := errors.AsType[*errorfamily.Error](err)
-	if !ok || !errors.Is(err, named) {
-		return nil, false
-	}
+	//nolint:errorlint // the assertion must not look through a wrapper: a wrapper keeps its own message
+	named, ok := err.(*errorfamily.Error)
 
-	return named, true
+	return named, ok
 }
 
 // withMessage returns named with another message. Everything else named

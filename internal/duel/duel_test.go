@@ -179,7 +179,7 @@ func TestCheckSides(t *testing.T) {
 		[]skill{{1}},
 		reject(),
 	); !errors.Is(err, rating.ErrTooFewSides) ||
-		!strings.Contains(err.Error(), "got 1") {
+		!strings.Contains(err.Error(), "the match has 1 side") {
 		t.Errorf("CheckSides of one side = %v, want ErrTooFewSides naming the count", err)
 	}
 
