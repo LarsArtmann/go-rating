@@ -32,8 +32,7 @@ func sentinels() []errcontract.Sentinel {
 	}
 }
 
-// paths lists every error path of the package, file by file in the order of
-// the source.
+// paths lists every error path of the package, the options first.
 func paths() []errcontract.Path {
 	return []errcontract.Path{
 		{
@@ -176,7 +175,7 @@ func paths() []errcontract.Path {
 
 				return err
 			},
-			Message: "the duel between sides 0 and 1: the player: rating is NaN and deviation is 350, they must be finite",
+			Message: "side 0: rating is NaN and deviation is 350, they must be finite",
 		},
 		{
 			Name:     "zero deviation of a side",
@@ -187,7 +186,18 @@ func paths() []errcontract.Path {
 
 				return err
 			},
-			Message: "the duel between sides 0 and 1: the player: deviation is 0, it must be positive",
+			Message: "side 0: deviation is 0, it must be positive",
+		},
+		{
+			Name:     "NaN rating in a duel",
+			Sentinel: rating.ErrNonFiniteSkill,
+			Trigger: func() error {
+				player := glicko.Skill{Rating: math.NaN(), Deviation: 350}
+				_, _, err := glicko.Default().Duel(player, glicko.Default().Newcomer(), rating.Win)
+
+				return err
+			},
+			Message: "side 0: rating is NaN and deviation is 350, they must be finite",
 		},
 	}
 }
