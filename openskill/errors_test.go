@@ -32,7 +32,7 @@ func sentinels() []errcontract.Sentinel {
 	}
 }
 
-// paths lists every error path of the package, in the order of the source.
+// paths lists every error path of the package, the options first.
 func paths() []errcontract.Path {
 	return []errcontract.Path{
 		{
@@ -115,14 +115,14 @@ func paths() []errcontract.Path {
 				}
 
 				teams := [][]openskill.Skill{
-					{{Mu: math.NaN()}},
+					{{Mu: math.NaN(), Sigma: 25 / 3}},
 					{{Mu: 25, Sigma: 25 / 3}},
 				}
 				_, err = system.RateTeams(teams, rating.Match{})
 
 				return err
 			},
-			Message: "team 0 member 0: mu is NaN and sigma is 0, they must be finite",
+			Message: "team 0 member 0: mu is NaN and sigma is 8.333333333333334, they must be finite",
 		},
 		{
 			Name:     "zero sigma of a skill",
