@@ -166,7 +166,7 @@ func paths() []errcontract.Path {
 
 				return err
 			},
-			Message: "the result between the teams in rank positions 0 and 1: the match removes a variance fraction of 0, but a fraction must be between 0 and 1 (standardized difference 163843, draw margin 0.740471)",
+			Message: "the result between the teams in rank positions 0 and 1: the match removes a variance fraction of 0, but a fraction must be between 0 and 1 (standardized difference 164988.3996609589, draw margin 0.12216839726614137)",
 		},
 		{
 			Name:     "tie",
@@ -177,7 +177,7 @@ func paths() []errcontract.Path {
 
 				return err
 			},
-			Message: "the result between the teams in rank positions 0 and 1: the draw interval underflows to a zero denominator for standardized difference 163843 and draw margin 0.740471",
+			Message: "the result between the teams in rank positions 0 and 1: the draw interval underflows to a zero denominator for standardized difference 164988.3996609589 and draw margin 0.12216839726614137",
 		},
 		{
 			Name:     "nil option",
