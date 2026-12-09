@@ -49,7 +49,7 @@ func (d *Dataset[K]) AddGame(day int, winner, loser K) error {
 	}
 
 	if winner == loser {
-		return errorcontext.Of(ErrSelfGame, "%v plays against themselves on day %d", winner, day)
+		return errorcontext.Of(ErrSelfGame, "%v plays against themselves on day %d, but a game needs two competitors", winner, day)
 	}
 
 	d.firstSeen(winner)
