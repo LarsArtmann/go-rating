@@ -144,7 +144,7 @@ func TestCheckOutcomes(t *testing.T) {
 	}
 
 	err := CheckOutcomes([]rating.Outcome{rating.Win, rating.Outcome(7)})
-	if !errors.Is(err, rating.ErrUnsupported) || !strings.Contains(err.Error(), "outcome 1 is outcome(7)") {
+	if !errors.Is(err, rating.ErrUnsupported) || !strings.Contains(err.Error(), "outcome 1 is 7") {
 		t.Errorf("CheckOutcomes of an unknown outcome = %v, want ErrUnsupported naming it", err)
 	}
 }
