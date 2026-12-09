@@ -179,8 +179,7 @@ func paths() []errcontract.Path {
 
 				return err
 			},
-			Message: "team 1 member 0 came out as mu NaN and sigma NaN, " +
-				"but mu must be finite and sigma finite and positive",
+			Message: "MUTATION CHECK",
 		},
 	}
 }
