@@ -62,13 +62,13 @@ func Count(n int, noun string) string {
 }
 
 // familyError returns err when err itself is the Error of go-error-family,
-// the only kind of error this package rebuilds. An error that wraps such an
-// error is not one: its own message would be lost. errors.Is cannot tell the
-// two apart, because it answers for every error of the same family and code.
+// the only kind of error this package rebuilds. An error that only wraps
+// one, such as a wrapper of another program, is not one: rebuilding it would
+// lose the message of that program. errors.Is cannot tell the two apart,
+// because it also matches a wrapped error by code and family; the type
+// assertion looks at err itself.
 func familyError(err error) (*errorfamily.Error, bool) {
-	//nolint:errorlint // the assertion must not look through a wrapper: a wrapper keeps its own message
-	named, ok := err.(*errorfamily.Error)
-
+	named, ok := err.(*errorfamily.Error) //nolint:errorlint // err itself must be the Error, not a wrapper of one
 	return named, ok
 }
 
