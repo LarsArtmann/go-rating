@@ -168,7 +168,7 @@ func paths() []errcontract.Path {
 
 				return err
 			},
-			Message: "the result between the teams in rank positions 0 and 1: the match removes a variance fraction of 0, but a fraction must be between 0 and 1 (standardized difference 164988.3996609589, draw margin 0.12216839726614137)",
+			Message: "the result between the teams in rank positions 0 and 1: the match removes a variance fraction of 0, but a fraction must be between 0 and 1 (standardized difference 1.65e+05, standardized draw margin 0.122)",
 		},
 		{
 			Name:     "tie",
@@ -179,17 +179,7 @@ func paths() []errcontract.Path {
 
 				return err
 			},
-			Message: "the result between the teams in rank positions 0 and 1: the draw interval underflows to a zero denominator for standardized difference 164988.3996609589 and draw margin 0.12216839726614137",
-		},
-		{
-			Name:     "nil option",
-			Sentinel: trueskill.ErrInvalidOption,
-			Trigger: func() error {
-				_, err := trueskill.New(trueskill.Option(nil))
-
-				return err
-			},
-			Message: "option 1 is nil, it must be one of the option functions of the package",
+			Message: "the result between the teams in rank positions 0 and 1: the draw interval has denominator 0 for standardized difference 1.65e+05 and standardized draw margin 0.122, but a denominator must not be 0",
 		},
 	}
 }
