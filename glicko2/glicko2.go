@@ -148,15 +148,25 @@ func (g *Glicko2) Newcomer() Skill { return g.initial }
 
 // Duel returns both skills after a played against b and finished with
 // outcome, seen from a's side: each side is rated in its own rating period
-// against the other's pre-match skill, with outcome and its Opposite().
+// against the other's pre-match skill, with outcome and its Opposite(). An
+// unusable skill is rejected first, naming its side: 0 for a and 1 for b.
 func (g *Glicko2) Duel(a, b Skill, outcome rating.Outcome) (Skill, Skill, error) {
+	if err := duel.CheckSides([]Skill{a, b}, checkSkill); err != nil {
+		return Skill{}, Skill{}, err
+	}
+
 	return duel.Duel(a, b, outcome, g.RatePeriod)
 }
 
 // Rate replays m as one duel per ordered pair of sides in rank order, so
 // matches with any number of sides are rated; inputs are never modified and
-// the results keep the input order.
+// the results keep the input order. An unusable skill is rejected first,
+// naming its side.
 func (g *Glicko2) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
+	if err := duel.CheckSides(skills, checkSkill); err != nil {
+		return nil, err
+	}
+
 	rated, err := rating.Pairwise(g).Rate(skills, m)
 	if err != nil {
 		return nil, err
