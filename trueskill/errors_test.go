@@ -49,7 +49,8 @@ func paths() []errcontract.Path {
 			Name:     "NaN mean",
 			Sentinel: rating.ErrNonFiniteSkill,
 			Trigger: func() error {
-				_, err := trueskill.Default().ExpectedScore([]trueskill.Skill{{Mu: math.NaN(), Sigma: 1}, {Mu: 0, Sigma: 1}})
+				skills := []trueskill.Skill{{Mu: math.NaN(), Sigma: 1}, {Mu: 0, Sigma: 1}}
+				_, err := trueskill.Default().ExpectedScore(skills)
 
 				return err
 			},
