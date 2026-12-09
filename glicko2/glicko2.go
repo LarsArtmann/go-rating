@@ -41,6 +41,7 @@ func (s Skill) Uncertainty() float64 { return s.Deviation }
 
 // Glicko2 is the Glicko-2 rating system with the system constant tau, which
 // constrains how far the volatility may move per period, and the newcomer skill.
+// A system comes from New or Default; the settings of the zero value are all zero.
 type Glicko2 struct {
 	tau     float64
 	initial Skill
@@ -128,10 +129,11 @@ func (g *Glicko2) validate() error {
 		)
 	}
 
-	if initial.Deviation <= 0 || initial.Volatility <= 0 {
-		return errorcontext.Of(ErrInvalidOption,
-			"the initial deviation is %v and the initial volatility is %v, they must be positive",
-			initial.Deviation, initial.Volatility)
+	switch {
+	case initial.Deviation <= 0:
+		return errorcontext.Of(ErrInvalidOption, "the initial deviation is %v, it must be positive", initial.Deviation)
+	case initial.Volatility <= 0:
+		return errorcontext.Of(ErrInvalidOption, "the initial volatility is %v, it must be positive", initial.Volatility)
 	}
 
 	return nil
