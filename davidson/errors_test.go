@@ -11,7 +11,20 @@ import (
 func TestSentinels(t *testing.T) {
 	t.Parallel()
 
-	errcontract.Assert(t, "davidson",
+	errcontract.Assert(t, "davidson", sentinels()...)
+}
+
+// TestMessages pins, for every error path of the package, the sentinel the
+// error matches and the exact text a caller sees after the code.
+func TestMessages(t *testing.T) {
+	t.Parallel()
+
+	errcontract.AssertPaths(t, sentinels(), paths()...)
+}
+
+// sentinels lists every sentinel of the package with its code and family.
+func sentinels() []errcontract.Sentinel {
+	return []errcontract.Sentinel{
 		errcontract.Rejection("davidson.invalid_option", davidson.ErrInvalidOption),
 		errcontract.Rejection("davidson.self_comparison", davidson.ErrSelfComparison),
 		errcontract.Rejection("davidson.no_games", davidson.ErrNoGames),
@@ -19,5 +32,162 @@ func TestSentinels(t *testing.T) {
 		errcontract.Rejection("davidson.missing_skill", davidson.ErrMissingSkill),
 		errcontract.Rejection("davidson.no_finite_estimate", davidson.ErrNoFiniteEstimate),
 		errcontract.Rejection("davidson.no_convergence", davidson.ErrNoConvergence),
-	)
+	}
+}
+
+// paths lists every error path of the package, the options first.
+func paths() []errcontract.Path {
+	return []errcontract.Path{
+		{
+			Name:     "nil option",
+			Sentinel: davidson.ErrInvalidOption,
+			Trigger: func() error {
+				_, err := davidson.Fit(davidson.NewDataset[string](), davidson.Option(nil))
+
+				return err
+			},
+			Message: "option 1 is nil, it must be one of the option functions of the package",
+		},
+		{
+			Name:     "tolerance out of range",
+			Sentinel: davidson.ErrInvalidOption,
+			Trigger: func() error {
+				data := davidson.NewDataset[string]()
+				data.Add("a", "b")
+				data.Add("a", "b")
+				data.Add("b", "a")
+				_, err := davidson.Fit(data, davidson.Tolerance(2))
+
+				return err
+			},
+			Message: "tolerance is 2, it must be finite and between 0 and 1",
+		},
+		{
+			Name:     "iteration limit",
+			Sentinel: davidson.ErrInvalidOption,
+			Trigger: func() error {
+				data := davidson.NewDataset[string]()
+				data.Add("a", "b")
+				data.Add("a", "b")
+				data.Add("b", "a")
+				_, err := davidson.Fit(data, davidson.MaxIterations(0))
+
+				return err
+			},
+			Message: "iteration limit is 0, it must be at least 1",
+		},
+		{
+			Name:     "no convergence",
+			Sentinel: davidson.ErrNoConvergence,
+			Trigger: func() error {
+				data := davidson.NewDataset[string]()
+				data.Add("a", "b")
+				data.Add("a", "b")
+				data.Add("b", "a")
+				_, err := davidson.Fit(data, davidson.MaxIterations(1))
+
+				return err
+			},
+			Message: "the fit ran 1 update and the largest relative change is still above the tolerance 1e-10, but the change must end below it",
+		},
+		{
+			Name:     "tie parameter",
+			Sentinel: davidson.ErrInvalidOption,
+			Trigger: func() error {
+				data := davidson.NewDataset[string]()
+				data.Add("a", "b")
+				data.Add("b", "c")
+				data.Add("a", "c")
+				_, err := davidson.LogLikelihood(davidson.Result[string]{
+					Skills: map[string]davidson.Skill{"a": {}, "b": {}, "c": {}},
+					Tie:    -1,
+				}, data)
+
+				return err
+			},
+			Message: "tie parameter is -1, it must be finite and not negative",
+		},
+		{
+			Name:     "no games",
+			Sentinel: davidson.ErrNoGames,
+			Trigger: func() error {
+				_, err := davidson.Fit(davidson.NewDataset[string]())
+
+				return err
+			},
+			Message: "the dataset holds no games",
+		},
+		{
+			Name:     "self comparison",
+			Sentinel: davidson.ErrSelfComparison,
+			Trigger: func() error {
+				data := davidson.NewDataset[string]()
+				data.Add("a", "a")
+				data.Add("a", "b")
+				_, err := davidson.Fit(data)
+
+				return err
+			},
+			Message: "a competitor was compared with itself",
+		},
+		{
+			Name:     "disconnected",
+			Sentinel: davidson.ErrDisconnected,
+			Trigger: func() error {
+				data := davidson.NewDataset[string]()
+				data.Add("a", "b")
+				data.Add("c", "d")
+				_, err := davidson.Fit(data)
+
+				return err
+			},
+			Message: "the comparison graph is not connected",
+		},
+		{
+			Name:     "competitor that never wins or ties",
+			Sentinel: davidson.ErrNoFiniteEstimate,
+			Trigger: func() error {
+				data := davidson.NewDataset[string]()
+				data.Add("x", "y")
+				data.Add("y", "x")
+				data.Add("x", "z")
+				data.Add("y", "z")
+				_, err := davidson.Fit(data)
+
+				return err
+			},
+			Message: "competitor z never wins or ties, but every competitor needs a win or tie and a loss or tie",
+		},
+		{
+			Name:     "competitor that never loses or ties",
+			Sentinel: davidson.ErrNoFiniteEstimate,
+			Trigger: func() error {
+				data := davidson.NewDataset[string]()
+				data.Add("a", "b")
+				data.Add("b", "c")
+				data.Add("a", "c")
+				_, err := davidson.Fit(data)
+
+				return err
+			},
+			Message: "competitor a never loses or ties, but every competitor needs a win or tie and a loss or tie",
+		},
+		{
+			Name:     "missing skill",
+			Sentinel: davidson.ErrMissingSkill,
+			Trigger: func() error {
+				data := davidson.NewDataset[string]()
+				data.Add("a", "b")
+				data.Add("b", "c")
+				data.Add("a", "c")
+				_, err := davidson.LogLikelihood(davidson.Result[string]{
+					Skills: map[string]davidson.Skill{"a": {}},
+					Tie:    0,
+				}, data)
+
+				return err
+			},
+			Message: "competitor b has no skill, but every competitor of the dataset needs one",
+		},
+	}
 }
