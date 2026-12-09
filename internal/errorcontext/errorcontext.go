@@ -69,6 +69,7 @@ func Count(n int, noun string) string {
 // assertion looks at err itself.
 func familyError(err error) (*errorfamily.Error, bool) {
 	named, ok := err.(*errorfamily.Error) //nolint:errorlint // err itself must be the Error, not a wrapper of one
+
 	return named, ok
 }
 

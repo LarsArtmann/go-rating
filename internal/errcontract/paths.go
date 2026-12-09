@@ -43,6 +43,7 @@ func AssertPaths(t *testing.T, want []Sentinel, paths ...Path) {
 // Every sentinel of want must be reached by at least one path.
 func PathViolations(want []Sentinel, paths ...Path) []string {
 	found := make([]string, 0, violationsPerPath*len(paths)+len(want))
+
 	reached := make(map[string]bool, len(paths))
 	for _, entry := range paths {
 		found = append(found, pathViolations(entry)...)
