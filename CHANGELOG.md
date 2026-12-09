@@ -27,6 +27,15 @@ Nothing is released yet: no tag exists, so the module cannot be fetched from a p
 - Runnable examples for `rating` and for eight algorithm packages.
 - The project files: the CI workflow, Dependabot, the lint configuration, `CONTRIBUTING.md`, `SECURITY.md`, `STACK.md`, `AGENTS.md`, the domain language, the first two decision records, `README.md`, `FEATURES.md`, `TODO_LIST.md`, `ROADMAP.md` and this changelog.
 
+- The third decision record, `docs/adr/0003-verified-algorithms-only.md`: an algorithm ships only with expected values from a published source or an executed reference implementation.
+- `ratingtest`: the controls of the `WinPredictor` case of `Assert`. A system whose win probability is capped, whose favourite is reversed or whose draw probability depends on the side makes the case report a violation.
+
+### Changed
+
+- Every package lints to zero findings: golangci-lint 2.15.0 reports no issue in the module through `buildflow -s golangci-lint`.
+- The CI workflow pins golangci-lint `v2.15.0`, the version the local binary reports.
+
 ### Fixed
 
 - `rating`: `Record` and `RecordTeams` return an error that wraps `ErrResultCount` and leave the table unchanged when a system returns a wrong number of skills or teams. They used to panic.
+- `rating`: `Standings` lists every known competitor once. A newcomer that was recorded, forgotten by a restore and recorded again used to appear twice; it now keeps its first-seen position.
