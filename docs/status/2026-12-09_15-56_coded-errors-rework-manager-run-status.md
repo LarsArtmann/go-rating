@@ -7,10 +7,15 @@
 > stands for everything before it and is not repeated here; its open items are
 > mapped to this report in section h.
 >
-> **Tree at report time.** HEAD is `8a39d8a`. Three files are changed and not
+> **Tree at report time.** HEAD is `8a39d8a`. Three files were changed and not
 > yet committed: `davidson/davidson.go`, `rating/table.go` and the new
-> `rating/table_teams.go`. They are the finished work of two workers; the
-> auto-commit daemon had not swept them at 15:56.
+> `rating/table_teams.go`. They are the finished work of two workers. The
+> auto-commit daemon swept them at 15:57:10, while this report was written:
+> `7eec87e` holds `davidson/davidson.go`, `daf5fe9` adds `rating/table_teams.go`
+> and `cb2cd79` cuts `rating/table.go`. **`daf5fe9` alone does not compile**,
+> because it declares the five moved names twice; `cb2cd79` and every later
+> commit do. At 16:06 another session had `trueskill/match.go` and
+> `trueskill/schedule.go` changed and uncommitted.
 >
 > **Verified at report time** (Go 1.27.4, on the tree just named):
 >
@@ -32,10 +37,10 @@
 >   decision keeps.
 > - 15:10 CET, a probe program of the zero value of each system, run outside
 >   the repository: `catalogue/zero/main.go`, output `catalogue/zero.txt` (n4).
-> - Fifteen of the sixteen workers reported, each with the verification command
->   of its item at exit 0. The sixteenth, the split of `rating/table.go`, had not
->   reported at 15:56. My run of 15:47 covers its result: `rating/table.go`
->   243 lines, `rating/table_teams.go` 84 lines, package `rating` `ok`.
+> - All sixteen workers reported, each with the verification command of its
+>   item at exit 0. The last, the split of `rating/table.go`, reported at 16:06:
+>   `gofmt -l rating/`, `go vet ./rating/` and `go test ./rating/ -count=1` clean;
+>   `rating/table.go` 244 lines, `rating/table_teams.go` 84 lines.
 > - `internal/errorcontext`: `go test -coverprofile` at 14:45 showed `NilOption`
 >   at 0 percent before its test; the package is at 100.0 percent since.
 >
@@ -189,9 +194,9 @@ folds the lines that repeat under a second probe name.
 | a9  | `davidson/fit.go`: a competitor that never wins or ties and one that never loses or ties each get a statement                                                                                                               | `davidson/fit.go`; `6568c5c`; catalogue line `davidson no finite`                                              |
 | a10 | `glicko2/glicko2.go`: the initial deviation and the initial volatility each get their own statement; the type doc names the zero value                                                                                      | `glicko2/glicko2.go`; `bf817b2`; catalogue lines `glicko2 initial`, `glicko2 volatility`                       |
 | a11 | `internal/errorcontext`: `TestNilOption`; the package is at 100.0 percent                                                                                                                                                   | `internal/errorcontext/errorcontext_test.go`; `b515351`                                                        |
-| a12 | `davidson/davidson.go`: the docs of `ErrInvalidOption`, `Fit` and `NewDataset`; the tie parameter statement reads like every other one                                                                                      | `davidson/davidson.go`; not committed at 15:56; catalogue line `davidson tie`                                  |
+| a12 | `davidson/davidson.go`: the docs of `ErrInvalidOption`, `Fit` and `NewDataset`; the tie parameter statement reads like every other one                                                                                      | `davidson/davidson.go`; `7eec87e`; catalogue line `davidson tie`                                               |
 | a13 | `bradleyterry/bradleyterry.go`: the docs of `ErrInvalidOption` and `NewDataset`                                                                                                                                             | `bradleyterry/bradleyterry.go`; `018fc26`                                                                      |
-| a14 | `rating/table.go` is split into `table.go` (243 lines) and `table_teams.go` (84 lines), which puts it under the line budget again; the result-count statement says sides; `NewTable` names the nil system                   | `rating/table.go`, `rating/table_teams.go`; not committed at 15:56; catalogue line `rating.result_count`       |
+| a14 | `rating/table.go` is split into `table.go` (244 lines) and `table_teams.go` (84 lines), which puts it under the line budget again; the result-count statement says sides; `NewTable` names the nil system                   | `rating/table.go`, `rating/table_teams.go`; `daf5fe9`, `cb2cd79`; catalogue line `rating.result_count`         |
 | a15 | Build, vet and tests are green on the whole module at 15:47                                                                                                                                                                 | section Scope                                                                                                  |
 
 The split worker uses GLM-5.4; the other fifteen use `glm-5.3-flash` on Z.ai.
@@ -209,15 +214,15 @@ The split worker uses GLM-5.4; the other fifteen use `glm-5.3-flash` on Z.ai.
 
 ## c) NOT STARTED
 
-| #  | What is not started                                                                                                                                                                                                                                                                                                              |
-| -- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| c1 | Message tables: a `messages_test.go` in each of the ten public packages, `rating`, `elo`, `glicko`, `glicko2`, `trueskill`, `openskill`, `bradleyterry`, `plackettluce`, `davidson` and `whr`; one row per error path with the sentinel and the exact message. They cover the branches of n6 and the nil option of every package |
-| c2 | `internal/errcontract/contract.go`: the rule that a statement prints its code once; the rule for `In`; the helpers handed in so that the test can pass broken ones                                                                                                                                                               |
-| c3 | `internal/errcontract/source_calls_test.go`: the first argument of `Of` and `NilOption` is never `err` and never a call; the first argument of `In` is never a sentinel; an error is built only in a sentinel declaration, in `internal/errorcontext`, or passed on; negative controls on snippets                               |
-| c4 | `withMessage` copies only what the error carries, with a test that a rich error keeps its cause, context, exit code and HTTP status; the benchmark; the numbers of ADR-0004                                                                                                                                                      |
-| c5 | The documents: ADR-0004; `AGENTS.md`; `CONTRIBUTING.md`; `docs/DOMAIN_LANGUAGE.md`; `README.md` (line 12 still says the standard library only; no `### Errors` section); `FEATURES.md`; `CHANGELOG.md`; `TODO_LIST.md`; the annotation of the report of 2026-12-07                                                               |
-| c6 | The gates: gofmt, goimports, gofumpt, golines; `go test ./... -race`; `golangci-lint run ./...`; `erraudit lint ./... --max`; `go mod tidy -diff`; `nix flake check --no-write-lock-file`; `dprint check`; the BuildFlow gate; `docs-gates freshness . --audit-all`; the stack drift check                                       |
-| c7 | The diff of `8a39d8a`, another session's rework of three TrueSkill files, read against the statements of this task                                                                                                                                                                                                               |
+| #  | What is not started                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| -- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| c1 | Message tables: a `messages_test.go` in each of the ten public packages, `rating`, `elo`, `glicko`, `glicko2`, `trueskill`, `openskill`, `bradleyterry`, `plackettluce`, `davidson` and `whr`; one row per error path with the sentinel and the exact message. They cover the branches of n6 and the nil option of every package                                                                                                                                                  |
+| c2 | `internal/errcontract/contract.go`: the rule that a statement prints its code once; the rule for `In`; the helpers handed in so that the test can pass broken ones                                                                                                                                                                                                                                                                                                                |
+| c3 | `internal/errcontract/source_calls_test.go`: the first argument of `Of` and `NilOption` is never `err` and never a call; the first argument of `In` is never a sentinel; an error is built only in a sentinel declaration, in `internal/errorcontext`, or passed on; negative controls on snippets                                                                                                                                                                                |
+| c4 | `withMessage` copies only what the error carries, with a test that a rich error keeps its cause, context, exit code and HTTP status; the benchmark; the numbers of ADR-0004                                                                                                                                                                                                                                                                                                       |
+| c5 | The documents: ADR-0004; `AGENTS.md`; `CONTRIBUTING.md`; `docs/DOMAIN_LANGUAGE.md`; `README.md` (line 12 still says the standard library only; no `### Errors` section); `FEATURES.md`; `CHANGELOG.md`; `TODO_LIST.md`; the annotation of the report of 2026-12-07. `FEATURES.md` line 34 and `docs/DOMAIN_LANGUAGE.md` lines 62 to 65 still name `rating/table.go` as the home of `RecordTeams` and of its errors, which moved to `rating/table_teams.go` and `rating/errors.go` |
+| c6 | The gates: gofmt, goimports, gofumpt, golines; `go test ./... -race`; `golangci-lint run ./...`; `erraudit lint ./... --max`; `go mod tidy -diff`; `nix flake check --no-write-lock-file`; `dprint check`; the BuildFlow gate; `docs-gates freshness . --audit-all`; the stack drift check                                                                                                                                                                                        |
+| c7 | The diff of `8a39d8a` and `7eec87e`, another session's rework of three TrueSkill files, read against the statements of this task                                                                                                                                                                                                                                                                                                                                                  |
 
 ## d) TOTALLY FUCKED UP
 
@@ -227,8 +232,10 @@ The split worker uses GLM-5.4; the other fifteen use `glm-5.3-flash` on Z.ai.
   `checkTeamResultCount`), and `go test ./...` exit 1 with thirteen lines
   `FAIL ... [build failed]`. The worker had written `rating/table_teams.go` and
   had not yet cut `rating/table.go`. Any session or gate that ran in that window
-  saw a red tree that this session caused, and the daemon could have committed
-  it. It did not.
+  saw a red tree that this session caused. The daemon then committed the first
+  step on its own: `daf5fe9` adds the new file and `cb2cd79`, in the same sweep,
+  cuts the old one. `daf5fe9` alone does not compile, so a bisect that lands on
+  it sees a red tree caused by this session.
 - **d2. Duplicate work with a parallel session.** Three dispatches were wasted;
   one worker overwrote the other session's text with equivalent text; the two
   sessions both change `TODO_LIST.md`, `FEATURES.md`, `CHANGELOG.md` and
@@ -241,22 +248,22 @@ The split worker uses GLM-5.4; the other fifteen use `glm-5.3-flash` on Z.ai.
 
 ## e) WHAT WE SHOULD IMPROVE
 
-| #   | Improve                                                                                                                                                                                   | Why                                                                                                     |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| e1  | One writer per repository, or one set of files per session, named before the first edit                                                                                                   | n1, d2: two sessions changed one tree and the same documents within ten minutes                         |
-| e2  | A worker that moves code between two files writes the new file and cuts the old one back to back, then runs the package test at once; a larger move works on a copy and lands in one step | d1: a shared tree has no room for a step that is red in the middle                                      |
-| e3  | The message tables (c1) before the next change of any wording                                                                                                                             | they are the only thing that would catch a place passed to `Of`, and they bring the coverage of n6 back |
-| e4  | The scan of the sources (c3): errors are built in exactly two places, and `Of` never gets `err`                                                                                           | the rules of the contract are what stops the old messages from coming back                              |
-| e5  | `withMessage` copies only what is there; then benchmark                                                                                                                                   | n5: eight allocations per error for nothing on every rejection path                                     |
-| e6  | Decide once for all five systems whether a zero value is rejected or documented, then write it in every type doc (b2, f15 to f17)                                                         | n4: today one panics, three compute with zeros, none says so                                            |
-| e7  | A worker that changes a message prints it from an executed run and quotes it in its report                                                                                                | the new lines were first seen an hour after the first of them was committed                             |
-| e8  | Run the gates after every wave of four workers, not at the end                                                                                                                            | d4: the same gap as in the 12:37 report, in a session that knew about it                                |
-| e9  | Settle the warnings of the editor's linter in the two internal files against `golangci-lint`, or fix them                                                                                 | Scope: they are reported and not judged                                                                 |
-| e10 | The next session starts at f1 with four workers and does not read the go-error-family source or the session database again                                                                | this session used its context on both                                                                   |
+| #   | Improve                                                                                                                                                                                                                                                              | Why                                                                                                     |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| e1  | One writer per repository, or one set of files per session, named before the first edit                                                                                                                                                                              | n1, d2: two sessions changed one tree and the same documents within ten minutes                         |
+| e2  | A worker that moves code between two files writes the new file and cuts the old one back to back, then runs the package test at once; a larger move works on a copy and lands in one step. The daemon commits file by file, so the step must compile after each file | d1: a shared tree has no room for a step that is red in the middle                                      |
+| e3  | The message tables (c1) before the next change of any wording                                                                                                                                                                                                        | they are the only thing that would catch a place passed to `Of`, and they bring the coverage of n6 back |
+| e4  | The scan of the sources (c3): errors are built in exactly two places, and `Of` never gets `err`                                                                                                                                                                      | the rules of the contract are what stops the old messages from coming back                              |
+| e5  | `withMessage` copies only what is there; then benchmark                                                                                                                                                                                                              | n5: eight allocations per error for nothing on every rejection path                                     |
+| e6  | Decide once for all five systems whether a zero value is rejected or documented, then write it in every type doc (b2, f15 to f17)                                                                                                                                    | n4: today one panics, three compute with zeros, none says so                                            |
+| e7  | A worker that changes a message prints it from an executed run and quotes it in its report                                                                                                                                                                           | the new lines were first seen an hour after the first of them was committed                             |
+| e8  | Run the gates after every wave of four workers, not at the end                                                                                                                                                                                                       | d4: the same gap as in the 12:37 report, in a session that knew about it                                |
+| e9  | Settle the warnings of the editor's linter in the two internal files against `golangci-lint`, or fix them                                                                                                                                                            | Scope: they are reported and not judged                                                                 |
+| e10 | The next session starts at f1 with four workers and does not read the go-error-family source or the session database again                                                                                                                                           | this session used its context on both                                                                   |
 
 ## f) Next things, in execution order
 
-1. Confirm the split: `rating/table.go` and `rating/table_teams.go` are committed, `go test ./rating/ -count=1` is green, and the worker's report is in.
+1. Confirm the split on the committed tree: `cb2cd79` and every later commit compile; `rating/table.go` is 244 lines; `go test ./rating/ -count=1` is green.
 2. `rating/messages_test.go`: one row per error path of `rating`, `rating.Pairwise`, `rating.Erase` and `rating.Table`.
 3. `elo/messages_test.go`.
 4. `glicko/messages_test.go`.
