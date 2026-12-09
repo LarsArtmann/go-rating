@@ -184,10 +184,9 @@ func (t *TrueSkill) RateTeams(teams [][]Skill, m rating.Match) ([][]Skill, error
 	}
 
 	order := rating.RankOrder(ranks)
-	sortedTeams, sortedRanks, sortedWeights := reorder(teams, ranks, m.Weights, order)
 	input := scheduleInput{beta: t.beta, tau: t.tau, drawProbability: t.drawProbability}
 
-	rated, err := runSchedule(input, sortedTeams, sortedRanks, sortedWeights)
+	rated, err := runSchedule(input, reorder(teams, ranks, m.Weights, order))
 	if err != nil {
 		return nil, err
 	}
@@ -197,21 +196,18 @@ func (t *TrueSkill) RateTeams(teams [][]Skill, m rating.Match) ([][]Skill, error
 
 // reorder sorts the teams, their ranks and their weights into ascending rank
 // order, following the positions in order.
-func reorder(teams [][]Skill, ranks []int, weights [][]float64, order []int) ([][]Skill, []int, [][]float64) {
-	sortedTeams := make([][]Skill, len(order))
-	sortedRanks := make([]int, len(order))
-
-	sortedWeights := make([][]float64, len(order))
-	for pos, i := range order {
-		sortedTeams[pos] = teams[i]
-
-		sortedRanks[pos] = ranks[i]
+func reorder(teams [][]Skill, ranks []int, weights [][]float64, order []int) []team {
+	sorted := make([]team, len(order))
+	for position, i := range order {
+		var row []float64
 		if weights != nil {
-			sortedWeights[pos] = weights[i]
+			row = weights[i]
 		}
+
+		sorted[position] = team{skills: teams[i], rank: ranks[i], weights: row}
 	}
 
-	return sortedTeams, sortedRanks, sortedWeights
+	return sorted
 }
 
 // restore maps the posteriors of the sorted teams back to input order.

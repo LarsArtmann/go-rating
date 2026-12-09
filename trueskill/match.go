@@ -1,12 +1,9 @@
-// This file builds the factor graph of one match: its teams, their ranks and each member's participation.
+// This file builds the factor graph of one match: its sides, their members and the differences between adjacent sides.
 
 package trueskill
 
 import (
 	"math"
-
-	"github.com/larsartmann/go-rating/internal/errorcontext"
-	"github.com/larsartmann/go-rating/rating"
 )
 
 // scheduleInput holds what the message-passing schedule needs from a system.
@@ -16,64 +13,88 @@ type scheduleInput struct {
 	drawProbability float64
 }
 
-// match is the factor graph of one game: the skill, performance, team
-// performance and difference nodes of its layers.
+// team is one team of a match in rank order: the prior skills of its members
+// in input order, its rank and its row of Weights, which is nil when every
+// member plays in full.
+type team struct {
+	skills  []Skill
+	rank    int
+	weights []float64
+}
+
+// member is one competitor of a side: the prior the graph starts from, the
+// competitor's skill and performance nodes and the competitor's participation.
+type member struct {
+	prior  Skill
+	skill  *node
+	perf   *node
+	weight float64
+}
+
+// side is one team of a match in rank order: the node of its team performance
+// and its members in input order.
+type side struct {
+	total   *node
+	members []member
+}
+
+// difference is what the match says about two adjacent sides in rank order:
+// the node of the difference of their performances, the margin within which
+// they drew and whether they did.
+type difference struct {
+	node   *node
+	margin float64
+	tie    bool
+}
+
+// match is the factor graph of one game: its sides and the differences
+// between them.
 type match struct {
-	skills  []*node
-	perfs   []*node
-	teams   []*node
-	diffs   []*node
-	starts  []int // starts[i] is the index of the first member of team i.
-	weights [][]float64
-	margins []float64
-	ties    []bool
+	sides   []side
+	between []difference
 }
 
-// buildMatch creates the nodes of the game and checks that a non-nil ranks
-// slice matches the teams; a nil one means that no pair of teams tied.
-func buildMatch(teams [][]Skill, ranks []int) (*match, error) {
-	if len(teams) < leastTeams {
-		return nil, errorcontext.Of(rating.ErrTooFewSides, "the match has %s, it needs at least two",
-			errorcontext.Count(len(teams), "team"))
-	}
-
-	if ranks != nil && len(ranks) != len(teams) {
-		return nil, errorcontext.Of(rating.ErrRankCount, "Ranks has %s for %s, but every team needs one",
-			errorcontext.Count(len(ranks), "entry"), errorcontext.Count(len(teams), "team"))
-	}
-
-	m := newMatch(len(teams))
-	for i, team := range teams {
-		if err := m.addTeam(i, team); err != nil {
-			return nil, err
-		}
-	}
-
-	for x := range m.diffs {
-		m.ties[x] = len(ranks) != 0 && ranks[x] == ranks[x+1]
-	}
-
-	return m, nil
-}
-
-// newMatch returns the nodes of a game of teamCount teams, every one of them
-// a non-informative gaussian.
-func newMatch(teamCount int) *match {
+// buildMatch creates the nodes of the game from its teams in rank order. Two
+// adjacent teams tie when their ranks are equal.
+func buildMatch(teams []team) *match {
 	m := &match{
-		skills: make([]*node, 0, teamCount), perfs: make([]*node, 0, teamCount),
-		teams: make([]*node, teamCount), diffs: make([]*node, teamCount-1),
-		starts: make([]int, teamCount+1), weights: make([][]float64, teamCount),
-		margins: make([]float64, teamCount-1), ties: make([]bool, teamCount-1),
+		sides:   make([]side, len(teams)),
+		between: make([]difference, max(len(teams)-1, 0)),
 	}
-	for i := range m.teams {
-		m.teams[i] = newNode()
+	for i, from := range teams {
+		m.sides[i] = newSide(from)
 	}
 
-	for x := range m.diffs {
-		m.diffs[x] = newNode()
+	for x := range m.between {
+		m.between[x] = difference{node: newNode(), tie: teams[x].rank == teams[x+1].rank}
 	}
 
 	return m
+}
+
+// newSide returns a side with a non-informative node for the team performance
+// and for the skill and the performance of every member, who plays as much as
+// the team's row of Weights says and in full when the row is nil.
+func newSide(from team) side {
+	s := side{total: newNode(), members: make([]member, len(from.skills))}
+	for j, prior := range from.skills {
+		s.members[j] = member{
+			prior: prior, skill: newNode(), perf: newNode(), weight: participation(from.weights, j),
+		}
+	}
+
+	return s
+}
+
+// participation returns how much of the match member j of a team plays: the
+// member's weight, raised to delta below it. A nil row means that every
+// member plays in full.
+func participation(weights []float64, member int) float64 {
+	if weights == nil {
+		return fullParticipation
+	}
+
+	return math.Max(delta, weights[member])
 }
 
 // newNode returns a non-informative node: a flat marginal and no message at
@@ -82,64 +103,23 @@ func newNode() *node {
 	return &node{marginal: gaussian{pi: 0, tau: 0}, ports: [maxPorts]gaussian{}}
 }
 
-// addTeam appends a skill and a performance node for every member of team i
-// and checks that every prior is finite with a positive deviation.
-func (m *match) addTeam(i int, team []Skill) error {
-	for j, skill := range team {
-		if !(skill.Sigma > 0) || math.IsNaN(skill.Mu) {
-			return errorcontext.Of(
-				ErrInvalidOption,
-				"member %d of team %d has mean %v and deviation %v, the mean must not be NaN and the deviation must be positive",
-				j,
-				i,
-				skill.Mu,
-				skill.Sigma,
-			)
-		}
-
-		m.skills = append(m.skills, newNode())
-		m.perfs = append(m.perfs, newNode())
+// performances returns the performance nodes of the members, in member order.
+func (s *side) performances() []*node {
+	perfs := make([]*node, len(s.members))
+	for j := range s.members {
+		perfs[j] = s.members[j].perf
 	}
 
-	m.starts[i+1] = len(m.perfs)
-
-	return nil
+	return perfs
 }
 
-// setParticipation stores the participation of the members of every team.
-func (m *match) setParticipation(weights [][]float64) error {
-	for i := range m.teams {
-		w, err := participation(weights, i, m.starts[i+1]-m.starts[i])
-		if err != nil {
-			return err
-		}
-
-		m.weights[i] = w
+// participations returns how much of the match every member plays, in member
+// order.
+func (s *side) participations() []float64 {
+	weights := make([]float64, len(s.members))
+	for j := range s.members {
+		weights[j] = s.members[j].weight
 	}
 
-	return nil
-}
-
-// participation returns the weights of team i, raised to delta where they are
-// below it; nil weights or a nil row mean that every member participates fully.
-func participation(weights [][]float64, i, members int) ([]float64, error) {
-	w := make([]float64, members)
-	for j := range w {
-		w[j] = fullParticipation
-	}
-
-	if weights == nil || weights[i] == nil {
-		return w, nil
-	}
-
-	if len(weights[i]) != members {
-		return nil, errorcontext.Of(rating.ErrWeightCount, "team %d has %s in its row of Weights, but it has %s",
-			i, errorcontext.Count(len(weights[i]), "weight"), errorcontext.Count(members, "member"))
-	}
-
-	for j, weight := range weights[i] {
-		w[j] = math.Max(delta, weight)
-	}
-
-	return w, nil
+	return weights
 }

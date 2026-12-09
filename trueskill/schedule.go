@@ -32,19 +32,11 @@ const (
 
 // runSchedule runs the TrueSkill message-passing schedule for teams given in
 // ascending rank order and returns every member's posterior skill in the same
-// team and member order. ranks[i] is team i's rank, weights[i][j] is the
-// participation of member j of team i.
-func runSchedule(input scheduleInput, teams [][]Skill, ranks []int, weights [][]float64) ([][]Skill, error) {
-	m, err := buildMatch(teams, ranks)
-	if err != nil {
-		return nil, err
-	}
+// team and member order.
+func runSchedule(input scheduleInput, teams []team) ([][]Skill, error) {
+	m := buildMatch(teams)
 
-	if err := m.setParticipation(weights); err != nil {
-		return nil, err
-	}
-
-	downwardPass(m, input, teams)
+	downwardPass(m, input)
 	buildDifferences(m, input)
 
 	if err := iterate(m); err != nil {
@@ -57,26 +49,26 @@ func runSchedule(input scheduleInput, teams [][]Skill, ranks []int, weights [][]
 }
 
 // downwardPass sends the priors, the likelihoods and the team performances.
-func downwardPass(m *match, input scheduleInput, teams [][]Skill) {
+func downwardPass(m *match, input scheduleInput) {
 	betaSquared := input.beta * input.beta
 
-	for i, team := range teams {
-		for j, skill := range team {
-			k := m.starts[i] + j
-			priorDown(m.skills[k], skill.Mu, skill.Sigma, input.tau)
-			likelihoodDown(m.skills[k], m.perfs[k], betaSquared)
+	for i := range m.sides {
+		s := &m.sides[i]
+		for j := range s.members {
+			priorDown(s.members[j].skill, s.members[j].prior.Mu, s.members[j].prior.Sigma, input.tau)
+			likelihoodDown(s.members[j].skill, s.members[j].perf, betaSquared)
 		}
 
-		sumDown(m.teams[i], m.members(i), m.weights[i])
+		sumDown(s.total, s.performances(), s.participations())
 	}
 }
 
 // buildDifferences sends the team performances into the difference nodes.
 func buildDifferences(m *match, input scheduleInput) {
-	for position := range m.diffs {
-		size := float64(m.starts[position+2] - m.starts[position])
-		m.margins[position] = drawMargin(input.drawProbability, size, input.beta)
-		sumDown(m.diffs[position], m.pair(position), []float64{earlierTerm, laterTerm})
+	for x := range m.between {
+		size := float64(len(m.sides[x].members) + len(m.sides[x+1].members))
+		m.between[x].margin = drawMargin(input.drawProbability, size, input.beta)
+		sumDown(m.between[x].node, m.pair(x), differenceCoeffs())
 	}
 }
 
@@ -95,7 +87,7 @@ func iterate(m *match) error {
 			largest, backwards float64
 			err                error
 		)
-		if len(m.diffs) == 1 {
+		if len(m.between) == 1 {
 			largest, err = m.stepSingle()
 		} else if largest, err = m.stepForward(); err == nil {
 			backwards, err = m.stepBackward()
@@ -114,24 +106,26 @@ func iterate(m *match) error {
 	return nil
 }
 
-// pair returns the team performances forming difference diff.
-func (m *match) pair(diff int) []*node {
-	return []*node{m.teams[diff], m.teams[diff+1]}
+// pair returns the team performances forming the difference between the sides
+// x and x+1.
+func (m *match) pair(x int) []*node {
+	return []*node{m.sides[x].total, m.sides[x+1].total}
 }
 
-// members returns the performance nodes of team i.
-func (m *match) members(i int) []*node {
-	return m.perfs[m.starts[i]:m.starts[i+1]]
+// differenceCoeffs returns the coefficients of the two team performances in a
+// difference: the earlier team's performance plus the later team's.
+func differenceCoeffs() []float64 {
+	return []float64{earlierTerm, laterTerm}
 }
 
-// fold sends the difference sum and folds in the result of pair diff, returning
-// the change of the difference node.
-func (m *match) fold(diff int) (float64, error) {
-	sumDown(m.diffs[diff], m.pair(diff), []float64{earlierTerm, laterTerm})
+// fold sends the difference sum and folds in the result of the difference x,
+// returning the change of the difference node.
+func (m *match) fold(x int) (float64, error) {
+	sumDown(m.between[x].node, m.pair(x), differenceCoeffs())
 
-	change, err := truncateUp(m.diffs[diff], m.ties[diff], m.margins[diff])
+	change, err := truncateUp(m.between[x].node, m.between[x].tie, m.between[x].margin)
 	if err != nil {
-		return 0, errorcontext.In(err, "the result between the teams in rank positions %d and %d", diff, diff+1)
+		return 0, errorcontext.In(err, "the result between the teams in rank positions %d and %d", x, x+1)
 	}
 
 	return change, nil
@@ -145,13 +139,13 @@ func (m *match) stepSingle() (float64, error) {
 // stepForward sweeps left to right, sending every difference towards its
 // later team, and returns the largest change of the sweep.
 func (m *match) stepForward() (float64, error) {
-	return m.sweep(0, len(m.diffs)-1, laterIndex)
+	return m.sweep(0, len(m.between)-1, laterIndex)
 }
 
 // stepBackward sweeps right to left over every difference except the first,
 // sending each towards its earlier team, and returns the largest change.
 func (m *match) stepBackward() (float64, error) {
-	return m.sweep(len(m.diffs)-1, 0, earlierIndex)
+	return m.sweep(len(m.between)-1, 0, earlierIndex)
 }
 
 // sweep folds in the result of the differences from first up to last, which it
@@ -171,7 +165,7 @@ func (m *match) sweep(first, last, towards int) (float64, error) {
 			return 0, err
 		}
 
-		sumUp(m.diffs[diff], m.pair(diff), []float64{earlierTerm, laterTerm}, towards)
+		sumUp(m.between[diff].node, m.pair(diff), differenceCoeffs(), towards)
 
 		largest = math.Max(largest, change)
 	}
@@ -182,31 +176,33 @@ func (m *match) sweep(first, last, towards int) (float64, error) {
 // finalUpward sends the differences to the outer teams, the team performances
 // to the members and the performances to the skills.
 func finalUpward(m *match, input scheduleInput) {
-	last := len(m.diffs) - 1
-	coeffs := []float64{earlierTerm, laterTerm}
-	sumUp(m.diffs[0], m.pair(0), coeffs, earlierIndex)
-	sumUp(m.diffs[last], m.pair(last), coeffs, laterIndex)
+	last := len(m.between) - 1
+	coeffs := differenceCoeffs()
+	sumUp(m.between[0].node, m.pair(0), coeffs, earlierIndex)
+	sumUp(m.between[last].node, m.pair(last), coeffs, laterIndex)
 
 	betaSquared := input.beta * input.beta
 
-	for i, team := range m.teams {
-		for j := range m.weights[i] {
-			sumUp(team, m.members(i), m.weights[i], j)
+	for i := range m.sides {
+		s := &m.sides[i]
+		perfs, weights := s.performances(), s.participations()
+		for j := range s.members {
+			sumUp(s.total, perfs, weights, j)
 		}
-	}
 
-	for k := range m.skills {
-		likelihoodUp(m.skills[k], m.perfs[k], betaSquared)
+		for j := range s.members {
+			likelihoodUp(s.members[j].skill, s.members[j].perf, betaSquared)
+		}
 	}
 }
 
 // posterior returns all members' skills in team and member order.
 func posterior(m *match) [][]Skill {
-	out := make([][]Skill, len(m.teams))
-	for i := range out {
-		out[i] = make([]Skill, 0, m.starts[i+1]-m.starts[i])
-		for k := m.starts[i]; k < m.starts[i+1]; k++ {
-			out[i] = append(out[i], Skill{Mu: m.skills[k].marginal.mu(), Sigma: m.skills[k].marginal.sigma()})
+	out := make([][]Skill, len(m.sides))
+	for i, s := range m.sides {
+		out[i] = make([]Skill, len(s.members))
+		for j, one := range s.members {
+			out[i][j] = Skill{Mu: one.skill.marginal.mu(), Sigma: one.skill.marginal.sigma()}
 		}
 	}
 
