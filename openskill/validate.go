@@ -68,8 +68,8 @@ func checkSkill(skill Skill) error {
 func checkPosterior(team, member int, skill Skill) error {
 	if math.IsNaN(skill.Mu) || math.IsInf(skill.Mu, 0) || math.IsNaN(skill.Sigma) || math.IsInf(skill.Sigma, 0) ||
 		skill.Sigma <= 0 {
-		return errorcontext.Of(ErrOverflow, "team %d member %d came out as mu %v and sigma %v",
-			team, member, skill.Mu, skill.Sigma)
+		return errorcontext.Of(ErrOverflow, "team %d member %d came out as mu %v and sigma %v, "+
+			"but mu must be finite and sigma finite and positive", team, member, skill.Mu, skill.Sigma)
 	}
 
 	return nil
@@ -80,13 +80,13 @@ func checkTeams(teams [][]Skill, m *rating.Match) error {
 	members := make([]int, len(teams))
 	for i, team := range teams {
 		if len(team) == 0 {
-			return errorcontext.Of(rating.ErrUnsupported, "team %d is empty", i)
+			return errorcontext.Of(rating.ErrUnsupported, "team %d is empty, but every team needs a member", i)
 		}
 
 		members[i] = len(team)
 		for member, skill := range team {
 			if err := checkSkill(skill); err != nil {
-				return errorcontext.Of(err, "team %d member %d", i, member)
+				return errorcontext.In(err, "team %d member %d", i, member)
 			}
 		}
 	}
