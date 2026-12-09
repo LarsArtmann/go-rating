@@ -53,7 +53,12 @@ type entry[K comparable, S Skill] struct {
 
 // NewTable returns an empty Table that rates with system.
 func NewTable[K comparable, S Skill](system System[S]) *Table[K, S] {
-	return &Table[K, S]{system: system, positions: make(map[K]int)}
+	return &Table[K, S]{
+		system:     system,
+		entries:    nil,
+		positions:  make(map[K]int),
+		knownCount: 0,
+	}
 }
 
 // Skill returns the stored skill of the competitor, or the newcomer skill
@@ -174,9 +179,9 @@ func (t *Table[K, S]) Restore(snapshot Snapshot[K, S]) {
 // scores keep the order in which the competitors were first seen.
 func (t *Table[K, S]) Standings() []Standing[K, S] {
 	standings := make([]Standing[K, S], 0, t.knownCount)
-	for _, entry := range t.entries {
-		if entry.known {
-			standings = append(standings, Standing[K, S]{Key: entry.key, Skill: entry.skill})
+	for _, place := range t.entries {
+		if place.known {
+			standings = append(standings, Standing[K, S]{Key: place.key, Skill: place.skill})
 		}
 	}
 
