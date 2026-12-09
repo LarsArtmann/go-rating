@@ -1,9 +1,11 @@
 package trueskill_test
 
 import (
+	"math"
 	"testing"
 
 	"github.com/larsartmann/go-rating/internal/errcontract"
+	"github.com/larsartmann/go-rating/rating"
 	"github.com/larsartmann/go-rating/trueskill"
 )
 
@@ -11,8 +13,181 @@ import (
 func TestSentinels(t *testing.T) {
 	t.Parallel()
 
-	errcontract.Assert(t, "trueskill",
+	errcontract.Assert(t, "trueskill", sentinels()...)
+}
+
+// TestMessages pins, for every error path of the package, the sentinel the
+// error matches and the exact text a caller sees after the code.
+func TestMessages(t *testing.T) {
+	t.Parallel()
+
+	errcontract.AssertPaths(t, sentinels(), paths()...)
+}
+
+// sentinels lists every sentinel of the package with its code and family.
+func sentinels() []errcontract.Sentinel {
+	return []errcontract.Sentinel{
 		errcontract.Rejection("trueskill.invalid_option", trueskill.ErrInvalidOption),
 		errcontract.Rejection("trueskill.floating_point", trueskill.ErrFloatingPoint),
-	)
+	}
+}
+
+// paths lists every error path of the package, in the order of the source.
+func paths() []errcontract.Path {
+	return []errcontract.Path{
+		{
+			Name:     "one competitor",
+			Sentinel: rating.ErrUnsupported,
+			Trigger: func() error {
+				_, err := trueskill.Default().ExpectedScore([]trueskill.Skill{{Mu: 0, Sigma: 1}})
+
+				return err
+			},
+			Message: "the expected score is for 2 competitors, but the match has 1 competitor",
+		},
+		{
+			Name:     "NaN mean",
+			Sentinel: rating.ErrNonFiniteSkill,
+			Trigger: func() error {
+				_, err := trueskill.Default().ExpectedScore([]trueskill.Skill{{Mu: math.NaN(), Sigma: 1}, {Mu: 0, Sigma: 1}})
+
+				return err
+			},
+			Message: "competitor 0 has mean NaN and deviation 1, they must be finite",
+		},
+		{
+			Name:     "one team",
+			Sentinel: rating.ErrTooFewSides,
+			Trigger: func() error {
+				_, err := trueskill.Default().RateTeams([][]trueskill.Skill{{{Mu: 0, Sigma: 1}}}, rating.Match{})
+
+				return err
+			},
+			Message: "the match has 1 team, it needs at least two",
+		},
+		{
+			Name:     "empty team",
+			Sentinel: rating.ErrUnsupported,
+			Trigger: func() error {
+				_, err := trueskill.Default().RateTeams([][]trueskill.Skill{{}, {{Mu: 0, Sigma: 1}}}, rating.Match{})
+
+				return err
+			},
+			Message: "team 0 is empty, but every team needs a member",
+		},
+		{
+			Name:     "NaN skill",
+			Sentinel: rating.ErrNonFiniteSkill,
+			Trigger: func() error {
+				teams := [][]trueskill.Skill{{{Mu: math.NaN(), Sigma: 1}}, {{Mu: 0, Sigma: 1}}}
+				_, err := trueskill.Default().RateTeams(teams, rating.Match{})
+
+				return err
+			},
+			Message: "member 0 of team 0 has mean NaN and deviation 1, they must be finite",
+		},
+		{
+			Name:     "zero deviation",
+			Sentinel: trueskill.ErrInvalidOption,
+			Trigger: func() error {
+				_, err := trueskill.Default().RateTeams([][]trueskill.Skill{{{Mu: 0, Sigma: 0}}, {{Mu: 0, Sigma: 1}}}, rating.Match{})
+
+				return err
+			},
+			Message: "member 0 of team 0 has deviation 0, it must be finite and positive",
+		},
+		{
+			Name:     "weight above one",
+			Sentinel: rating.ErrInvalidWeight,
+			Trigger: func() error {
+				teams := [][]trueskill.Skill{{{Mu: 0, Sigma: 1}}, {{Mu: 0, Sigma: 1}}}
+				_, err := trueskill.Default().RateTeams(teams, rating.Match{Weights: [][]float64{{2}, {1}}})
+
+				return err
+			},
+			Message: "member 0 of team 0 has weight 2, it must not exceed 1",
+		},
+		{
+			Name:     "NaN mu",
+			Sentinel: trueskill.ErrInvalidOption,
+			Trigger: func() error {
+				_, err := trueskill.New(trueskill.Mu(math.NaN()))
+
+				return err
+			},
+			Message: "mu is NaN, it must be finite",
+		},
+		{
+			Name:     "zero sigma",
+			Sentinel: trueskill.ErrInvalidOption,
+			Trigger: func() error {
+				_, err := trueskill.New(trueskill.Sigma(0))
+
+				return err
+			},
+			Message: "sigma is 0, it must be finite and positive",
+		},
+		{
+			Name:     "negative beta",
+			Sentinel: trueskill.ErrInvalidOption,
+			Trigger: func() error {
+				_, err := trueskill.New(trueskill.Beta(-1))
+
+				return err
+			},
+			Message: "beta is -1, it must be finite and positive",
+		},
+		{
+			Name:     "negative tau",
+			Sentinel: trueskill.ErrInvalidOption,
+			Trigger: func() error {
+				_, err := trueskill.New(trueskill.Tau(-1))
+
+				return err
+			},
+			Message: "tau is -1, it must be finite and non-negative",
+		},
+		{
+			Name:     "draw probability of one",
+			Sentinel: trueskill.ErrInvalidOption,
+			Trigger: func() error {
+				_, err := trueskill.New(trueskill.DrawProbability(1))
+
+				return err
+			},
+			Message: "draw probability is 1, it must be at least 0 and below 1",
+		},
+		{
+			Name:     "decided match",
+			Sentinel: trueskill.ErrFloatingPoint,
+			Trigger: func() error {
+				teams := [][]trueskill.Skill{{{Mu: 1e6, Sigma: 1}}, {{Mu: 0, Sigma: 1}}}
+				_, err := trueskill.Default().RateTeams(teams, rating.Match{})
+
+				return err
+			},
+			Message: "the result between the teams in rank positions 0 and 1: the match removes a variance fraction of 0, but a fraction must be between 0 and 1 (standardized difference 163843, draw margin 0.740471)",
+		},
+		{
+			Name:     "tie",
+			Sentinel: trueskill.ErrFloatingPoint,
+			Trigger: func() error {
+				teams := [][]trueskill.Skill{{{Mu: 1e6, Sigma: 1}}, {{Mu: 0, Sigma: 1}}}
+				_, err := trueskill.Default().RateTeams(teams, rating.Match{Ranks: []int{0, 0}})
+
+				return err
+			},
+			Message: "the result between the teams in rank positions 0 and 1: the draw interval underflows to a zero denominator for standardized difference 163843 and draw margin 0.740471",
+		},
+		{
+			Name:     "nil option",
+			Sentinel: trueskill.ErrInvalidOption,
+			Trigger: func() error {
+				_, err := trueskill.New(trueskill.Option(nil))
+
+				return err
+			},
+			Message: "option 1 is nil, it must be one of the option functions of the package",
+		},
+	}
 }
