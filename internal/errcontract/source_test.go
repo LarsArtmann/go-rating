@@ -61,11 +61,24 @@ func TestEverySentinelDeclarationKeepsTheContract(t *testing.T) {
 // readModule returns every exported Err declaration of the production code
 // below root; hidden directories, vendor and testdata are left out.
 func readModule(root string) ([]declaration, error) {
-	fset := token.NewFileSet()
-
 	var found []declaration
 
-	err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, walkErr error) error {
+	err := walkProductionFiles(root, func(path string, file *ast.File, fset *token.FileSet) error {
+		found = append(found, readSentinels(file.Name.Name, filepath.Dir(path), file, fset)...)
+
+		return nil
+	})
+
+	return found, err
+}
+
+// walkProductionFiles parses every production file below root, leaving hidden
+// directories, vendor and testdata out, and hands each one to visit with the
+// position set of the walk.
+func walkProductionFiles(root string, visit func(path string, file *ast.File, fset *token.FileSet) error) error {
+	fset := token.NewFileSet()
+
+	return filepath.WalkDir(root, func(path string, entry fs.DirEntry, walkErr error) error {
 		if walkErr != nil {
 			return walkErr
 		}
@@ -88,12 +101,8 @@ func readModule(root string) ([]declaration, error) {
 			return err
 		}
 
-		found = append(found, readSentinels(file.Name.Name, filepath.Dir(path), file, fset)...)
-
-		return nil
+		return visit(path, file, fset)
 	})
-
-	return found, err
 }
 
 // readSentinels returns the exported Err declarations of one file.
