@@ -51,7 +51,7 @@ type Dataset[K comparable] struct {
 }
 
 // NewDataset returns an empty Dataset ready to record comparisons. The zero
-// value and the nil pointer are not: recording on them panics.
+// value is ready too; the nil pointer is not: recording on it panics.
 func NewDataset[K comparable]() *Dataset[K] {
 	return &Dataset[K]{
 		counts:      make(map[K]map[K]int),
