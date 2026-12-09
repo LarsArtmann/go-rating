@@ -33,23 +33,33 @@ type Standing[K comparable, S Skill] struct {
 // it with its system. A Table is not safe for concurrent use.
 type Table[K comparable, S Skill] struct {
 	system System[S]
-	skills map[K]S
-	keys   []K
+	// entries holds one entry per competitor ever seen, in first-seen
+	// order; positions is the index of a competitor's entry; knownCount
+	// counts the entries that hold a stored skill.
+	entries    []entry[K, S]
+	positions  map[K]int
+	knownCount int
+}
+
+// entry is one competitor's place in a Table: its key, its stored skill and
+// whether the skill is stored. A place outlives being forgotten: Restore
+// keeps it, so a competitor that is recorded again keeps the position of its
+// first sight among equal scores.
+type entry[K comparable, S Skill] struct {
+	key   K
+	skill S
+	known bool
 }
 
 // NewTable returns an empty Table that rates with system.
 func NewTable[K comparable, S Skill](system System[S]) *Table[K, S] {
-	return &Table[K, S]{
-		system: system,
-		skills: make(map[K]S),
-		keys:   nil,
-	}
+	return &Table[K, S]{system: system, positions: make(map[K]int)}
 }
 
 // Skill returns the stored skill of the competitor, or the newcomer skill
 // when the competitor is unknown.
 func (t *Table[K, S]) Skill(key K) S {
-	if skill, ok := t.skills[key]; ok {
+	if skill, ok := t.stored(key); ok {
 		return skill
 	}
 
@@ -58,14 +68,27 @@ func (t *Table[K, S]) Skill(key K) S {
 
 // Known reports whether the competitor has a stored skill.
 func (t *Table[K, S]) Known(key K) bool {
-	_, ok := t.skills[key]
+	_, ok := t.stored(key)
 
 	return ok
 }
 
 // Len returns the number of known competitors.
 func (t *Table[K, S]) Len() int {
-	return len(t.skills)
+	return t.knownCount
+}
+
+// stored returns the stored skill of the key, or false when the competitor
+// is unknown: never seen, or forgotten by Restore.
+func (t *Table[K, S]) stored(key K) (S, bool) {
+	position, seen := t.positions[key]
+	if !seen || !t.entries[position].known {
+		var zero S
+
+		return zero, false
+	}
+
+	return t.entries[position].skill, true
 }
 
 // Set stores the skill of a competitor and marks it as known.
@@ -150,10 +173,10 @@ func (t *Table[K, S]) Restore(snapshot Snapshot[K, S]) {
 // Standings returns the known competitors sorted by descending Score; equal
 // scores keep the order in which the competitors were first seen.
 func (t *Table[K, S]) Standings() []Standing[K, S] {
-	standings := make([]Standing[K, S], 0, len(t.keys))
-	for _, key := range t.keys {
-		if skill, ok := t.skills[key]; ok {
-			standings = append(standings, Standing[K, S]{Key: key, Skill: skill})
+	standings := make([]Standing[K, S], 0, t.knownCount)
+	for _, entry := range t.entries {
+		if entry.known {
+			standings = append(standings, Standing[K, S]{Key: entry.key, Skill: entry.skill})
 		}
 	}
 
@@ -164,7 +187,7 @@ func (t *Table[K, S]) Standings() []Standing[K, S] {
 
 // prior returns the recorded state of one competitor.
 func (t *Table[K, S]) prior(key K) Recorded[K, S] {
-	skill, known := t.skills[key]
+	skill, known := t.stored(key)
 	if !known {
 		skill = t.system.Newcomer()
 	}
@@ -198,18 +221,34 @@ func (t *Table[K, S]) apply(keys []K, posterior []S) {
 	}
 }
 
-// store saves a competitor's skill, registering the key on first sight.
+// store saves a competitor's skill, creating its entry on first sight.
 func (t *Table[K, S]) store(key K, skill S) {
-	if _, ok := t.skills[key]; !ok {
-		t.keys = append(t.keys, key)
+	position, seen := t.positions[key]
+	if !seen {
+		position = len(t.entries)
+		t.positions[key] = position
+		t.entries = append(t.entries, entry[K, S]{key: key, skill: skill, known: false})
 	}
 
-	t.skills[key] = skill
+	if !t.entries[position].known {
+		t.knownCount++
+	}
+
+	t.entries[position].skill, t.entries[position].known = skill, true
 }
 
-// forget removes a competitor's skill while keeping its place in the key order.
+// forget drops a competitor's stored skill while keeping its entry, and so
+// its place in the first-seen order.
 func (t *Table[K, S]) forget(key K) {
-	delete(t.skills, key)
+	position, seen := t.positions[key]
+	if !seen || !t.entries[position].known {
+		return
+	}
+
+	var zero S
+
+	t.entries[position].skill, t.entries[position].known = zero, false
+	t.knownCount--
 }
 
 // byDescendingScore sorts standings by descending Score, keeping the order
