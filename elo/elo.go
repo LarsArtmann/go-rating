@@ -155,7 +155,7 @@ func (e *Elo) Duel(a, b Skill, outcome rating.Outcome) (Skill, Skill, error) {
 
 	if outcome != rating.Win && outcome != rating.Draw && outcome != rating.Loss {
 		return Skill{}, Skill{}, errorcontext.Of(rating.ErrUnsupported,
-			"outcome is %v, it must be Win, Draw or Loss", outcome)
+			"outcome is %d, it must be Win, Draw or Loss", outcome)
 	}
 
 	points := outcome.Points()
