@@ -41,7 +41,7 @@ const (
 	DefaultPriorWins = 0.5
 )
 
-// ErrInvalidOption is returned when an option sets an unusable value.
+// ErrInvalidOption is returned when an option sets an unusable value or is nil.
 var ErrInvalidOption error = errorfamily.NewRejection("whr.invalid_option", "invalid option")
 
 var _ rating.Uncertain = Skill{Rating: 0, Deviation: 0}
@@ -130,14 +130,18 @@ type Ratings[K comparable] struct {
 }
 
 // Fit rates every game of data at once. The options apply in order on top of
-// the defaults; a dataset without games or an unusable option is an error
-// wrapping ErrNoGames or ErrInvalidOption.
+// the defaults, and none may be nil; a dataset without games, an unusable
+// option or a nil one is an error wrapping ErrNoGames or ErrInvalidOption.
 func Fit[K comparable](data *Dataset[K], options ...Option) (*Ratings[K], error) {
 	config := settings{drift: DefaultDrift, iterations: DefaultIterations, priorWins: DefaultPriorWins}
 
 	for i, option := range options {
+		if option == nil {
+			return nil, errorcontext.NilOption(ErrInvalidOption, i)
+		}
+
 		if err := option(&config); err != nil {
-			return nil, errorcontext.Of(err, "applying option %d", i)
+			return nil, err
 		}
 	}
 
