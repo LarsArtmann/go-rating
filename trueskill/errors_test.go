@@ -32,7 +32,7 @@ func sentinels() []errcontract.Sentinel {
 	}
 }
 
-// paths lists every error path of the package, in the order of the source.
+// paths lists every error path of the package, the options first.
 func paths() []errcontract.Path {
 	return []errcontract.Path{
 		{
