@@ -95,13 +95,15 @@ func Kappa(kappa float64) Option {
 	}
 }
 
-// ErrInvalidOption is returned for a configuration value or skill a system cannot use.
+// ErrInvalidOption is returned for a configuration value or skill a system cannot use, and for a nil option.
 var ErrInvalidOption error = errorfamily.NewRejection("openskill.invalid_option", "invalid option")
 
 // ErrOverflow is returned when the update overflowed for these skills.
 var ErrOverflow error = errorfamily.NewRejection("openskill.overflow", "the update overflowed for these skills")
 
-// OpenSkill is a rating system using one of the Weng-Lin models.
+// OpenSkill is a rating system using one of the Weng-Lin models. A system
+// comes from New or Default: the zero value has no model and panics when it
+// rates a match.
 type OpenSkill struct {
 	modelConfig
 
@@ -115,11 +117,11 @@ var (
 	_ rating.WinPredictor[Skill] = (*OpenSkill)(nil) // OpenSkill predicts wins.
 )
 
-// New returns a system for model configured with options. A model outside the five constants returns rating.ErrUnsupported; a value that is not finite or breaks its sign rule returns an error wrapping ErrInvalidOption.
+// New returns a system for model configured with options, none of which may be nil. A model outside the five constants returns rating.ErrUnsupported; a value that is not finite or breaks its sign rule, or a nil option, returns an error wrapping ErrInvalidOption.
 func New(model Model, options ...Option) (*OpenSkill, error) {
 	if model > ThurstoneMostellerPartial {
 		return nil, errorcontext.Of(rating.ErrUnsupported,
-			"model %d, it must be one of the five Model constants", model)
+			"model is %d, it must be one of the five Model constants", model)
 	}
 
 	models := [...]rater{
@@ -137,7 +139,11 @@ func New(model Model, options ...Option) (*OpenSkill, error) {
 		defaultTau,
 		models[model],
 	}
-	for _, option := range options {
+	for position, option := range options {
+		if option == nil {
+			return nil, errorcontext.NilOption(ErrInvalidOption, position)
+		}
+
 		if err := option(system); err != nil {
 			return nil, err
 		}
