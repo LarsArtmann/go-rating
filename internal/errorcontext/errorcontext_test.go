@@ -254,3 +254,29 @@ func TestCount(t *testing.T) {
 		})
 	}
 }
+
+// TestNilOption checks the error for a nil option: it matches the sentinel of
+// the package and names the position, counted from one, and the way out.
+func TestNilOption(t *testing.T) {
+	t.Parallel()
+
+	invalid := errorfamily.NewRejection("sample.invalid", "invalid option")
+
+	for _, tt := range []struct {
+		position int
+		want     string
+	}{
+		{position: 0, want: "option 1 is nil, it must be one of the option functions of the package"},
+		{position: 2, want: "option 3 is nil, it must be one of the option functions of the package"},
+	} {
+		err := NilOption(invalid, tt.position)
+
+		if !errors.Is(err, invalid) || errorfamily.Code(err) != "sample.invalid" {
+			t.Errorf("NilOption(%d) = %v, want an error with the code of %v", tt.position, err, invalid)
+		}
+
+		if got, want := err.Error(), "[rejection:sample.invalid] "+tt.want; got != want {
+			t.Errorf("NilOption(%d) = %q, want %q", tt.position, got, want)
+		}
+	}
+}
