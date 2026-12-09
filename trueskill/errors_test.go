@@ -91,7 +91,8 @@ func paths() []errcontract.Path {
 			Name:     "zero deviation",
 			Sentinel: trueskill.ErrInvalidOption,
 			Trigger: func() error {
-				_, err := trueskill.Default().RateTeams([][]trueskill.Skill{{{Mu: 0, Sigma: 0}}, {{Mu: 0, Sigma: 1}}}, rating.Match{})
+				teams := [][]trueskill.Skill{{{Mu: 0, Sigma: 0}}, {{Mu: 0, Sigma: 1}}}
+				_, err := trueskill.Default().RateTeams(teams, rating.Match{})
 
 				return err
 			},
