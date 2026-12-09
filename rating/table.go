@@ -1,7 +1,6 @@
 package rating
 
 import (
-	"slices"
 	"sort"
 
 	"github.com/larsartmann/go-rating/internal/errorcontext"
@@ -51,7 +50,8 @@ type entry[K comparable, S Skill] struct {
 	known bool
 }
 
-// NewTable returns an empty Table that rates with system.
+// NewTable returns an empty Table that rates with system. A nil system is
+// accepted and panics at the first Record.
 func NewTable[K comparable, S Skill](system System[S]) *Table[K, S] {
 	return &Table[K, S]{
 		system:     system,
@@ -125,37 +125,6 @@ func (t *Table[K, S]) Record(keys []K, m Match) (Snapshot[K, S], error) {
 	}
 
 	t.apply(keys, posterior)
-
-	return prior, nil
-}
-
-// RecordTeams applies m, a match with one team per entry of teams, and
-// returns the competitors' prior state in team-then-member order. It returns
-// ErrNotTeamSystem when the system cannot rate teams, ErrDuplicateKey when a
-// competitor plays on two sides, and ErrResultCount when the system returns
-// a different number of teams or skills than the teams have members; the
-// table is then unchanged and the snapshot is nil.
-func (t *Table[K, S]) RecordTeams(teams [][]K, m Match) (Snapshot[K, S], error) {
-	teamSystem, ok := t.system.(TeamSystem[S])
-	if !ok {
-		return nil, ErrNotTeamSystem
-	}
-
-	prior, err := t.priors(flatten(teams))
-	if err != nil {
-		return nil, err
-	}
-
-	posterior, err := teamSystem.RateTeams(nestRecorded(prior, teams), m)
-	if err != nil {
-		return nil, err
-	}
-
-	if err := checkTeamResultCount(posterior, teams); err != nil {
-		return nil, err
-	}
-
-	t.apply(flatten(teams), flatten(posterior))
 
 	return prior, nil
 }
@@ -272,47 +241,4 @@ func flattenRecorded[K comparable, S Skill](snapshot Snapshot[K, S]) []S {
 	}
 
 	return skills
-}
-
-// flatten concatenates what every team holds, in team order.
-func flatten[T any](teams [][]T) []T {
-	return slices.Concat(teams...)
-}
-
-// nestRecorded splits a snapshot into one slice per team, following the
-// member counts of teams.
-func nestRecorded[K comparable, S Skill](snapshot Snapshot[K, S], teams [][]K) [][]S {
-	nested := make([][]S, len(teams))
-
-	next := 0
-	for i, team := range teams {
-		nested[i] = flattenRecorded(snapshot[next : next+len(team)])
-		next += len(team)
-	}
-
-	return nested
-}
-
-// resultCountError wraps ErrResultCount with how many of thing the system
-// returned and how many the match needs.
-func resultCountError(thing string, want, got int) error {
-	return errorcontext.Of(ErrResultCount, "the system returned %s, but the match has %s",
-		errorcontext.Count(got, thing), errorcontext.Count(want, thing))
-}
-
-// checkTeamResultCount reports whether posterior holds one skill team per
-// team and one skill per member, wrapping ErrResultCount when it does not.
-func checkTeamResultCount[K comparable, S Skill](posterior [][]S, teams [][]K) error {
-	if len(posterior) != len(teams) {
-		return resultCountError("team", len(teams), len(posterior))
-	}
-
-	for i, team := range teams {
-		if len(posterior[i]) != len(team) {
-			return errorcontext.Of(ErrResultCount, "the system returned %s for team %d, but the team has %s",
-				errorcontext.Count(len(posterior[i]), "skill"), i, errorcontext.Count(len(team), "member"))
-		}
-	}
-
-	return nil
 }
