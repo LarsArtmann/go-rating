@@ -80,7 +80,8 @@ func pathViolations(entry Path) []string {
 
 	found := make([]string, 0, violationsPerPath)
 	if !errors.Is(err, entry.Sentinel) {
-		found = append(found, fmt.Sprintf("path %q: the error does not match its sentinel: %q", entry.Name, err))
+		found = append(found,
+			fmt.Sprintf("path %q: the error does not match its sentinel: %q", entry.Name, err.Error()))
 	}
 
 	return append(found, saidViolations(entry, err)...)
