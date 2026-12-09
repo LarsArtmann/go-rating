@@ -1,7 +1,8 @@
 // Package errcontract states the contract every sentinel error of the library
-// keeps. The test of a package imports it to check the sentinels of that
-// package, and the test of this package checks every sentinel declaration of
-// the module.
+// keeps and what an error of the library says. The test of a package imports
+// it to check the sentinels of that package and to pin the message of every
+// error path of the package, and the test of this package checks every
+// sentinel declaration of the module.
 package errcontract
 
 import (
