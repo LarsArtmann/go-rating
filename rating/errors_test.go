@@ -151,7 +151,7 @@ func paths() []errcontract.Path {
 			Name:    "negative weight",
 			Sentinel: rating.ErrInvalidWeight,
 			Trigger: func() error {
-				return rating.CheckMatch([]int{1}, rating.Match{Weights: [][]float64{{-1}}})
+				return rating.CheckMatch([]int{1, 1}, rating.Match{Weights: [][]float64{{-1}, {1}}})
 			},
 			Message: "side 0 member 0 has weight -1, it must be finite and non-negative",
 		},
