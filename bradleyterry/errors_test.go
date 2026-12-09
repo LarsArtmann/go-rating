@@ -89,7 +89,8 @@ func paths() []errcontract.Path {
 
 				return err
 			},
-			Message: "the fit ran 1 update and the largest relative change is still above 1e-10",
+			Message: "the fit ran 1 update and the largest relative change is still above the tolerance 1e-10, " +
+				"but the change must end below it",
 		},
 		{
 			Name:     "no games",
