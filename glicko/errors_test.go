@@ -133,7 +133,7 @@ func paths() []errcontract.Path {
 
 				return err
 			},
-			Message:   "x2",
+			Message: "outcome 0 is 3, it must be Win, Draw or Loss",
 		},
 		{
 			Name:     "negative periods",
@@ -176,7 +176,7 @@ func paths() []errcontract.Path {
 
 				return err
 			},
-			Message:   "x1",
+			Message: "the duel between sides 0 and 1: the player: rating is NaN and deviation is 350, they must be finite",
 		},
 		{
 			Name:     "zero deviation of a side",
