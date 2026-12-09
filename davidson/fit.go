@@ -81,11 +81,17 @@ func (c *comparisons[K]) finiteEstimates() error {
 
 		switch {
 		case c.winsTotal[i]+c.tiesTotal[i] == 0:
-			return errorcontext.Of(ErrNoFiniteEstimate,
-				"competitor %v never wins or ties, but every competitor needs a win or tie and a loss or tie", competitor)
+			return errorcontext.Of(
+				ErrNoFiniteEstimate,
+				"competitor %v never wins or ties, but every competitor needs a win or tie and a loss or tie",
+				competitor,
+			)
 		case losses+c.tiesTotal[i] == 0:
-			return errorcontext.Of(ErrNoFiniteEstimate,
-				"competitor %v never loses or ties, but every competitor needs a win or tie and a loss or tie", competitor)
+			return errorcontext.Of(
+				ErrNoFiniteEstimate,
+				"competitor %v never loses or ties, but every competitor needs a win or tie and a loss or tie",
+				competitor,
+			)
 		}
 	}
 
