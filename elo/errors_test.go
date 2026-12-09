@@ -1,17 +1,109 @@
 package elo_test
 
 import (
+	"math"
 	"testing"
 
 	"github.com/larsartmann/go-rating/elo"
 	"github.com/larsartmann/go-rating/internal/errcontract"
+	"github.com/larsartmann/go-rating/rating"
 )
 
 // TestSentinels checks the error contract of every sentinel of the package.
 func TestSentinels(t *testing.T) {
 	t.Parallel()
 
-	errcontract.Assert(t, "elo",
+	errcontract.Assert(t, "elo", sentinels()...)
+}
+
+// TestMessages pins, for every error path of the package, the sentinel the
+// error matches and the exact text a caller sees after the code.
+func TestMessages(t *testing.T) {
+	t.Parallel()
+
+	errcontract.AssertPaths(t, sentinels(), paths()...)
+}
+
+// sentinels lists every sentinel of the package with its code and family.
+func sentinels() []errcontract.Sentinel {
+	return []errcontract.Sentinel{
 		errcontract.Rejection("elo.invalid_option", elo.ErrInvalidOption),
-	)
+	}
+}
+
+// paths lists every error path of the package, in the order of the source.
+func paths() []errcontract.Path {
+	return []errcontract.Path{
+		{
+			Name:     "nil option",
+			Sentinel: elo.ErrInvalidOption,
+			Trigger: func() error {
+				_, err := elo.New(elo.Option(nil))
+
+				return err
+			},
+			Message: "option 1 is nil, it must be one of the option functions of the package",
+		},
+		{
+			Name:     "zero K",
+			Sentinel: elo.ErrInvalidOption,
+			Trigger: func() error {
+				_, err := elo.New(elo.K(0))
+
+				return err
+			},
+			Message: "k is 0, it must be finite and positive",
+		},
+		{
+			Name:     "NaN initial rating",
+			Sentinel: elo.ErrInvalidOption,
+			Trigger: func() error {
+				_, err := elo.New(elo.Initial(math.NaN()))
+
+				return err
+			},
+			Message: "initial rating is NaN, it must be finite",
+		},
+		{
+			Name:     "infinite home advantage",
+			Sentinel: elo.ErrInvalidOption,
+			Trigger: func() error {
+				_, err := elo.New(elo.HomeAdvantage(math.Inf(1)))
+
+				return err
+			},
+			Message: "home advantage is +Inf, it must be finite",
+		},
+		{
+			Name:     "unknown outcome",
+			Sentinel: rating.ErrUnsupported,
+			Trigger: func() error {
+				system := elo.Default()
+				_, _, err := system.Duel(system.Newcomer(), system.Newcomer(), rating.Outcome(3))
+
+				return err
+			},
+			Message: "outcome is outcome(3), it must be Win, Draw or Loss",
+		},
+		{
+			Name:     "no sides",
+			Sentinel: rating.ErrTooFewSides,
+			Trigger: func() error {
+				_, err := elo.Default().Rate(nil, rating.Match{})
+
+				return err
+			},
+			Message: "the match has 0 sides, it needs at least two",
+		},
+		{
+			Name:     "NaN rating",
+			Sentinel: rating.ErrNonFiniteSkill,
+			Trigger: func() error {
+				_, err := elo.Default().ExpectedScore([]elo.Skill{{Rating: math.NaN()}, {Rating: 1500}})
+
+				return err
+			},
+			Message: "side 0 has rating NaN, it must be finite",
+		},
+	}
 }
