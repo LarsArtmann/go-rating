@@ -25,7 +25,7 @@ func Example_errors() {
 	fmt.Println(errors.Is(err, rating.ErrRankCount))
 	fmt.Println(errorfamily.Code(err), errorfamily.Classify(err))
 	// Output:
-	// [rejection:rating.rank_count] got 1 ranks for 2 sides: [rejection:rating.rank_count] ranks need one entry per side
+	// [rejection:rating.rank_count] Ranks has 1 entry for 2 sides, but every side needs one
 	// true
 	// rating.rank_count rejection
 }
