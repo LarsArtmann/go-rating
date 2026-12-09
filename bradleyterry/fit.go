@@ -62,8 +62,13 @@ func noMissingOutcomes[K comparable](competitors []K, wins [][]float64, totals [
 			losses += wins[j][i]
 		}
 
-		if totals[i] == 0 || losses == 0 {
-			return errorcontext.Of(ErrNoFiniteEstimate, "competitor %v", competitor)
+		switch {
+		case totals[i] == 0:
+			return errorcontext.Of(ErrNoFiniteEstimate,
+				"competitor %v never wins, but every competitor needs at least one win and one loss", competitor)
+		case losses == 0:
+			return errorcontext.Of(ErrNoFiniteEstimate,
+				"competitor %v never loses, but every competitor needs at least one win and one loss", competitor)
 		}
 	}
 
