@@ -116,13 +116,17 @@ func prepared[K comparable](data *Dataset[K]) ([]K, [][]int, []float64, error) {
 func estimable[K comparable](competitors []K, first, lost []bool) error {
 	for i, wasFirst := range first {
 		if !wasFirst {
-			return errorcontext.Of(ErrNeverFirst, "competitor %v", competitors[i])
+			return errorcontext.Of(ErrNeverFirst,
+				"competitor %v is never first in a ranking, but every competitor needs to be first in one",
+				competitors[i])
 		}
 	}
 
 	for i, everLost := range lost {
 		if !everLost {
-			return errorcontext.Of(ErrNoFiniteEstimate, "competitor %v", competitors[i])
+			return errorcontext.Of(ErrNoFiniteEstimate,
+				"competitor %v is never ranked below first, but every competitor needs to be below first in one ranking",
+				competitors[i])
 		}
 	}
 
