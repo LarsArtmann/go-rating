@@ -49,15 +49,13 @@ const (
 	expectedExpectedScore = 0.43184235355955686
 )
 
-// The paper's example opponents and the example player's outcomes against them.
-var (
-	exampleOpponents = []Skill{
-		{Rating: 1400, Deviation: 30},
-		{Rating: 1550, Deviation: 100},
-		{Rating: 1700, Deviation: 300},
-	}
-	exampleOutcomes = []rating.Outcome{rating.Win, rating.Loss, rating.Loss}
-)
+// exampleGames are the games of the paper's example: the player beats the
+// 1400 opponent and loses to the 1550 and the 1700 opponent.
+var exampleGames = []Game{
+	{Opponent: Skill{Rating: 1400, Deviation: 30}, Outcome: rating.Win},
+	{Opponent: Skill{Rating: 1550, Deviation: 100}, Outcome: rating.Loss},
+	{Opponent: Skill{Rating: 1700, Deviation: 300}, Outcome: rating.Loss},
+}
 
 // TestRatePeriod_GlickmanExample rates the worked example of Glickman's 1999
 // paper: a 1500-rated player with a starting deviation of 200 beats the 1400
@@ -74,7 +72,7 @@ func TestRatePeriod_GlickmanExample(t *testing.T) {
 		Deviation: math.Sqrt(exampleStartDeviation*exampleStartDeviation - system.c*system.c),
 	}
 
-	after := ratePeriod(t, system, player, exampleOpponents, exampleOutcomes)
+	after := ratePeriod(t, system, player, exampleGames...)
 	for _, tc := range []struct {
 		name  string
 		got   float64
@@ -157,14 +155,14 @@ func TestDuel_MatchesRatePeriod(t *testing.T) {
 
 	system := Default()
 	player := Skill{Rating: 1500, Deviation: exampleStartDeviation}
-	opponent := exampleOpponents[0]
+	opponent := exampleGames[0].Opponent
 
 	duel, _, err := system.Duel(player, opponent, rating.Win)
 	if err != nil {
 		t.Fatalf("Duel error = %v", err)
 	}
 
-	period := ratePeriod(t, system, player, []Skill{opponent}, []rating.Outcome{rating.Win})
+	period := ratePeriod(t, system, player, Game{Opponent: opponent, Outcome: rating.Win})
 	if duel != period {
 		t.Errorf("Duel winner = %v, want RatePeriod's %v exactly", duel, period)
 	}
@@ -191,10 +189,10 @@ func TestExpectedScore(t *testing.T) {
 }
 
 // ratePeriod asserts the rating period succeeds and returns the updated skill.
-func ratePeriod(t *testing.T, system *Glicko, player Skill, opponents []Skill, outcomes []rating.Outcome) Skill {
+func ratePeriod(t *testing.T, system *Glicko, player Skill, games ...Game) Skill {
 	t.Helper()
 
-	after, err := system.RatePeriod(player, opponents, outcomes)
+	after, err := system.RatePeriod(player, games...)
 	if err != nil {
 		t.Fatalf("RatePeriod error = %v", err)
 	}
