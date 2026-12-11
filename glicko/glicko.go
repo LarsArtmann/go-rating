@@ -43,7 +43,9 @@ func (s Skill) Score() float64 { return s.Rating }
 func (s Skill) Uncertainty() float64 { return s.Deviation }
 
 // Glicko is the original Glicko rating system: it holds the rating-period
-// constant c, which grows the deviation of players who do not compete.
+// constant c, which grows the deviation of players who do not compete. A
+// system comes from New or Default; the methods that rate or predict reject
+// the zero value with an error wrapping ErrInvalidOption.
 type Glicko struct {
 	c       float64
 	initial Skill
@@ -70,18 +72,10 @@ func Initial(rating, deviation float64) Option {
 	}
 }
 
-var (
-	// ErrInvalidOption is returned when a configuration or skill value is one
-	// the Glicko system cannot use, or when an option is nil.
-	ErrInvalidOption error = errorfamily.NewRejection("glicko.invalid_option", "invalid option")
-
-	// ErrMismatchedResult is returned when the opponents and the outcomes of a
-	// rating period do not have the same length.
-	ErrMismatchedResult error = errorfamily.NewRejection(
-		"glicko.mismatched_result",
-		"opponents and outcomes differ in length",
-	)
-)
+// ErrInvalidOption is returned when a configuration value is one the Glicko
+// system cannot use, when an option is nil, and by the rating and prediction
+// methods of the zero value of a system.
+var ErrInvalidOption error = errorfamily.NewRejection("glicko.invalid_option", "invalid option")
 
 // New returns a Glicko system configured by the options in order on top of
 // Default's settings, and validates it afterwards: c must be finite and
@@ -141,9 +135,14 @@ func (g *Glicko) Newcomer() Skill { return g.initial }
 
 // Duel returns both skills after a played against b and finished with
 // outcome, seen from a's side: each side is rated in its own rating period
-// against the other's pre-match skill, with outcome and its Opposite(). An
+// against the other's pre-match skill, with outcome and its Opposite(). The
+// zero value of a system is an error wrapping ErrInvalidOption, and an
 // unusable skill is rejected first, naming its side: 0 for a and 1 for b.
 func (g *Glicko) Duel(a, b Skill, outcome rating.Outcome) (Skill, Skill, error) {
+	if err := duel.CheckSystem(g, ErrInvalidOption); err != nil {
+		return Skill{}, Skill{}, err
+	}
+
 	if err := duel.CheckSides([]Skill{a, b}, checkSkill); err != nil {
 		return Skill{}, Skill{}, err
 	}
@@ -153,8 +152,13 @@ func (g *Glicko) Duel(a, b Skill, outcome rating.Outcome) (Skill, Skill, error) 
 
 // Rate returns the posterior skills after the sides finished the match m,
 // replaying it as one duel per ordered pair of sides with rating.Pairwise.
-// An unusable skill is rejected first, naming its side.
+// The zero value of a system is an error wrapping ErrInvalidOption, and an
+// unusable skill is rejected first, naming its side.
 func (g *Glicko) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
+	if err := duel.CheckSystem(g, ErrInvalidOption); err != nil {
+		return nil, err
+	}
+
 	if err := duel.CheckSides(skills, checkSkill); err != nil {
 		return nil, err
 	}
@@ -171,40 +175,25 @@ func (g *Glicko) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
 // every other side once: the paper's E with the opponent's deviation, summed
 // per side over the games and averaged over the side's number of opponents.
 // With two sides, each value is that side's expected score against the other,
-// and the two values sum to one only when the sides' deviations are equal. At
-// least two sides are needed, else an error wrapping rating.ErrTooFewSides.
+// and the two values sum to one only when the sides' deviations are equal. The
+// zero value of a system, fewer than two sides and an unusable skill are
+// errors.
 func (g *Glicko) ExpectedScore(skills []Skill) ([]float64, error) {
+	if err := duel.CheckSystem(g, ErrInvalidOption); err != nil {
+		return nil, err
+	}
+
 	if err := duel.CheckSides(skills, checkSkill); err != nil {
 		return nil, err
 	}
 
-	return expectedScores(skills), nil
+	return duel.ExpectedScores(skills, expectedAgainst), nil
 }
 
-// expectedScores returns each side's expected score per game of the round
-// robin where every side plays every other once: the sum of the paper's E
-// over the other sides, divided by the number of opponents, which is one
-// fewer than the number of sides.
-func expectedScores(skills []Skill) []float64 {
-	gFactors := make([]float64, len(skills))
-	for i, skill := range skills {
-		gFactors[i] = gOf(skill.Deviation)
-	}
-
-	scores := make([]float64, len(skills))
-	for i := range skills {
-		for j := range skills {
-			if j == i {
-				continue
-			}
-
-			scores[i] += expectedOf(skills[i].Rating, skills[j].Rating, gFactors[j])
-		}
-
-		scores[i] /= float64(len(skills) - 1)
-	}
-
-	return scores
+// expectedAgainst returns the paper's E: the expected score of a side against
+// another, weighted by the other's deviation.
+func expectedAgainst(side, other Skill) float64 {
+	return expectedOf(side.Rating, other.Rating, gOf(other.Deviation))
 }
 
 // gOf returns g(RD) of the paper, the weight of a game against an uncertain opponent.
@@ -220,12 +209,12 @@ func expectedOf(r, rJ, gJ float64) float64 {
 // checkSkill validates one skill: finite rating, finite positive deviation.
 func checkSkill(skill Skill) error {
 	if !mathx.Finite(skill.Rating) || !mathx.Finite(skill.Deviation) {
-		return errorcontext.Of(rating.ErrNonFiniteSkill, "rating is %v and deviation is %v, they must be finite",
+		return errorcontext.Of(rating.ErrInvalidSkill, "rating is %v and deviation is %v, they must be finite",
 			skill.Rating, skill.Deviation)
 	}
 
 	if skill.Deviation <= 0 {
-		return errorcontext.Of(ErrInvalidOption, "deviation is %v, it must be positive", skill.Deviation)
+		return errorcontext.Of(rating.ErrInvalidSkill, "deviation is %v, it must be positive", skill.Deviation)
 	}
 
 	return nil
