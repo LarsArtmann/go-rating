@@ -20,7 +20,7 @@ Work is stopped by the owner's order. Nothing of section f is started.
 | Status order received, `date` run | 2026-12-11 00:52:00          | 2026-12-10 23:52:00          | 2026-12-11 07:52:00                     |
 | This report written, `date` run   | 2026-12-11 01:15:13          | 2026-12-11 00:15:13          | 2026-12-11 08:15:13                     |
 
-CET is UTC+1, Singapore is UTC+8. The session was idle about 27 hours between its last commit (`e13464e`) and the status order. The provider limit that ended the last three workers resets at "2026-12-10 05:26:40"; that time has passed in every timezone.
+CET is UTC+1, Singapore is UTC+8. The session was idle about 27 hours between its last commit (`e13464e`) and the status order. The provider limit that ended the last three workers resets at "2026-12-10 05:26:40". My notes do not say in which timezone the provider states it: read as CET it is 2026-12-10 12:26:40 in Singapore, read as Singapore time it is 2026-12-09 22:26:40 CET. Either way it has passed.
 
 ## Verified state of the tree
 
