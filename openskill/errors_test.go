@@ -107,7 +107,7 @@ func paths() []errcontract.Path {
 		},
 		{
 			Name:     "NaN skill",
-			Sentinel: rating.ErrNonFiniteSkill,
+			Sentinel: rating.ErrInvalidSkill,
 			Trigger: func() error {
 				system, err := openskill.New(openskill.PlackettLuce)
 				if err != nil {
@@ -126,7 +126,7 @@ func paths() []errcontract.Path {
 		},
 		{
 			Name:     "zero sigma of a skill",
-			Sentinel: openskill.ErrInvalidOption,
+			Sentinel: rating.ErrInvalidSkill,
 			Trigger: func() error {
 				system, err := openskill.New(openskill.PlackettLuce)
 				if err != nil {

@@ -53,10 +53,10 @@ func numberProblem(name string, value float64, positive, belowOne bool) string {
 func checkSkill(skill Skill) error {
 	switch {
 	case math.IsNaN(skill.Mu) || math.IsInf(skill.Mu, 0) || math.IsNaN(skill.Sigma) || math.IsInf(skill.Sigma, 0):
-		return errorcontext.Of(rating.ErrNonFiniteSkill, "mu is %v and sigma is %v, they must be finite",
+		return errorcontext.Of(rating.ErrInvalidSkill, "mu is %v and sigma is %v, they must be finite",
 			skill.Mu, skill.Sigma)
 	case skill.Sigma <= 0:
-		return errorcontext.Of(ErrInvalidOption, "sigma is %v, it must be positive", skill.Sigma)
+		return errorcontext.Of(rating.ErrInvalidSkill, "sigma is %v, it must be positive", skill.Sigma)
 	}
 
 	return nil
