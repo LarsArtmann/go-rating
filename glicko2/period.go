@@ -33,6 +33,7 @@ func (g *Glicko2) RatePeriod(player Skill, games ...Game) (Skill, error) {
 	}
 
 	prior := toScale(player)
+
 	varianceSum, deltaSum := opponentSums(prior.mu, games)
 	if varianceSum == 0 {
 		// No informative games, so only the paper's idle-period rule applies.
@@ -40,6 +41,7 @@ func (g *Glicko2) RatePeriod(player Skill, games ...Game) (Skill, error) {
 	}
 
 	v := 1 / varianceSum
+
 	sigma, err := newVolatility(player.Volatility, prior.phi, v, v*deltaSum, g.tau)
 	if err != nil {
 		return Skill{}, err
@@ -78,15 +80,15 @@ func (g *Glicko2) grown(player Skill, periods int) Skill {
 }
 
 // opponentSums returns the variance sum of step 3 and the improvement sum of
-// steps 4 and 7 over the games of the period; mu is the player's on the
-// Glicko-2 scale.
-func opponentSums(mu float64, games []Game) (float64, float64) {
+// steps 4 and 7 over the games of the period; player is the player's mean on
+// the Glicko-2 scale.
+func opponentSums(player float64, games []Game) (float64, float64) {
 	var varianceSum, deltaSum float64
 
 	for _, game := range games {
 		opponent := toScale(game.Opponent)
 		g := gOf(opponent.phi)
-		e := expectedOf(mu, opponent.mu, g)
+		e := expectedOf(player, opponent.mu, g)
 		varianceSum += g * g * e * (1 - e)
 		deltaSum += g * (game.Outcome.Points() - e)
 	}

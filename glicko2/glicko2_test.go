@@ -116,6 +116,7 @@ func FuzzRatePeriod(f *testing.F) {
 	f.Fuzz(func(t *testing.T, pr, pd, pv, or, od, ov float64, outcome uint8) {
 		player := Skill{Rating: pr, Deviation: pd, Volatility: pv}
 		opponent := Game{Opponent: Skill{Rating: or, Deviation: od, Volatility: ov}, Outcome: rating.Outcome(outcome)}
+
 		got, err := Default().RatePeriod(player, opponent)
 		switch {
 		case err != nil:
