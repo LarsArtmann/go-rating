@@ -30,7 +30,7 @@ func sentinels() []errcontract.Sentinel {
 		errcontract.Rejection("rating.negative_rank", rating.ErrNegativeRank),
 		errcontract.Rejection("rating.weight_count", rating.ErrWeightCount),
 		errcontract.Rejection("rating.invalid_weight", rating.ErrInvalidWeight),
-		errcontract.Rejection("rating.non_finite_skill", rating.ErrNonFiniteSkill),
+		errcontract.Rejection("rating.invalid_skill", rating.ErrInvalidSkill),
 		errcontract.Rejection("rating.unsupported", rating.ErrUnsupported),
 		errcontract.Orchestration("rating.skill_type", rating.ErrSkillType),
 		errcontract.Rejection("rating.duplicate_key", rating.ErrDuplicateKey),
@@ -57,7 +57,7 @@ func (s scaled) Score() float64 {
 	return s.value
 }
 
-// duel is a duel system that refuses a negative score with ErrNonFiniteSkill.
+// duel is a duel system that refuses a negative score with ErrInvalidSkill.
 type duel struct{}
 
 func (duel) Newcomer() tally {
@@ -70,7 +70,7 @@ func (d duel) Rate(skills []tally, m rating.Match) ([]tally, error) {
 
 func (duel) Duel(a, b tally, _ rating.Outcome) (tally, tally, error) {
 	if a.score < 0 || b.score < 0 {
-		return tally{}, tally{}, rating.ErrNonFiniteSkill
+		return tally{}, tally{}, rating.ErrInvalidSkill
 	}
 
 	return tally{score: a.score + 1}, tally{score: b.score - 1}, nil
@@ -169,14 +169,14 @@ func paths() []errcontract.Path {
 		},
 		{
 			Name:     "duel that refuses a skill",
-			Sentinel: rating.ErrNonFiniteSkill,
+			Sentinel: rating.ErrInvalidSkill,
 			Trigger: func() error {
 				skills := []tally{{score: -1}, {score: 1500}}
 				_, err := rating.Pairwise(duel{}).Rate(skills, rating.Match{})
 
 				return err
 			},
-			Message: "the duel between sides 0 and 1: skill is not a finite number",
+			Message: "the duel between sides 0 and 1: a skill holds a value its system cannot use",
 		},
 		{
 			Name:     "nil skill",
