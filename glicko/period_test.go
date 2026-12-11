@@ -10,51 +10,56 @@ import (
 	"github.com/larsartmann/go-rating/rating"
 )
 
+// TestRatePeriod_Rejects checks every rule RatePeriod enforces.
 func TestRatePeriod_Rejects(t *testing.T) {
 	t.Parallel()
 
-	system := Default()
 	valid := Skill{Rating: 1500, Deviation: 200}
-	newcomer := Skill{Rating: 1500, Deviation: 350}
+	newcomer := Default().Newcomer()
+	win := Game{Opponent: newcomer, Outcome: rating.Win}
 
-	win := []rating.Outcome{rating.Win}
 	for _, tc := range []struct {
 		name      string
+		system    *Glicko
 		player    Skill
-		opponents []Skill
-		outcomes  []rating.Outcome
-		wantErr   error
+		games     []Game
+		wantError error
 	}{
-		{"outcome count differs", valid, []Skill{newcomer}, []rating.Outcome{rating.Win, rating.Loss}, ErrMismatchedResult},
-		{"NaN player rating", Skill{Rating: math.NaN(), Deviation: 200}, []Skill{newcomer}, win, rating.ErrNonFiniteSkill},
-		{"NaN opponent rating", valid, []Skill{{Rating: math.NaN(), Deviation: 350}}, win, rating.ErrNonFiniteSkill},
-		{"infinite player deviation", Skill{Rating: 1500, Deviation: math.Inf(1)}, []Skill{newcomer}, win, rating.ErrNonFiniteSkill},
-		{"zero player deviation", Skill{Rating: 1500, Deviation: 0}, []Skill{newcomer}, win, ErrInvalidOption},
-		{"unknown outcome value", valid, []Skill{newcomer}, []rating.Outcome{9}, rating.ErrUnsupported},
+		{"NaN player rating", Default(), Skill{Rating: math.NaN(), Deviation: 200}, []Game{win}, rating.ErrInvalidSkill},
+		{
+			"NaN opponent rating",
+			Default(),
+			valid,
+			[]Game{{Opponent: Skill{Rating: math.NaN(), Deviation: 350}, Outcome: rating.Win}},
+			rating.ErrInvalidSkill,
+		},
+		{"infinite player deviation", Default(), Skill{Rating: 1500, Deviation: math.Inf(1)}, []Game{win}, rating.ErrInvalidSkill},
+		{"zero player deviation", Default(), Skill{Rating: 1500, Deviation: 0}, []Game{win}, rating.ErrInvalidSkill},
+		{
+			"unknown outcome value",
+			Default(),
+			valid,
+			[]Game{{Opponent: newcomer, Outcome: rating.Outcome(9)}},
+			rating.ErrUnsupported,
+		},
+		{"zero value", new(Glicko), valid, []Game{win}, ErrInvalidOption},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
-			rejectPeriod(t, system, tc.player, tc.opponents, tc.outcomes, tc.wantErr)
+			rejectPeriod(t, tc.system, tc.player, tc.games, tc.wantError)
 		})
 	}
 }
 
-// rejectPeriod asserts RatePeriod refuses the given inputs with wantErr and
+// rejectPeriod asserts RatePeriod refuses the given inputs with wantError and
 // leaves the player's skill at the zero value.
-func rejectPeriod(
-	t *testing.T,
-	system *Glicko,
-	player Skill,
-	opponents []Skill,
-	outcomes []rating.Outcome,
-	wantErr error,
-) {
+func rejectPeriod(t *testing.T, system *Glicko, player Skill, games []Game, wantError error) {
 	t.Helper()
 
-	skill, err := system.RatePeriod(player, opponents, outcomes)
-	if !errors.Is(err, wantErr) {
-		t.Errorf("RatePeriod error = %v, want %v", err, wantErr)
+	skill, err := system.RatePeriod(player, games...)
+	if !errors.Is(err, wantError) {
+		t.Errorf("RatePeriod error = %v, want %v", err, wantError)
 	}
 
 	if skill != (Skill{}) {
@@ -68,7 +73,7 @@ func TestRatePeriod_NoGames(t *testing.T) {
 	system := Default()
 	player := Skill{Rating: 1500, Deviation: 200}
 
-	gameless, err := system.RatePeriod(player, nil, nil)
+	gameless, err := system.RatePeriod(player)
 	if err != nil {
 		t.Fatalf("gameless RatePeriod error = %v", err)
 	}
@@ -95,9 +100,10 @@ func TestRatePeriod_DeviationFloor(t *testing.T) {
 		t.Fatalf("New error = %v", err)
 	}
 
-	newcomer := Skill{Rating: 1500, Deviation: 350}
+	newcomer := system.Newcomer()
+	game := Game{Opponent: newcomer, Outcome: rating.Win}
 
-	after := ratePeriod(t, system, Skill{Rating: 1500, Deviation: 1}, []Skill{newcomer}, []rating.Outcome{rating.Win})
+	after := ratePeriod(t, system, Skill{Rating: 1500, Deviation: 1}, game)
 	if after.Deviation != minDeviation {
 		t.Errorf(
 			"deviation = %v, want the enforced floor minDeviation = %v (the paper's recommended 30) exactly",

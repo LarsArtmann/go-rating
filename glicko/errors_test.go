@@ -28,7 +28,6 @@ func TestMessages(t *testing.T) {
 func sentinels() []errcontract.Sentinel {
 	return []errcontract.Sentinel{
 		errcontract.Rejection("glicko.invalid_option", glicko.ErrInvalidOption),
-		errcontract.Rejection("glicko.mismatched_result", glicko.ErrMismatchedResult),
 	}
 }
 
@@ -76,12 +75,22 @@ func paths() []errcontract.Path {
 			Message: "initial deviation is 0, it must be finite and positive",
 		},
 		{
+			Name:     "zero value",
+			Sentinel: glicko.ErrInvalidOption,
+			Trigger: func() error {
+				_, err := new(glicko.Glicko).ExpectedScore(nil)
+
+				return err
+			},
+			Message: "the system is the zero value, build it with New or Default",
+		},
+		{
 			Name:     "NaN rating of the player",
-			Sentinel: rating.ErrNonFiniteSkill,
+			Sentinel: rating.ErrInvalidSkill,
 			Trigger: func() error {
 				system := glicko.Default()
 				player := glicko.Skill{Rating: math.NaN(), Deviation: 350}
-				_, err := system.RatePeriod(player, []glicko.Skill{system.Newcomer()}, []rating.Outcome{rating.Win})
+				_, err := system.RatePeriod(player, glicko.Game{Opponent: system.Newcomer(), Outcome: rating.Win})
 
 				return err
 			},
@@ -89,34 +98,23 @@ func paths() []errcontract.Path {
 		},
 		{
 			Name:     "zero deviation of the player",
-			Sentinel: glicko.ErrInvalidOption,
+			Sentinel: rating.ErrInvalidSkill,
 			Trigger: func() error {
 				system := glicko.Default()
 				player := glicko.Skill{Rating: 1500, Deviation: 0}
-				_, err := system.RatePeriod(player, []glicko.Skill{system.Newcomer()}, []rating.Outcome{rating.Win})
+				_, err := system.RatePeriod(player, glicko.Game{Opponent: system.Newcomer(), Outcome: rating.Win})
 
 				return err
 			},
 			Message: "the player: deviation is 0, it must be positive",
 		},
 		{
-			Name:     "outcome count",
-			Sentinel: glicko.ErrMismatchedResult,
-			Trigger: func() error {
-				system := glicko.Default()
-				_, err := system.RatePeriod(system.Newcomer(), []glicko.Skill{system.Newcomer()}, nil)
-
-				return err
-			},
-			Message: "the period lists 1 opponent but 0 outcomes, and every opponent needs an outcome",
-		},
-		{
 			Name:     "NaN rating of an opponent",
-			Sentinel: rating.ErrNonFiniteSkill,
+			Sentinel: rating.ErrInvalidSkill,
 			Trigger: func() error {
 				system := glicko.Default()
 				opponent := glicko.Skill{Rating: math.NaN(), Deviation: 350}
-				_, err := system.RatePeriod(system.Newcomer(), []glicko.Skill{opponent}, []rating.Outcome{rating.Win})
+				_, err := system.RatePeriod(system.Newcomer(), glicko.Game{Opponent: opponent, Outcome: rating.Win})
 
 				return err
 			},
@@ -127,12 +125,12 @@ func paths() []errcontract.Path {
 			Sentinel: rating.ErrUnsupported,
 			Trigger: func() error {
 				system := glicko.Default()
-				outcomes := []rating.Outcome{rating.Outcome(3)}
-				_, err := system.RatePeriod(system.Newcomer(), []glicko.Skill{system.Newcomer()}, outcomes)
+				game := glicko.Game{Opponent: system.Newcomer(), Outcome: rating.Outcome(3)}
+				_, err := system.RatePeriod(system.Newcomer(), game)
 
 				return err
 			},
-			Message: "outcome 0 is 3, it must be Win, Draw or Loss",
+			Message: "game 0: outcome is 3, it must be Win, Draw or Loss",
 		},
 		{
 			Name:     "negative periods",
@@ -146,7 +144,7 @@ func paths() []errcontract.Path {
 		},
 		{
 			Name:     "NaN rating of an idle player",
-			Sentinel: rating.ErrNonFiniteSkill,
+			Sentinel: rating.ErrInvalidSkill,
 			Trigger: func() error {
 				player := glicko.Skill{Rating: math.NaN(), Deviation: 350}
 				_, err := glicko.Default().Idle(player, 1)
@@ -168,7 +166,7 @@ func paths() []errcontract.Path {
 		},
 		{
 			Name:     "NaN rating of a side",
-			Sentinel: rating.ErrNonFiniteSkill,
+			Sentinel: rating.ErrInvalidSkill,
 			Trigger: func() error {
 				skills := []glicko.Skill{{Rating: math.NaN(), Deviation: 350}, {Rating: 1500, Deviation: 350}}
 				_, err := glicko.Default().Rate(skills, rating.Match{})
@@ -179,7 +177,7 @@ func paths() []errcontract.Path {
 		},
 		{
 			Name:     "zero deviation of a side",
-			Sentinel: glicko.ErrInvalidOption,
+			Sentinel: rating.ErrInvalidSkill,
 			Trigger: func() error {
 				skills := []glicko.Skill{{Rating: 1500, Deviation: 0}, {Rating: 1500, Deviation: 350}}
 				_, err := glicko.Default().Rate(skills, rating.Match{})
@@ -190,7 +188,7 @@ func paths() []errcontract.Path {
 		},
 		{
 			Name:     "NaN rating in a duel",
-			Sentinel: rating.ErrNonFiniteSkill,
+			Sentinel: rating.ErrInvalidSkill,
 			Trigger: func() error {
 				player := glicko.Skill{Rating: math.NaN(), Deviation: 350}
 				_, _, err := glicko.Default().Duel(player, glicko.Default().Newcomer(), rating.Win)
