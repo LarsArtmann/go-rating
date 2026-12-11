@@ -166,8 +166,8 @@ func TestDuel_Rejects(t *testing.T) {
 		t.Parallel()
 
 		_, _, err := system.Duel(Skill{Rating: math.NaN()}, system.Newcomer(), rating.Win)
-		if !errors.Is(err, rating.ErrNonFiniteSkill) {
-			t.Errorf("duel with NaN rating error = %v, want ErrNonFiniteSkill", err)
+		if !errors.Is(err, rating.ErrInvalidSkill) {
+			t.Errorf("duel with NaN rating error = %v, want ErrInvalidSkill", err)
 		}
 	})
 	t.Run("outcome 7", func(t *testing.T) {
