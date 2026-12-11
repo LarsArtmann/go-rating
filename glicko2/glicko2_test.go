@@ -114,8 +114,9 @@ func FuzzRatePeriod(f *testing.F) {
 	f.Add(-1e300, 350.0, 0.06, -1e300, 350.0, 0.06, uint8(rating.Win))
 	f.Add(1500.0, 350.0, 0.06, 1500.0, 350.0, 0.06, uint8(9))
 	f.Fuzz(func(t *testing.T, pr, pd, pv, or, od, ov float64, outcome uint8) {
-		got, err := Default().RatePeriod(Skill{Rating: pr, Deviation: pd, Volatility: pv},
-			[]Skill{{Rating: or, Deviation: od, Volatility: ov}}, []rating.Outcome{rating.Outcome(outcome)})
+		player := Skill{Rating: pr, Deviation: pd, Volatility: pv}
+		opponent := Game{Opponent: Skill{Rating: or, Deviation: od, Volatility: ov}, Outcome: rating.Outcome(outcome)}
+		got, err := Default().RatePeriod(player, opponent)
 		switch {
 		case err != nil:
 			return // any rejection is a fine outcome
@@ -136,7 +137,7 @@ func Example() {
 	player := Skill{Rating: 1500, Deviation: 200, Volatility: 0.06}
 	opponent := Skill{Rating: 1400, Deviation: 30, Volatility: 0.06}
 
-	after, err := system.RatePeriod(player, []Skill{opponent}, []rating.Outcome{rating.Win})
+	after, err := system.RatePeriod(player, Game{Opponent: opponent, Outcome: rating.Win})
 	if err != nil {
 		fmt.Printf("error: %v\n", err)
 
