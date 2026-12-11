@@ -23,13 +23,12 @@ const (
 // under the system constant tau 0.5. Opponents' volatilities are irrelevant
 // per the paper but must be positive to be usable skills.
 var (
-	examplePlayer    = Skill{Rating: 1500, Deviation: 200, Volatility: 0.06}
-	exampleOpponents = []Skill{
-		{Rating: 1400, Deviation: 30, Volatility: 0.06},
-		{Rating: 1550, Deviation: 100, Volatility: 0.06},
-		{Rating: 1700, Deviation: 300, Volatility: 0.06},
+	examplePlayer = Skill{Rating: 1500, Deviation: 200, Volatility: 0.06}
+	exampleGames  = []Game{
+		{Opponent: Skill{Rating: 1400, Deviation: 30, Volatility: 0.06}, Outcome: rating.Win},
+		{Opponent: Skill{Rating: 1550, Deviation: 100, Volatility: 0.06}, Outcome: rating.Loss},
+		{Opponent: Skill{Rating: 1700, Deviation: 300, Volatility: 0.06}, Outcome: rating.Loss},
 	}
-	exampleOutcomes = []rating.Outcome{rating.Win, rating.Loss, rating.Loss}
 )
 
 // expectation is one expected result of the paper's worked example with the
@@ -66,7 +65,7 @@ func exampleSystem(t *testing.T) *Glicko2 {
 func examplePeriod(t *testing.T, system *Glicko2) Skill {
 	t.Helper()
 
-	got, err := system.RatePeriod(examplePlayer, exampleOpponents, exampleOutcomes)
+	got, err := system.RatePeriod(examplePlayer, exampleGames...)
 	if err != nil {
 		t.Fatalf("RatePeriod: %v", err)
 	}
@@ -123,14 +122,14 @@ func TestDuel_MatchesRatePeriod(t *testing.T) {
 	t.Parallel()
 
 	system := exampleSystem(t)
-	player, opponent := examplePlayer, exampleOpponents[0]
+	player, opponent := examplePlayer, exampleGames[0].Opponent
 
 	aAfter, bAfter, err := system.Duel(player, opponent, rating.Win)
 	if err != nil {
 		t.Fatalf("Duel: %v", err)
 	}
 
-	playerWant, err := system.RatePeriod(player, []Skill{opponent}, []rating.Outcome{rating.Win})
+	playerWant, err := system.RatePeriod(player, exampleGames[0])
 	if err != nil {
 		t.Fatalf("player RatePeriod: %v", err)
 	}
@@ -139,7 +138,7 @@ func TestDuel_MatchesRatePeriod(t *testing.T) {
 		t.Errorf("player after Duel = %v, want %v", aAfter, playerWant)
 	}
 
-	opponentWant, err := system.RatePeriod(opponent, []Skill{player}, []rating.Outcome{rating.Loss})
+	opponentWant, err := system.RatePeriod(opponent, Game{Opponent: player, Outcome: rating.Loss})
 	if err != nil {
 		t.Fatalf("opponent RatePeriod: %v", err)
 	}
@@ -225,7 +224,7 @@ func TestExpectedScore(t *testing.T) {
 	t.Parallel()
 
 	system := exampleSystem(t)
-	for _, tc := range expectedScoreCases(examplePlayer, exampleOpponents[1]) {
+	for _, tc := range expectedScoreCases(examplePlayer, exampleGames[1].Opponent) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
