@@ -152,7 +152,7 @@ func (t *TrueSkill) Expose(s Skill) float64 {
 // ExpectedScore returns the expected score of two individual competitors: a
 // win scores 1 and a draw half a point, so the two values sum to 1. Any
 // other number of sides gives an error wrapping rating.ErrUnsupported, a
-// non-finite skill one wrapping rating.ErrNonFiniteSkill.
+// non-finite skill one wrapping rating.ErrInvalidSkill.
 func (t *TrueSkill) ExpectedScore(skills []Skill) ([]float64, error) {
 	if len(skills) != leastTeams {
 		return nil, errorcontext.Of(rating.ErrUnsupported, "the expected score is for %s, but the match has %s",
@@ -161,7 +161,7 @@ func (t *TrueSkill) ExpectedScore(skills []Skill) ([]float64, error) {
 
 	for i, s := range skills {
 		if !mathx.Finite(s.Mu) || !mathx.Finite(s.Sigma) {
-			return nil, errorcontext.Of(rating.ErrNonFiniteSkill,
+			return nil, errorcontext.Of(rating.ErrInvalidSkill,
 				"competitor %d has mean %v and deviation %v, they must be finite", i, s.Mu, s.Sigma)
 		}
 	}

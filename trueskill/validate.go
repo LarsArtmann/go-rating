@@ -35,19 +35,19 @@ func (t *TrueSkill) checkTeams(teams [][]Skill, m rating.Match) error {
 	return checkWeights(m.Weights)
 }
 
-// checkSkills checks every prior: a non-finite mean or deviation wraps
-// rating.ErrNonFiniteSkill, a non-positive deviation ErrInvalidOption.
+// checkSkills checks every prior: a non-finite mean or deviation and a
+// non-positive deviation wrap rating.ErrInvalidSkill.
 func checkSkills(teams [][]Skill) error {
 	for i, team := range teams {
 		for member, skill := range team {
 			if !mathx.Finite(skill.Mu) || !mathx.Finite(skill.Sigma) {
-				return errorcontext.Of(rating.ErrNonFiniteSkill,
+				return errorcontext.Of(rating.ErrInvalidSkill,
 					"member %d of team %d has mean %v and deviation %v, they must be finite",
 					member, i, skill.Mu, skill.Sigma)
 			}
 
 			if !(skill.Sigma > 0) {
-				return errorcontext.Of(ErrInvalidOption,
+				return errorcontext.Of(rating.ErrInvalidSkill,
 					"member %d of team %d has deviation %v, it must be finite and positive", member, i, skill.Sigma)
 			}
 		}

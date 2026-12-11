@@ -57,7 +57,7 @@ func paths() []errcontract.Path {
 		},
 		{
 			Name:     "NaN mean",
-			Sentinel: rating.ErrNonFiniteSkill,
+			Sentinel: rating.ErrInvalidSkill,
 			Trigger: func() error {
 				skills := []trueskill.Skill{{Mu: math.NaN(), Sigma: 1}, {Mu: 0, Sigma: 1}}
 				_, err := trueskill.Default().ExpectedScore(skills)
@@ -88,7 +88,7 @@ func paths() []errcontract.Path {
 		},
 		{
 			Name:     "NaN skill",
-			Sentinel: rating.ErrNonFiniteSkill,
+			Sentinel: rating.ErrInvalidSkill,
 			Trigger: func() error {
 				teams := [][]trueskill.Skill{{{Mu: math.NaN(), Sigma: 1}}, {{Mu: 0, Sigma: 1}}}
 				_, err := trueskill.Default().RateTeams(teams, rating.Match{})
@@ -99,7 +99,7 @@ func paths() []errcontract.Path {
 		},
 		{
 			Name:     "zero deviation",
-			Sentinel: trueskill.ErrInvalidOption,
+			Sentinel: rating.ErrInvalidSkill,
 			Trigger: func() error {
 				teams := [][]trueskill.Skill{{{Mu: 0, Sigma: 0}}, {{Mu: 0, Sigma: 1}}}
 				_, err := trueskill.Default().RateTeams(teams, rating.Match{})
