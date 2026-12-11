@@ -96,14 +96,24 @@ func paths() []errcontract.Path {
 			Message: "the match has 0 sides, it needs at least two",
 		},
 		{
+			Name:     "zero value",
+			Sentinel: elo.ErrInvalidOption,
+			Trigger: func() error {
+				_, _, err := new(elo.Elo).Duel(elo.Skill{Rating: 1500}, elo.Skill{Rating: 1400}, rating.Win)
+
+				return err
+			},
+			Message: "the system is the zero value, build it with New or Default",
+		},
+		{
 			Name:     "NaN rating",
-			Sentinel: rating.ErrNonFiniteSkill,
+			Sentinel: rating.ErrInvalidSkill,
 			Trigger: func() error {
 				_, err := elo.Default().ExpectedScore([]elo.Skill{{Rating: math.NaN()}, {Rating: 1500}})
 
 				return err
 			},
-			Message: "side 0 has rating NaN, it must be finite",
+			Message: "side 0: rating is NaN, it must be finite",
 		},
 	}
 }
