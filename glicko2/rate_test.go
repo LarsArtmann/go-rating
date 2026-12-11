@@ -154,8 +154,8 @@ func TestExpectedScore_ThreeSides(t *testing.T) {
 		t.Parallel()
 
 		_, err := system.ExpectedScore([]Skill{comer, {Rating: math.NaN(), Deviation: 350, Volatility: 0.06}})
-		if !errors.Is(err, rating.ErrNonFiniteSkill) {
-			t.Fatalf("ExpectedScore() error = %v, want %v", err, rating.ErrNonFiniteSkill)
+		if !errors.Is(err, rating.ErrInvalidSkill) {
+			t.Fatalf("ExpectedScore() error = %v, want %v", err, rating.ErrInvalidSkill)
 		}
 	})
 }
