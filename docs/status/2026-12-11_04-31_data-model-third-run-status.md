@@ -52,17 +52,17 @@ document sync and this report was started.
 
 ## What this run changed
 
-| File                                  | Change                                                                                                   | Commits                     |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------- |
-| `internal/duel/duel.go`               | `Game[S]`, `CheckSystem`, `CheckPeriod`, `CheckOutcome`, `Idle`, `ExpectedScores`; `CheckPlayers`, `CheckOutcomes`, `CheckIdle` gone; package doc widened to the online systems | `d4ccabc`, `147a1f6`        |
-| `internal/duel/duel_test.go`          | rewritten for the new helpers: seven tests                                                                | `389b258`                   |
-| `rating/errors.go`                    | `ErrInvalidSkill` (`rating.invalid_skill`) replaces `ErrNonFiniteSkill`                                    | `ee5fba6`, `6002278`        |
-| `elo/elo.go`                          | `checkRatings`, `roundRobinAverages`, `minSides` and its own too-few-sides error gone; three guards      | `ca1c4dc`                   |
-| `glicko/glicko.go`, `glicko/period.go` | `Game`, `RatePeriod(player, games ...Game)`, `Idle` through `duel.Idle`, `ErrMismatchedResult` gone      | `511e824`, `82d0e1e`        |
-| `glicko2/glicko2.go`, `glicko2/period.go`, `glicko2/scale.go` (new) | the same, plus the scale type of steps 2, 6 to 8                      | `6d4ee61`, `f743e5c`, `e519eae` |
-| `trueskill/validate.go`, `trueskill/quality.go` | the sentinel rename, also for a non-positive sigma                                             | `b34d360`                   |
-| `openskill/validate.go`               | the sentinel rename, also for a non-positive sigma                                                        | `08303e1`                   |
-| 14 test files                          | call shapes, sentinels and pinned messages; the message tables gained three `zero value` rows            | the 22 commits of 03:21     |
+| File                                                                | Change                                                                                                                                                                          | Commits                         |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| `internal/duel/duel.go`                                             | `Game[S]`, `CheckSystem`, `CheckPeriod`, `CheckOutcome`, `Idle`, `ExpectedScores`; `CheckPlayers`, `CheckOutcomes`, `CheckIdle` gone; package doc widened to the online systems | `d4ccabc`, `147a1f6`            |
+| `internal/duel/duel_test.go`                                        | rewritten for the new helpers: seven tests                                                                                                                                      | `389b258`                       |
+| `rating/errors.go`                                                  | `ErrInvalidSkill` (`rating.invalid_skill`) replaces `ErrNonFiniteSkill`                                                                                                         | `ee5fba6`, `6002278`            |
+| `elo/elo.go`                                                        | `checkRatings`, `roundRobinAverages`, `minSides` and its own too-few-sides error gone; three guards                                                                             | `ca1c4dc`                       |
+| `glicko/glicko.go`, `glicko/period.go`                              | `Game`, `RatePeriod(player, games ...Game)`, `Idle` through `duel.Idle`, `ErrMismatchedResult` gone                                                                             | `511e824`, `82d0e1e`            |
+| `glicko2/glicko2.go`, `glicko2/period.go`, `glicko2/scale.go` (new) | the same, plus the scale type of steps 2, 6 to 8                                                                                                                                | `6d4ee61`, `f743e5c`, `e519eae` |
+| `trueskill/validate.go`, `trueskill/quality.go`                     | the sentinel rename, also for a non-positive sigma                                                                                                                              | `b34d360`                       |
+| `openskill/validate.go`                                             | the sentinel rename, also for a non-positive sigma                                                                                                                              | `08303e1`                       |
+| 14 test files                                                       | call shapes, sentinels and pinned messages; the message tables gained three `zero value` rows                                                                                   | the 22 commits of 03:21         |
 
 `glicko2.RatePeriod` went from 33 lines to 26, `glicko.RatePeriod` is 22.
 No function of the changed files is over 30 lines except `glicko2.validate`,
@@ -157,40 +157,40 @@ Everything in section e), in that order; and the two things I left alone on purp
 
 Impact: Critical, High, Medium, Low. Effort: S under 30 minutes, M 30 minutes to 2 hours, L over 2 hours. Every bounded item has its row in `TODO_LIST.md`; the three decisions are section g.
 
-| #   | Task                                                                                                                                                      | Impact | Effort | Kind     | Row                   |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | -------- | --------------------- |
-| 1   | The owner answers the three questions of section g; a no reverts the change it names                                                                      | High   | -      | Decision | none                  |
-| 2   | One prologue per duel package for the zero value and the sides; `art-dupl -t 5` back to 6 groups on the module                                             | High   | S      | Quality  | T80                   |
-| 3   | A test per guarded method; the coverage of `elo`, `glicko` and `glicko2` back over 95                                                                     | High   | S      | Quality  | T80                   |
-| 4   | `trueskill` and `openskill` reject their zero value in every method that can return an error                                                             | High   | S      | Bug      | T80                   |
-| 5   | `ratingtest` lists the zero value of every shipped system next to the system itself                                                                      | Medium | S      | Quality  | T80                   |
-| 6   | Write ADR 0005 from the answers: games as pairs, one skill sentinel, datasets that reject at `Add`, the zero value                                      | High   | S      | Decision | T76                   |
-| 7   | `Add` and `AddTie` return an error and name the competitor; the `broken` flag goes (M4)                                                                   | High   | M      | Quality  | T79                   |
-| 8   | The docs of item 7: the `data.Add` call of `README.md`, `CONTRIBUTING.md`, the glossary                                                                 | Medium | S      | Docs     | T86                   |
-| 9   | OpenSkill: one `side` type replaces `squad` and `team` (M6)                                                                                               | Medium | M      | Quality  | T81, T48              |
-| 10  | A `TeamSystem` to `System` adapter shared by `trueskill.Rate` and `openskill.Rate`                                                                        | Low    | S      | Cleanup  | T85                   |
-| 11  | One first-seen roster for the four datasets (M5)                                                                                                          | Medium | M      | Quality  | T82                   |
-| 12  | Decide the orphan `internal/dataset/dataset.go` (question 3)                                                                                              | Medium | S      | Decision | T91                   |
-| 13  | `Newcomer()` of a zero system: document it, or change the contract                                                                                         | Medium | S      | Decision | T92                   |
-| 14  | `mathx.Finite` at the hand-written sites, after the count is taken again                                                                                   | Low    | S      | Cleanup  | T69                   |
-| 15  | `json` tags on `whr.Skill` and `davidson.Result`                                                                                                          | Low    | S      | Quality  | T68                   |
-| 16  | Read `rating/table.go` and `rating/table_teams.go` after the split; the first-seen rule into the doc comments                                             | Low    | S      | Quality  | T90                   |
-| 17  | A few minutes of fuzz on each of the four targets, now that `RatePeriod` changed                                                                          | Medium | S      | Quality  | T42                   |
-| 18  | The HTML review under `docs/reviews/`, spliced from the kit's template                                                                                    | Medium | M      | Docs     | T87                   |
-| 19  | Refresh the coverage table of `FEATURES.md` after items 3 and 4                                                                                           | Low    | S      | Docs     | T88                   |
-| 20  | The lessons of this run into `AGENTS.md`: one batch per step, measure `art-dupl` before and after, `new(T)` for a zero value under `exhaustruct`            | Medium | S      | Docs     | T73                   |
-| 21  | One `nix flake check --no-write-lock-file` on a committed tree                                                                                             | High   | 30m    | Quality  | T01                   |
-| 22  | The `art-dupl` standard, then T32, T36, T37, T49 and T53                                                                                                  | High   | M      | Quality  | T32                   |
-| 23  | The error session harvests its reports; tonight 24 items keep `docs-gates freshness` red                                                                 | High   | S      | Docs     | none (not my reports) |
-| 24  | Re-measure the lint before the tag, or drop the line in `CHANGELOG.md` (T75)                                                                              | Medium | S      | Docs     | T75                   |
-| 25  | Direct tests for `InputRanks` and `RankOrder`                                                                                                             | Medium | S      | Quality  | T38                   |
-| 26  | A rule for `CHANGELOG.md` lines of internal changes, then T43                                                                                             | Low    | S      | Docs     | T43                   |
-| 27  | A decision record on what lives under `internal/`, numbered after ADR 0005                                                                                | Medium | M      | Docs     | T40                   |
-| 28  | An index of `docs/status/`                                                                                                                                 | Low    | S      | Docs     | T71                   |
-| 29  | The error blocks of the datasets, after item 7                                                                                                            | Low    | S      | Quality  | T35                   |
-| 30  | The remaining bullets of T61                                                                                                                               | Medium | S      | Bug      | T61                   |
-| 31  | Benchmarks per system, `elo/bench_test.go` and `whr/bench_test.go` first                                                                                  | Low    | L      | Feature  | T15                   |
-| 32  | BuildFlow notes upstream, each after a source-level check                                                                                                 | Low    | S      | Tooling  | T89                   |
+| #  | Task                                                                                                                                             | Impact | Effort | Kind     | Row                   |
+| -- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------ | ------ | -------- | --------------------- |
+| 1  | The owner answers the three questions of section g; a no reverts the change it names                                                             | High   | -      | Decision | none                  |
+| 2  | One prologue per duel package for the zero value and the sides; `art-dupl -t 5` back to 6 groups on the module                                   | High   | S      | Quality  | T80                   |
+| 3  | A test per guarded method; the coverage of `elo`, `glicko` and `glicko2` back over 95                                                            | High   | S      | Quality  | T80                   |
+| 4  | `trueskill` and `openskill` reject their zero value in every method that can return an error                                                     | High   | S      | Bug      | T80                   |
+| 5  | `ratingtest` lists the zero value of every shipped system next to the system itself                                                              | Medium | S      | Quality  | T80                   |
+| 6  | Write ADR 0005 from the answers: games as pairs, one skill sentinel, datasets that reject at `Add`, the zero value                               | High   | S      | Decision | T76                   |
+| 7  | `Add` and `AddTie` return an error and name the competitor; the `broken` flag goes (M4)                                                          | High   | M      | Quality  | T79                   |
+| 8  | The docs of item 7: the `data.Add` call of `README.md`, `CONTRIBUTING.md`, the glossary                                                          | Medium | S      | Docs     | T86                   |
+| 9  | OpenSkill: one `side` type replaces `squad` and `team` (M6)                                                                                      | Medium | M      | Quality  | T81, T48              |
+| 10 | A `TeamSystem` to `System` adapter shared by `trueskill.Rate` and `openskill.Rate`                                                               | Low    | S      | Cleanup  | T85                   |
+| 11 | One first-seen roster for the four datasets (M5)                                                                                                 | Medium | M      | Quality  | T82                   |
+| 12 | Decide the orphan `internal/dataset/dataset.go` (question 3)                                                                                     | Medium | S      | Decision | T91                   |
+| 13 | `Newcomer()` of a zero system: document it, or change the contract                                                                               | Medium | S      | Decision | T92                   |
+| 14 | `mathx.Finite` at the hand-written sites, after the count is taken again                                                                         | Low    | S      | Cleanup  | T69                   |
+| 15 | `json` tags on `whr.Skill` and `davidson.Result`                                                                                                 | Low    | S      | Quality  | T68                   |
+| 16 | Read `rating/table.go` and `rating/table_teams.go` after the split; the first-seen rule into the doc comments                                    | Low    | S      | Quality  | T90                   |
+| 17 | A few minutes of fuzz on each of the four targets, now that `RatePeriod` changed                                                                 | Medium | S      | Quality  | T42                   |
+| 18 | The HTML review under `docs/reviews/`, spliced from the kit's template                                                                           | Medium | M      | Docs     | T87                   |
+| 19 | Refresh the coverage table of `FEATURES.md` after items 3 and 4                                                                                  | Low    | S      | Docs     | T88                   |
+| 20 | The lessons of this run into `AGENTS.md`: one batch per step, measure `art-dupl` before and after, `new(T)` for a zero value under `exhaustruct` | Medium | S      | Docs     | T73                   |
+| 21 | One `nix flake check --no-write-lock-file` on a committed tree                                                                                   | High   | 30m    | Quality  | T01                   |
+| 22 | The `art-dupl` standard, then T32, T36, T37, T49 and T53                                                                                         | High   | M      | Quality  | T32                   |
+| 23 | The error session harvests its reports; tonight 24 items keep `docs-gates freshness` red                                                         | High   | S      | Docs     | none (not my reports) |
+| 24 | Re-measure the lint before the tag, or drop the line in `CHANGELOG.md` (T75)                                                                     | Medium | S      | Docs     | T75                   |
+| 25 | Direct tests for `InputRanks` and `RankOrder`                                                                                                    | Medium | S      | Quality  | T38                   |
+| 26 | A rule for `CHANGELOG.md` lines of internal changes, then T43                                                                                    | Low    | S      | Docs     | T43                   |
+| 27 | A decision record on what lives under `internal/`, numbered after ADR 0005                                                                       | Medium | M      | Docs     | T40                   |
+| 28 | An index of `docs/status/`                                                                                                                       | Low    | S      | Docs     | T71                   |
+| 29 | The error blocks of the datasets, after item 7                                                                                                   | Low    | S      | Quality  | T35                   |
+| 30 | The remaining bullets of T61                                                                                                                     | Medium | S      | Bug      | T61                   |
+| 31 | Benchmarks per system, `elo/bench_test.go` and `whr/bench_test.go` first                                                                         | Low    | L      | Feature  | T15                   |
+| 32 | BuildFlow notes upstream, each after a source-level check                                                                                        | Low    | S      | Tooling  | T89                   |
 
 ## g) Questions I cannot answer myself
 
