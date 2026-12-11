@@ -9,6 +9,7 @@ import (
 
 	errorfamily "github.com/larsartmann/go-error-family"
 
+	"github.com/larsartmann/go-rating/internal/duel"
 	"github.com/larsartmann/go-rating/internal/errorcontext"
 	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/rating"
@@ -31,12 +32,14 @@ const (
 	defaultRating = 1500.0
 	// defaultAdvantage is the home bonus of the classic system: none.
 	defaultAdvantage = 0.0
-	// minSides is the fewest sides a rated or predicted match can have.
-	minSides = 2
+	// duelSides is the number of sides of a duel, the only match the
+	// predictor answers with a home side.
+	duelSides = 2
 )
 
 // ErrInvalidOption is returned by New when an option sets a value the Elo
-// system cannot use, or when an option is nil.
+// system cannot use, or when an option is nil, and by every method of the
+// zero value of a system.
 var ErrInvalidOption error = errorfamily.NewRejection("elo.invalid_option", "invalid option")
 
 // Skill is one competitor's Elo rating.
@@ -51,7 +54,9 @@ func (s Skill) Score() float64 {
 }
 
 // Elo is the classic Elo rating system: it rates duels directly and matches
-// with any number of sides through rating.Pairwise.
+// with any number of sides through rating.Pairwise. A system comes from New
+// or Default; Duel, Rate and ExpectedScore reject the zero value with an
+// error wrapping ErrInvalidOption.
 type Elo struct {
 	k             float64
 	initial       float64
@@ -145,17 +150,21 @@ func (e *Elo) Newcomer() Skill {
 
 // Duel returns both skills after a played against b and finished with
 // outcome, seen from a's side, with a as the home side. The update is
-// zero-sum and the results are never rounded. A non-finite rating or an
-// outcome other than win, draw or loss is rejected with one of the rating
-// package's errors.
+// zero-sum and the results are never rounded. The zero value of a system is
+// an error wrapping ErrInvalidOption, a skill whose rating is not finite one
+// wrapping rating.ErrInvalidSkill, and an outcome other than win, draw or
+// loss one wrapping rating.ErrUnsupported.
 func (e *Elo) Duel(a, b Skill, outcome rating.Outcome) (Skill, Skill, error) {
-	if err := checkRatings(a, b); err != nil {
+	if err := duel.CheckSystem(e, ErrInvalidOption); err != nil {
 		return Skill{}, Skill{}, err
 	}
 
-	if outcome != rating.Win && outcome != rating.Draw && outcome != rating.Loss {
-		return Skill{}, Skill{}, errorcontext.Of(rating.ErrUnsupported,
-			"outcome is %d, it must be Win, Draw or Loss", outcome)
+	if err := duel.CheckSides([]Skill{a, b}, checkSkill); err != nil {
+		return Skill{}, Skill{}, err
+	}
+
+	if err := duel.CheckOutcome(outcome); err != nil {
+		return Skill{}, Skill{}, err
 	}
 
 	points := outcome.Points()
@@ -170,10 +179,14 @@ func (e *Elo) Duel(a, b Skill, outcome rating.Outcome) (Skill, Skill, error) {
 // skills finished the match described by m: the match is replayed as one duel
 // per ordered pair of sides in rank order, so matches with any number of
 // sides are rated. The inputs are never modified and the results keep the
-// input order. A skill with a non-finite rating is rejected first, naming
-// its side.
+// input order. The zero value of a system and a skill with a rating that is
+// not finite are rejected first, the skill naming its side.
 func (e *Elo) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
-	if err := checkRatings(skills...); err != nil {
+	if err := duel.CheckSystem(e, ErrInvalidOption); err != nil {
+		return nil, err
+	}
+
+	if err := duel.CheckSides(skills, checkSkill); err != nil {
 		return nil, err
 	}
 
@@ -190,26 +203,25 @@ func (e *Elo) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
 // side exactly as in Duel and enjoys the home advantage, while the second
 // gets one minus its expected score; with more than two sides the value is
 // the average of the side's pairwise expected scores over those games, so
-// it uses no home advantage and the values need not sum to one. Fewer than
-// two sides or a non-finite rating is rejected with one of the rating
-// package's errors.
+// it uses no home advantage and the values need not sum to one. The zero
+// value of a system, fewer than two sides or a skill with a rating that is
+// not finite is an error.
 func (e *Elo) ExpectedScore(skills []Skill) ([]float64, error) {
-	if len(skills) < minSides {
-		return nil, errorcontext.Of(rating.ErrTooFewSides, "the match has %s, it needs at least two",
-			errorcontext.Count(len(skills), "side"))
-	}
-
-	if err := checkRatings(skills...); err != nil {
+	if err := duel.CheckSystem(e, ErrInvalidOption); err != nil {
 		return nil, err
 	}
 
-	if len(skills) == minSides {
+	if err := duel.CheckSides(skills, checkSkill); err != nil {
+		return nil, err
+	}
+
+	if len(skills) == duelSides {
 		home := expectedOf(skills[0].Rating, skills[1].Rating, e.homeAdvantage)
 
 		return []float64{home, winPoints - home}, nil
 	}
 
-	return roundRobinAverages(skills), nil
+	return duel.ExpectedScores(skills, expectedAgainst), nil
 }
 
 // expectedOf returns the expected score of a side rated aRating against a
@@ -220,39 +232,16 @@ func expectedOf(aRating, bRating, advantage float64) float64 {
 	return winPoints / (winPoints + math.Pow(scaleBase, gap))
 }
 
-// roundRobinAverages returns each side's expected score from a round robin
-// where every side plays every other once and no side is at home: the sum
-// of its pairwise expected scores divided by its number of opponents.
-func roundRobinAverages(skills []Skill) []float64 {
-	averages := make([]float64, len(skills))
-
-	opponents := len(skills) - 1 // every side plays every other once
-	for i := range skills {
-		for j := range skills {
-			if j == i {
-				continue
-			}
-
-			averages[i] += expectedOf(skills[i].Rating, skills[j].Rating, defaultAdvantage)
-		}
-
-		averages[i] /= float64(opponents)
-	}
-
-	return averages
+// expectedAgainst returns the expected score of a side against another when
+// neither is at home.
+func expectedAgainst(side, other Skill) float64 {
+	return expectedOf(side.Rating, other.Rating, defaultAdvantage)
 }
 
-// checkRatings rejects any skill whose rating is not finite, naming its side.
-func checkRatings(skills ...Skill) error {
-	for side, skill := range skills {
-		if !mathx.Finite(skill.Rating) {
-			return errorcontext.Of(
-				rating.ErrNonFiniteSkill,
-				"side %d has rating %v, it must be finite",
-				side,
-				skill.Rating,
-			)
-		}
+// checkSkill validates one skill: a finite rating.
+func checkSkill(skill Skill) error {
+	if !mathx.Finite(skill.Rating) {
+		return errorcontext.Of(rating.ErrInvalidSkill, "rating is %v, it must be finite", skill.Rating)
 	}
 
 	return nil
