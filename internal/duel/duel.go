@@ -61,13 +61,13 @@ func CheckPeriod[S any](player S, games []Game[S], check func(S) error) error {
 		return errorcontext.In(err, "the player")
 	}
 
-	for j, game := range games {
+	for index, game := range games {
 		if err := check(game.Opponent); err != nil {
-			return errorcontext.In(err, "opponent %d", j)
+			return errorcontext.In(err, "opponent %d", index)
 		}
 
 		if err := CheckOutcome(game.Outcome); err != nil {
-			return errorcontext.In(err, "game %d", j)
+			return errorcontext.In(err, "game %d", index)
 		}
 	}
 
