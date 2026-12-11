@@ -138,8 +138,8 @@ func TestRate_Rejects(t *testing.T) {
 		want   error
 	}{
 		{"one side", []Skill{skill}, rating.Match{}, rating.ErrTooFewSides},
-		{"nan skill", []Skill{{Mu: math.NaN(), Sigma: 25.0 / 3}, skill}, rating.Match{}, rating.ErrNonFiniteSkill},
-		{"zero sigma", []Skill{{Mu: 25}, skill}, rating.Match{}, ErrInvalidOption},
+		{"nan skill", []Skill{{Mu: math.NaN(), Sigma: 25.0 / 3}, skill}, rating.Match{}, rating.ErrInvalidSkill},
+		{"zero sigma", []Skill{{Mu: 25}, skill}, rating.Match{}, rating.ErrInvalidSkill},
 		{"negative weight", []Skill{skill, skill}, rating.Match{Weights: [][]float64{{-1}, {1}}}, rating.ErrInvalidWeight},
 		{"rank count", []Skill{skill, skill}, rating.Match{Ranks: []int{0}}, rating.ErrRankCount},
 	} {
