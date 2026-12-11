@@ -24,8 +24,9 @@ var (
 		"rating.invalid_weight",
 		"weights must be finite and non-negative",
 	)
-	// ErrNonFiniteSkill is returned when a skill value is NaN or infinite.
-	ErrNonFiniteSkill error = errorfamily.NewRejection("rating.non_finite_skill", "skill is not a finite number")
+	// ErrInvalidSkill is returned when a skill holds a value its system cannot
+	// rate with: a number that is not finite, or an uncertainty that is not positive.
+	ErrInvalidSkill error = errorfamily.NewRejection("rating.invalid_skill", "a skill holds a value its system cannot use")
 	// ErrUnsupported is returned when a system cannot rate or predict a kind of match.
 	ErrUnsupported error = errorfamily.NewRejection("rating.unsupported", "this system does not support that match")
 	// ErrSkillType is returned when an erased skill is nil or not of the concrete
