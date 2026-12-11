@@ -26,9 +26,8 @@ type skill struct {
 
 // period is a record of one rating period a stub was asked to rate.
 type period struct {
-	player    skill
-	opponents []skill
-	outcomes  []rating.Outcome
+	player skill
+	games  []Game[skill]
 }
 
 // stub rates periods by recording them and returning a skill that carries the
@@ -39,13 +38,13 @@ type stub struct {
 }
 
 // rate records one period and returns its result.
-func (s *stub) rate(player skill, opponents []skill, outcomes []rating.Outcome) (skill, error) {
-	s.periods = append(s.periods, period{player: player, opponents: opponents, outcomes: outcomes})
+func (s *stub) rate(player skill, games ...Game[skill]) (skill, error) {
+	s.periods = append(s.periods, period{player: player, games: games})
 	if err, failing := s.fail[len(s.periods)]; failing {
 		return skill{}, err
 	}
 
-	return skill{rating: player.rating + int(outcomes[0].Points()*2)}, nil
+	return skill{rating: player.rating + int(games[0].Outcome.Points()*2)}, nil
 }
 
 // TestDuel checks that a duel rates a against b with the outcome and b against
@@ -65,8 +64,8 @@ func TestDuel(t *testing.T) {
 	}
 
 	want := []period{
-		{player: skill{1}, opponents: []skill{{2}}, outcomes: []rating.Outcome{rating.Win}},
-		{player: skill{2}, opponents: []skill{{1}}, outcomes: []rating.Outcome{rating.Loss}},
+		{player: skill{1}, games: []Game[skill]{{Opponent: skill{2}, Outcome: rating.Win}}},
+		{player: skill{2}, games: []Game[skill]{{Opponent: skill{1}, Outcome: rating.Loss}}},
 	}
 	if len(system.periods) != len(want) {
 		t.Fatalf("Duel rated %d periods, want %d", len(system.periods), len(want))
@@ -104,69 +103,92 @@ func reject(ratings ...int) func(skill) error {
 	}
 }
 
-// TestCheckPlayers checks that the player and every opponent are validated
-// and that the failing one is named.
-func TestCheckPlayers(t *testing.T) {
+// TestCheckSystem checks that the zero value of a system is rejected with the
+// sentinel and that a built system is not.
+func TestCheckSystem(t *testing.T) {
 	t.Parallel()
 
-	player, opponents := skill{1}, []skill{{2}, {3}}
-	if err := CheckPlayers(player, opponents, reject()); err != nil {
-		t.Errorf("CheckPlayers of valid skills = %v, want no error", err)
+	err := CheckSystem(&skill{}, errInvalid)
+	if !errors.Is(err, errInvalid) || !strings.Contains(err.Error(), "the system is the zero value") {
+		t.Errorf("CheckSystem of the zero value = %v, want the sentinel naming the zero value", err)
 	}
 
-	if err := CheckPlayers(
-		player,
-		opponents,
-		reject(1),
-	); !errors.Is(err, errSkill) ||
+	if err := CheckSystem(&skill{1}, errInvalid); err != nil {
+		t.Errorf("CheckSystem of a built system = %v, want no error", err)
+	}
+}
+
+// TestCheckPeriod checks that the player, every opponent and every outcome of
+// a period are validated and that the failing one is named.
+func TestCheckPeriod(t *testing.T) {
+	t.Parallel()
+
+	player, opponent := skill{1}, Game[skill]{Opponent: skill{2}, Outcome: rating.Draw}
+	if err := CheckPeriod(player, []Game[skill]{opponent}, reject()); err != nil {
+		t.Errorf("CheckPeriod of a valid period = %v, want no error", err)
+	}
+
+	rejected := []Game[skill]{opponent, {Opponent: skill{3}, Outcome: rating.Win}}
+	if err := CheckPeriod(player, rejected, reject(1)); !errors.Is(err, errSkill) ||
 		!strings.Contains(err.Error(), "player:") {
-		t.Errorf("CheckPlayers of a rejected player = %v, want the error naming the player", err)
+		t.Errorf("CheckPeriod of a rejected player = %v, want the error naming the player", err)
 	}
 
-	if err := CheckPlayers(
-		player,
-		opponents,
-		reject(3),
-	); !errors.Is(err, errSkill) ||
+	if err := CheckPeriod(player, rejected, reject(3)); !errors.Is(err, errSkill) ||
 		!strings.Contains(err.Error(), "opponent 1:") {
-		t.Errorf("CheckPlayers of a rejected opponent = %v, want the error naming the opponent", err)
+		t.Errorf("CheckPeriod of a rejected opponent = %v, want the error naming the opponent", err)
+	}
+
+	unknown := []Game[skill]{opponent, {Opponent: skill{3}, Outcome: rating.Outcome(7)}}
+	if err := CheckPeriod(player, unknown, reject()); !errors.Is(err, rating.ErrUnsupported) ||
+		!strings.Contains(err.Error(), "game 1: outcome is 7") {
+		t.Errorf("CheckPeriod of an unknown outcome = %v, want ErrUnsupported naming the game", err)
 	}
 }
 
-// TestCheckOutcomes checks that win, draw and loss pass and any other outcome
-// is rejected with its position.
-func TestCheckOutcomes(t *testing.T) {
+// TestCheckOutcome checks that win, draw and loss pass and any other outcome
+// is rejected with its value.
+func TestCheckOutcome(t *testing.T) {
 	t.Parallel()
 
-	valid := []rating.Outcome{rating.Win, rating.Draw, rating.Loss}
-	if err := CheckOutcomes(valid); err != nil {
-		t.Errorf("CheckOutcomes of %v = %v, want no error", valid, err)
-	}
-
-	err := CheckOutcomes([]rating.Outcome{rating.Win, rating.Outcome(7)})
-	if !errors.Is(err, rating.ErrUnsupported) || !strings.Contains(err.Error(), "outcome 1 is 7") {
-		t.Errorf("CheckOutcomes of an unknown outcome = %v, want ErrUnsupported naming it", err)
-	}
-}
-
-// TestCheckIdle checks that a negative number of periods and an unusable
-// player are rejected, and zero periods and a positive number are not.
-func TestCheckIdle(t *testing.T) {
-	t.Parallel()
-
-	for _, periods := range []int{0, 1, 30} {
-		if err := CheckIdle(skill{1}, periods, reject(), errInvalid); err != nil {
-			t.Errorf("CheckIdle with %d periods = %v, want no error", periods, err)
+	for _, outcome := range []rating.Outcome{rating.Win, rating.Draw, rating.Loss} {
+		if err := CheckOutcome(outcome); err != nil {
+			t.Errorf("CheckOutcome(%v) = %v, want no error", outcome, err)
 		}
 	}
 
-	err := CheckIdle(skill{1}, -1, reject(), errInvalid)
-	if !errors.Is(err, errInvalid) || !strings.Contains(err.Error(), "periods is -1") {
-		t.Errorf("CheckIdle with -1 periods = %v, want the sentinel naming the count", err)
+	err := CheckOutcome(rating.Outcome(7))
+	if !errors.Is(err, rating.ErrUnsupported) || !strings.Contains(err.Error(), "outcome is 7") {
+		t.Errorf("CheckOutcome of an unknown outcome = %v, want ErrUnsupported naming it", err)
+	}
+}
+
+// TestIdle checks that a negative number of periods and an unusable player are
+// rejected, that zero periods return the player untouched, and that any other
+// number goes through grow.
+func TestIdle(t *testing.T) {
+	t.Parallel()
+
+	grow := func(player skill, periods int) skill {
+		return skill{rating: player.rating + periods}
 	}
 
-	if err := CheckIdle(skill{1}, 1, reject(1), errInvalid); !errors.Is(err, errSkill) {
-		t.Errorf("CheckIdle of a rejected player = %v, want the check's error", err)
+	if idle, err := Idle(skill{1}, 0, reject(), errInvalid, grow); err != nil || idle != (skill{1}) {
+		t.Errorf("Idle with 0 periods = %v, %v; want the player and no error", idle, err)
+	}
+
+	if idle, err := Idle(skill{1}, 30, reject(), errInvalid, grow); err != nil || idle != (skill{31}) {
+		t.Errorf("Idle with 30 periods = %v, %v; want the grown player and no error", idle, err)
+	}
+
+	if _, err := Idle(skill{1}, -1, reject(), errInvalid, grow); !errors.Is(err, errInvalid) ||
+		!strings.Contains(err.Error(), "periods is -1") {
+		t.Errorf("Idle with -1 periods = %v, want the sentinel naming the count", err)
+	}
+
+	if _, err := Idle(skill{1}, 1, reject(1), errInvalid, grow); !errors.Is(err, errSkill) ||
+		!strings.Contains(err.Error(), "player:") {
+		t.Errorf("Idle of a rejected player = %v, want the check's error naming the player", err)
 	}
 }
 
@@ -193,5 +215,22 @@ func TestCheckSides(t *testing.T) {
 	); !errors.Is(err, errSkill) ||
 		!strings.Contains(err.Error(), "side 1:") {
 		t.Errorf("CheckSides of a rejected side = %v, want the error naming the side", err)
+	}
+}
+
+// TestExpectedScores checks that every side's expected score is averaged over
+// the other sides only, and that two sides get their one pairwise value.
+func TestExpectedScores(t *testing.T) {
+	t.Parallel()
+
+	expected := func(_, other skill) float64 { return float64(other.rating) }
+
+	got := ExpectedScores([]skill{{1}, {2}, {3}}, expected)
+	if want := []float64{2.5, 2, 1.5}; !reflect.DeepEqual(got, want) {
+		t.Errorf("ExpectedScores of three sides = %v, want %v", got, want)
+	}
+
+	if got = ExpectedScores([]skill{{5}, {7}}, expected); !reflect.DeepEqual(got, []float64{7, 5}) {
+		t.Errorf("ExpectedScores of two sides = %v, want [7 5]", got)
 	}
 }
