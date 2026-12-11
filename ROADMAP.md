@@ -85,11 +85,17 @@ The shape of a match, a game and a rejected value. The bounded work is in
   `rating.ErrNonFiniteSkill` become one sentinel for every unusable skill
   value? The recommendation is yes to all three, recorded in ADR 0005
   (`docs/status/2026-12-09_16-14_data-model-second-run-status.md`, question 1).
+  Update 2026-12-11: the first and the third change are in the tree
+  (`82d0e1e`, `f743e5c`, `ee5fba6`), made by a session on its own reading of the
+  owner's go; the second is not started. The owner confirms or reverts
+  (`docs/status/2026-12-11_04-31_data-model-third-run-status.md`, question 1).
 - A system that was never built. `trueskill.TrueSkill{}` rates and returns
   numbers, and `openskill.OpenSkill{}` holds a nil model. Reject the zero
   value of the five online systems with the package's `ErrInvalidOption`, or
   document it as the fault of the calling program
   (`docs/status/2026-12-09_16-14_data-model-second-run-status.md`, question 2).
+  Update 2026-12-11: `elo`, `glicko` and `glicko2` reject the zero value
+  (`ca1c4dc`); `trueskill` and `openskill` are open.
 
 ## Non-goals
 

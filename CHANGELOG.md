@@ -29,11 +29,21 @@ Nothing is released yet: no tag exists, so the module cannot be fetched from a p
 
 - The third decision record, `docs/adr/0003-verified-algorithms-only.md`: an algorithm ships only with expected values from a published source or an executed reference implementation.
 - `ratingtest`: the controls of the `WinPredictor` case of `Assert`. A system whose win probability is capped, whose favourite is reversed or whose draw probability depends on the side makes the case report a violation.
+- `glicko` and `glicko2`: `Game`, one game of a rating period as the opponent's skill and the player's outcome.
 
 ### Changed
 
 - Every package lints to zero findings: golangci-lint 2.15.0 reports no issue in the module through `buildflow -s golangci-lint`.
 - The CI workflow pins golangci-lint `v2.15.0`, the version the local binary reports.
+- **Breaking:** `glicko.RatePeriod` and `glicko2.RatePeriod` take the games of a rating period as `...Game`. They used to take two slices, opponents and outcomes, that had to agree.
+- **Breaking:** `rating.ErrInvalidSkill` replaces `rating.ErrNonFiniteSkill`. A skill whose uncertainty is not positive wraps it too, where `glicko`, `glicko2`, `trueskill` and `openskill` used to wrap their own `ErrInvalidOption`.
+- `elo`, `glicko` and `glicko2`: the zero value of a system is rejected by `Duel`, `Rate` and `ExpectedScore` and, for the period systems, by `RatePeriod` and `Idle`, with an error that wraps the package's `ErrInvalidOption`. It used to rate with settings that are all zero.
+- `elo`: a skill whose rating is not finite is reported as in Glicko and Glicko-2, naming its side (`side 0: rating is NaN, it must be finite`).
+
+### Removed
+
+- `glicko.ErrMismatchedResult` and `glicko2.ErrMismatchedResult`. A rating period is a list of games, so it can no longer hold an outcome without an opponent.
+- `rating.ErrNonFiniteSkill`, replaced by `rating.ErrInvalidSkill`.
 
 ### Fixed
 

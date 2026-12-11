@@ -132,7 +132,7 @@ system := glicko2.Default()
 player := glicko2.Skill{Rating: 1500, Deviation: 200, Volatility: 0.06}
 opponent := glicko2.Skill{Rating: 1400, Deviation: 30, Volatility: 0.06}
 
-after, err := system.RatePeriod(player, []glicko2.Skill{opponent}, []rating.Outcome{rating.Win})
+after, err := system.RatePeriod(player, glicko2.Game{Opponent: opponent, Outcome: rating.Win})
 // Output: rating 1563.56, deviation 175.40, volatility 0.06
 ```
 
