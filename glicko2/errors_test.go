@@ -28,7 +28,6 @@ func TestMessages(t *testing.T) {
 func sentinels() []errcontract.Sentinel {
 	return []errcontract.Sentinel{
 		errcontract.Rejection("glicko2.invalid_option", glicko2.ErrInvalidOption),
-		errcontract.Rejection("glicko2.mismatched_result", glicko2.ErrMismatchedResult),
 		errcontract.Rejection("glicko2.no_convergence", glicko2.ErrNoConvergence),
 	}
 }
@@ -88,12 +87,23 @@ func paths() []errcontract.Path {
 			Message: "the initial volatility is 0, it must be positive",
 		},
 		{
+			Name:     "zero value",
+			Sentinel: glicko2.ErrInvalidOption,
+			Trigger: func() error {
+				player := glicko2.Skill{Rating: 1500, Deviation: 350, Volatility: 0.06}
+				_, err := new(glicko2.Glicko2).Idle(player, 1)
+
+				return err
+			},
+			Message: "the system is the zero value, build it with New or Default",
+		},
+		{
 			Name:     "NaN rating of the player",
-			Sentinel: rating.ErrNonFiniteSkill,
+			Sentinel: rating.ErrInvalidSkill,
 			Trigger: func() error {
 				system := glicko2.Default()
 				player := glicko2.Skill{Rating: math.NaN(), Deviation: 350, Volatility: 0.06}
-				_, err := system.RatePeriod(player, []glicko2.Skill{system.Newcomer()}, []rating.Outcome{rating.Win})
+				_, err := system.RatePeriod(player, glicko2.Game{Opponent: system.Newcomer(), Outcome: rating.Win})
 
 				return err
 			},
@@ -101,26 +111,27 @@ func paths() []errcontract.Path {
 		},
 		{
 			Name:     "zero deviation of an opponent",
-			Sentinel: glicko2.ErrInvalidOption,
+			Sentinel: rating.ErrInvalidSkill,
 			Trigger: func() error {
 				system := glicko2.Default()
 				opponent := glicko2.Skill{Rating: 1500, Deviation: 0, Volatility: 0.06}
-				_, err := system.RatePeriod(system.Newcomer(), []glicko2.Skill{opponent}, []rating.Outcome{rating.Win})
+				_, err := system.RatePeriod(system.Newcomer(), glicko2.Game{Opponent: opponent, Outcome: rating.Win})
 
 				return err
 			},
 			Message: "opponent 0: deviation is 0 and volatility is 0.06, they must be positive",
 		},
 		{
-			Name:     "outcome count",
-			Sentinel: glicko2.ErrMismatchedResult,
+			Name:     "unknown outcome",
+			Sentinel: rating.ErrUnsupported,
 			Trigger: func() error {
 				system := glicko2.Default()
-				_, err := system.RatePeriod(system.Newcomer(), []glicko2.Skill{system.Newcomer()}, nil)
+				game := glicko2.Game{Opponent: system.Newcomer(), Outcome: rating.Outcome(3)}
+				_, err := system.RatePeriod(system.Newcomer(), game)
 
 				return err
 			},
-			Message: "the period lists 1 opponent but 0 outcomes, and every opponent needs an outcome",
+			Message: "game 0: outcome is 3, it must be Win, Draw or Loss",
 		},
 		{
 			Name:     "no convergence",
@@ -132,7 +143,7 @@ func paths() []errcontract.Path {
 				}
 
 				skill := glicko2.Skill{Rating: 0, Deviation: 1e-10, Volatility: 1e-20}
-				_, err = system.RatePeriod(skill, []glicko2.Skill{skill}, []rating.Outcome{rating.Loss})
+				_, err = system.RatePeriod(skill, glicko2.Game{Opponent: skill, Outcome: rating.Loss})
 
 				return err
 			},
