@@ -136,7 +136,7 @@ func TestIdle_Rejects(t *testing.T) {
 		wantErr error
 	}{
 		{"negative periods", Skill{Rating: 1500, Deviation: 50}, -1, ErrInvalidOption},
-		{"NaN rating", Skill{Rating: math.NaN(), Deviation: 50}, 1, rating.ErrNonFiniteSkill},
+		{"NaN rating", Skill{Rating: math.NaN(), Deviation: 50}, 1, rating.ErrInvalidSkill},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
@@ -215,8 +215,8 @@ func TestExpectedScore_Sides(t *testing.T) {
 	}
 
 	nan := []Skill{{Rating: math.NaN(), Deviation: 350}, system.Newcomer()}
-	if _, err := system.ExpectedScore(nan); !errors.Is(err, rating.ErrNonFiniteSkill) {
-		t.Errorf("NaN error = %v, want %v", err, rating.ErrNonFiniteSkill)
+	if _, err := system.ExpectedScore(nan); !errors.Is(err, rating.ErrInvalidSkill) {
+		t.Errorf("NaN error = %v, want %v", err, rating.ErrInvalidSkill)
 	}
 }
 
@@ -237,9 +237,9 @@ func FuzzRatePeriod(f *testing.F) {
 	f.Add(-1e300, 350.0, 1e300, 50.0, uint8(rating.Loss))
 	f.Fuzz(func(t *testing.T, playerRating, playerDev, opponentRating, opponentDev float64, outcome uint8) {
 		player := Skill{Rating: playerRating, Deviation: playerDev}
-		opponents := []Skill{{Rating: opponentRating, Deviation: opponentDev}}
+		game := Game{Opponent: Skill{Rating: opponentRating, Deviation: opponentDev}, Outcome: rating.Outcome(outcome)}
 
-		skill, err := system.RatePeriod(player, opponents, []rating.Outcome{rating.Outcome(outcome)})
+		skill, err := system.RatePeriod(player, game)
 		if err != nil {
 			return // any rejection is acceptable
 		}
@@ -249,7 +249,7 @@ func FuzzRatePeriod(f *testing.F) {
 			t.Fatalf(
 				"RatePeriod(%v, %v) = %v, want finite rating and positive finite deviation",
 				player,
-				opponents,
+				game,
 				skill,
 			)
 		}
@@ -264,7 +264,7 @@ func Example() {
 	system := Default()
 	player := Skill{Rating: 1500, Deviation: math.Sqrt(200*200 - system.c*system.c)}
 
-	skill, err := system.RatePeriod(player, exampleOpponents, exampleOutcomes)
+	skill, err := system.RatePeriod(player, exampleGames...)
 	if err != nil {
 		panic(err)
 	}
