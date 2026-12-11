@@ -26,7 +26,10 @@ var (
 	)
 	// ErrInvalidSkill is returned when a skill holds a value its system cannot
 	// rate with: a number that is not finite, or an uncertainty that is not positive.
-	ErrInvalidSkill error = errorfamily.NewRejection("rating.invalid_skill", "a skill holds a value its system cannot use")
+	ErrInvalidSkill error = errorfamily.NewRejection(
+		"rating.invalid_skill",
+		"a skill holds a value its system cannot use",
+	)
 	// ErrUnsupported is returned when a system cannot rate or predict a kind of match.
 	ErrUnsupported error = errorfamily.NewRejection("rating.unsupported", "this system does not support that match")
 	// ErrSkillType is returned when an erased skill is nil or not of the concrete
