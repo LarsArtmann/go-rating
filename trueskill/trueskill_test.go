@@ -110,8 +110,8 @@ func rateRejectCases() []rejectCase {
 		{"one side", pair[:1], rating.Match{}, rating.ErrTooFewSides},
 		{"ranks of the wrong length", pair, rating.Match{Ranks: []int{0}}, rating.ErrRankCount},
 		{"negative rank", pair, rating.Match{Ranks: []int{0, -1}}, rating.ErrNegativeRank},
-		{"NaN skill", []Skill{{math.NaN(), 25.0 / 3}, newcomer}, rating.Match{}, rating.ErrNonFiniteSkill},
-		{"zero sigma", []Skill{{25, 0}, newcomer}, rating.Match{}, ErrInvalidOption},
+		{"NaN skill", []Skill{{math.NaN(), 25.0 / 3}, newcomer}, rating.Match{}, rating.ErrInvalidSkill},
+		{"zero sigma", []Skill{{25, 0}, newcomer}, rating.Match{}, rating.ErrInvalidSkill},
 		{"weight of 1.5", pair, rating.Match{Weights: [][]float64{{1.5}, {1}}}, rating.ErrInvalidWeight},
 		{"weight of -0.5", pair, rating.Match{Weights: [][]float64{{-0.5}, {1}}}, rating.ErrInvalidWeight},
 	}
