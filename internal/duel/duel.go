@@ -143,3 +143,15 @@ func ExpectedScores[S any](skills []S, expected func(side, other S) float64) []f
 
 	return scores
 }
+
+// RatePairwise rates the sides of a match with a duel system: check rejects
+// what the system cannot rate first, an unusable side included, then the
+// match is replayed as one duel per ordered pair of sides through
+// rating.Pairwise, so matches with any number of sides are rated.
+func RatePairwise[S rating.Skill, D rating.Duel[S]](system D, skills []S, m rating.Match, check func([]S) error) ([]S, error) {
+	if err := check(skills); err != nil {
+		return nil, err
+	}
+
+	return rating.Pairwise(system).Rate(skills, m)
+}

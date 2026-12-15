@@ -18,7 +18,7 @@ import (
 var (
 	// ErrInvalidOption is returned when an option or tie parameter is unusable, or an option is nil.
 	ErrInvalidOption error = errorfamily.NewRejection("davidson.invalid_option", "invalid option")
-	// ErrSelfComparison is returned when a competitor was compared with itself.
+	// ErrSelfComparison is returned by Add and AddTie when both competitors are the same.
 	ErrSelfComparison error = errorfamily.NewRejection(
 		"davidson.self_comparison",
 		"a competitor was compared with itself",
@@ -51,11 +51,10 @@ type Dataset[K comparable] struct {
 	competitors []K
 	games       int
 	tieCount    int
-	broken      bool // a competitor was compared with itself
 }
 
 // NewDataset returns an empty Dataset ready to record games. The zero value
-// and the nil pointer are not: recording on them panics.
+// of Dataset is ready as well; only the nil pointer panics, on the first Add.
 func NewDataset[K comparable]() *Dataset[K] {
 	return &Dataset[K]{
 		counts:      make(map[K]map[K]int),
@@ -63,29 +62,40 @@ func NewDataset[K comparable]() *Dataset[K] {
 		competitors: nil,
 		games:       0,
 		tieCount:    0,
-		broken:      false,
 	}
 }
 
-// Add records one game that winner won over loser; a competitor compared
-// with itself is counted but flagged for Fit to reject.
-func (d *Dataset[K]) Add(winner, loser K) {
+// Add records one game that winner won over loser. When winner and loser are
+// the same competitor, it returns an error wrapping ErrSelfComparison and
+// records nothing; any other game is recorded and it returns nil.
+func (d *Dataset[K]) Add(winner, loser K) error {
+	if winner == loser {
+		return errorcontext.Of(ErrSelfComparison, "%v plays against themselves, but a game needs two competitors", winner)
+	}
+
 	d.firstSeen(winner)
 	d.firstSeen(loser)
-	d.broken = d.broken || winner == loser
 	d.counts[winner][loser]++
 	d.games++
+
+	return nil
 }
 
-// AddTie records one game that a and b tied; a competitor compared with
-// itself is counted but flagged for Fit to reject.
-func (d *Dataset[K]) AddTie(a, b K) {
+// AddTie records one game that a and b tied. When a and b are the same
+// competitor, it returns an error wrapping ErrSelfComparison and records
+// nothing; any other game is recorded and it returns nil.
+func (d *Dataset[K]) AddTie(a, b K) error {
+	if a == b {
+		return errorcontext.Of(ErrSelfComparison, "%v ties with themselves, but a game needs two competitors", a)
+	}
+
 	d.firstSeen(a)
 	d.firstSeen(b)
-	d.broken = d.broken || a == b
 	d.ties[a][b]++
 	d.ties[b][a]++
 	d.games, d.tieCount = d.games+1, d.tieCount+1
+
+	return nil
 }
 
 // firstSeen gives a competitor empty count and tie rows the first time it
@@ -205,7 +215,7 @@ func Fit[K comparable](data *Dataset[K], options ...Option) (Result[K], error) {
 // data. The tie parameter may be zero but not negative or non-finite. Every
 // competitor of the dataset must have a skill; the error wraps ErrMissingSkill.
 func LogLikelihood[K comparable](result Result[K], data *Dataset[K]) (float64, error) {
-	if result.Tie < 0 || math.IsNaN(result.Tie) || math.IsInf(result.Tie, 0) {
+	if result.Tie < 0 || !mathx.Finite(result.Tie) {
 		return 0, errorcontext.Of(
 			ErrInvalidOption,
 			"tie parameter is %v, it must be finite and not negative",

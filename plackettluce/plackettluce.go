@@ -56,7 +56,8 @@ type Dataset[K comparable] struct {
 }
 
 // NewDataset returns an empty Dataset ready to record rankings. The zero
-// value and the nil pointer are not: recording on them panics.
+// value of Dataset is ready as well; only the nil pointer panics, on the
+// first AddRanking.
 func NewDataset[K comparable]() *Dataset[K] {
 	return &Dataset[K]{
 		competitors: nil,

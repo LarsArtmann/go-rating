@@ -10,24 +10,24 @@ import (
 
 // PredictWin returns the probability of each team winning the match.
 func (o *OpenSkill) PredictWin(teams [][]Skill) ([]float64, error) {
-	ratings, err := o.teamRatingsFor(teams)
+	sides, err := o.sidesFor(teams)
 	if err != nil {
 		return nil, err
 	}
 
-	if len(ratings) == 2 {
-		win := o.pairWin(ratings[0], ratings[1])
+	if len(sides) == 2 {
+		win := o.pairWin(sides[0], sides[1])
 
 		return []float64{win, 1 - win}, nil
 	}
 
-	wins, total := make([]float64, len(ratings)), 0.0
-	for i, a := range ratings {
-		for _, b := range ratings {
+	wins, total := make([]float64, len(sides)), 0.0
+	for i, a := range sides {
+		for _, b := range sides {
 			wins[i] += o.pairWin(a, b)
 		}
 
-		wins[i] = (wins[i] - selfWin) / float64(len(ratings)-1) // a team also beat itself, at one half
+		wins[i] = (wins[i] - selfWin) / float64(len(sides)-1) // a team also beat itself, at one half
 		total += wins[i]
 	}
 
@@ -38,19 +38,19 @@ func (o *OpenSkill) PredictWin(teams [][]Skill) ([]float64, error) {
 	return wins, nil
 }
 
-// pairWin returns the probability that team a beats team b.
-func (o *OpenSkill) pairWin(a, b teamRating) float64 {
+// pairWin returns the probability that side a beats side b.
+func (o *OpenSkill) pairWin(a, b side) float64 {
 	return mathx.NormalCDF((a.mu - b.mu) / o.pairScale(a, b))
 }
 
-// pairScale returns the standard deviation of the performance difference of two teams.
-func (o *OpenSkill) pairScale(a, b teamRating) float64 {
+// pairScale returns the standard deviation of the performance difference of two sides.
+func (o *OpenSkill) pairScale(a, b side) float64 {
 	return math.Sqrt(2*o.beta*o.beta + a.sigmaSquared + b.sigmaSquared)
 }
 
 // PredictDraw returns the probability that the match ends in a draw.
 func (o *OpenSkill) PredictDraw(teams [][]Skill) (float64, error) {
-	ratings, err := o.teamRatingsFor(teams)
+	sides, err := o.sidesFor(teams)
 	if err != nil {
 		return 0, err
 	}
@@ -62,14 +62,14 @@ func (o *OpenSkill) PredictDraw(teams [][]Skill) (float64, error) {
 	// The margin within which a result counts as a draw, for that many players.
 	margin := math.Sqrt(float64(players)) * o.beta * mathx.NormalCDFInverse((1+1/float64(players))/2)
 
-	for i, a := range ratings {
-		for _, b := range ratings[i+1:] {
+	for i, a := range sides {
+		for _, b := range sides[i+1:] {
 			scale := o.pairScale(a, b)
 			sum += mathx.NormalCDF((margin-a.mu+b.mu)/scale) - mathx.NormalCDF((b.mu-a.mu-margin)/scale)
 		}
 	}
 
-	return sum / float64(len(ratings)*(len(ratings)-1)/2), nil
+	return sum / float64(len(sides)*(len(sides)-1)/2), nil
 }
 
 // ExpectedScore returns each side's probability of winning the match.

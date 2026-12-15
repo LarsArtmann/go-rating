@@ -139,11 +139,7 @@ func (g *Glicko) Newcomer() Skill { return g.initial }
 // zero value of a system is an error wrapping ErrInvalidOption, and an
 // unusable skill is rejected first, naming its side: 0 for a and 1 for b.
 func (g *Glicko) Duel(a, b Skill, outcome rating.Outcome) (Skill, Skill, error) {
-	if err := duel.CheckSystem(g, ErrInvalidOption); err != nil {
-		return Skill{}, Skill{}, err
-	}
-
-	if err := duel.CheckSides([]Skill{a, b}, checkSkill); err != nil {
+	if err := g.check([]Skill{a, b}); err != nil {
 		return Skill{}, Skill{}, err
 	}
 
@@ -155,20 +151,7 @@ func (g *Glicko) Duel(a, b Skill, outcome rating.Outcome) (Skill, Skill, error) 
 // The zero value of a system is an error wrapping ErrInvalidOption, and an
 // unusable skill is rejected first, naming its side.
 func (g *Glicko) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
-	if err := duel.CheckSystem(g, ErrInvalidOption); err != nil {
-		return nil, err
-	}
-
-	if err := duel.CheckSides(skills, checkSkill); err != nil {
-		return nil, err
-	}
-
-	rated, err := rating.Pairwise(g).Rate(skills, m)
-	if err != nil {
-		return nil, err
-	}
-
-	return rated, nil
+	return duel.RatePairwise(g, skills, m, g.check)
 }
 
 // ExpectedScore returns each side's expected score per game from playing
@@ -179,11 +162,7 @@ func (g *Glicko) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
 // zero value of a system, fewer than two sides and an unusable skill are
 // errors.
 func (g *Glicko) ExpectedScore(skills []Skill) ([]float64, error) {
-	if err := duel.CheckSystem(g, ErrInvalidOption); err != nil {
-		return nil, err
-	}
-
-	if err := duel.CheckSides(skills, checkSkill); err != nil {
+	if err := g.check(skills); err != nil {
 		return nil, err
 	}
 
@@ -204,6 +183,16 @@ func gOf(rd float64) float64 {
 // expectedOf returns E(s|r, rJ, RDJ), the expected score before the game is played.
 func expectedOf(r, rJ, gJ float64) float64 {
 	return 1 / (1 + math.Pow(ten, -gJ*(r-rJ)/scale))
+}
+
+// check rejects the zero value of the system and a skill Glicko cannot
+// rate, naming the side of the skill.
+func (g *Glicko) check(skills []Skill) error {
+	if err := duel.CheckSystem(g, ErrInvalidOption); err != nil {
+		return err
+	}
+
+	return duel.CheckSides(skills, checkSkill)
 }
 
 // checkSkill validates one skill: finite rating, finite positive deviation.

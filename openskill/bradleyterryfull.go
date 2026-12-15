@@ -9,7 +9,7 @@ func newBradleyTerryFull() rater { //nolint:ireturn // the constructor deliberat
 	return bradleyTerryFull{}
 }
 
-// rate applies one match to squads given in ascending rank order.
-func (bradleyTerryFull) rate(cfg *modelConfig, squads []squad) []squad {
-	return fullPairing(cfg, squads, btPairSum)
+// rate applies one match to sides given in ascending rank order.
+func (bradleyTerryFull) rate(cfg *modelConfig, sides []side) []side {
+	return fullPairing(cfg, sides, btPairSum)
 }

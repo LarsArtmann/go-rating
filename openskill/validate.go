@@ -31,6 +31,16 @@ func (o *OpenSkill) validate() error {
 	return nil
 }
 
+// check rejects the zero value of a system: it has no model because no
+// constructor built it.
+func (o *OpenSkill) check() error {
+	if o.model == nil {
+		return errorcontext.Of(ErrInvalidOption, "the system is the zero value, build it with New or Default")
+	}
+
+	return nil
+}
+
 // numberProblem returns what is wrong with a setting, or an empty string when
 // the value is valid: finite, not negative, and positive or below one where
 // the setting requires it.

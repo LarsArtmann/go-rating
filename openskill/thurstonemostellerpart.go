@@ -13,7 +13,7 @@ func newThurstoneMostellerPartial() rater { //nolint:ireturn // the constructor 
 	return thurstoneMostellerPartial{}
 }
 
-// rate applies one match to squads given in ascending rank order.
-func (thurstoneMostellerPartial) rate(cfg *modelConfig, squads []squad) []squad {
-	return partialPairing(cfg, squads, tmPairing(2))
+// rate applies one match to sides given in ascending rank order.
+func (thurstoneMostellerPartial) rate(cfg *modelConfig, sides []side) []side {
+	return partialPairing(cfg, sides, tmPairing(2))
 }

@@ -155,11 +155,7 @@ func (e *Elo) Newcomer() Skill {
 // wrapping rating.ErrInvalidSkill, and an outcome other than win, draw or
 // loss one wrapping rating.ErrUnsupported.
 func (e *Elo) Duel(a, b Skill, outcome rating.Outcome) (Skill, Skill, error) {
-	if err := duel.CheckSystem(e, ErrInvalidOption); err != nil {
-		return Skill{}, Skill{}, err
-	}
-
-	if err := duel.CheckSides([]Skill{a, b}, checkSkill); err != nil {
+	if err := e.check([]Skill{a, b}); err != nil {
 		return Skill{}, Skill{}, err
 	}
 
@@ -182,20 +178,7 @@ func (e *Elo) Duel(a, b Skill, outcome rating.Outcome) (Skill, Skill, error) {
 // input order. The zero value of a system and a skill with a rating that is
 // not finite are rejected first, the skill naming its side.
 func (e *Elo) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
-	if err := duel.CheckSystem(e, ErrInvalidOption); err != nil {
-		return nil, err
-	}
-
-	if err := duel.CheckSides(skills, checkSkill); err != nil {
-		return nil, err
-	}
-
-	rated, err := rating.Pairwise(e).Rate(skills, m)
-	if err != nil {
-		return nil, err
-	}
-
-	return rated, nil
+	return duel.RatePairwise(e, skills, m, e.check)
 }
 
 // ExpectedScore returns, for each side, its expected score from playing
@@ -207,11 +190,7 @@ func (e *Elo) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
 // value of a system, fewer than two sides or a skill with a rating that is
 // not finite is an error.
 func (e *Elo) ExpectedScore(skills []Skill) ([]float64, error) {
-	if err := duel.CheckSystem(e, ErrInvalidOption); err != nil {
-		return nil, err
-	}
-
-	if err := duel.CheckSides(skills, checkSkill); err != nil {
+	if err := e.check(skills); err != nil {
 		return nil, err
 	}
 
@@ -236,6 +215,16 @@ func expectedOf(aRating, bRating, advantage float64) float64 {
 // neither is at home.
 func expectedAgainst(side, other Skill) float64 {
 	return expectedOf(side.Rating, other.Rating, defaultAdvantage)
+}
+
+// check rejects the zero value of the system and a skill Elo cannot rate,
+// naming the side of the skill.
+func (e *Elo) check(skills []Skill) error {
+	if err := duel.CheckSystem(e, ErrInvalidOption); err != nil {
+		return err
+	}
+
+	return duel.CheckSides(skills, checkSkill)
 }
 
 // checkSkill validates one skill: a finite rating.

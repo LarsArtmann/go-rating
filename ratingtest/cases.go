@@ -8,6 +8,7 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/rating"
 )
 
@@ -273,7 +274,7 @@ func newcomers[S rating.Skill](a S, n int) []S {
 
 // finite reports whether x is neither NaN nor infinite.
 func finite(x float64) bool {
-	return !math.IsNaN(x) && !math.IsInf(x, 0)
+	return mathx.Finite(x)
 }
 
 // nearlyEqual reports whether x and y are equal within scoreTolerance, relative

@@ -10,18 +10,17 @@ func newPlackettLuce() rater { //nolint:ireturn // the constructor deliberately 
 	return plackettLuce{}
 }
 
-// rate applies one match to squads given in ascending rank order.
-func (plackettLuce) rate(cfg *modelConfig, squads []squad) []squad {
-	teams := teamsOf(squads)
-	scale := plC(cfg, teams) // c, the scale of the match in the paper
-	sumQ := plSumQ(teams, scale)
-	a := plA(teams)
-	result := make([]squad, len(squads))
+// rate applies one match to sides given in ascending rank order.
+func (plackettLuce) rate(cfg *modelConfig, sides []side) []side {
+	scale := plC(cfg, sides) // c, the scale of the match in the paper
+	sumQ := plSumQ(sides, scale)
+	a := plA(sides)
+	result := make([]side, len(sides))
 
-	for i, tr := range teams {
-		omega, delta := plOmegaDelta(teams, i, scale, sumQ, a)
+	for i, tr := range sides {
+		omega, delta := plOmegaDelta(sides, i, scale, sumQ, a)
 		gamma := math.Sqrt(tr.sigmaSquared) / scale
-		result[i] = updatedSquad(cfg, squads[i], tr.teamRating, omega, delta*gamma)
+		result[i] = updatedSide(cfg, sides[i], omega, delta*gamma)
 	}
 
 	return result
@@ -29,11 +28,11 @@ func (plackettLuce) rate(cfg *modelConfig, squads []squad) []squad {
 
 // plC returns the square root of the sum over teams of the team variance plus
 // the squared beta.
-func plC(cfg *modelConfig, teams []team) float64 {
+func plC(cfg *modelConfig, sides []side) float64 {
 	betaSquared := cfg.beta * cfg.beta
 
 	total := 0.0
-	for _, tr := range teams {
+	for _, tr := range sides {
 		total += tr.sigmaSquared + betaSquared
 	}
 
@@ -42,13 +41,13 @@ func plC(cfg *modelConfig, teams []team) float64 {
 
 // plSumQ returns, for every team q in order, the sum of exp(mu / c) over the
 // teams ranked at least as well as q.
-func plSumQ(teams []team, c float64) []float64 {
-	sumQ := make([]float64, len(teams))
-	for i, ti := range teams {
+func plSumQ(sides []side, c float64) []float64 {
+	sumQ := make([]float64, len(sides))
+	for i, ti := range sides {
 		summed := math.Exp(ti.mu / c)
 
-		for q := range teams {
-			if teams[i].rank >= teams[q].rank {
+		for q := range sides {
+			if sides[i].rank >= sides[q].rank {
 				sumQ[q] += summed
 			}
 		}
@@ -58,11 +57,11 @@ func plSumQ(teams []team, c float64) []float64 {
 }
 
 // plA returns, for every team in order, how many teams share its rank.
-func plA(teams []team) []int {
-	a := make([]int, len(teams))
-	for i := range teams {
-		for q := range teams {
-			if teams[q].rank == teams[i].rank {
+func plA(sides []side) []int {
+	a := make([]int, len(sides))
+	for i := range sides {
+		for q := range sides {
+			if sides[q].rank == sides[i].rank {
 				a[i]++
 			}
 		}
@@ -73,16 +72,16 @@ func plA(teams []team) []int {
 
 // plOmegaDelta returns the omega and delta of team i before the gamma scaling
 // of delta.
-func plOmegaDelta(teams []team, i int, scale float64, sumQ []float64, a []int) (float64, float64) {
+func plOmegaDelta(sides []side, i int, scale float64, sumQ []float64, a []int) (float64, float64) {
 	var omega, delta float64
 
-	teamI := teams[i]                     // team i of the paper
+	teamI := sides[i]                     // team i of the paper
 	muOverC := math.Exp(teamI.mu / scale) // mu / c, with c the paper's scale
 
 	// q, every team of the match in the paper
-	for other := range teams {
+	for other := range sides {
 		quotient := muOverC / sumQ[other]
-		if teams[other].rank <= teamI.rank {
+		if sides[other].rank <= teamI.rank {
 			delta += quotient * (1 - quotient) / float64(a[other])
 			if other == i {
 				omega += (1 - quotient) / float64(a[other])

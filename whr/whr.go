@@ -18,6 +18,7 @@ import (
 
 	"github.com/larsartmann/go-rating/internal/errorcontext"
 	fitting "github.com/larsartmann/go-rating/internal/fit"
+	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/rating"
 )
 
@@ -105,7 +106,7 @@ func PriorWins(count float64) Option {
 
 // validate rejects a setting the fit cannot use.
 func (s settings) validate() error {
-	if math.IsNaN(s.drift) || math.IsInf(s.drift, 0) || s.drift <= 0 {
+	if !mathx.Finite(s.drift) || s.drift <= 0 {
 		return errorcontext.Of(ErrInvalidOption, "drift is %v, it must be finite and positive", s.drift)
 	}
 
@@ -113,7 +114,7 @@ func (s settings) validate() error {
 		return errorcontext.Of(ErrInvalidOption, "iterations is %d, it must be positive", s.iterations)
 	}
 
-	if math.IsNaN(s.priorWins) || math.IsInf(s.priorWins, 0) || s.priorWins < 0 {
+	if !mathx.Finite(s.priorWins) || s.priorWins < 0 {
 		return errorcontext.Of(ErrInvalidOption, "prior wins is %v, it must be finite and not negative", s.priorWins)
 	}
 

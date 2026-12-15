@@ -46,6 +46,16 @@ func paths() []errcontract.Path {
 			Message: "option 1 is nil, it must be one of the option functions of the package",
 		},
 		{
+			Name:     "zero value",
+			Sentinel: trueskill.ErrInvalidOption,
+			Trigger: func() error {
+				_, err := new(trueskill.TrueSkill).RateTeams(nil, rating.Match{})
+
+				return err
+			},
+			Message: "the system is the zero value, build it with New or Default",
+		},
+		{
 			Name:     "one competitor",
 			Sentinel: rating.ErrUnsupported,
 			Trigger: func() error {

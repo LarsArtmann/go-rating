@@ -106,14 +106,9 @@ func paths() []errcontract.Path {
 			Name:     "self comparison",
 			Sentinel: bradleyterry.ErrSelfComparison,
 			Trigger: func() error {
-				data := bradleyterry.NewDataset[string]()
-				data.Add("a", "a")
-				data.Add("a", "b")
-				_, err := bradleyterry.Fit(data)
-
-				return err
+				return bradleyterry.NewDataset[string]().Add("a", "a")
 			},
-			Message: "a competitor was compared with itself",
+			Message: "a is compared with themselves, but a comparison needs two competitors",
 		},
 		{
 			Name:     "disconnected",

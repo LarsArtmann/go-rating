@@ -11,7 +11,7 @@ func newThurstoneMostellerFull() rater { //nolint:ireturn // the constructor del
 	return thurstoneMostellerFull{}
 }
 
-// rate applies one match to squads given in ascending rank order.
-func (thurstoneMostellerFull) rate(cfg *modelConfig, squads []squad) []squad {
-	return fullPairing(cfg, squads, tmPairing(1))
+// rate applies one match to sides given in ascending rank order.
+func (thurstoneMostellerFull) rate(cfg *modelConfig, sides []side) []side {
+	return fullPairing(cfg, sides, tmPairing(1))
 }

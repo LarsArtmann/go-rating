@@ -8,6 +8,7 @@ import (
 	"slices"
 
 	"github.com/larsartmann/go-rating/internal/errorcontext"
+	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/rating"
 )
 
@@ -76,7 +77,7 @@ func Configure[Option ~func(*Settings) error](options []Option, invalid error) (
 // Validate rejects a tolerance that is not finite and inside the open interval
 // from zero to one, or an update limit below one; the error wraps invalid.
 func (s Settings) Validate(invalid error) error {
-	if math.IsInf(s.Tolerance, 0) || math.IsNaN(s.Tolerance) || s.Tolerance <= 0 || s.Tolerance >= 1 {
+	if !mathx.Finite(s.Tolerance) || s.Tolerance <= 0 || s.Tolerance >= 1 {
 		return errorcontext.Of(invalid, "tolerance is %v, it must be finite and between 0 and 1", s.Tolerance)
 	}
 

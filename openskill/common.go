@@ -28,16 +28,20 @@ type modelConfig struct {
 	kappa float64 // the floor that keeps variances positive
 }
 
-// squad is one side of a match: its members' skills, its finishing rank and,
-// optionally, each member's contribution weight (nil means every member counts fully).
-type squad struct {
+// side is one side of a match as every Weng-Lin model sees it: its members'
+// prior skills, its collective rating (the summed means and the summed
+// variances of its members), its finishing rank and, optionally, each
+// member's contribution weight (nil means every member counts fully).
+type side struct {
+	teamRating
+
 	skills  []Skill
 	rank    int
 	weights []float64
 }
 
-// teamRating is a squad as the Weng-Lin models see it: the sum of the members'
-// means and the sum of the members' variances.
+// teamRating is the collective rating of a side as the Weng-Lin models see
+// it: the sum of the members' means and the sum of the members' variances.
 type teamRating struct {
 	mu           float64
 	sigmaSquared float64
@@ -45,9 +49,9 @@ type teamRating struct {
 
 // rater is the update rule of one Weng-Lin model.
 type rater interface {
-	// rate returns the posterior squads, in the order given, for squads sorted
-	// by ascending rank where ties keep input order. Input squads are not modified.
-	rate(cfg *modelConfig, squads []squad) []squad
+	// rate returns the posterior sides, in the order given, for sides sorted
+	// by ascending rank where ties keep input order. Input sides are not modified.
+	rate(cfg *modelConfig, sides []side) []side
 }
 
 // Named constants for the approximations in the V and W functions.
@@ -62,21 +66,16 @@ const (
 	unitW = 1.0
 )
 
-// teamRatings returns one teamRating per squad, summing the members' means
-// and the members' squared sigmas.
-func teamRatings(squads []squad) []teamRating {
-	ratings := make([]teamRating, 0, len(squads))
-	for _, s := range squads {
-		var summed teamRating
-		for _, skill := range s.skills {
-			summed.mu += skill.Mu
-			summed.sigmaSquared += skill.Sigma * skill.Sigma
-		}
-
-		ratings = append(ratings, summed)
+// ratingOf returns the collective rating of the members of a side: the sum
+// of their means and the sum of their squared sigmas, in member order.
+func ratingOf(skills []Skill) teamRating {
+	var summed teamRating
+	for _, skill := range skills {
+		summed.mu += skill.Mu
+		summed.sigmaSquared += skill.Sigma * skill.Sigma
 	}
 
-	return ratings
+	return summed
 }
 
 // Named constants for the weight normalization the models share.

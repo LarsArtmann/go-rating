@@ -7,6 +7,7 @@ package trueskill
 import (
 	"math"
 
+	"github.com/larsartmann/go-rating/internal/duel"
 	"github.com/larsartmann/go-rating/internal/errorcontext"
 	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/rating"
@@ -63,7 +64,7 @@ func (t *TrueSkill) Quality(teams [][]Skill) float64 {
 // quality, or 0 when the ratio of the determinants is not a valid variance.
 func qualityOf(quadratic, detScaled, detMiddle float64) float64 {
 	ratio := detScaled / detMiddle
-	if math.IsNaN(ratio) || math.IsInf(ratio, 0) || ratio < noQuality {
+	if !mathx.Finite(ratio) || ratio < noQuality {
 		return noQuality
 	}
 
@@ -150,10 +151,15 @@ func (t *TrueSkill) Expose(s Skill) float64 {
 }
 
 // ExpectedScore returns the expected score of two individual competitors: a
-// win scores 1 and a draw half a point, so the two values sum to 1. Any
-// other number of sides gives an error wrapping rating.ErrUnsupported, a
-// non-finite skill one wrapping rating.ErrInvalidSkill.
+// win scores 1 and a draw half a point, so the two values sum to 1. The zero
+// value of a system is rejected first, any other number of sides gives an
+// error wrapping rating.ErrUnsupported, and a non-finite skill one wrapping
+// rating.ErrInvalidSkill.
 func (t *TrueSkill) ExpectedScore(skills []Skill) ([]float64, error) {
+	if err := duel.CheckSystem(t, ErrInvalidOption); err != nil {
+		return nil, err
+	}
+
 	if len(skills) != leastTeams {
 		return nil, errorcontext.Of(rating.ErrUnsupported, "the expected score is for %s, but the match has %s",
 			errorcontext.Count(leastTeams, "competitor"), errorcontext.Count(len(skills), "competitor"))

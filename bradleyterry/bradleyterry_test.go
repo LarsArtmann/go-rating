@@ -14,7 +14,9 @@ const testTolerance = 1e-9
 func datasetOf(games [][2]string) *Dataset[string] {
 	data := NewDataset[string]()
 	for _, game := range games {
-		data.Add(game[0], game[1])
+		if err := data.Add(game[0], game[1]); err != nil {
+			panic(err)
+		}
 	}
 
 	return data
@@ -163,8 +165,13 @@ func TestFit_Symmetric(t *testing.T) {
 
 	for i, first := range names {
 		for _, second := range names[i+1:] {
-			data.Add(first, second)
-			data.Add(second, first)
+			if err := data.Add(first, second); err != nil {
+				t.Fatalf("Add(%s, %s): %v", first, second, err)
+			}
+
+			if err := data.Add(second, first); err != nil {
+				t.Fatalf("Add(%s, %s): %v", second, first, err)
+			}
 		}
 	}
 
@@ -190,7 +197,6 @@ func TestFit_Rejects(t *testing.T) {
 		want    error
 	}{
 		{"no games", NewDataset[string](), nil, ErrNoGames},
-		{"self comparison", datasetOf([][2]string{{"a", "a"}}), nil, ErrSelfComparison},
 		{"disconnected pairs", datasetOf([][2]string{{"a", "b"}, {"c", "d"}}), nil, ErrDisconnected},
 		{"competitor never wins", datasetOf([][2]string{{"a", "b"}, {"a", "b"}}), nil, ErrNoFiniteEstimate},
 		{"competitor never loses", datasetOf([][2]string{{"b", "a"}, {"b", "a"}}), nil, ErrNoFiniteEstimate},
@@ -267,10 +273,15 @@ func TestConverters(t *testing.T) {
 func Example() {
 	data := NewDataset[string]()
 	for range 3 {
-		data.Add("sweden", "denmark")
+		if err := data.Add("sweden", "denmark"); err != nil {
+			return
+		}
 	}
 
-	data.Add("denmark", "sweden")
+	if err := data.Add("denmark", "sweden"); err != nil {
+		return
+	}
+
 	skills, _ := Fit(data)
 	fmt.Printf("sweden %.4f\ndenmark %.4f\n", skills["sweden"].Ability, skills["denmark"].Ability)
 	// Output:

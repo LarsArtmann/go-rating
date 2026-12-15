@@ -106,8 +106,6 @@ func prepared[K comparable](data *Dataset[K]) ([]K, [][]float64, []float64, erro
 	switch {
 	case data == nil || data.games == 0:
 		return nil, nil, nil, ErrNoGames
-	case data.broken:
-		return nil, nil, nil, ErrSelfComparison
 	case !data.connected():
 		return nil, nil, nil, ErrDisconnected
 	}

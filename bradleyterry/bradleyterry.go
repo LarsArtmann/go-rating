@@ -10,13 +10,14 @@ import (
 
 	errorfamily "github.com/larsartmann/go-error-family"
 
+	"github.com/larsartmann/go-rating/internal/errorcontext"
 	"github.com/larsartmann/go-rating/internal/mathx"
 )
 
 var (
 	// ErrInvalidOption is returned when an option sets an unusable value or is nil.
 	ErrInvalidOption error = errorfamily.NewRejection("bradleyterry.invalid_option", "invalid option")
-	// ErrSelfComparison is returned when a competitor was compared with itself.
+	// ErrSelfComparison is returned by Add when winner and loser are the same competitor.
 	ErrSelfComparison error = errorfamily.NewRejection(
 		"bradleyterry.self_comparison",
 		"a competitor was compared with itself",
@@ -47,7 +48,6 @@ type Dataset[K comparable] struct {
 	counts      map[K]map[K]int // wins of the key competitor over each loser; one row per competitor ever seen
 	competitors []K             // competitors in first-seen order
 	games       int             // comparisons recorded so far
-	broken      bool            // a competitor was compared with itself
 }
 
 // NewDataset returns an empty Dataset ready to record comparisons. The zero
@@ -57,18 +57,24 @@ func NewDataset[K comparable]() *Dataset[K] {
 		counts:      make(map[K]map[K]int),
 		competitors: nil,
 		games:       0,
-		broken:      false,
 	}
 }
 
-// Add records one comparison that winner won over loser. Comparing a
-// competitor with itself is counted but flagged for Fit to reject.
-func (d *Dataset[K]) Add(winner, loser K) {
+// Add records one comparison that winner won over loser and returns nil. When
+// winner and loser are the same competitor, Add records nothing and returns
+// an error that wraps ErrSelfComparison.
+func (d *Dataset[K]) Add(winner, loser K) error {
+	if winner == loser {
+		return errorcontext.Of(ErrSelfComparison,
+			"%v is compared with themselves, but a comparison needs two competitors", winner)
+	}
+
 	d.firstSeen(winner)
 	d.firstSeen(loser)
-	d.broken = d.broken || winner == loser
 	d.counts[winner][loser]++
 	d.games++
+
+	return nil
 }
 
 // firstSeen gives a competitor an empty count row the first time it turns up.

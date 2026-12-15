@@ -29,10 +29,6 @@ func prepared[K comparable](data *Dataset[K]) (*comparisons[K], error) {
 		return nil, ErrNoGames
 	}
 
-	if data.broken {
-		return nil, ErrSelfComparison
-	}
-
 	size := len(data.competitors)
 	counts := &comparisons[K]{
 		competitors: data.competitors,

@@ -95,15 +95,15 @@ func Kappa(kappa float64) Option {
 	}
 }
 
-// ErrInvalidOption is returned for a configuration value or skill a system cannot use, and for a nil option.
+// ErrInvalidOption is returned for a configuration value or skill a system cannot use, for a nil option, and by the zero value of a system.
 var ErrInvalidOption error = errorfamily.NewRejection("openskill.invalid_option", "invalid option")
 
 // ErrOverflow is returned when the update overflowed for these skills.
 var ErrOverflow error = errorfamily.NewRejection("openskill.overflow", "the update overflowed for these skills")
 
 // OpenSkill is a rating system using one of the Weng-Lin models. A system
-// comes from New or Default: the zero value has no model and panics when it
-// rates a match.
+// comes from New or Default, and every method that can return an error
+// rejects the zero value with an error wrapping ErrInvalidOption.
 type OpenSkill struct {
 	modelConfig
 
@@ -177,7 +177,7 @@ func singles(skills []Skill) [][]Skill {
 	return teams
 }
 
-// Rate returns the posterior skills after the sides finished the match m.
+// Rate returns the posterior skills after the sides finished the match m. The zero value of a system is rejected first.
 func (o *OpenSkill) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
 	rated, err := o.RateTeams(singles(skills), m)
 	if err != nil {
@@ -187,24 +187,28 @@ func (o *OpenSkill) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
 	return slices.Concat(rated...), nil
 }
 
-// RateTeams returns the posterior skills after the teams finished the match m.
+// RateTeams returns the posterior skills after the teams finished the match m. The zero value of a system is rejected first.
 func (o *OpenSkill) RateTeams(teams [][]Skill, m rating.Match) ([][]Skill, error) {
+	if err := o.check(); err != nil {
+		return nil, err
+	}
+
 	if err := checkTeams(teams, &m); err != nil {
 		return nil, err
 	}
 
-	squads := buildSquads(teams, m.Ranks, m.Weights, o.tau)
+	sides := buildSides(teams, m.Ranks, m.Weights, o.tau)
 
-	order := rating.RankOrder(squadRanks(squads))
+	order := rating.RankOrder(sideRanks(sides))
 
-	sorted := make([]squad, len(order))
+	sorted := make([]side, len(order))
 	for i, index := range order {
-		sorted[i] = squads[index]
+		sorted[i] = sides[index]
 	}
 
 	rated := o.model.rate(&o.modelConfig, sorted)
-	for i, squad := range rated {
-		for member, skill := range squad.skills {
+	for i, s := range rated {
+		for member, skill := range s.skills {
 			if err := checkPosterior(order[i], member, skill); err != nil {
 				return nil, err
 			}
@@ -212,19 +216,19 @@ func (o *OpenSkill) RateTeams(teams [][]Skill, m rating.Match) ([][]Skill, error
 	}
 
 	result := make([][]Skill, len(teams))
-	for i, squad := range rated {
-		result[order[i]] = squad.skills
+	for i, s := range rated {
+		result[order[i]] = s.skills
 	}
 
 	return result, nil
 }
 
-// buildSquads copies every skill with the dynamics applied and attaches the normalized weights and the rank: the index of its first occurrence in the ascending ranks.
-func buildSquads(teams [][]Skill, ranks []int, weights [][]float64, tau float64) []squad {
+// buildSides copies every skill with the dynamics applied, attaches the normalized weights and the rank: the index of its first occurrence in the ascending ranks, and sums the copied skills into the collective rating.
+func buildSides(teams [][]Skill, ranks []int, weights [][]float64, tau float64) []side {
 	sorted := slices.Clone(ranks)
 	slices.Sort(sorted)
 
-	squads := make([]squad, len(teams))
+	sides := make([]side, len(teams))
 	for i, team := range teams {
 		rank, teamWeights := i, []float64(nil)
 		if ranks != nil {
@@ -235,32 +239,38 @@ func buildSquads(teams [][]Skill, ranks []int, weights [][]float64, tau float64)
 			teamWeights = normalizeWeights(weights[i])
 		}
 
-		squads[i].rank, squads[i].weights = rank, teamWeights
+		sides[i].rank, sides[i].weights = rank, teamWeights
 
 		for _, skill := range team {
 			skill.Sigma = math.Sqrt(skill.Sigma*skill.Sigma + tau*tau)
-			squads[i].skills = append(squads[i].skills, skill)
+			sides[i].skills = append(sides[i].skills, skill)
 		}
+
+		sides[i].teamRating = ratingOf(sides[i].skills)
 	}
 
-	return squads
+	return sides
 }
 
-// squadRanks returns the rank of every squad, in order.
-func squadRanks(squads []squad) []int {
-	ranks := make([]int, len(squads))
-	for i, s := range squads {
+// sideRanks returns the rank of every side, in order.
+func sideRanks(sides []side) []int {
+	ranks := make([]int, len(sides))
+	for i, s := range sides {
 		ranks[i] = s.rank
 	}
 
 	return ranks
 }
 
-// teamRatingsFor validates the teams and returns their summed team ratings.
-func (o *OpenSkill) teamRatingsFor(teams [][]Skill) ([]teamRating, error) {
+// sidesFor validates the teams and returns their sides, each with the collective rating summed from its members.
+func (o *OpenSkill) sidesFor(teams [][]Skill) ([]side, error) {
+	if err := o.check(); err != nil {
+		return nil, err
+	}
+
 	if err := checkTeams(teams, nil); err != nil {
 		return nil, err
 	}
 
-	return teamRatings(buildSquads(teams, nil, nil, 0)), nil
+	return buildSides(teams, nil, nil, 0), nil
 }

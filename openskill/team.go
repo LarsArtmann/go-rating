@@ -2,67 +2,45 @@ package openskill
 
 import "math"
 
-// team is one squad as the pairwise models see it: its collective rating, its
-// rank and the contribution weights of its members.
-type team struct {
-	teamRating
-
-	rank    int
-	weights []float64
-}
-
-// teamsOf returns one team per squad, in order.
-func teamsOf(squads []squad) []team {
-	ratings := teamRatings(squads)
-
-	teams := make([]team, len(squads))
-	for i, s := range squads {
-		teams[i] = team{teamRating: ratings[i], rank: s.rank, weights: s.weights}
-	}
-
-	return teams
-}
-
-// fullPairing applies one match to squads given in ascending rank order,
-// comparing every team with every other team of the match.
-func fullPairing(cfg *modelConfig, squads []squad, pair pairFunc) []squad {
-	return applyPairing(cfg, squads, func(teams []team, i int) (float64, float64) {
-		return fullOmegaDelta(cfg, teams, i, pair)
+// fullPairing applies one match to sides given in ascending rank order,
+// comparing every side with every other side of the match.
+func fullPairing(cfg *modelConfig, sides []side, pair pairFunc) []side {
+	return applyPairing(cfg, sides, func(match []side, i int) (float64, float64) {
+		return fullOmegaDelta(cfg, match, i, pair)
 	})
 }
 
-// partialPairing applies one match to squads given in ascending rank order,
-// comparing each team only with the teams ranked within pairingWindow places
+// partialPairing applies one match to sides given in ascending rank order,
+// comparing each side only with the sides ranked within pairingWindow places
 // of it and averaging the pair contributions.
-func partialPairing(cfg *modelConfig, squads []squad, pair pairFunc) []squad {
-	return applyPairing(cfg, squads, func(teams []team, i int) (float64, float64) {
-		return windowOmegaDelta(cfg, teams, i, pair)
+func partialPairing(cfg *modelConfig, sides []side, pair pairFunc) []side {
+	return applyPairing(cfg, sides, func(match []side, i int) (float64, float64) {
+		return windowOmegaDelta(cfg, match, i, pair)
 	})
 }
 
-// applyPairing rates every squad by the mean shift and variance shrinkage
-// that omegaDelta derives from the teams of the match.
-func applyPairing(cfg *modelConfig, squads []squad, omegaDelta func(teams []team, i int) (float64, float64)) []squad {
-	teams := teamsOf(squads)
-	result := make([]squad, len(squads))
+// applyPairing rates every side by the mean shift and variance shrinkage
+// that omegaDelta derives from the sides of the match.
+func applyPairing(cfg *modelConfig, sides []side, omegaDelta func(match []side, i int) (float64, float64)) []side {
+	result := make([]side, len(sides))
 
-	for i := range teams {
-		omega, delta := omegaDelta(teams, i)
-		result[i] = updatedSquad(cfg, squads[i], teams[i].teamRating, omega, delta)
+	for i := range sides {
+		omega, delta := omegaDelta(sides, i)
+		result[i] = updatedSide(cfg, sides[i], omega, delta)
 	}
 
 	return result
 }
 
-// updatedSquad returns a new squad holding the posterior skills of the prior
-// squad.
-func updatedSquad(cfg *modelConfig, prior squad, rating teamRating, omega, delta float64) squad {
+// updatedSide returns a new side holding the posterior skills of the prior
+// side and the collective rating summed from them.
+func updatedSide(cfg *modelConfig, prior side, omega, delta float64) side {
 	skills := make([]Skill, len(prior.skills))
 	for j, skill := range prior.skills {
-		skills[j] = posterior(cfg, skill, rating.sigmaSquared, omega, delta, weightOf(prior, j))
+		skills[j] = posterior(cfg, skill, prior.sigmaSquared, omega, delta, weightOf(prior, j))
 	}
 
-	return squad{skills: skills, rank: prior.rank, weights: prior.weights}
+	return side{teamRating: ratingOf(skills), skills: skills, rank: prior.rank, weights: prior.weights}
 }
 
 // posterior returns the posterior skill of one member of a team whose
@@ -85,9 +63,9 @@ func posterior(cfg *modelConfig, skill Skill, teamSigmaSquared, omega, delta, we
 	return skill
 }
 
-// weightOf returns the contribution weight of member j; a squad without
+// weightOf returns the contribution weight of member j; a side without
 // weights counts every member fully.
-func weightOf(s squad, j int) float64 {
+func weightOf(s side, j int) float64 {
 	if s.weights == nil {
 		return 1
 	}

@@ -11,7 +11,7 @@ func newBradleyTerryPartial() rater { //nolint:ireturn // the constructor delibe
 	return bradleyTerryPartial{}
 }
 
-// rate applies one match to squads given in ascending rank order.
-func (bradleyTerryPartial) rate(cfg *modelConfig, squads []squad) []squad {
-	return partialPairing(cfg, squads, btPairSum)
+// rate applies one match to sides given in ascending rank order.
+func (bradleyTerryPartial) rate(cfg *modelConfig, sides []side) []side {
+	return partialPairing(cfg, sides, btPairSum)
 }

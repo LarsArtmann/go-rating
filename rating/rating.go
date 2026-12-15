@@ -17,6 +17,7 @@ import (
 	"strconv"
 
 	"github.com/larsartmann/go-rating/internal/errorcontext"
+	"github.com/larsartmann/go-rating/internal/mathx"
 )
 
 // Skill is a system's estimate of one competitor's strength.
@@ -175,7 +176,7 @@ func checkSideWeights(side, want int, weights []float64) error {
 	}
 
 	for member, w := range weights {
-		if w < 0 || math.IsNaN(w) || math.IsInf(w, 0) {
+		if w < 0 || !mathx.Finite(w) {
 			return errorcontext.Of(
 				ErrInvalidWeight,
 				"side %d member %d has weight %v, it must be finite and non-negative",

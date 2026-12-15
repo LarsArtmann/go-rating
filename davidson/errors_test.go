@@ -121,14 +121,17 @@ func paths() []errcontract.Path {
 			Name:     "self comparison",
 			Sentinel: davidson.ErrSelfComparison,
 			Trigger: func() error {
-				data := davidson.NewDataset[string]()
-				data.Add("a", "a")
-				data.Add("a", "b")
-				_, err := davidson.Fit(data)
-
-				return err
+				return davidson.NewDataset[string]().Add("a", "a")
 			},
-			Message: "a competitor was compared with itself",
+			Message: "a plays against themselves, but a game needs two competitors",
+		},
+		{
+			Name:     "self tie",
+			Sentinel: davidson.ErrSelfComparison,
+			Trigger: func() error {
+				return davidson.NewDataset[string]().AddTie("b", "b")
+			},
+			Message: "b ties with themselves, but a game needs two competitors",
 		},
 		{
 			Name:     "disconnected",

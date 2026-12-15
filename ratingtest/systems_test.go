@@ -6,6 +6,8 @@ import (
 	"strings"
 	"testing"
 
+	errorfamily "github.com/larsartmann/go-error-family"
+
 	"github.com/larsartmann/go-rating/elo"
 	"github.com/larsartmann/go-rating/glicko"
 	"github.com/larsartmann/go-rating/glicko2"
@@ -22,10 +24,12 @@ type systemCase struct {
 	name    string
 	conform func(t *testing.T) // fails t on every violation of the suite
 	recover func(t *testing.T) // runs Recovery at wantCorrelation
+	zero    rating.Any         // the zero value of the system's kind, which no constructor built
 }
 
-// both returns a case that runs Assert and Recovery on system.
-func both[S rating.Skill](name string, system rating.System[S], options ...Option) systemCase {
+// both returns a case that runs Assert and Recovery on system, and it also
+// lists the zero value of the system's kind, which no constructor built.
+func both[S rating.Skill](name string, system rating.System[S], zero rating.Any, options ...Option) systemCase {
 	return systemCase{
 		name: name,
 		conform: func(t *testing.T) {
@@ -38,6 +42,7 @@ func both[S rating.Skill](name string, system rating.System[S], options ...Optio
 
 			Recovery(t, system, wantCorrelation)
 		},
+		zero: zero,
 	}
 }
 
@@ -68,14 +73,14 @@ func configured[S any](system S, err error) S {
 // settings or with the one option named.
 func shipped() []systemCase {
 	named := []systemCase{
-		both("Elo default", elo.Default()),
+		both("Elo default", elo.Default(), rating.Erase(new(elo.Elo))),
 		// A draw between equal skills moves the home side up and the guest
 		// side down, as a home advantage means, so the tie checks are waived.
-		both("Elo home advantage 50", configured(elo.New(elo.HomeAdvantage(50))), SideAdvantage()),
-		both("Glicko default", glicko.Default()),
-		both("Glicko-2 default", glicko2.Default()),
-		both("TrueSkill default", trueskill.Default()),
-		both("TrueSkill draw probability 0.5", configured(trueskill.New(trueskill.DrawProbability(0.5)))),
+		both("Elo home advantage 50", configured(elo.New(elo.HomeAdvantage(50))), rating.Erase(new(elo.Elo)), SideAdvantage()),
+		both("Glicko default", glicko.Default(), rating.Erase(new(glicko.Glicko))),
+		both("Glicko-2 default", glicko2.Default(), rating.Erase(new(glicko2.Glicko2))),
+		both("TrueSkill default", trueskill.Default(), rating.Erase(new(trueskill.TrueSkill))),
+		both("TrueSkill draw probability 0.5", configured(trueskill.New(trueskill.DrawProbability(0.5))), rating.Erase(new(trueskill.TrueSkill))),
 	}
 	models := []openskill.Model{
 		openskill.PlackettLuce, openskill.BradleyTerryFull, openskill.BradleyTerryPartial,
@@ -85,7 +90,7 @@ func shipped() []systemCase {
 	cases = append(cases, named...)
 
 	for _, model := range models {
-		cases = append(cases, both("OpenSkill "+model.String(), configured(openskill.New(model))))
+		cases = append(cases, both("OpenSkill "+model.String(), configured(openskill.New(model)), rating.Erase(new(openskill.OpenSkill))))
 	}
 
 	return cases
@@ -111,6 +116,26 @@ func TestSystems_Recover(t *testing.T) {
 			t.Parallel()
 
 			c.recover(t)
+		})
+	}
+}
+
+// TestSystems_ZeroValue checks that the zero value of every shipped system,
+// which no constructor built, is rejected by Rate with the package's invalid
+// option error.
+func TestSystems_ZeroValue(t *testing.T) {
+	t.Parallel()
+
+	for _, c := range shipped() {
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+
+			skills := []rating.Skill{c.zero.Newcomer(), c.zero.Newcomer()}
+			_, err := c.zero.Rate(skills, rating.Match{})
+
+			if err == nil || !strings.HasSuffix(errorfamily.Code(err), ".invalid_option") {
+				t.Fatalf("Rate on the zero value returned %v, want an error whose code ends in .invalid_option", err)
+			}
 		})
 	}
 }

@@ -6,6 +6,7 @@ import (
 	"sort"
 	"testing"
 
+	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/rating"
 )
 
@@ -38,7 +39,7 @@ func Recovery[S rating.Skill](tb testing.TB, system rating.System[S], want float
 	playMatches(tb, system, rng, skills)
 
 	got := spearman(scores(skills), strengths)
-	if math.IsNaN(got) || math.IsInf(got, 0) {
+	if !mathx.Finite(got) {
 		tb.Fatalf(
 			"no order could be recovered because the scores do not vary: Spearman's rank correlation is %v, want at least %v",
 			got,

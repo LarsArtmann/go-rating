@@ -17,11 +17,15 @@ const (
 func build(decided, tied [][2]string) *Dataset[string] {
 	data := NewDataset[string]()
 	for _, game := range decided {
-		data.Add(game[0], game[1])
+		if err := data.Add(game[0], game[1]); err != nil {
+			panic(err)
+		}
 	}
 
 	for _, pair := range tied {
-		data.AddTie(pair[0], pair[1])
+		if err := data.AddTie(pair[0], pair[1]); err != nil {
+			panic(err)
+		}
 	}
 
 	return data
@@ -77,18 +81,20 @@ func TestDataset(t *testing.T) {
 
 	cases := []struct {
 		name                              string
-		record                            func(*Dataset[string])
+		record                            func(*Dataset[string]) error
 		wantGames, wantX, wantY, wantTies int
 	}{
-		{"Add counts a win", func(d *Dataset[string]) { d.Add("x", "y") }, 1, 1, 0, 0},
-		{"AddTie counts a tie", func(d *Dataset[string]) { d.AddTie("x", "y") }, 1, 0, 0, 1},
+		{"Add counts a win", func(d *Dataset[string]) error { return d.Add("x", "y") }, 1, 1, 0, 0},
+		{"AddTie counts a tie", func(d *Dataset[string]) error { return d.AddTie("x", "y") }, 1, 0, 0, 1},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
 			data := NewDataset[string]()
-			tc.record(data)
+			if err := tc.record(data); err != nil {
+				t.Fatal(err)
+			}
 
 			xWins, yWins, ties := pairCounts(data, "x", "y")
 			if data.Games() != tc.wantGames || xWins != float64(tc.wantX) || yWins != float64(tc.wantY) ||
@@ -157,8 +163,6 @@ func TestFit_Rejects(t *testing.T) {
 		want error
 	}{
 		{"no games", NewDataset[string](), nil, ErrNoGames},
-		{"self comparison through Add", build([][2]string{{"a", "a"}}, nil), nil, ErrSelfComparison},
-		{"self comparison through AddTie", build(nil, [][2]string{{"b", "b"}}), nil, ErrSelfComparison},
 		{"two separate pairs", build([][2]string{{"a", "b"}, {"c", "d"}}, nil), nil, ErrDisconnected},
 		{
 			"never wins or ties",
