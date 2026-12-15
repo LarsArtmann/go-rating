@@ -153,25 +153,11 @@ func (t *TrueSkill) Newcomer() Skill {
 }
 
 // Rate rates a match of individual competitors, one skill per side, and
-// returns the posterior skills in input order; see RateTeams. The zero value
-// of a system is rejected first.
+// returns the posterior skills in input order; see RateTeams. It is RateTeams
+// for one-member teams through rating.RateSingles. The zero value of a system
+// is rejected first.
 func (t *TrueSkill) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
-	teams := make([][]Skill, len(skills))
-	for i, skill := range skills {
-		teams[i] = []Skill{skill}
-	}
-
-	rated, err := t.RateTeams(teams, m)
-	if err != nil {
-		return nil, err
-	}
-
-	singles := make([]Skill, len(rated))
-	for i, team := range rated {
-		singles[i] = team[0]
-	}
-
-	return singles, nil
+	return rating.RateSingles(t, skills, m)
 }
 
 // RateTeams rates a match of teams and returns every member's posterior skill
