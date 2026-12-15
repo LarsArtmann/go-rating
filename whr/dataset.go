@@ -37,7 +37,7 @@ type storedGame[K comparable] struct {
 // NewDataset returns an empty Dataset ready to record games. The zero value
 // is ready too; the nil pointer is not: recording on it panics.
 func NewDataset[K comparable]() *Dataset[K] {
-	return &Dataset[K]{games: nil}
+	return &Dataset[K]{games: nil, roster: fitting.Roster[K]{}}
 }
 
 // AddGame records that winner beat loser on day. A negative day or a
@@ -78,6 +78,7 @@ func (d *Dataset[K]) Games() int { return len(d.games) }
 // of the AddGame calls does not matter.
 func (d *Dataset[K]) orderedGames() []storedGame[K] {
 	competitors := d.roster.Competitors()
+
 	printed := make(map[K]string, len(competitors))
 	for _, competitor := range competitors {
 		printed[competitor] = fmt.Sprint(competitor)
