@@ -24,7 +24,7 @@ CET is UTC+1, Singapore is UTC+8. The session was idle about 27 hours between it
 
 ## Verified state of the tree
 
-Checked at the start of the status order and again at 01:15 CET on 2026-12-11. HEAD is `f12deec` (2026-12-10 13:43:24 CET) and the working tree is clean. `f12deec` is not mine: another session committed `internal/dataset/dataset.go`, `.config/metadata.yaml` and `flake.lock`. My last commit is `e13464e`.
+Checked at the start of the status order and again at 01:15 CET on 2026-12-11. HEAD is `f12deec` (2026-12-10 13:43:24 CET) and the working tree is clean. ~~`f12deec` is not mine: another session committed `internal/dataset/dataset.go`, `.config/metadata.yaml` and `flake.lock`.~~ Corrected on 2026-12-15, proven with `git show --stat f12deec`: the commit carries only `internal/dataset/dataset.go`; `.config/metadata.yaml` and `flake.lock` landed with other commits of the same window. My last commit is `e13464e`.
 
 | Command                          | Result                                                             |
 | -------------------------------- | ------------------------------------------------------------------ |
