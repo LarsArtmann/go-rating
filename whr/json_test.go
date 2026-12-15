@@ -3,7 +3,7 @@
 package whr_test
 
 import (
-	"encoding/json"
+	"encoding/json/v2"
 	"testing"
 
 	"github.com/larsartmann/go-rating/whr"
