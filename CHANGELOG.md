@@ -30,6 +30,9 @@ Nothing is released yet: no tag exists, so the module cannot be fetched from a p
 - The third decision record, `docs/adr/0003-verified-algorithms-only.md`: an algorithm ships only with expected values from a published source or an executed reference implementation.
 - `ratingtest`: the controls of the `WinPredictor` case of `Assert`. A system whose win probability is capped, whose favourite is reversed or whose draw probability depends on the side makes the case report a violation.
 - `glicko` and `glicko2`: `Game`, one game of a rating period as the opponent's skill and the player's outcome.
+- `rating`: `RateSingles`, the adapter that rates a match of single competitors through a `TeamSystem`, each side as a one-member team; `trueskill.Rate` and `openskill.Rate` are it.
+- `ratingtest`: `TestSystems_ZeroValue` in `ratingtest/systems_test.go` lists the zero value of every shipped system next to the system and checks its rejection.
+- The fifth decision record, `docs/adr/0005-one-contract-rejections-at-the-boundary-and-shared-helpers.md`: a dataset rejects a self-comparison when it is recorded, the zero value of a system is rejected, one shared first-seen roster, `rating.RateSingles`.
 
 ### Changed
 
@@ -37,8 +40,15 @@ Nothing is released yet: no tag exists, so the module cannot be fetched from a p
 - The CI workflow pins golangci-lint `v2.15.0`, the version the local binary reports.
 - **Breaking:** `glicko.RatePeriod` and `glicko2.RatePeriod` take the games of a rating period as `...Game`. They used to take two slices, opponents and outcomes, that had to agree.
 - **Breaking:** `rating.ErrInvalidSkill` replaces `rating.ErrNonFiniteSkill`. A skill whose uncertainty is not positive wraps it too, where `glicko`, `glicko2`, `trueskill` and `openskill` used to wrap their own `ErrInvalidOption`.
-- `elo`, `glicko` and `glicko2`: the zero value of a system is rejected by `Duel`, `Rate` and `ExpectedScore` and, for the period systems, by `RatePeriod` and `Idle`, with an error that wraps the package's `ErrInvalidOption`. It used to rate with settings that are all zero.
+- `elo`, `glicko`, `glicko2`, `trueskill` and `openskill`: the zero value of a system is rejected by `Duel`, `Rate` and `ExpectedScore` and, for the period systems, by `RatePeriod` and `Idle`, by the `RateTeams` and `ExpectedScore` of `trueskill`, and by the `Rate`, `RateTeams`, `PredictWin`, `PredictDraw` and `ExpectedScore` of `openskill`, with an error that wraps the package's `ErrInvalidOption` and a message that ends with "the system is the zero value, build it with New or Default". It used to rate with settings that are all zero.
 - `elo`: a skill whose rating is not finite is reported as in Glicko and Glicko-2, naming its side (`side 0: rating is NaN, it must be finite`).
+- **Breaking:** `bradleyterry.Dataset.Add` and `davidson.Dataset.Add` and `AddTie` return an error. A comparison of a competitor with themselves returns an error wrapping `ErrSelfComparison` that names the competitor and records nothing; the hidden broken flag and the rejection inside `Fit` are gone.
+- **Breaking:** `whr.Skill` and `davidson.Result` have lower-case `json` tags. They used to serialize under their Go field names (`Rating`, `Deviation`, `Skills`, `Tie`) and now serialize as `rating`, `deviation`, `skills`, `tie`, like every other result type.
+- `elo`, `glicko` and `glicko2`: each package checks its system and its sides once in one unexported `check`, and the three `Rate` methods are one line through `internal/duel.RatePairwise`; no behaviour change.
+- `bradleyterry`, `davidson`, `plackettluce` and `whr`: the batch models share one first-seen list of competitors, `internal/fit.Roster`; they keep their own `Dataset` types but no list of their own, and `Competitors()` and `Players()` still return copies; no behaviour change.
+- `openskill`: one unexported `side` type replaces `squad` and `team`; no number changed.
+- `mathx.Finite` replaces every hand-written NaN-or-infinity test in validation and in the helpers of `ratingtest`; no behaviour change.
+- `rating`: the doc comments of `System`, `Table.Restore` and `Table.Standings` say what the code does: a system comes from `New` or `Default`, the zero value is rejected by every method that can return an error, `Newcomer` returns the zero skill on the zero value, and a forgotten competitor keeps its place in the first-seen order.
 
 ### Removed
 
