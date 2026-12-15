@@ -1,4 +1,5 @@
 // This file tests RatePairwise, the check-then-replay sequence of a duel system.
+
 package duel
 
 import (
