@@ -9,12 +9,12 @@ import (
 // Recorded is one competitor's state as it was before a match was recorded.
 type Recorded[K comparable, S Skill] struct {
 	// Key identifies the competitor.
-	Key K
+	Key K `json:"key"`
 	// Skill is the competitor's skill before the match.
-	Skill S
+	Skill S `json:"skill"`
 	// Known reports whether the competitor already had a skill; if not, Skill
 	// is the system's newcomer skill.
-	Known bool
+	Known bool `json:"known"`
 }
 
 // Snapshot is the prior state of every competitor of a match, in side order.
@@ -23,9 +23,9 @@ type Snapshot[K comparable, S Skill] []Recorded[K, S]
 // Standing is one known competitor and the skill it is ranked on.
 type Standing[K comparable, S Skill] struct {
 	// Key identifies the competitor.
-	Key K
+	Key K `json:"key"`
 	// Skill is the competitor's current skill.
-	Skill S
+	Skill S `json:"skill"`
 }
 
 // Table holds the current skill of every competitor and applies matches to
