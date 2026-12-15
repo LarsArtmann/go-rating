@@ -48,7 +48,7 @@ var (
 type Dataset[K comparable] struct {
 	counts      map[K]map[K]int // wins of the key competitor over each loser
 	ties        map[K]map[K]int // ties of each pair, recorded in both directions
-	competitors []K
+	roster      fitting.Roster[K]
 	games       int
 	tieCount    int
 }
@@ -57,11 +57,10 @@ type Dataset[K comparable] struct {
 // of Dataset is ready as well; only the nil pointer panics, on the first Add.
 func NewDataset[K comparable]() *Dataset[K] {
 	return &Dataset[K]{
-		counts:      make(map[K]map[K]int),
-		ties:        make(map[K]map[K]int),
-		competitors: nil,
-		games:       0,
-		tieCount:    0,
+		counts:   make(map[K]map[K]int),
+		ties:     make(map[K]map[K]int),
+		games:    0,
+		tieCount: 0,
 	}
 }
 
@@ -112,13 +111,13 @@ func (d *Dataset[K]) firstSeen(competitor K) {
 	if d.counts[competitor] == nil {
 		d.counts[competitor] = make(map[K]int)
 		d.ties[competitor] = make(map[K]int)
-		d.competitors = append(d.competitors, competitor)
+		d.roster.Number(competitor)
 	}
 }
 
 // Competitors returns a copy of the competitors in first-seen order.
 func (d *Dataset[K]) Competitors() []K {
-	return slices.Clone(d.competitors)
+	return slices.Clone(d.roster.Competitors())
 }
 
 // Games returns the number of games recorded, ties included.
