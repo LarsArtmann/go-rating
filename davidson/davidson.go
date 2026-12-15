@@ -70,7 +70,11 @@ func NewDataset[K comparable]() *Dataset[K] {
 // records nothing; any other game is recorded and it returns nil.
 func (d *Dataset[K]) Add(winner, loser K) error {
 	if winner == loser {
-		return errorcontext.Of(ErrSelfComparison, "%v plays against themselves, but a game needs two competitors", winner)
+		return errorcontext.Of(
+			ErrSelfComparison,
+			"%v plays against themselves, but a game needs two competitors",
+			winner,
+		)
 	}
 
 	d.firstSeen(winner)
