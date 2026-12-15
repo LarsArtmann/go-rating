@@ -90,9 +90,11 @@ func prepared[K comparable](data *Dataset[K]) ([]K, [][]int, []float64, error) {
 		return nil, nil, nil, ErrNoRankings
 	}
 
-	wins := make([]float64, len(data.competitors))
+	competitors := data.roster.Competitors()
 
-	first, lost := make([]bool, len(data.competitors)), make([]bool, len(data.competitors))
+	wins := make([]float64, len(competitors))
+
+	first, lost := make([]bool, len(competitors)), make([]bool, len(competitors))
 	for _, ranking := range data.rankings {
 		first[ranking[0]] = true
 		for _, number := range ranking[1:] {
@@ -104,11 +106,11 @@ func prepared[K comparable](data *Dataset[K]) ([]K, [][]int, []float64, error) {
 		}
 	}
 
-	if err := estimable(data.competitors, first, lost); err != nil {
+	if err := estimable(competitors, first, lost); err != nil {
 		return nil, nil, nil, err
 	}
 
-	return data.competitors, data.rankings, wins, nil
+	return competitors, data.rankings, wins, nil
 }
 
 // estimable rejects with ErrNeverFirst a competitor that no ranking places
