@@ -910,9 +910,11 @@
             code, and a thirteenth is closed by a decision (M16, ADR 0005). Three
             keep an open part: <code>Outcome</code> is still an open enumeration
             (M10), six test files still spell the finite check by hand (M13), and
-            the result of a fit still has three shapes (M14). Most findings closed
-            under one rule: a wrong value is rejected by the call that receives it,
-            with one sentinel per kind of value and a message that names the value.
+            the result of a fit still has three shapes (M14). Many findings
+            closed under one rule, the rule ADR 0005 names: a wrong value is
+            rejected by the call that receives it, with one sentinel per kind of
+            value and a message that names the value. A helper that packages
+            share is written once.
           </p>
           <div class="meta">
             <span class="tag amber">16 findings</span>
@@ -2540,7 +2542,9 @@ func (e *Elo) check(skills []Skill) error {
             It says nothing about whether the tree is green. The function budget,
             the coverage numbers and the duplication standard were not looked
             at. The three sources were read as they stand; their own claims about
-            test runs were not repeated here.
+            test runs were not repeated here. The page was not opened in a
+            browser. Its structure was checked with a parser, with the lint of
+            the report kit and with its citation checker.
           </p>
         </section>
 
