@@ -142,7 +142,7 @@ The session's one real defensive win: when a summary claims repo state and the r
 
 ### e4. Upstream API claims need a checkout, not one web query
 
-`go doc` against a `go mod download`ed module is conclusive; a Sourcegraph phrase query is a hint. Any future verdict that says "upstream lacks X" needs the former. Impact: Medium, Effort: S, Category: Quality.
+`go doc` against a module fetched with `go mod download` is conclusive; a Sourcegraph phrase query is a hint. Any future verdict that says "upstream lacks X" needs the former. Impact: Medium, Effort: S, Category: Quality.
 
 ### e5. A layer guard: `internal/` must not import a public package
 
