@@ -59,7 +59,10 @@ type Dataset[K comparable] struct {
 // value of Dataset is ready as well; only the nil pointer panics, on the
 // first AddRanking.
 func NewDataset[K comparable]() *Dataset[K] {
-	return &Dataset[K]{}
+	return &Dataset[K]{
+		roster:   fit.Roster[K]{},
+		rankings: nil,
+	}
 }
 
 // AddRanking records one ranking from best to worst, of all competitors or
