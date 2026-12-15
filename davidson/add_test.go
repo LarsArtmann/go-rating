@@ -22,6 +22,7 @@ func TestAdd_RejectsSelfComparison(t *testing.T) {
 			t.Parallel()
 
 			data := NewDataset[string]()
+
 			err := tc.record(data)
 			if !errors.Is(err, ErrSelfComparison) {
 				t.Errorf("got %v, want ErrSelfComparison", err)
