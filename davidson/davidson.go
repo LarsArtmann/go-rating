@@ -59,6 +59,7 @@ func NewDataset[K comparable]() *Dataset[K] {
 	return &Dataset[K]{
 		counts:   make(map[K]map[K]int),
 		ties:     make(map[K]map[K]int),
+		roster:   fitting.Roster[K]{},
 		games:    0,
 		tieCount: 0,
 	}
