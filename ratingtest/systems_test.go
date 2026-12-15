@@ -76,11 +76,20 @@ func shipped() []systemCase {
 		both("Elo default", elo.Default(), rating.Erase(new(elo.Elo))),
 		// A draw between equal skills moves the home side up and the guest
 		// side down, as a home advantage means, so the tie checks are waived.
-		both("Elo home advantage 50", configured(elo.New(elo.HomeAdvantage(50))), rating.Erase(new(elo.Elo)), SideAdvantage()),
+		both(
+			"Elo home advantage 50",
+			configured(elo.New(elo.HomeAdvantage(50))),
+			rating.Erase(new(elo.Elo)),
+			SideAdvantage(),
+		),
 		both("Glicko default", glicko.Default(), rating.Erase(new(glicko.Glicko))),
 		both("Glicko-2 default", glicko2.Default(), rating.Erase(new(glicko2.Glicko2))),
 		both("TrueSkill default", trueskill.Default(), rating.Erase(new(trueskill.TrueSkill))),
-		both("TrueSkill draw probability 0.5", configured(trueskill.New(trueskill.DrawProbability(0.5))), rating.Erase(new(trueskill.TrueSkill))),
+		both(
+			"TrueSkill draw probability 0.5",
+			configured(trueskill.New(trueskill.DrawProbability(0.5))),
+			rating.Erase(new(trueskill.TrueSkill)),
+		),
 	}
 	models := []openskill.Model{
 		openskill.PlackettLuce, openskill.BradleyTerryFull, openskill.BradleyTerryPartial,
@@ -90,7 +99,10 @@ func shipped() []systemCase {
 	cases = append(cases, named...)
 
 	for _, model := range models {
-		cases = append(cases, both("OpenSkill "+model.String(), configured(openskill.New(model)), rating.Erase(new(openskill.OpenSkill))))
+		cases = append(
+			cases,
+			both("OpenSkill "+model.String(), configured(openskill.New(model)), rating.Erase(new(openskill.OpenSkill))),
+		)
 	}
 
 	return cases
