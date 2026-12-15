@@ -56,6 +56,7 @@ type Dataset[K comparable] struct {
 func NewDataset[K comparable]() *Dataset[K] {
 	return &Dataset[K]{
 		counts: make(map[K]map[K]int),
+		roster: fit.Roster[K]{},
 		games:  0,
 	}
 }

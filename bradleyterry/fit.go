@@ -138,6 +138,7 @@ func (d *Dataset[K]) winMatrix() ([][]float64, []float64) {
 func (d *Dataset[K]) connected() bool {
 	competitors := d.roster.Competitors()
 	opponents := make(map[K][]K, len(competitors))
+
 	for winner, row := range d.counts {
 		for loser := range row {
 			opponents[winner] = append(opponents[winner], loser)
