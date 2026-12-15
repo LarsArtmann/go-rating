@@ -1,0 +1,2595 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The data model of go-rating: sixteen findings and what became of them</title>
+    <style>
+      /* =========================================================================
+         BAUHAUS LIGHT: Editorial template
+         Design language: form follows function. Primary colors on warm paper.
+         Zero external dependencies: system fonts, no CDN, no build step.
+         Token architecture: see references/bauhaus-tokens.md
+         ========================================================================= */
+
+      :root {
+        /* --- Primitive palette (Bauhaus Light) --- */
+        --color-paper: #f4f4f0;
+        --color-paper-2: #ffffff;
+        --color-paper-3: #e8e8e2;
+        --color-ink: #111111;
+        --color-red: #e63946;
+        --color-blue: #1d3557;
+        --color-yellow: #f4d35e;
+        --color-hairline: rgba(17, 17, 17, 0.14);
+        --color-hairline-strong: rgba(17, 17, 17, 0.3);
+
+        /* --- Semantic layer (shared vocabulary with dark template) --- */
+        --surface: var(--color-paper);
+        --surface-raised: var(--color-paper-2);
+        --surface-sunken: var(--color-paper-3);
+        --text: var(--color-ink);
+        --text-muted: rgba(17, 17, 17, 0.72);
+        --text-faint: rgba(17, 17, 17, 0.5);
+        --border: var(--color-hairline);
+        --border-strong: var(--color-hairline-strong);
+        --accent: var(--color-red);
+        --problem: var(--color-red);
+        --solution: var(--color-blue);
+        --warning: var(--color-yellow);
+
+        /* --- Backward-compatible aliases (do not break consumer skills) --- */
+        --bg: var(--surface);
+        --bg-elevated: var(--surface-raised);
+        --bg-sunken: var(--surface-sunken);
+        --bg-card: var(--surface-raised);
+        --bg-code: var(--surface-sunken);
+        --ink: var(--text);
+        --ink-secondary: var(--text-muted);
+        --ink-muted: var(--text-faint);
+        --rose: var(--problem);
+        --rose-glow: color-mix(in srgb, var(--problem) 15%, transparent);
+        --emerald: var(--solution);
+        --emerald-glow: color-mix(in srgb, var(--solution) 15%, transparent);
+        --amber: var(--warning);
+        --amber-glow: color-mix(in srgb, var(--warning) 15%, transparent);
+        --amber-light: color-mix(in srgb, var(--warning) 22%, transparent);
+        --coral: var(--problem);
+        --coral-light: color-mix(in srgb, var(--problem) 12%, transparent);
+        --teal: var(--solution);
+        --teal-light: color-mix(in srgb, var(--solution) 12%, transparent);
+
+        /* --- Shape --- */
+        --radius: 0px;
+        --radius-sm: 0px;
+
+        /* --- Type stacks (system only: zero external fonts) --- */
+        --font-heading:
+          ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --font-body:
+          ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --font-mono:
+          ui-monospace, "Cascadia Code", "Source Code Pro", "JetBrains Mono",
+          Menlo, Consolas, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+      section[id],
+      [id] {
+        scroll-margin-top: 60px;
+      }
+
+      body {
+        background: var(--surface);
+        color: var(--text);
+        font-family: var(--font-body);
+        font-size: 16px;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      /* --- Accessibility: keyboard focus --- */
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      a:focus-visible {
+        outline-offset: -1px;
+      }
+
+      /* --- Full-bleed top bar --- */
+      .top-bar {
+        background: var(--text);
+        color: var(--surface);
+        padding: 0.6rem 2rem;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      /* --- Layout: optional sticky sidebar TOC --- */
+      .layout {
+        display: flex;
+        gap: 2.5rem;
+        padding: 2rem;
+      }
+      .sidebar {
+        width: 220px;
+        flex-shrink: 0;
+        position: sticky;
+        top: 1rem;
+        align-self: flex-start;
+        height: calc(100vh - 2rem);
+        overflow-y: auto;
+        display: none;
+      }
+      .sidebar nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+      .sidebar .label {
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--accent);
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 2px solid var(--text);
+      }
+      .sidebar a {
+        font-size: 0.86rem;
+        color: var(--text);
+        text-decoration: none;
+        padding: 0.5rem 0.75rem;
+        border-left: 4px solid transparent;
+        font-weight: 600;
+        transition: all 0.15s ease;
+        line-height: 1.4;
+      }
+      .sidebar a:hover,
+      .sidebar a.active {
+        border-left-color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 8%, transparent);
+        color: var(--accent);
+      }
+      .main {
+        flex: 1;
+        min-width: 0;
+      }
+
+      /* --- Headings --- */
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: var(--font-heading);
+        font-weight: 900;
+        letter-spacing: -0.02em;
+        color: var(--text);
+      }
+      h1 {
+        font-size: clamp(1.9rem, 4.5vw, 2.8rem);
+        line-height: 1.05;
+        margin: 0 0 0.6rem;
+      }
+      h2 {
+        font-size: 1.5rem;
+        margin: 2.5rem 0 1rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 3px solid var(--text);
+        display: flex;
+        align-items: baseline;
+        gap: 0.7rem;
+      }
+      h2 .num {
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        color: var(--accent);
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+      h3 {
+        font-size: 1.15rem;
+        margin: 0 0 0.4rem;
+        font-weight: 700;
+      }
+      h4 {
+        font-size: 1rem;
+        margin: 0 0 0.3rem;
+        font-weight: 700;
+      }
+      p {
+        margin: 0 0 1rem;
+      }
+
+      /* --- Hero --- */
+      .hero {
+        padding: 1.5rem 0 2rem;
+        margin-bottom: 1.5rem;
+        border-bottom: 3px solid var(--text);
+      }
+      .eyebrow {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: var(--accent);
+        margin-bottom: 0.9rem;
+      }
+      .subtitle {
+        font-size: 1.1rem;
+        color: var(--text-muted);
+        max-width: 70ch;
+        margin: 0 0 1rem;
+      }
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .tag {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        padding: 0.25rem 0.6rem;
+        background: var(--surface-sunken);
+        color: var(--text);
+        border: 1px solid var(--border-strong);
+      }
+      .tag.amber {
+        background: var(--warning);
+        border-color: var(--warning);
+        color: var(--text);
+      }
+      .tag.teal {
+        background: var(--solution);
+        border-color: var(--solution);
+        color: var(--surface);
+      }
+
+      /* Bauhaus signature: geometric shape cluster (optional) */
+      .hero-shapes {
+        position: relative;
+        height: 90px;
+        margin-bottom: 1.2rem;
+      }
+      .hero-shapes .circle {
+        position: absolute;
+        top: 0;
+        right: 180px;
+        width: 64px;
+        height: 64px;
+        background: var(--problem);
+        border-radius: 50%;
+      }
+      .hero-shapes .square {
+        position: absolute;
+        top: 26px;
+        right: 90px;
+        width: 56px;
+        height: 56px;
+        background: var(--solution);
+      }
+      .hero-shapes .tri {
+        position: absolute;
+        top: 8px;
+        right: 0;
+        width: 0;
+        height: 0;
+        border-left: 32px solid transparent;
+        border-right: 32px solid transparent;
+        border-bottom: 56px solid var(--warning);
+      }
+      .hero-shapes .bar {
+        position: absolute;
+        bottom: 0;
+        right: 230px;
+        width: 100px;
+        height: 14px;
+        background: var(--text);
+      }
+
+      /* --- Scorecard / stat cards --- */
+      .scorecard,
+      .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 0;
+        margin: 1.5rem 0 2rem;
+        border: 3px solid var(--text);
+      }
+      .score-card,
+      .stat-card {
+        padding: 1.3rem 1rem;
+        text-align: center;
+        border-right: 3px solid var(--text);
+        background: var(--surface-raised);
+      }
+      .score-card:last-child,
+      .stat-card:last-child {
+        border-right: none;
+      }
+
+      .score,
+      .stat-value {
+        font-family: var(--font-heading);
+        font-size: 2.6rem;
+        font-weight: 900;
+        line-height: 1;
+        letter-spacing: -0.04em;
+      }
+      .score-card .label,
+      .stat-label {
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        margin-top: 0.5rem;
+      }
+      /* Semantic state classes: no nth-child decoration, no !important */
+      .score-good,
+      .stat-good {
+        background: var(--solution);
+        color: var(--surface);
+      }
+      .score-warn,
+      .stat-warn {
+        background: var(--warning);
+        color: var(--text);
+      }
+      .score-bad,
+      .stat-bad {
+        background: var(--problem);
+        color: var(--text);
+      }
+
+      /* --- General cards --- */
+      .card {
+        background: var(--surface-raised);
+        border: 2px solid var(--text);
+        padding: 1.2rem 1.4rem;
+        margin-bottom: 1rem;
+        border-left: 8px solid var(--border-strong);
+      }
+      .card-problem {
+        border-left-color: var(--problem);
+      }
+      .card-solution {
+        border-left-color: var(--solution);
+      }
+      .card-warning {
+        border-left-color: var(--warning);
+      }
+
+      /* --- Issue cards --- */
+      .issue {
+        background: var(--surface-raised);
+        border: 2px solid var(--text);
+        padding: 1.2rem 1.4rem;
+        margin-bottom: 1rem;
+        border-left: 8px solid var(--border-strong);
+      }
+      .issue-critical {
+        border-left-color: var(--problem);
+      }
+      .issue-important {
+        border-left-color: var(--warning);
+      }
+      .issue-nice {
+        border-left-color: var(--solution);
+      }
+      .issue h3 {
+        margin-bottom: 0.3rem;
+      }
+      .issue .where {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--text-faint);
+        margin: 0.2rem 0 0.6rem;
+      }
+      .issue p:last-child {
+        margin-bottom: 0;
+      }
+
+      /* --- Severity badges --- */
+      .severity {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 0.22rem 0.6rem;
+        margin-bottom: 0.6rem;
+        color: var(--surface);
+      }
+      .severity-critical {
+        background: var(--problem);
+      }
+      .severity-important {
+        background: var(--warning);
+        color: var(--text);
+      }
+      .severity-nice {
+        background: var(--solution);
+      }
+
+      /* --- Inline badges --- */
+      .badge {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 0.2rem 0.55rem;
+        border: 1px solid var(--text);
+        color: var(--text);
+      }
+      .badge-critical {
+        background: var(--problem);
+        color: var(--surface);
+      }
+      .badge-high {
+        background: var(--warning);
+      }
+      .badge-medium {
+        background: var(--surface-sunken);
+      }
+      .badge-low {
+        background: var(--surface-raised);
+        color: var(--text-muted);
+      }
+      .badge-fixed {
+        background: var(--solution);
+        color: var(--surface);
+      }
+
+      /* --- Callouts --- */
+      .callout {
+        margin: 0.8rem 0 0;
+        padding: 0.8rem 1rem;
+        border: 1px solid var(--border-strong);
+        border-left: 4px solid var(--border-strong);
+        background: var(--surface-sunken);
+        font-size: 0.92rem;
+      }
+      .callout strong {
+        display: inline-block;
+        margin-right: 0.4rem;
+      }
+      .callout-teal,
+      .callout-solution {
+        border-left-color: var(--solution);
+        background: color-mix(
+          in srgb,
+          var(--solution) 10%,
+          var(--surface-raised)
+        );
+      }
+      .callout-amber,
+      .callout-warning {
+        border-left-color: var(--warning);
+        background: color-mix(
+          in srgb,
+          var(--warning) 18%,
+          var(--surface-raised)
+        );
+      }
+
+      /* --- Strengths --- */
+      .strengths {
+        display: grid;
+        gap: 0.5rem;
+        margin: 1rem 0 1.5rem;
+      }
+      .strength {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.9rem;
+        padding: 0.75rem 0;
+        border-bottom: 2px solid var(--border);
+      }
+      .strength .check {
+        font-family: var(--font-mono);
+        font-weight: 900;
+        color: var(--solution);
+        font-size: 1.3rem;
+        line-height: 1.3;
+      }
+      .strength .text strong {
+        display: block;
+        margin-bottom: 0.15rem;
+      }
+      .strength .text span {
+        color: var(--text-muted);
+        font-size: 0.92rem;
+      }
+
+      /* --- Tables --- */
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0 1.5rem;
+        font-size: 0.92rem;
+        border: 2px solid var(--text);
+      }
+      th {
+        text-align: left;
+        padding: 0.6rem 0.9rem;
+        background: var(--text);
+        color: var(--surface);
+        font-family: var(--font-mono);
+        font-size: 0.66rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        border-right: 1px solid var(--border-strong);
+      }
+      th:last-child {
+        border-right: none;
+      }
+      td {
+        padding: 0.6rem 0.9rem;
+        border-top: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+      }
+      td:last-child {
+        border-right: none;
+      }
+      tr:nth-child(even) td {
+        background: var(--surface-sunken);
+      }
+      table.compare td.yes {
+        color: var(--solution);
+        font-weight: 700;
+      }
+      table.compare td.no {
+        color: var(--problem);
+        font-weight: 700;
+      }
+
+      /* --- Code blocks + syntax highlighting --- */
+      pre {
+        background: var(--text);
+        color: var(--surface);
+        padding: 1rem 1.2rem;
+        margin: 1rem 0;
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        line-height: 1.65;
+        overflow-x: auto;
+        border: 2px solid var(--text);
+      }
+      code {
+        font-family: var(--font-mono);
+      }
+      p code,
+      li code,
+      td code {
+        font-size: 0.88em;
+        background: var(--surface-sunken);
+        padding: 0.1rem 0.35rem;
+      }
+      .tok-keyword {
+        color: var(--warning);
+      }
+      .tok-type {
+        color: var(--warning);
+      }
+      .tok-string {
+        color: #95e1d3;
+      }
+      .tok-comment {
+        color: rgba(244, 244, 240, 0.45);
+        font-style: italic;
+      }
+      .tok-func {
+        color: #6eb5ff;
+      }
+      .tok-number {
+        color: var(--warning);
+      }
+      .tok-generic {
+        color: var(--problem);
+      }
+      .tok-builtin {
+        color: #6eb5ff;
+      }
+      .tok-punct {
+        color: rgba(244, 244, 240, 0.7);
+      }
+      .tok-attr {
+        color: var(--warning);
+      }
+
+      /* --- Dependency tree / ASCII diagrams --- */
+      .dep-tree {
+        background: var(--surface-sunken);
+        border: 2px solid var(--text);
+        padding: 1rem 1.2rem;
+        margin: 1rem 0;
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        line-height: 1.7;
+        white-space: pre;
+        overflow-x: auto;
+      }
+      .dep-tree .root {
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .dep-tree .ok {
+        color: var(--solution);
+      }
+      .dep-tree .unwanted {
+        color: var(--problem);
+      }
+
+      /* --- Inline node-and-arrow diagrams --- */
+      .diagram {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 1rem;
+        margin: 1rem 0;
+        background: var(--surface-raised);
+        border: 2px solid var(--text);
+      }
+      .node {
+        display: inline-block;
+        padding: 0.4rem 0.75rem;
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        font-weight: 700;
+        background: var(--surface-sunken);
+        border: 1px solid var(--text);
+      }
+      .node-core {
+        background: var(--accent);
+        color: var(--surface);
+      }
+      .node-problem {
+        background: var(--problem);
+        color: var(--surface);
+      }
+      .node-good {
+        background: var(--solution);
+        color: var(--surface);
+      }
+      .arrow {
+        color: var(--text-faint);
+        font-family: var(--font-mono);
+      }
+
+      /* --- Grids --- */
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        margin: 1rem 0;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin: 1rem 0;
+      }
+
+      /* --- Inline TOC --- */
+      .toc {
+        background: var(--surface-raised);
+        border: 2px solid var(--text);
+        border-left: 6px solid var(--accent);
+        padding: 1rem 1.3rem;
+        margin: 1rem 0 1.5rem;
+      }
+      .toc h3 {
+        margin-bottom: 0.5rem;
+      }
+      .toc ul {
+        list-style: none;
+        padding: 0;
+      }
+      .toc li {
+        margin: 0.25rem 0;
+      }
+      .toc a {
+        color: var(--text);
+        text-decoration: none;
+        font-size: 0.92rem;
+        font-weight: 600;
+      }
+      .toc a:hover {
+        color: var(--accent);
+      }
+
+      /* --- Migration / numbered steps --- */
+      .migration-step {
+        display: grid;
+        grid-template-columns: 56px 1fr;
+        gap: 1rem;
+        margin: 1rem 0;
+        padding: 1.1rem;
+        background: var(--surface-raised);
+        border: 2px solid var(--text);
+        border-left: 6px solid var(--accent);
+      }
+      .migration-num {
+        font-family: var(--font-mono);
+        font-weight: 900;
+        font-size: 1.8rem;
+        color: var(--accent);
+        line-height: 1;
+      }
+      .migration-content h4 {
+        margin-bottom: 0.2rem;
+      }
+      .migration-content p {
+        margin-bottom: 0;
+        color: var(--text-muted);
+        font-size: 0.94rem;
+      }
+
+      /* --- Before/After comparison --- */
+      .compare-header {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+        margin: 1rem 0 0.5rem;
+      }
+      .compare-before,
+      .compare-after {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        padding: 0.4rem 0.7rem;
+        color: var(--surface);
+      }
+      .compare-before {
+        background: var(--problem);
+      }
+      .compare-after {
+        background: var(--solution);
+      }
+      .compare-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+      }
+      .compare-row pre {
+        margin: 0;
+      }
+
+      /* --- Footer --- */
+      .footer {
+        margin-top: 2rem;
+        padding-top: 1rem;
+        border-top: 3px solid var(--text);
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        font-family: var(--font-mono);
+      }
+
+      /* --- Responsive --- */
+      @media (min-width: 1024px) {
+        .sidebar {
+          display: block;
+        }
+      }
+      @media (max-width: 768px) {
+        .layout {
+          flex-direction: column;
+          padding: 1rem;
+        }
+        .top-bar {
+          padding: 0.6rem 1rem;
+          flex-wrap: wrap;
+          gap: 0.3rem;
+        }
+        .grid-2,
+        .grid-3 {
+          grid-template-columns: 1fr;
+        }
+        .compare-header,
+        .compare-row {
+          grid-template-columns: 1fr;
+        }
+        .scorecard,
+        .stat-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .score-card:nth-child(2),
+        .stat-card:nth-child(2) {
+          border-right: none;
+        }
+        .score-card:nth-child(1),
+        .stat-card:nth-child(1),
+        .score-card:nth-child(2),
+        .stat-card:nth-child(2) {
+          border-bottom: 3px solid var(--text);
+        }
+        .migration-step {
+          grid-template-columns: 1fr;
+        }
+        .hero-shapes {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Full-bleed top bar (optional: remove for quieter reports) -->
+    <div class="top-bar">
+      <span>Data model review</span>
+      <span>2026-12-15</span>
+      <span>go-rating</span>
+    </div>
+
+    <div class="layout">
+      <aside class="sidebar" data-nav>
+        <nav>
+          <div class="label">Contents</div>
+          <a href="#summary">Summary table</a>
+          <a href="#m1">M1: the ledger</a>
+          <a href="#m2">M2: two error identities</a>
+          <a href="#m3">M3: two parallel slices</a>
+          <a href="#m4">M4: a late rejection</a>
+          <a href="#m5">M5: first-seen order</a>
+          <a href="#m6">M6: three side types</a>
+          <a href="#m7">M7: five parallel slices</a>
+          <a href="#m8">M8: two validation passes</a>
+          <a href="#m9">M9: missing json tags</a>
+          <a href="#m10">M10: an open enumeration</a>
+          <a href="#m11">M11: an inline scale</a>
+          <a href="#m12">M12: three round robins</a>
+          <a href="#m13">M13: a hand-written check</a>
+          <a href="#m14">M14: three result shapes</a>
+          <a href="#m15">M15: the zero value</a>
+          <a href="#m16">M16: sentinels per package</a>
+          <a href="#open">What is still open</a>
+          <a href="#decisions">Decisions</a>
+          <a href="#sources">Sources and method</a>
+        </nav>
+      </aside>
+
+      <!-- Main content -->
+      <main class="main">
+        <!-- Header: title, date, verdict -->
+        <header class="hero">
+          <div class="hero-shapes">
+            <div class="bar"></div>
+            <div class="circle"></div>
+            <div class="square"></div>
+            <div class="tri"></div>
+          </div>
+          <div class="eyebrow">Data model review &middot; 2026-12-15</div>
+          <h1>The data model of go-rating: sixteen findings and what became of them</h1>
+          <p class="subtitle">
+            Verdict. Twelve of the sixteen findings of 2026-12-09 are closed in the
+            code, and a thirteenth is closed by a decision (M16, ADR 0005). Three
+            keep an open part: <code>Outcome</code> is still an open enumeration
+            (M10), six test files still spell the finite check by hand (M13), and
+            the result of a fit still has three shapes (M14). Most findings closed
+            under one rule: a wrong value is rejected by the call that receives it,
+            with one sentinel per kind of value and a message that names the value.
+          </p>
+          <div class="meta">
+            <span class="tag amber">16 findings</span>
+            <span class="tag teal">12 done</span>
+            <span class="tag">3 with an open part</span>
+            <span class="tag">1 accepted as is</span>
+          </div>
+        </header>
+
+        <!-- Numbers -->
+        <section id="scorecard" class="scorecard">
+          <div class="score-card">
+            <div class="score">16</div>
+            <div class="label">Findings on 2026-12-09</div>
+          </div>
+          <div class="score-card score-good">
+            <div class="score">12</div>
+            <div class="label">Done in the code</div>
+          </div>
+          <div class="score-card score-warn">
+            <div class="score">3</div>
+            <div class="label">Open or partly open</div>
+          </div>
+          <div class="score-card">
+            <div class="score">1</div>
+            <div class="label">Closed by a decision</div>
+          </div>
+        </section>
+
+        <!-- 00 Summary table -->
+        <section id="summary">
+          <h2><span class="num">00</span>Summary</h2>
+          <p>
+            The catalogue of 2026-12-09 holds sixteen findings, M1 to M16. The
+            second column repeats what it saw. The third column says what the code
+            does today. Every "today" was checked with a search of the working
+            tree on 2026-12-15. The severity after the number is the catalogue's.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Finding</th>
+                  <th>What was wrong on 2026-12-09</th>
+                  <th>What the code does now</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>M1</strong><br />Bug</td>
+                  <td>The ledger <code>Table</code> tracked membership in two collections. A restored newcomer was appended twice and listed twice in <code>Standings</code>.</td>
+                  <td>One list of entries with a <code>known</code> flag and an index from key to position. A forgotten competitor keeps its entry.</td>
+                  <td><span class="badge badge-fixed">Done 2026-12-09</span></td>
+                </tr>
+                <tr>
+                  <td><strong>M2</strong><br />High</td>
+                  <td>An unusable skill had two error identities: <code>rating.ErrNonFiniteSkill</code> and the package's <code>ErrInvalidOption</code>.</td>
+                  <td>One sentinel, <code>rating.ErrInvalidSkill</code>, for both cases in the five online packages.</td>
+                  <td><span class="badge badge-fixed">Done 2026-12-11</span></td>
+                </tr>
+                <tr>
+                  <td><strong>M3</strong><br />High</td>
+                  <td>The games of a rating period were two parallel slices. A disagreement was a runtime error with a sentinel of its own in <code>glicko</code> and <code>glicko2</code>.</td>
+                  <td>A game is one value, <code>duel.Game[S]</code>. <code>RatePeriod</code> takes <code>games ...Game</code>. The two <code>ErrMismatchedResult</code> sentinels are gone.</td>
+                  <td><span class="badge badge-fixed">Done 2026-12-11</span></td>
+                </tr>
+                <tr>
+                  <td><strong>M4</strong><br />Medium</td>
+                  <td><code>bradleyterry.Dataset.Add</code> and <code>davidson.Dataset.Add</code> and <code>AddTie</code> set a <code>broken</code> flag and returned nothing. <code>Fit</code> rejected the dataset later without naming the competitor.</td>
+                  <td>The three calls return an error that wraps <code>ErrSelfComparison</code>, name the competitor and record nothing. The <code>broken</code> flag is gone.</td>
+                  <td><span class="badge badge-fixed">Done 2026-12-15</span></td>
+                </tr>
+                <tr>
+                  <td><strong>M5</strong><br />Medium</td>
+                  <td>First-seen order was one concept written four times.</td>
+                  <td>One roster, <code>fit.Roster[K]</code>. The four datasets hold it and keep no list of their own.</td>
+                  <td><span class="badge badge-fixed">Done 2026-12-15</span></td>
+                </tr>
+                <tr>
+                  <td><strong>M6</strong><br />Medium</td>
+                  <td>OpenSkill modelled one side of a match as three types: <code>squad</code>, <code>team</code> and <code>teamRating</code>.</td>
+                  <td>One type, <code>side</code>, embeds <code>teamRating</code> and holds skills, rank and weights.</td>
+                  <td><span class="badge badge-fixed">Done 2026-12-15</span></td>
+                </tr>
+                <tr>
+                  <td><strong>M7</strong><br />Medium</td>
+                  <td>TrueSkill's <code>match</code> was five parallel slices, three of them one element shorter.</td>
+                  <td><code>match</code> holds <code>[]side</code> and <code>[]difference</code>.</td>
+                  <td><span class="badge badge-fixed">Done 2026-12-09</span></td>
+                </tr>
+                <tr>
+                  <td><strong>M8</strong><br />Medium</td>
+                  <td>TrueSkill validated every prior twice, with two rules: <code>checkSkills</code>, then <code>addTeam</code>.</td>
+                  <td>One pass, <code>checkSkills</code>. <code>addTeam</code> is gone.</td>
+                  <td><span class="badge badge-fixed">Done 2026-12-09</span></td>
+                </tr>
+                <tr>
+                  <td><strong>M9</strong><br />Low</td>
+                  <td><code>whr.Skill</code> and <code>davidson.Result</code> had no <code>json</code> tags.</td>
+                  <td>Both carry lower-case tags, as do <code>rating.Recorded</code> and <code>rating.Standing</code>. Three tests pin the keys.</td>
+                  <td><span class="badge badge-fixed">Done 2026-12-15</span></td>
+                </tr>
+                <tr>
+                  <td><strong>M10</strong><br />Low</td>
+                  <td><code>Outcome</code> is an open <code>uint8</code> enumeration whose zero value is <code>Loss</code>. An unknown value was rejected by two hand-written checks.</td>
+                  <td>The two checks are one, <code>duel.CheckOutcome</code>. The enumeration is unchanged: an unknown value still reads as a loss in <code>Points</code> and as a draw in <code>Opposite</code>.</td>
+                  <td><span class="badge badge-high">Partly done 2026-12-11</span></td>
+                </tr>
+                <tr>
+                  <td><strong>M11</strong><br />Low</td>
+                  <td>The transformed Glicko-2 scale was not a type. Its conversions were written inline.</td>
+                  <td><code>glicko2/scale.go</code>: <code>scale</code> with <code>toScale</code>, <code>toSkill</code> and <code>updated</code>.</td>
+                  <td><span class="badge badge-fixed">Done 2026-12-11</span></td>
+                </tr>
+                <tr>
+                  <td><strong>M12</strong><br />Low</td>
+                  <td>The round-robin expected score was written three times.</td>
+                  <td>One function, <code>duel.ExpectedScores</code>, called by <code>elo</code>, <code>glicko</code> and <code>glicko2</code>.</td>
+                  <td><span class="badge badge-fixed">Done 2026-12-11</span></td>
+                </tr>
+                <tr>
+                  <td><strong>M13</strong><br />Low</td>
+                  <td><code>mathx.Finite</code> existed, and sites next to it still spelled <code>math.IsNaN</code> or <code>math.IsInf</code>.</td>
+                  <td>Production code calls <code>mathx.Finite</code>. Four <code>math.IsInf</code> calls that test infinity alone remain, and six test files spell the check by hand.</td>
+                  <td><span class="badge badge-high">Partly done 2026-12-15</span></td>
+                </tr>
+                <tr>
+                  <td><strong>M14</strong><br />Low</td>
+                  <td>The result of a fit has three shapes.</td>
+                  <td>Unchanged: <code>map[K]Skill</code>, <code>Result[K]</code> and <code>*Ratings[K]</code>.</td>
+                  <td><span class="badge badge-critical">Open</span></td>
+                </tr>
+                <tr>
+                  <td><strong>M15</strong><br />Low</td>
+                  <td>A system built without <code>New</code> was representable and not detected. <code>trueskill.TrueSkill{}</code> rated and returned numbers.</td>
+                  <td>Every method that can return an error rejects the zero value with <code>ErrInvalidOption</code>. 21 test rows in five packages and one conformance test pin it.</td>
+                  <td><span class="badge badge-fixed">Done 2026-12-11 and 2026-12-15</span></td>
+                </tr>
+                <tr>
+                  <td><strong>M16</strong><br />Info</td>
+                  <td>The same dataset conditions are declared once per package, with package codes.</td>
+                  <td>Unchanged on purpose. ADR 0005 accepts it.</td>
+                  <td><span class="badge badge-low">Accepted as is</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>When the findings closed</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>What closed</th>
+                  <th>Commits</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>2026-12-09</td>
+                  <td>M1 (02:43 to 02:47), M8 (15:37), M7 (15:37 and 16:10)</td>
+                  <td><code>f4905ac</code>, <code>b70a0a0</code>, <code>8a39d8a</code>, <code>4ef82a1</code></td>
+                </tr>
+                <tr>
+                  <td>2026-12-11</td>
+                  <td>M2, M3, M11, M12, the shared check of M10, the first half of M15</td>
+                  <td><code>ca1c4dc</code> to <code>6002278</code> (03:21 to 03:29)</td>
+                </tr>
+                <tr>
+                  <td>2026-12-15</td>
+                  <td>M4, M5, M6, M9, the production part of M13, the second half of M15, the decision on M16, the deletion of the orphan dataset package</td>
+                  <td><code>d20e625</code>, <code>c4cb315</code>, <code>4ce119a</code>, <code>077f8e0</code>, <code>905da7c</code>, <code>a251d21</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout callout-amber">
+            <strong>Read the sources with their dates</strong>
+            The catalogue is true for the tree of <code>856ef17</code> (2026-12-08),
+            and its line numbers have moved. The run report of 2026-12-11 lists
+            M4, M5 and M6 as not started; they closed four days later. This page
+            cites today's lines wherever it says what the code does now.
+          </div>
+        </section>
+
+        <!-- 01 Findings -->
+        <section id="findings">
+          <h2><span class="num">01</span>Findings, one card each</h2>
+          <p>
+            Each card states the defect as the catalogue saw it, then shows the
+            code before and after. The before excerpts are printed from the tree
+            of <code>856ef17</code>, the commit the catalogue cites. The after
+            excerpts are printed from the working tree of 2026-12-15. Nothing in
+            an excerpt was retyped. Where code does not help, the card uses prose.
+          </p>
+
+          <div class="issue issue-nice" id="m1">
+            <span class="severity severity-nice">Done &middot; 2026-12-09 &middot; Bug</span>
+            <h3>M1: the ledger listed a restored newcomer twice</h3>
+            <div class="where">
+              rating/table.go:33 &middot; proof: rating/table_test.go:210, TestTableStandingsAfterRestore
+            </div>
+            <p>
+              <strong>What was wrong.</strong> A <code>Table</code> kept its
+              competitors in two collections with different lifetimes: a map from
+              key to skill and a slice of keys in first-seen order.
+              <code>Restore</code> calls <code>forget</code> for every competitor
+              the undone match had met for the first time (rating/table.go:144).
+              <code>forget</code> deleted the key from the map and left it in the
+              slice. The next <code>store</code> did not find the key in the map
+              and appended it to the slice a second time, so <code>Standings</code>
+              listed the competitor twice.
+            </p>
+          <div class="compare-header">
+            <div class="compare-before">Before &middot; at 856ef17 &middot; rating/table.go lines 200-212</div>
+            <div class="compare-after">After &middot; today &middot; rating/table.go:202-214</div>
+          </div>
+          <div class="compare-row">
+            <pre><code>// store saves a competitor's skill, registering the key on first sight.
+func (t *Table[K, S]) store(key K, skill S) {
+	if _, ok := t.skills[key]; !ok {
+		t.keys = append(t.keys, key)
+	}
+
+	t.skills[key] = skill
+}
+
+// forget removes a competitor's skill while keeping its place in the key order.
+func (t *Table[K, S]) forget(key K) {
+	delete(t.skills, key)
+}</code></pre>
+            <pre><code>func (t *Table[K, S]) store(key K, skill S) {
+	position, seen := t.positions[key]
+	if !seen {
+		position = len(t.entries)
+		t.positions[key] = position
+		t.entries = append(t.entries, entry[K, S]{key: key, skill: skill, known: false})
+	}
+
+	if !t.entries[position].known {
+		t.knownCount++
+	}
+
+	t.entries[position].skill, t.entries[position].known = skill, true</code></pre>
+          </div>
+            <p>
+              <strong>What the code does now.</strong> The table keeps one slice
+              of entries, each a key, a stored skill and a <code>known</code>
+              flag, and a map from key to position (rating/table.go:33).
+              <code>store</code> appends an entry only when the key has no
+              position. <code>forget</code> keeps the entry and clears its flag
+              (rating/table.go:219). A restored newcomer keeps its first-seen
+              position and is listed once.
+            </p>
+            <p>
+              <strong>When.</strong> Fixed on 2026-12-09 in <code>f4905ac</code>
+              and <code>b70a0a0</code>. The regression test records two matches,
+              restores the second, records it again and wants the standings
+              <code>x, p, y, q</code>. <code>CHANGELOG.md</code> lists the fix
+              under Fixed. The table was split later: a match of teams is recorded
+              in rating/table_teams.go.
+            </p>
+          </div>
+
+          <div class="issue issue-nice" id="m2">
+            <span class="severity severity-nice">Done &middot; 2026-12-11 &middot; High</span>
+            <h3>M2: an unusable skill had two error identities</h3>
+            <div class="where">
+              rating/errors.go:29 &middot; proof: the errors_test.go of the five online packages
+            </div>
+            <p>
+              <strong>What was wrong.</strong> A skill value that a system cannot
+              use was reported under two names. A number that is not finite
+              wrapped <code>rating.ErrNonFiniteSkill</code>. An uncertainty that
+              is not positive wrapped the package's <code>ErrInvalidOption</code>,
+              the sentinel of a bad setting. A skill value is not an option, and
+              no single <code>errors.Is</code> answered "unusable skill".
+            </p>
+          <div class="compare-header">
+            <div class="compare-before">Before &middot; at 856ef17 &middot; glicko/glicko.go lines 206-217</div>
+            <div class="compare-after">After &middot; today &middot; glicko/glicko.go:199-210</div>
+          </div>
+          <div class="compare-row">
+            <pre><code>func checkSkill(skill Skill) error {
+	if !mathx.Finite(skill.Rating) || !mathx.Finite(skill.Deviation) {
+		return errorcontext.Of(rating.ErrNonFiniteSkill, "rating is %v and deviation is %v",
+			skill.Rating, skill.Deviation)
+	}
+
+	if skill.Deviation &lt;= 0 {
+		return errorcontext.Of(ErrInvalidOption, "deviation is %v, it must be positive", skill.Deviation)
+	}
+
+	return nil
+}</code></pre>
+            <pre><code>func checkSkill(skill Skill) error {
+	if !mathx.Finite(skill.Rating) || !mathx.Finite(skill.Deviation) {
+		return errorcontext.Of(rating.ErrInvalidSkill, "rating is %v and deviation is %v, they must be finite",
+			skill.Rating, skill.Deviation)
+	}
+
+	if skill.Deviation &lt;= 0 {
+		return errorcontext.Of(rating.ErrInvalidSkill, "deviation is %v, it must be positive", skill.Deviation)
+	}
+
+	return nil
+}</code></pre>
+          </div>
+            <p>
+              <strong>What the code does now.</strong> One sentinel covers both
+              cases: <code>rating.ErrInvalidSkill</code>, with the code
+              <code>rating.invalid_skill</code>. The skill checks of the five
+              online packages wrap it: <code>checkSkill</code> in elo/elo.go:231,
+              glicko/glicko.go:199, glicko2/glicko2.go:212 and
+              openskill/validate.go:63, and <code>checkSkills</code> in
+              trueskill/validate.go:40. No Go file names
+              <code>ErrNonFiniteSkill</code> today.
+            </p>
+            <p>
+              <strong>When.</strong> 2026-12-11, commits <code>ee5fba6</code> and
+              <code>6002278</code> (row T78 of the run report). The messages did
+              not change; the error code did. ADR 0005, decision 2, records it.
+            </p>
+          </div>
+
+          <div class="issue issue-nice" id="m3">
+            <span class="severity severity-nice">Done &middot; 2026-12-11 &middot; High</span>
+            <h3>M3: the games of a rating period were two parallel slices</h3>
+            <div class="where">
+              internal/duel/duel.go:59 &middot; proof: TestCheckPeriod in internal/duel/duel_test.go and TestRatePeriod_Rejects in glicko/period_test.go and glicko2/period_test.go
+            </div>
+            <p>
+              <strong>What was wrong.</strong> <code>RatePeriod</code> took
+              <code>opponents []Skill</code> and <code>outcomes []Outcome</code>
+              side by side. Two slices that must agree can disagree. The
+              disagreement was caught at runtime and had a sentinel of its own in
+              each package, <code>glicko.ErrMismatchedResult</code> and
+              <code>glicko2.ErrMismatchedResult</code>. A game is one concept: an
+              opponent and an outcome.
+            </p>
+          <div class="compare-header">
+            <div class="compare-before">Before &middot; at 856ef17 &middot; glicko/period.go lines 22-33</div>
+            <div class="compare-after">After &middot; today &middot; glicko/period.go:28-39</div>
+          </div>
+          <div class="compare-row">
+            <pre><code>func (g *Glicko) RatePeriod(player Skill, opponents []Skill, outcomes []rating.Outcome) (Skill, error) {
+	if len(opponents) != len(outcomes) {
+		return Skill{}, errorcontext.Of(ErrMismatchedResult, "%d opponents, %d outcomes", len(opponents), len(outcomes))
+	}
+
+	if err := duel.CheckPlayers(player, opponents, checkSkill); err != nil {
+		return Skill{}, err
+	}
+
+	if err := duel.CheckOutcomes(outcomes); err != nil {
+		return Skill{}, err
+	}</code></pre>
+            <pre><code>func (g *Glicko) RatePeriod(player Skill, games ...Game) (Skill, error) {
+	if err := duel.CheckSystem(g, ErrInvalidOption); err != nil {
+		return Skill{}, err
+	}
+
+	if err := duel.CheckPeriod(player, games, checkSkill); err != nil {
+		return Skill{}, err
+	}
+
+	if len(games) == 0 {
+		return g.Idle(player, 1) // step 2 without games reduces to step 1b
+	}</code></pre>
+          </div>
+          <div class="where">New type today &middot; today &middot; internal/duel/duel.go:16-22</div>
+          <pre><code>// Game is one game of a rating period: the opponent's skill as it was at the
+// end of the previous period, and the player's result of that game. The
+// glicko and glicko2 packages export it as their Game.
+type Game[S any] struct {
+	Opponent S              `json:"opponent"`
+	Outcome  rating.Outcome `json:"outcome"`
+}</code></pre>
+            <p>
+              <strong>What the code does now.</strong> A game is one value,
+              <code>duel.Game[S]</code>. <code>glicko.Game</code> and
+              <code>glicko2.Game</code> are aliases of it (glicko/period.go:14,
+              glicko2/period.go:14). <code>RatePeriod(player Skill, games ...Game)</code>
+              takes the games, and no game means a period without competition.
+              <code>duel.CheckPeriod</code> validates the player, every opponent
+              and every outcome and names the game (internal/duel/duel.go:59). No
+              Go file names <code>ErrMismatchedResult</code> today: a period can
+              no longer hold an outcome without an opponent.
+            </p>
+            <p>
+              <strong>When.</strong> 2026-12-11, commits <code>82d0e1e</code>,
+              <code>f743e5c</code> and <code>d4ccabc</code> (row T77 of the run
+              report, which closes row T31). ADR 0005, decision 1, records it.
+            </p>
+          </div>
+
+          <div class="issue issue-nice" id="m4">
+            <span class="severity severity-nice">Done &middot; 2026-12-15 &middot; Medium</span>
+            <h3>M4: two datasets rejected a bad record late and silently</h3>
+            <div class="where">
+              bradleyterry/bradleyterry.go:67 &middot; proof: TestAdd_RejectsSelfComparison in bradleyterry/dataset_test.go:10 and davidson/add_test.go:10
+            </div>
+            <p>
+              <strong>What was wrong.</strong> The four datasets validated a
+              record at two different times.
+              <code>bradleyterry.Dataset.Add</code> and
+              <code>davidson.Dataset.Add</code> and <code>AddTie</code> counted a
+              comparison of a competitor with themselves, set a
+              <code>broken</code> flag and returned nothing. <code>Fit</code>
+              rejected the whole dataset later, with <code>ErrSelfComparison</code>
+              and without naming the competitor.
+              <code>plackettluce.AddRanking</code> and <code>whr.AddGame</code>
+              already rejected at the call and named the competitor.
+            </p>
+          <div class="compare-header">
+            <div class="compare-before">Before &middot; at 856ef17 &middot; bradleyterry/bradleyterry.go lines 63-71</div>
+            <div class="compare-after">After &middot; today &middot; bradleyterry/bradleyterry.go:67-79</div>
+          </div>
+          <div class="compare-row">
+            <pre><code>// Add records one comparison that winner won over loser. Comparing a
+// competitor with itself is counted but flagged for Fit to reject.
+func (d *Dataset[K]) Add(winner, loser K) {
+	d.firstSeen(winner)
+	d.firstSeen(loser)
+	d.broken = d.broken || winner == loser
+	d.counts[winner][loser]++
+	d.games++
+}</code></pre>
+            <pre><code>func (d *Dataset[K]) Add(winner, loser K) error {
+	if winner == loser {
+		return errorcontext.Of(ErrSelfComparison,
+			"%v is compared with themselves, but a comparison needs two competitors", winner)
+	}
+
+	d.firstSeen(winner)
+	d.firstSeen(loser)
+	d.counts[winner][loser]++
+	d.games++
+
+	return nil
+}</code></pre>
+          </div>
+          <div class="where">Also before &middot; at 856ef17 &middot; bradleyterry/fit.go lines 102-108</div>
+          <pre><code>	case data == nil || data.games == 0:
+		return nil, nil, nil, ErrNoGames
+	case data.broken:
+		return nil, nil, nil, ErrSelfComparison
+	case !data.connected():
+		return nil, nil, nil, ErrDisconnected
+	}</code></pre>
+            <p>
+              <strong>What the code does now.</strong>
+              <code>bradleyterry.Dataset.Add</code>,
+              <code>davidson.Dataset.Add</code> and
+              <code>davidson.Dataset.AddTie</code> return an error
+              (bradleyterry/bradleyterry.go:67, davidson/davidson.go:71,
+              davidson/davidson.go:91). For a self-comparison the error wraps the
+              package's <code>ErrSelfComparison</code>, names the competitor, and
+              nothing is recorded. The <code>broken</code> flag is gone from the
+              four packages. <code>plackettluce</code> keeps the sentinel it has
+              for a bad ranking, <code>ErrInvalidRanking</code>
+              (plackettluce/plackettluce.go:96), and <code>whr</code> rejects a
+              game against oneself with <code>ErrSelfGame</code>
+              (whr/dataset.go:54).
+            </p>
+            <p>
+              <strong>When.</strong> 2026-12-15; commit <code>d20e625</code>
+              added the two tests. ADR 0005, decision 3, records it. One
+              document lags: the batch example of README.md:163 and README.md:166
+              still calls <code>data.Add</code> without looking at the error.
+            </p>
+          </div>
+
+          <div class="issue issue-nice" id="m5">
+            <span class="severity severity-nice">Done &middot; 2026-12-15 &middot; Medium</span>
+            <h3>M5: first-seen order was one concept written four times</h3>
+            <div class="where">
+              internal/fit/roster.go:4 &middot; proof: TestRoster in internal/fit/roster_test.go:17
+            </div>
+            <p>
+              <strong>What was wrong.</strong> "Competitors in first-seen order"
+              had four copies: a <code>firstSeen</code> method in three datasets
+              and an inline loop in <code>plackettluce.AddRanking</code>. Two kept
+              an index map, two tested a nil row of a count map.
+            </p>
+          <div class="compare-header">
+            <div class="compare-before">Before &middot; at 856ef17 &middot; plackettluce/plackettluce.go lines 79-87</div>
+            <div class="compare-after">After &middot; today &middot; plackettluce/plackettluce.go:71-84</div>
+          </div>
+          <div class="compare-row">
+            <pre><code>	ranking := make([]int, len(order))
+	for i, competitor := range order {
+		if _, seen := d.numbers[competitor]; !seen {
+			d.numbers[competitor] = len(d.competitors)
+			d.competitors = append(d.competitors, competitor)
+		}
+
+		ranking[i] = d.numbers[competitor]
+	}</code></pre>
+            <pre><code>func (d *Dataset[K]) AddRanking(order []K) error {
+	if err := checkRanking(order); err != nil {
+		return err
+	}
+
+	ranking := make([]int, len(order))
+	for i, competitor := range order {
+		ranking[i] = d.roster.Number(competitor)
+	}
+
+	d.rankings = append(d.rankings, ranking)
+
+	return nil
+}</code></pre>
+          </div>
+          <div class="where">The roster today &middot; today &middot; internal/fit/roster.go:3-7</div>
+          <pre><code>// Roster is the competitors of a dataset in first-seen order, with the position of each. Its zero value is ready to use.
+type Roster[K comparable] struct {
+	competitors []K
+	positions   map[K]int
+}</code></pre>
+            <p>
+              <strong>What the code does now.</strong> One roster,
+              <code>fit.Roster[K]</code>, is the list. <code>Number</code> gives a
+              competitor its position and appends it when it is new,
+              <code>Competitors</code> returns the list, and the zero value is
+              ready to use. The four datasets hold a <code>Roster</code> and no
+              list of their own: bradleyterry/bradleyterry.go:50,
+              davidson/davidson.go:51, plackettluce/plackettluce.go:54 and
+              whr/dataset.go:28. <code>Competitors()</code> of the first three and
+              <code>Players()</code> of <code>whr</code> return copies.
+              <code>bradleyterry</code> and <code>davidson</code> keep a private
+              <code>firstSeen</code> that opens the count rows and calls the
+              roster (bradleyterry/bradleyterry.go:83,
+              davidson/davidson.go:107). <code>whr</code> builds a second roster
+              in <code>Fit</code>, in first-appearance order of its games sorted
+              by day (whr/dataset.go:101).
+            </p>
+            <p>
+              <strong>When.</strong> 2026-12-15, commit <code>077f8e0</code>.
+              ADR 0005, decision 6. The shared file
+              <code>internal/dataset/dataset.go</code>, which had a
+              <code>competitors</code> slice of its own, was deleted the same day
+              in <code>4ce119a</code> (decision 10); <code>internal/dataset</code>
+              no longer exists.
+            </p>
+          </div>
+
+          <div class="issue issue-nice" id="m6">
+            <span class="severity severity-nice">Done &middot; 2026-12-15 &middot; Medium</span>
+            <h3>M6: OpenSkill modelled one side of a match as three types</h3>
+            <div class="where">
+              openskill/common.go:35 &middot; proof: no Go file of the package declares squad or team today
+            </div>
+            <p>
+              <strong>What was wrong.</strong> One side of a match was three
+              types: <code>squad</code> (the members' skills, rank and weights),
+              <code>teamRating</code> (the summed means and variances of the
+              members) and <code>team</code> (<code>teamRating</code> plus rank
+              and weights again). <code>teamsOf</code> copied rank and weights
+              from each <code>squad</code> into a <code>team</code>, and
+              <code>updatedSquad</code> built a <code>squad</code> back.
+            </p>
+          <div class="compare-header">
+            <div class="compare-before">Before &middot; at 856ef17 &middot; openskill/team.go lines 14-24</div>
+            <div class="compare-after">After &middot; today &middot; openskill/common.go:31-41</div>
+          </div>
+          <div class="compare-row">
+            <pre><code>// teamsOf returns one team per squad, in order.
+func teamsOf(squads []squad) []team {
+	ratings := teamRatings(squads)
+
+	teams := make([]team, len(squads))
+	for i, s := range squads {
+		teams[i] = team{teamRating: ratings[i], rank: s.rank, weights: s.weights}
+	}
+
+	return teams
+}</code></pre>
+            <pre><code>// side is one side of a match as every Weng-Lin model sees it: its members'
+// prior skills, its collective rating (the summed means and the summed
+// variances of its members), its finishing rank and, optionally, each
+// member's contribution weight (nil means every member counts fully).
+type side struct {
+	teamRating
+
+	skills  []Skill
+	rank    int
+	weights []float64
+}</code></pre>
+          </div>
+          <div class="where">The pairing today &middot; today &middot; openskill/side.go:35-43</div>
+          <pre><code>// updatedSide returns a new side holding the posterior skills of the prior
+// side and the collective rating summed from them.
+func updatedSide(cfg *modelConfig, prior side, omega, delta float64) side {
+	skills := make([]Skill, len(prior.skills))
+	for j, skill := range prior.skills {
+		skills[j] = posterior(cfg, skill, prior.sigmaSquared, omega, delta, weightOf(prior, j))
+	}
+
+	return side{teamRating: ratingOf(skills), skills: skills, rank: prior.rank, weights: prior.weights}</code></pre>
+            <p>
+              <strong>What the code does now.</strong> One type, <code>side</code>,
+              is one side of a match as every model of the package sees it: the
+              members' skills, the collective rating <code>teamRating</code> that
+              it embeds, the rank and the weights. <code>squad</code> and the type
+              <code>team</code> are gone from the package. openskill/side.go
+              holds the pairing that updates sides: <code>fullPairing</code>,
+              <code>partialPairing</code>, <code>applyPairing</code> and
+              <code>updatedSide</code> (openskill/side.go:37).
+            </p>
+            <p>
+              <strong>When.</strong> 2026-12-15, commit <code>905da7c</code>.
+              ADR 0005, decision 7.
+            </p>
+          </div>
+
+          <div class="issue issue-nice" id="m7">
+            <span class="severity severity-nice">Done &middot; 2026-12-09 &middot; Medium</span>
+            <h3>M7: TrueSkill's match was five parallel slices</h3>
+            <div class="where">
+              trueskill/match.go:52 &middot; proof: trueskill/match.go:36 and trueskill/match.go:44
+            </div>
+            <p>
+              <strong>What was wrong.</strong> The factor graph of one game,
+              <code>match</code>, was five parallel slices indexed by team or by
+              adjacent pair: <code>teams</code>, <code>weights</code>,
+              <code>diffs</code>, <code>margins</code> and <code>ties</code>.
+              Three of them were one element shorter than the others, and
+              <code>fold</code> read three of them at one index.
+            </p>
+          <div class="compare-header">
+            <div class="compare-before">Before &middot; at 856ef17 &middot; trueskill/match.go lines 21-30</div>
+            <div class="compare-after">After &middot; today &middot; trueskill/match.go:41-55</div>
+          </div>
+          <div class="compare-row">
+            <pre><code>type match struct {
+	skills  []*node
+	perfs   []*node
+	teams   []*node
+	diffs   []*node
+	starts  []int // starts[i] is the index of the first member of team i.
+	weights [][]float64
+	margins []float64
+	ties    []bool
+}</code></pre>
+            <pre><code>// difference is what the match says about two adjacent sides in rank order:
+// the node of the difference of their performances, the margin within which
+// they drew and whether they did.
+type difference struct {
+	node   *node
+	margin float64
+	tie    bool
+}
+
+// match is the factor graph of one game: its sides and the differences
+// between them.
+type match struct {
+	sides   []side
+	between []difference
+}</code></pre>
+          </div>
+            <p>
+              <strong>What the code does now.</strong> <code>match</code> holds
+              <code>sides []side</code> and <code>between []difference</code>
+              (trueskill/match.go:52). A <code>side</code> is one team in rank
+              order: the node of its performance and its members
+              (trueskill/match.go:36). A <code>difference</code> is what the match
+              says about two adjacent sides: a node, the margin within which they
+              drew, and whether they drew. <code>fold</code> reads one
+              <code>difference</code> (trueskill/schedule.go:114).
+            </p>
+            <p>
+              <strong>When.</strong> 2026-12-09, after the catalogue was written:
+              commits <code>8a39d8a</code> (15:37) and <code>4ef82a1</code>
+              (16:10).
+            </p>
+          </div>
+
+          <div class="issue issue-nice" id="m8">
+            <span class="severity severity-nice">Done &middot; 2026-12-09 &middot; Medium</span>
+            <h3>M8: TrueSkill validated every prior twice, with two rules</h3>
+            <div class="where">
+              trueskill/validate.go:40 &middot; proof: no Go file names addTeam today
+            </div>
+            <p>
+              <strong>What was wrong.</strong> Every prior of a match went through
+              two checks with different rules. <code>checkSkills</code> rejected a
+              value that is not finite and a deviation that is not positive. Then
+              <code>addTeam</code>, called by <code>buildMatch</code>, checked each
+              prior again with a second rule, a mean that is NaN and a deviation
+              that is not positive, and reported it under
+              <code>ErrInvalidOption</code>.
+            </p>
+          <div class="compare-header">
+            <div class="compare-before">Before &middot; at 856ef17 &middot; trueskill/match.go lines 85-91</div>
+            <div class="compare-after">After &middot; today &middot; trueskill/match.go:57-66</div>
+          </div>
+          <div class="compare-row">
+            <pre><code>func (m *match) addTeam(i int, team []Skill) error {
+	for j, skill := range team {
+		if !(skill.Sigma &gt; 0) || math.IsNaN(skill.Mu) {
+			return errorcontext.Of(ErrInvalidOption,
+				"member %d of team %d has prior %v ± %v, the mean must not be NaN and the deviation positive",
+				j, i, skill.Mu, skill.Sigma)
+		}</code></pre>
+            <pre><code>// buildMatch creates the nodes of the game from its teams in rank order. Two
+// adjacent teams tie when their ranks are equal.
+func buildMatch(input scheduleInput, teams []team) *match {
+	m := &amp;match{
+		sides:   make([]side, len(teams)),
+		between: make([]difference, max(len(teams)-1, 0)),
+	}
+	for i, from := range teams {
+		m.sides[i] = newSide(from)
+	}</code></pre>
+          </div>
+            <p>
+              <strong>What the code does now.</strong> One pass validates every
+              prior: <code>checkSkills</code> (trueskill/validate.go:40), called
+              from <code>checkTeams</code> (trueskill/validate.go:12). Both of its
+              cases wrap <code>rating.ErrInvalidSkill</code> (M2). <code>addTeam</code>
+              is gone, and <code>buildMatch</code> builds the graph without an
+              error. The count checks it once had are part of
+              <code>checkTeams</code>, which validates the match shape first.
+            </p>
+            <p>
+              <strong>When.</strong> 2026-12-09, commit <code>8a39d8a</code>
+              (15:37), the same commit that started M7.
+            </p>
+          </div>
+
+          <div class="issue issue-nice" id="m9">
+            <span class="severity severity-nice">Done &middot; 2026-12-15 &middot; Low</span>
+            <h3>M9: two result types had no json tags</h3>
+            <div class="where">
+              whr/whr.go:51 &middot; davidson/davidson.go:142 &middot; proof: TestSkillJSON in whr/json_test.go:13, TestResultJSON in davidson/json_test.go:13, TestRecordsJSON in rating/json_test.go:13
+            </div>
+            <p>
+              <strong>What was wrong.</strong> The serialization contract was not
+              uniform. Eight skill types and <code>rating.Match</code> carried
+              <code>json</code> tags. <code>whr.Skill</code> and
+              <code>davidson.Result</code> carried none, so they serialized under
+              the keys <code>Rating</code>, <code>Deviation</code>,
+              <code>Skills</code> and <code>Tie</code>.
+            </p>
+          <div class="compare-header">
+            <div class="compare-before">Before &middot; at 856ef17 &middot; whr/whr.go lines 50-55</div>
+            <div class="compare-after">After &middot; today &middot; whr/whr.go:51-56</div>
+          </div>
+          <div class="compare-row">
+            <pre><code>type Skill struct {
+	// Rating is the estimate on the Elo scale: 400·log10 of gamma.
+	Rating float64
+	// Deviation is the standard deviation of the natural rating, in Elo points.
+	Deviation float64
+}</code></pre>
+            <pre><code>type Skill struct {
+	// Rating is the estimate on the Elo scale: 400·log10 of gamma.
+	Rating float64 `json:"rating"`
+	// Deviation is the standard deviation of the natural rating, in Elo points.
+	Deviation float64 `json:"deviation"`
+}</code></pre>
+          </div>
+          <div class="compare-header">
+            <div class="compare-before">Before &middot; at 856ef17 &middot; davidson/davidson.go lines 125-130</div>
+            <div class="compare-after">After &middot; today &middot; davidson/davidson.go:140-145</div>
+          </div>
+          <div class="compare-row">
+            <pre><code>// Result is a fitted Davidson model: every competitor's ability and the tie
+// parameter.
+type Result[K comparable] struct {
+	Skills map[K]Skill
+	Tie    float64
+}</code></pre>
+            <pre><code>// Result is a fitted Davidson model: every competitor's ability and the tie
+// parameter.
+type Result[K comparable] struct {
+	Skills map[K]Skill `json:"skills"`
+	Tie    float64     `json:"tie"`
+}</code></pre>
+          </div>
+            <p>
+              <strong>What the code does now.</strong> Every exported field of a
+              skill type, of a game, of <code>rating.Match</code> and of a result
+              type of a fit carries a lower-case <code>json</code> tag.
+              <code>whr.Skill</code> and <code>davidson.Result</code> were the
+              last two result types without one, and the ledger types
+              <code>rating.Recorded</code> and <code>rating.Standing</code> the
+              last two record types (rating/table.go:10, rating/table.go:24).
+              Three tests pin the keys. A caller that stored the old JSON must
+              read <code>rating</code>, <code>deviation</code>,
+              <code>skills</code> and <code>tie</code> now.
+            </p>
+            <p>
+              <strong>When.</strong> 2026-12-15: commit <code>c4cb315</code> for
+              the two result types and their tests, commit <code>a251d21</code>
+              for the ledger types. ADR 0005, decision 9.
+            </p>
+          </div>
+
+          <div class="issue issue-important" id="m10">
+            <span class="severity severity-important">Partly done &middot; 2026-12-11 &middot; Low</span>
+            <h3>M10: Outcome is an open enumeration with two hand-written checks</h3>
+            <div class="where">
+              rating/rating.go:37 &middot; proof of the done part: TestCheckOutcome in internal/duel/duel_test.go:154
+            </div>
+            <p>
+              <strong>What was wrong.</strong> <code>Outcome</code> is an open
+              <code>uint8</code> enumeration whose zero value is <code>Loss</code>.
+              An unknown value was rejected by two hand-written checks, one in
+              <code>elo.Duel</code> and one in <code>duel.CheckOutcomes</code>.
+              Where a check is forgotten, <code>Points</code> reads an unknown
+              value as a loss and <code>Opposite</code> as a draw.
+            </p>
+          <div class="compare-header">
+            <div class="compare-before">Before &middot; at 856ef17 &middot; elo/elo.go lines 151-162</div>
+            <div class="compare-after">After &middot; today &middot; internal/duel/duel.go:77-85</div>
+          </div>
+          <div class="compare-row">
+            <pre><code>	if outcome != rating.Win &amp;&amp; outcome != rating.Draw &amp;&amp; outcome != rating.Loss {
+		return Skill{}, Skill{}, errorcontext.Of(rating.ErrUnsupported,
+			"outcome is %v, it must be Win, Draw or Loss", outcome)
+	}
+
+	points := outcome.Points()
+	expected := expectedOf(a.Rating, b.Rating, e.homeAdvantage)
+	a = Skill{Rating: a.Rating + e.k*(points-expected)}
+	b = Skill{Rating: b.Rating + e.k*((winPoints-points)-(winPoints-expected))}
+
+	return a, b, nil
+}</code></pre>
+            <pre><code>// CheckOutcome rejects an outcome other than win, draw or loss, naming it.
+func CheckOutcome(outcome rating.Outcome) error {
+	switch outcome {
+	case rating.Win, rating.Draw, rating.Loss:
+		return nil
+	default:
+		return errorcontext.Of(rating.ErrUnsupported, "outcome is %d, it must be Win, Draw or Loss", outcome)
+	}
+}</code></pre>
+          </div>
+          <div class="where">Still in the code today, unchanged &middot; today &middot; rating/rating.go:71-82</div>
+          <pre><code>func (o Outcome) Points() float64 {
+	switch o {
+	case Win:
+		return winPoints
+	case Draw:
+		return drawPoints
+	case Loss:
+		return 0
+	default:
+		return 0
+	}
+}</code></pre>
+            <p>
+              <strong>What the code does now.</strong> The two checks are one.
+              <code>elo.Duel</code> validates its outcome with
+              <code>duel.CheckOutcome</code> (elo/elo.go:162), the function
+              <code>duel.CheckPeriod</code> uses for every game of a rating period
+              (internal/duel/duel.go:69). The enumeration itself is unchanged:
+              the type is still open, its zero value is still <code>Loss</code>,
+              and <code>Points</code> and <code>Opposite</code> still map an
+              unknown value to a loss and to a draw (rating/rating.go:71,
+              rating/rating.go:85).
+            </p>
+            <p>
+              <strong>When.</strong> The shared check came on 2026-12-11 with
+              commit <code>ca1c4dc</code> (row T70 of the run report). No step of
+              either run plan touches the enumeration. That part is open.
+            </p>
+          </div>
+
+          <div class="issue issue-nice" id="m11">
+            <span class="severity severity-nice">Done &middot; 2026-12-11 &middot; Low</span>
+            <h3>M11: the transformed Glicko-2 scale was not a type</h3>
+            <div class="where">
+              glicko2/scale.go:10 &middot; proof: glicko2/golden_test.go, whose values the run report says did not change
+            </div>
+            <p>
+              <strong>What was wrong.</strong> Glicko-2 computes on a transformed
+              scale, mu and phi (steps 2 and 8 of the paper). The scale was not a
+              type: two divisions and two reverse expressions were written inline,
+              in six places by the catalogue's count, in
+              <code>glicko2/period.go</code> and <code>glicko2/glicko2.go</code>.
+            </p>
+          <div class="where">The type today &middot; today &middot; glicko2/scale.go:7-21</div>
+          <pre><code>// scale is a skill on the Glicko-2 scale of the paper: mu and phi are the
+// rating and the deviation divided by the scale factor, with the rating moved
+// so that 1500 maps to zero. The update of a rating period runs on this scale.
+type scale struct {
+	mu, phi float64
+}
+
+// toScale converts a skill of the Glicko scale to the Glicko-2 scale, step 2
+// of the paper; the volatility is the same on both scales.
+func toScale(skill Skill) scale {
+	return scale{
+		mu:  (skill.Rating - scaleCenter) / scaleFactor,
+		phi: skill.Deviation / scaleFactor,
+	}
+}</code></pre>
+          <div class="compare-header">
+            <div class="compare-before">Before &middot; at 856ef17 &middot; glicko2/period.go lines 78-88</div>
+            <div class="compare-after">After &middot; today &middot; glicko2/scale.go:33-43</div>
+          </div>
+          <div class="compare-row">
+            <pre><code>func newSkill(mu, phi, sigma, v, deltaSum float64) Skill {
+	phiStar := math.Sqrt(phi*phi + sigma*sigma)
+	phiPrime := 1 / math.Sqrt(1/(phiStar*phiStar)+1/v)
+	muPrime := mu + phiPrime*phiPrime*deltaSum
+
+	return Skill{
+		Rating:     scaleFactor*muPrime + scaleCenter,
+		Deviation:  scaleFactor * phiPrime,
+		Volatility: sigma,
+	}
+}</code></pre>
+            <pre><code>// updated returns the skill after the paper's steps 6 to 8 for a player whose
+// period produced the estimated variance v, the improvement deltaSum and the
+// new volatility sigma.
+func (s scale) updated(sigma, v, deltaSum float64) Skill {
+	phiStar := math.Sqrt(s.phi*s.phi + sigma*sigma) // step 6
+
+	phiPrime := 1 / math.Sqrt(1/(phiStar*phiStar)+1/v)
+	muPrime := s.mu + phiPrime*phiPrime*deltaSum // step 7
+
+	return scale{mu: muPrime, phi: phiPrime}.toSkill(sigma) // step 8
+}</code></pre>
+          </div>
+            <p>
+              <strong>What the code does now.</strong> glicko2/scale.go has the
+              type. <code>scale{mu, phi}</code> is a skill on the Glicko-2 scale.
+              <code>toScale</code> is step 2 of the paper, <code>toSkill</code>
+              step 8, and <code>updated</code> steps 6 to 8. The inline
+              conversions of the two files are calls of these three
+              (glicko2/period.go:35, glicko2/period.go:71, glicko2/period.go:89,
+              glicko2/glicko2.go:186).
+            </p>
+            <p>
+              <strong>When.</strong> 2026-12-11, commit <code>f743e5c</code> (row
+              T83 of the run report). The run report says no golden value changed.
+              ADR 0005 does not list this decision; it was built before the record
+              was written.
+            </p>
+          </div>
+
+          <div class="issue issue-nice" id="m12">
+            <span class="severity severity-nice">Done &middot; 2026-12-11 &middot; Low</span>
+            <h3>M12: the round-robin expected score was written three times</h3>
+            <div class="where">
+              internal/duel/duel.go:130 &middot; proof: TestExpectedScores in internal/duel/duel_test.go; the run report says every expected-score golden value is unchanged
+            </div>
+            <p>
+              <strong>What was wrong.</strong> The expected score of a round
+              robin (the sum over the other sides, divided by their number) was
+              written three times, in <code>elo</code>, <code>glicko</code> and
+              <code>glicko2</code>, each with a different precomputation, so no
+              clone detector saw them.
+            </p>
+          <div class="compare-header">
+            <div class="compare-before">Before &middot; at 856ef17 &middot; elo/elo.go lines 215-229</div>
+            <div class="compare-after">After &middot; today &middot; internal/duel/duel.go:130-144</div>
+          </div>
+          <div class="compare-row">
+            <pre><code>func roundRobinAverages(skills []Skill) []float64 {
+	averages := make([]float64, len(skills))
+
+	opponents := len(skills) - 1 // every side plays every other once
+	for i := range skills {
+		for j := range skills {
+			if j == i {
+				continue
+			}
+
+			averages[i] += expectedOf(skills[i].Rating, skills[j].Rating, defaultAdvantage)
+		}
+
+		averages[i] /= float64(opponents)
+	}</code></pre>
+            <pre><code>func ExpectedScores[S any](skills []S, expected func(side, other S) float64) []float64 {
+	scores := make([]float64, len(skills))
+
+	opponents := len(skills) - 1 // every side plays every other once
+	for i, side := range skills {
+		for j, other := range skills {
+			if j != i {
+				scores[i] += expected(side, other)
+			}
+		}
+
+		scores[i] /= float64(opponents)
+	}
+
+	return scores</code></pre>
+          </div>
+            <p>
+              <strong>What the code does now.</strong> One function,
+              <code>duel.ExpectedScores(skills, expected)</code>, holds the round
+              robin: each side's value against every other side, summed and
+              averaged over the side's opponents. The three packages call it with
+              their own pairwise expected score (elo/elo.go:203,
+              glicko/glicko.go:169, glicko2/glicko2.go:179); their three loops are
+              gone. The arithmetic and its order are the same as before.
+            </p>
+            <p>
+              <strong>When.</strong> 2026-12-11, commits <code>d4ccabc</code>,
+              <code>ca1c4dc</code>, <code>511e824</code> and <code>6d4ee61</code>
+              (row T84 of the run report).
+            </p>
+          </div>
+
+          <div class="issue issue-important" id="m13">
+            <span class="severity severity-important">Partly done &middot; 2026-12-15 &middot; Low</span>
+            <h3>M13: a usable float was spelled by hand next to mathx.Finite</h3>
+            <div class="where">
+              internal/mathx/number.go:14 &middot; proof of the open part: the six test files named below
+            </div>
+            <p>
+              <strong>What was wrong.</strong> <code>mathx.Finite</code> existed,
+              and seven sites by the catalogue's count still spelled
+              <code>math.IsNaN(x) || math.IsInf(x, 0)</code>. The catalogue names
+              three in <code>openskill/validate.go</code>, two in
+              <code>whr/whr.go</code> and one in <code>davidson/davidson.go</code>.
+            </p>
+          <div class="compare-header">
+            <div class="compare-before">Before &middot; at 856ef17 &middot; openskill/validate.go lines 52-63</div>
+            <div class="compare-after">After &middot; today &middot; openskill/validate.go:63-73</div>
+          </div>
+          <div class="compare-row">
+            <pre><code>// checkSkill requires a finite mean and a finite positive sigma.
+func checkSkill(skill Skill) error {
+	switch {
+	case math.IsNaN(skill.Mu) || math.IsInf(skill.Mu, 0) || math.IsNaN(skill.Sigma) || math.IsInf(skill.Sigma, 0):
+		return errorcontext.Of(rating.ErrNonFiniteSkill, "mu is %v and sigma is %v, they must be finite",
+			skill.Mu, skill.Sigma)
+	case skill.Sigma &lt;= 0:
+		return errorcontext.Of(ErrInvalidOption, "sigma is %v, it must be positive", skill.Sigma)
+	}
+
+	return nil
+}</code></pre>
+            <pre><code>func checkSkill(skill Skill) error {
+	switch {
+	case !mathx.Finite(skill.Mu) || !mathx.Finite(skill.Sigma):
+		return errorcontext.Of(rating.ErrInvalidSkill, "mu is %v and sigma is %v, they must be finite",
+			skill.Mu, skill.Sigma)
+	case skill.Sigma &lt;= 0:
+		return errorcontext.Of(rating.ErrInvalidSkill, "sigma is %v, it must be positive", skill.Sigma)
+	}
+
+	return nil
+}</code></pre>
+          </div>
+          <div class="where">Still in the code today, one of six test files &middot; today &middot; glicko/glicko_test.go:247-255</div>
+          <pre><code>		if math.IsNaN(skill.Rating) || math.IsInf(skill.Rating, 0) ||
+			math.IsNaN(skill.Deviation) || math.IsInf(skill.Deviation, 0) || skill.Deviation &lt;= 0 {
+			t.Fatalf(
+				"RatePeriod(%v, %v) = %v, want finite rating and positive finite deviation",
+				player,
+				game,
+				skill,
+			)
+		}</code></pre>
+            <p>
+              <strong>What the code does now.</strong> <code>mathx.Finite</code>
+              is the one spelling of "this float is usable" in production code
+              (internal/mathx/number.go:14). There, <code>math.IsNaN</code> and
+              <code>math.IsInf</code> remain only inside <code>mathx.Finite</code>
+              and in four <code>math.IsInf</code> calls that test infinity alone,
+              in three conditions: two calls in trueskill/messages.go:76, one in
+              trueskill/messages.go:201 and one in davidson/fit.go:186. ADR 0005
+              calls these deliberate.
+            </p>
+            <p>
+              <strong>Open part.</strong> Six test files still test a value by
+              hand with <code>math.IsNaN</code> or <code>math.IsInf</code>:
+              glicko/glicko_test.go:172, glicko2/glicko2_test.go:22,
+              trueskill/trueskill_test.go:253, openskill/openskill_test.go:174,
+              openskill/fuzz_test.go:46 and plackettluce/maximum_test.go:24. ADR
+              0005 lists them as the open part of its decision 8.
+            </p>
+            <p>
+              <strong>When.</strong> 2026-12-15: commit <code>d20e625</code> for
+              <code>whr</code> and <code>davidson</code>, commit
+              <code>c4cb315</code> for <code>openskill</code>.
+            </p>
+          </div>
+
+          <div class="issue issue-critical" id="m14">
+            <span class="severity severity-critical">Open &middot; not planned &middot; Low</span>
+            <h3>M14: the result of a fit has three shapes</h3>
+            <div class="where">
+              bradleyterry/fit.go:32 &middot; plackettluce/fit.go:36 &middot; davidson/davidson.go:195 &middot; whr/whr.go:136
+            </div>
+            <p>
+              <strong>What was wrong.</strong> A fit answers with one of three
+              shapes. <code>LogLikelihood</code> takes the map in two packages and
+              the <code>Result</code> in the third. The extra field is informative
+              for Davidson only.
+            </p>
+            <div class="compare-header">
+              <div class="compare-before">2026-12-09, at 856ef17</div>
+              <div class="compare-after">Today, unchanged</div>
+            </div>
+            <div class="compare-row">
+              <div>
+                <p>
+                  The same four signatures. Nothing was planned for this finding:
+                  neither run plan has a step for it.
+                </p>
+              </div>
+              <div>
+                <p>
+                  The same four signatures. ADR 0005 does not decide it either.
+                </p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Package</th>
+                    <th><code>Fit</code> returns</th>
+                    <th>Log likelihood</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>bradleyterry</code></td>
+                    <td><code>map[K]Skill</code> (bradleyterry/fit.go:32)</td>
+                    <td><code>LogLikelihood(skills map[K]Skill, data)</code> (bradleyterry/fit.go:80)</td>
+                  </tr>
+                  <tr>
+                    <td><code>plackettluce</code></td>
+                    <td><code>map[K]Skill</code> (plackettluce/fit.go:36)</td>
+                    <td><code>LogLikelihood(skills map[K]Skill, data)</code> (plackettluce/fit.go:59)</td>
+                  </tr>
+                  <tr>
+                    <td><code>davidson</code></td>
+                    <td><code>Result[K]</code>, skills and the tie parameter (davidson/davidson.go:195)</td>
+                    <td><code>LogLikelihood(result Result[K], data)</code> (davidson/davidson.go:221)</td>
+                  </tr>
+                  <tr>
+                    <td><code>whr</code></td>
+                    <td><code>*Ratings[K]</code> (whr/whr.go:136)</td>
+                    <td>a method on <code>Ratings</code> that returns the stored value (whr/whr.go:254)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="issue issue-nice" id="m15">
+            <span class="severity severity-nice">Done &middot; 2026-12-11 and 2026-12-15 &middot; Low in the catalogue</span>
+            <h3>M15: a system built without New was not detected</h3>
+            <div class="where">
+              internal/duel/duel.go:46 &middot; proof: TestZeroValue in elo, glicko, glicko2, trueskill and openskill, and TestSystems_ZeroValue in ratingtest/systems_test.go:138
+            </div>
+            <p>
+              <strong>What was wrong.</strong> A system built without
+              <code>New</code> or <code>Default</code> was representable and not
+              detected. <code>trueskill.TrueSkill{}</code> rated a match and
+              returned numbers with every setting at zero.
+              <code>openskill.OpenSkill{}</code> held no model.
+            </p>
+          <div class="compare-header">
+            <div class="compare-before">Before &middot; at 856ef17 &middot; trueskill/trueskill.go lines 146-155</div>
+            <div class="compare-after">After &middot; today &middot; trueskill/trueskill.go:159-171</div>
+          </div>
+          <div class="compare-row">
+            <pre><code>func (t *TrueSkill) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
+	teams := make([][]Skill, len(skills))
+	for i, skill := range skills {
+		teams[i] = []Skill{skill}
+	}
+
+	rated, err := t.RateTeams(teams, m)
+	if err != nil {
+		return nil, err
+	}</code></pre>
+            <pre><code>func (t *TrueSkill) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
+	return rating.RateSingles(t, skills, m)
+}
+
+// RateTeams rates a match of teams and returns every member's posterior skill
+// with the teams and their members in input order. Nil ranks mean the input
+// order is the finishing order; nil weights mean everyone plays in full. The
+// zero value of a system is rejected first. Errors of the message schedule
+// are returned as they are.
+func (t *TrueSkill) RateTeams(teams [][]Skill, m rating.Match) ([][]Skill, error) {
+	if err := duel.CheckSystem(t, ErrInvalidOption); err != nil {
+		return nil, err
+	}</code></pre>
+          </div>
+          <div class="compare-header">
+            <div class="compare-before">Step of 2026-12-11 &middot; at 6002278 &middot; elo/elo.go lines 157-168</div>
+            <div class="compare-after">Today &middot; today &middot; elo/elo.go:220-228</div>
+          </div>
+          <div class="compare-row">
+            <pre><code>func (e *Elo) Duel(a, b Skill, outcome rating.Outcome) (Skill, Skill, error) {
+	if err := duel.CheckSystem(e, ErrInvalidOption); err != nil {
+		return Skill{}, Skill{}, err
+	}
+
+	if err := duel.CheckSides([]Skill{a, b}, checkSkill); err != nil {
+		return Skill{}, Skill{}, err
+	}
+
+	if err := duel.CheckOutcome(outcome); err != nil {
+		return Skill{}, Skill{}, err
+	}</code></pre>
+            <pre><code>// check rejects the zero value of the system and a skill Elo cannot rate,
+// naming the side of the skill.
+func (e *Elo) check(skills []Skill) error {
+	if err := duel.CheckSystem(e, ErrInvalidOption); err != nil {
+		return err
+	}
+
+	return duel.CheckSides(skills, checkSkill)
+}</code></pre>
+          </div>
+            <p>
+              <strong>What the code does now.</strong> Every method that can
+              return an error rejects the zero value first, with an error that
+              wraps the package's <code>ErrInvalidOption</code> and ends with
+              "the system is the zero value, build it with New or Default".
+              <code>rating.System</code> states the contract
+              (rating/system.go:7). <code>Newcomer</code> cannot return an error,
+              so on the zero value it returns the zero skill. The sentence is
+              written twice: in <code>duel.CheckSystem</code>
+              (internal/duel/duel.go:46), which <code>elo</code>,
+              <code>glicko</code>, <code>glicko2</code> and <code>trueskill</code>
+              call, and in the <code>check</code> of <code>openskill</code>,
+              which tests the nil model (openskill/validate.go:36). The three duel
+              packages have one unexported <code>check(skills)</code> each, which
+              calls <code>duel.CheckSystem</code> and
+              <code>duel.CheckSides</code> (elo/elo.go:222,
+              glicko/glicko.go:190, glicko2/glicko2.go:203).
+              <code>RatePeriod</code> and <code>Idle</code> of
+              <code>glicko</code> and <code>glicko2</code> call
+              <code>duel.CheckSystem</code> directly (glicko/period.go:29,
+              glicko/period.go:59, glicko2/period.go:27, glicko2/period.go:60).
+            </p>
+            <p>
+              <strong>What the third run left open, and what closed it.</strong>
+              On 2026-12-11 the guard covered 13 methods of <code>elo</code>,
+              <code>glicko</code> and <code>glicko2</code>, as the same guard
+              copied into each. Four things were open: <code>trueskill</code> and
+              <code>openskill</code> were unguarded; the guard was tested through
+              one method per package; the copies were a new clone group; and
+              <code>ratingtest</code> had no zero-value check. Today
+              <code>trueskill</code> and <code>openskill</code> reject the zero
+              value (trueskill/trueskill.go:169, openskill/openskill.go:189).
+              <code>TestZeroValue</code> has 21 rows, one per method that can
+              return an error: elo 3, glicko 5, glicko2 5, trueskill 3, openskill
+              5. <code>TestSystems_ZeroValue</code> in <code>ratingtest</code>
+              asks <code>Rate</code> of every shipped system for a rejection
+              (ratingtest/systems_test.go:138). Each duel package has one
+              <code>check</code> method. This review did not measure clones or
+              coverage.
+            </p>
+            <p>
+              <strong>When.</strong> The first half on 2026-12-11. The rest on
+              2026-12-15; commit <code>d20e625</code> holds the tests of
+              <code>trueskill</code> and <code>openskill</code>. ADR 0005,
+              decision 4.
+            </p>
+          </div>
+
+          <div class="issue issue-nice" id="m16">
+            <span class="severity severity-nice">Accepted as is &middot; ADR 0005, 2026-12-15 &middot; Info</span>
+            <h3>M16: the dataset conditions are declared once per package</h3>
+            <div class="where">
+              bradleyterry/bradleyterry.go:18 &middot; davidson/davidson.go:18 &middot; plackettluce/plackettluce.go:23 &middot; whr/dataset.go:16
+            </div>
+            <p>
+              <strong>What was wrong.</strong> The same dataset conditions were
+              declared once per package with package codes:
+              <code>ErrNoGames</code> three times, <code>ErrNoConvergence</code>
+              three times, and <code>ErrSelfComparison</code>,
+              <code>ErrDisconnected</code>, <code>ErrMissingSkill</code> and
+              <code>ErrNoFiniteEstimate</code> two or three times. The catalogue
+              called it a decision to revisit, because ADR 0004 decides
+              per-package codes.
+            </p>
+            <div class="compare-header">
+              <div class="compare-before">2026-12-09, at 856ef17</div>
+              <div class="compare-after">Today, unchanged on purpose</div>
+            </div>
+            <div class="compare-row">
+              <div>
+                <p>
+                  One sentinel block per package. The catalogue rated the row Info
+                  and asked for a decision.
+                </p>
+              </div>
+              <div>
+                <p>
+                  The same sentinel blocks. The decision fell for per-package
+                  codes: ADR 0005 accepts the cost.
+                </p>
+              </div>
+            </div>
+            <p>
+              <strong>What the code does now.</strong> Nothing changed, on
+              purpose. Today <code>ErrNoGames</code> is declared in
+              bradleyterry/bradleyterry.go:27, davidson/davidson.go:27 and
+              whr/dataset.go:22. <code>ErrNoConvergence</code> is declared in
+              bradleyterry/bradleyterry.go:44, davidson/davidson.go:44 and
+              plackettluce/plackettluce.go:49. <code>ErrSelfComparison</code> is
+              declared in bradleyterry/bradleyterry.go:22 and
+              davidson/davidson.go:22. The batch packages do not share one
+              sentinel for a self-comparison either: <code>plackettluce</code>
+              wraps <code>ErrInvalidRanking</code> and <code>whr</code> wraps
+              <code>ErrSelfGame</code>. ADR 0005 accepts this as a cost, because
+              ADR 0004 decides per-package codes.
+            </p>
+          </div>
+        </section>
+
+        <!-- 02 What is still open -->
+        <section id="open">
+          <h2><span class="num">02</span>What is still open</h2>
+          <p>
+            Three of the sixteen findings keep an open part. Each line below was
+            checked with a search of the working tree on 2026-12-15. The last
+            column says what the search found. Every other finding is done or
+            decided.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Finding</th>
+                  <th>What is open today</th>
+                  <th>Where</th>
+                  <th>What the search found</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>M10</strong></td>
+                  <td><code>Outcome</code> is an open <code>uint8</code> enumeration and its zero value is <code>Loss</code>. <code>Points</code> gives 0 for an unknown value and <code>Opposite</code> gives <code>Draw</code>.</td>
+                  <td>rating/rating.go:37, rating/rating.go:71, rating/rating.go:85</td>
+                  <td><code>type Outcome uint8</code>, <code>Loss Outcome = iota</code>, and a <code>default:</code> branch in each of the two methods.</td>
+                </tr>
+                <tr>
+                  <td><strong>M13</strong></td>
+                  <td>Six test files test a value by hand with <code>math.IsNaN</code> or <code>math.IsInf</code>.</td>
+                  <td>glicko/glicko_test.go:172, glicko2/glicko2_test.go:22, trueskill/trueskill_test.go:253, openskill/openskill_test.go:174, openskill/fuzz_test.go:46, plackettluce/maximum_test.go:24</td>
+                  <td>A search for the two names in the test files names these six files. In production code the names appear only in <code>mathx.Finite</code> and in four <code>math.IsInf</code> calls.</td>
+                </tr>
+                <tr>
+                  <td><strong>M14</strong></td>
+                  <td>A fit still answers with one of three shapes.</td>
+                  <td>bradleyterry/fit.go:32, plackettluce/fit.go:36, davidson/davidson.go:195, whr/whr.go:136</td>
+                  <td>The four <code>Fit</code> signatures return <code>map[K]Skill</code>, <code>map[K]Skill</code>, <code>Result[K]</code> and <code>*Ratings[K]</code>, the same as at <code>856ef17</code>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>The open items of the third run, checked today</h3>
+          <p>
+            The run report of 2026-12-11 lists five partly done items in its
+            section b. This is their state in the tree of 2026-12-15.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Item of 2026-12-11</th>
+                  <th>State today</th>
+                  <th>Evidence</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1. The zero value of a system (T80)</td>
+                  <td class="yes">Closed in the code</td>
+                  <td>See M15: <code>trueskill</code> and <code>openskill</code> are guarded, 21 test rows, one conformance test, one <code>check</code> per duel package.</td>
+                </tr>
+                <tr>
+                  <td>2. The decision record (T76)</td>
+                  <td class="yes">Written</td>
+                  <td>docs/adr/0005-one-contract-rejections-at-the-boundary-and-shared-helpers.md, dated 2026-12-15.</td>
+                </tr>
+                <tr>
+                  <td>3. The docs of the signature changes (T86)</td>
+                  <td class="no">Open in one place</td>
+                  <td>README.md:163 and README.md:166 call <code>data.Add</code> and ignore the error it returns since M4.</td>
+                </tr>
+                <tr>
+                  <td>4. The function budget (T16)</td>
+                  <td>Not checked here</td>
+                  <td>Not a finding of this review. No measuring tool was run.</td>
+                </tr>
+                <tr>
+                  <td>5. The public API decision</td>
+                  <td>Recorded</td>
+                  <td>ADR 0005 has the status Accepted. It says the sessions took the decisions under the owner's standing order of 2026-12-15, that the owner answered none of the three questions of the run report explicitly, and that the owner can reopen any of them.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout callout-amber">
+            <strong>Two things ADR 0005 itself leaves open</strong>
+            The six test files of M13, and the duplication standard: which clone
+            groups are accepted and whether they are pinned in a baseline. The
+            owner has not set it. This review did not measure duplication.
+          </div>
+          <div class="callout callout-teal">
+            <strong>Not open, although a source lists it</strong>
+            M16 stays as it is by decision. The orphan file
+            <code>internal/dataset/dataset.go</code>, question 3 of the run
+            report, is deleted: <code>internal/</code> holds <code>duel</code>,
+            <code>errcontract</code>, <code>errorcontext</code>, <code>fit</code>
+            and <code>mathx</code>, and no <code>dataset</code>.
+          </div>
+        </section>
+
+        <!-- 03 Decisions -->
+        <section id="decisions">
+          <h2><span class="num">03</span>Decisions</h2>
+          <p>
+            ADR 0005 of 2026-12-15 ties twelve decisions to one rule: a wrong
+            value is rejected by the call that receives it, with one sentinel per
+            kind of value and a message that names the value. A helper that
+            packages share is written once. One line each:
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No.</th>
+                  <th>Decision</th>
+                  <th>Where it lives</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1</td>
+                  <td>A rating period is a list of games. <code>glicko.Game</code> and <code>glicko2.Game</code> are aliases of <code>duel.Game[S]</code>, and <code>RatePeriod</code> takes them. Built on 2026-12-11. (M3)</td>
+                  <td>glicko/period.go:28, glicko2/period.go:26, internal/duel/duel.go:19</td>
+                </tr>
+                <tr>
+                  <td>2</td>
+                  <td>One sentinel for an unusable skill, <code>rating.ErrInvalidSkill</code>. <code>rating.ErrNonFiniteSkill</code> no longer exists. Built on 2026-12-11. (M2)</td>
+                  <td>rating/errors.go:29</td>
+                </tr>
+                <tr>
+                  <td>3</td>
+                  <td>A dataset rejects a self-comparison when it is recorded, names the competitor and records nothing. The <code>broken</code> flag is gone. (M4)</td>
+                  <td>bradleyterry/bradleyterry.go:67, davidson/davidson.go:71</td>
+                </tr>
+                <tr>
+                  <td>4</td>
+                  <td>The zero value of a system is no system. Every method that can return an error rejects it. <code>Newcomer</code> returns the zero skill. (M15)</td>
+                  <td>internal/duel/duel.go:46, openskill/validate.go:36, rating/system.go:7</td>
+                </tr>
+                <tr>
+                  <td>5</td>
+                  <td>One adapter from teams to single competitors, <code>rating.RateSingles</code>. It is public. <code>trueskill.Rate</code> and <code>openskill.Rate</code> are that one call.</td>
+                  <td>rating/rate_singles.go:7, trueskill/trueskill.go:159, openskill/openskill.go:183</td>
+                </tr>
+                <tr>
+                  <td>6</td>
+                  <td>One first-seen roster, <code>fit.Roster[K]</code>. The four datasets keep their own <code>Dataset</code> types and no list of their own. (M5)</td>
+                  <td>internal/fit/roster.go:4</td>
+                </tr>
+                <tr>
+                  <td>7</td>
+                  <td>One side type in <code>openskill</code>. <code>side</code> replaces <code>squad</code> and <code>team</code>. (M6)</td>
+                  <td>openskill/common.go:35, openskill/side.go:37</td>
+                </tr>
+                <tr>
+                  <td>8</td>
+                  <td>One spelling of a usable float, <code>mathx.Finite</code>, in validation and in tests. Six test files remain. (M13)</td>
+                  <td>internal/mathx/number.go:14</td>
+                </tr>
+                <tr>
+                  <td>9</td>
+                  <td><code>json</code> tags on every exported skill and result type. (M9)</td>
+                  <td>whr/whr.go:51, davidson/davidson.go:142, rating/table.go:10</td>
+                </tr>
+                <tr>
+                  <td>10</td>
+                  <td>The orphan dataset package is deleted. It had no importer and no test. (M4, M5)</td>
+                  <td><code>internal/dataset</code> no longer exists; removed in <code>4ce119a</code>, recoverable from <code>f12deec</code></td>
+                </tr>
+                <tr>
+                  <td>11</td>
+                  <td>No <code>Float64</code> skill type and no dataset backed by a parquet library. The contract stays <code>Score() float64</code> and <code>Uncertainty() float64</code>.</td>
+                  <td>rating/rating.go</td>
+                </tr>
+                <tr>
+                  <td>12</td>
+                  <td>Duplication is judged, not zeroed. Five clone groups reported on 2026-12-15 are accepted on purpose: the declarations each package owns and the sentinel blocks at the top of a package.</td>
+                  <td>ADR 0005, decision 12</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Decided against</h3>
+          <div class="grid-2">
+            <div class="card card-problem">
+              <strong>One <code>Dataset</code> type for the batch models</strong>
+              <p>It was one struct with a field per model, and ADR 0001 wants each package to own its types. The roster gives them the one part they share.</p>
+            </div>
+            <div class="card card-problem">
+              <strong>A zero value that behaves like <code>Default</code></strong>
+              <p>It would rate with settings that nobody chose.</p>
+            </div>
+            <div class="card card-problem">
+              <strong>A deferred <code>broken</code> flag</strong>
+              <p>A dataset must not hold a state that only <code>Fit</code> reports. Decision 3 rejects at <code>Add</code>.</p>
+            </div>
+            <div class="card card-problem">
+              <strong>A new package for <code>duel.CheckSystem</code></strong>
+              <p>It would be a rename without a need. The helper stays in <code>internal/duel</code>.</p>
+            </div>
+          </div>
+
+          <h3>What a caller must change</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Change</th>
+                  <th>Since</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>bradleyterry.Dataset.Add</code>, <code>davidson.Dataset.Add</code> and <code>davidson.Dataset.AddTie</code> return an error. Check it.</td>
+                  <td>2026-12-15</td>
+                </tr>
+                <tr>
+                  <td>A system that was not built with <code>New</code> or <code>Default</code> no longer rates, predicts or idles. <code>Newcomer()</code> on it returns the zero skill.</td>
+                  <td>2026-12-11 and 2026-12-15</td>
+                </tr>
+                <tr>
+                  <td><code>RatePeriod</code> takes <code>games ...Game</code> in <code>glicko</code> and <code>glicko2</code>. <code>rating.ErrNonFiniteSkill</code> is <code>rating.ErrInvalidSkill</code>. The two <code>ErrMismatchedResult</code> sentinels are gone.</td>
+                  <td>2026-12-11</td>
+                </tr>
+                <tr>
+                  <td>The JSON keys of <code>whr.Skill</code> and <code>davidson.Result</code> are lower-case.</td>
+                  <td>2026-12-15</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout callout-amber">
+            <strong>How the record was accepted</strong>
+            ADR 0005 has the status Accepted with a stated condition: the
+            sessions took these decisions under the owner's standing order of
+            2026-12-15 to finish the work, the owner answered none of the three
+            questions of the run report of 2026-12-11 explicitly, and the owner
+            can reopen any of them. Nothing is tagged, so the changes break no
+            released version.
+          </div>
+        </section>
+
+        <!-- 04 Sources and method -->
+        <section id="sources">
+          <h2><span class="num">04</span>Sources and method</h2>
+          <h3>Sources</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Document</th>
+                  <th>Date and tree</th>
+                  <th>What it gives this page</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>docs/status/2026-12-09_02-54_data-model-review-and-standings-fix-status.md</td>
+                  <td>2026-12-09, tree of <code>b70a0a0</code>, line numbers of <code>856ef17</code></td>
+                  <td>The catalogue M1 to M16 and the standings fix</td>
+                </tr>
+                <tr>
+                  <td>docs/status/2026-12-11_04-31_data-model-third-run-status.md</td>
+                  <td>2026-12-11, tree of <code>6002278</code></td>
+                  <td>What the third run did and left open</td>
+                </tr>
+                <tr>
+                  <td>docs/adr/0005-one-contract-rejections-at-the-boundary-and-shared-helpers.md</td>
+                  <td>2026-12-15</td>
+                  <td>The twelve decisions and what guards them</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Method</h3>
+          <p>
+            <strong>Before and after.</strong> Every before excerpt is printed
+            with <code>sed</code> from the tree of commit <code>856ef17</code>
+            (2026-12-08), the commit the catalogue cites, or from
+            <code>6002278</code> (2026-12-11) where a card says so. Every after
+            excerpt is printed with <code>sed</code> from the working tree of
+            2026-12-15. A script reads each caption of the finished page, fetches
+            the same lines again and compares them with the excerpt.
+          </p>
+          <p>
+            <strong>Statuses.</strong> A finding counts as done only when a
+            search of the working tree shows the new code and finds no trace of
+            the old. The searches are named in the cards and in the table of the
+            open parts.
+          </p>
+          <p>
+            <strong>The page.</strong> This is the first report under
+            docs/reviews/. It is the editorial template of this machine's report
+            kit, spliced with the kit's script, so the stylesheet is the
+            template's own. One deviation, on purpose: in four comments of the
+            template an em dash is a colon now, as the rules of this item ask.
+          </p>
+          <h3>Not checked</h3>
+          <p>
+            This review ran no test, no vet, no lint and no clone measurement.
+            It says nothing about whether the tree is green. The function budget,
+            the coverage numbers and the duplication standard were not looked
+            at. The three sources were read as they stand; their own claims about
+            test runs were not repeated here.
+          </p>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+          <p>
+            Generated 2026-12-15 &middot; The first report under docs/reviews/
+            &middot; Every statement about the code was checked with a search of
+            the working tree on 2026-12-15
+          </p>
+        </footer>
+      </main>
+    </div>
+
+    <!-- Progressive-enhancement scrollspy. Nav still works without JS via anchor links. -->
+    <script>
+      (function () {
+        if (!("IntersectionObserver" in window)) return;
+        var nav = document.querySelector("[data-nav]");
+        if (!nav) return;
+        var links = nav.querySelectorAll('a[href^="#"]');
+        var ids = Array.from(links).map(function (l) {
+          return l.getAttribute("href").slice(1);
+        });
+        var sections = ids
+          .map(function (id) {
+            return document.getElementById(id);
+          })
+          .filter(Boolean);
+        if (!sections.length) return;
+        var observer = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                links.forEach(function (link) {
+                  link.classList.toggle(
+                    "active",
+                    link.getAttribute("href") === "#" + entry.target.id,
+                  );
+                });
+              }
+            });
+          },
+          { rootMargin: "-80px 0px -60% 0px", threshold: 0 },
+        );
+        sections.forEach(function (s) {
+          observer.observe(s);
+        });
+      })();
+    </script>
+  </body>
+</html>
