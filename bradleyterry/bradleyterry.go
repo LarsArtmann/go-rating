@@ -11,6 +11,7 @@ import (
 	errorfamily "github.com/larsartmann/go-error-family"
 
 	"github.com/larsartmann/go-rating/internal/errorcontext"
+	"github.com/larsartmann/go-rating/internal/fit"
 	"github.com/larsartmann/go-rating/internal/mathx"
 )
 
@@ -45,18 +46,17 @@ var (
 
 // Dataset counts the pairwise comparisons behind a fit.
 type Dataset[K comparable] struct {
-	counts      map[K]map[K]int // wins of the key competitor over each loser; one row per competitor ever seen
-	competitors []K             // competitors in first-seen order
-	games       int             // comparisons recorded so far
+	counts map[K]map[K]int // wins of the key competitor over each loser; one row per competitor ever seen
+	roster fit.Roster[K]   // competitors in first-seen order, each with its position
+	games  int             // comparisons recorded so far
 }
 
 // NewDataset returns an empty Dataset ready to record comparisons. The zero
 // value is ready too; the nil pointer is not: recording on it panics.
 func NewDataset[K comparable]() *Dataset[K] {
 	return &Dataset[K]{
-		counts:      make(map[K]map[K]int),
-		competitors: nil,
-		games:       0,
+		counts: make(map[K]map[K]int),
+		games:  0,
 	}
 }
 
@@ -77,7 +77,8 @@ func (d *Dataset[K]) Add(winner, loser K) error {
 	return nil
 }
 
-// firstSeen gives a competitor an empty count row the first time it turns up.
+// firstSeen gives a competitor an empty count row and its position in the
+// roster the first time it turns up.
 func (d *Dataset[K]) firstSeen(competitor K) {
 	if d.counts == nil { // a zero-value Dataset records its first game, too
 		d.counts = make(map[K]map[K]int)
@@ -85,13 +86,13 @@ func (d *Dataset[K]) firstSeen(competitor K) {
 
 	if d.counts[competitor] == nil {
 		d.counts[competitor] = make(map[K]int)
-		d.competitors = append(d.competitors, competitor)
+		d.roster.Number(competitor)
 	}
 }
 
 // Competitors returns a copy of the competitors in first-seen order.
 func (d *Dataset[K]) Competitors() []K {
-	return slices.Clone(d.competitors)
+	return slices.Clone(d.roster.Competitors())
 }
 
 // Games returns the number of comparisons recorded.
