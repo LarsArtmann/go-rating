@@ -2006,7 +2006,7 @@ func checkSkill(skill Skill) error {
           </div>
 
           <div class="issue issue-critical" id="m14">
-            <span class="severity severity-critical">Open &middot; not planned &middot; Low</span>
+            <span class="severity severity-critical">Open &middot; no step yet &middot; Low</span>
             <h3>M14: the result of a fit has three shapes</h3>
             <div class="where">
               bradleyterry/fit.go:32 &middot; plackettluce/fit.go:36 &middot; davidson/davidson.go:195 &middot; whr/whr.go:136
@@ -2024,13 +2024,14 @@ func checkSkill(skill Skill) error {
             <div class="compare-row">
               <div>
                 <p>
-                  The same four signatures. Nothing was planned for this finding:
-                  neither run plan has a step for it.
+                  The same four signatures. Neither run plan has a step for this
+                  finding, and no row of the task list names it.
                 </p>
               </div>
               <div>
                 <p>
-                  The same four signatures. ADR 0005 does not decide it either.
+                  The same four signatures. ADR 0005 does not decide it. The
+                  roadmap names the direction: one shape for the result of a fit.
                 </p>
               </div>
             </div>
@@ -2231,8 +2232,12 @@ func (e *Elo) check(skills []Skill) error {
               davidson/davidson.go:22. The batch packages do not share one
               sentinel for a self-comparison either: <code>plackettluce</code>
               wraps <code>ErrInvalidRanking</code> and <code>whr</code> wraps
-              <code>ErrSelfGame</code>. ADR 0005 accepts this as a cost, because
-              ADR 0004 decides per-package codes.
+              <code>ErrSelfGame</code>. ADR 0005 accepts the duplication: its
+              decision 12 accepts the block of sentinels at the top of a package
+              on purpose, and its list of costs accepts that the batch packages
+              share no sentinel for a self-comparison, because ADR 0004 decides
+              per-package codes. The roadmap still lists the question under its
+              data-model directions, and the owner can reopen it.
             </p>
           </div>
         </section>
@@ -2271,7 +2276,7 @@ func (e *Elo) check(skills []Skill) error {
                 </tr>
                 <tr>
                   <td><strong>M14</strong></td>
-                  <td>A fit still answers with one of three shapes.</td>
+                  <td>A fit still answers with one of three shapes. Neither run plan has a step for it; the roadmap names the direction.</td>
                   <td>bradleyterry/fit.go:32, plackettluce/fit.go:36, davidson/davidson.go:195, whr/whr.go:136</td>
                   <td>The four <code>Fit</code> signatures return <code>map[K]Skill</code>, <code>map[K]Skill</code>, <code>Result[K]</code> and <code>*Ratings[K]</code>, the same as at <code>856ef17</code>.</td>
                 </tr>
