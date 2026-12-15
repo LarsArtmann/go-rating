@@ -12,6 +12,7 @@ import (
 	errorfamily "github.com/larsartmann/go-error-family"
 
 	"github.com/larsartmann/go-rating/internal/errorcontext"
+	"github.com/larsartmann/go-rating/internal/fit"
 	"github.com/larsartmann/go-rating/internal/mathx"
 )
 
@@ -50,20 +51,15 @@ var (
 
 // Dataset holds the rankings behind a fit.
 type Dataset[K comparable] struct {
-	competitors []K       // competitors in first-seen order
-	numbers     map[K]int // position of each competitor in competitors
-	rankings    [][]int   // each ranking as competitor numbers, best first
+	roster   fit.Roster[K] // competitors in first-seen order, with the position of each
+	rankings [][]int       // each ranking as competitor numbers, best first
 }
 
 // NewDataset returns an empty Dataset ready to record rankings. The zero
 // value of Dataset is ready as well; only the nil pointer panics, on the
 // first AddRanking.
 func NewDataset[K comparable]() *Dataset[K] {
-	return &Dataset[K]{
-		competitors: nil,
-		numbers:     make(map[K]int),
-		rankings:    nil,
-	}
+	return &Dataset[K]{}
 }
 
 // AddRanking records one ranking from best to worst, of all competitors or
@@ -74,18 +70,9 @@ func (d *Dataset[K]) AddRanking(order []K) error {
 		return err
 	}
 
-	if d.numbers == nil { // a zero-value Dataset records its first ranking, too
-		d.numbers = make(map[K]int)
-	}
-
 	ranking := make([]int, len(order))
 	for i, competitor := range order {
-		if _, seen := d.numbers[competitor]; !seen {
-			d.numbers[competitor] = len(d.competitors)
-			d.competitors = append(d.competitors, competitor)
-		}
-
-		ranking[i] = d.numbers[competitor]
+		ranking[i] = d.roster.Number(competitor)
 	}
 
 	d.rankings = append(d.rankings, ranking)
@@ -115,7 +102,7 @@ func checkRanking[K comparable](order []K) error {
 
 // Competitors returns a copy of the competitors in first-seen order.
 func (d *Dataset[K]) Competitors() []K {
-	return slices.Clone(d.competitors)
+	return slices.Clone(d.roster.Competitors())
 }
 
 // Rankings returns the number of rankings recorded.
