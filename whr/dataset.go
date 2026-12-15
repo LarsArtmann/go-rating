@@ -24,7 +24,7 @@ var (
 
 // Dataset holds the games a fit rates.
 type Dataset[K comparable] struct {
-	games  []storedGame[K]    // games in the order they were added
+	games  []storedGame[K]   // games in the order they were added
 	roster fitting.Roster[K] // the competitors and their positions
 }
 
