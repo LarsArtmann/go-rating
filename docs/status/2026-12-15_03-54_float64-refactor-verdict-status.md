@@ -16,16 +16,16 @@ An injected conversation checkpoint described a completed Phase 1 (discovery of 
 
 Every claim of the injected summary was checked against the repo, not against the summary:
 
-| Claim (injected summary) | Reality (verified) | Evidence |
-| --- | --- | --- |
-| `type Float64 = parquet.Float64` in `rating/rating.go` | No `Float64` anywhere in the repo; the contract is `Score() float64` / `Uncertainty() float64` | grep `Float64` across all `*.go`; `rating/rating.go:23-35` |
-| `mu := s.Mu().Float64()` at `rating/pairwise.go:130-131` | Zero hits for `.Mu()`/`.Sigma()`/`.Rating()`/`.Deviation()` repo-wide | grep for each call form |
-| `M()`/`S()`/`R()`/`D()` methods to remove | None exist; skills expose native fields (`Ability`, `Mu`, `Sigma`, `Rating`) plus `Score()` | accessor survey: elo.go:52, glicko.go:40,43, glicko2.go:37,40, trueskill.go:34,39, openskill/common.go:20,23, bradleyterry.go:103, davidson.go:122, plackettluce.go:132, whr.go:58,61 |
-| Packages `wholerating`, `openskillv2`, `team`, `arena` | The real set is `whr` plus the other three absent; 15 packages total | `ls`, `go test ./...` package list |
-| `go.mod` needs `parquet-go`, `ginkgo/v2`, `testify` | One dependency: `github.com/larsartmann/go-error-family v0.12.0` | `go.mod` read |
-| New `bradleyterry.go` with a parquet import, test updated | The file imports `math`, `slices`, errorfamily, `internal/mathx`; `Skill` is `Ability float64` with a json tag; tree clean | file read at 98-103; `git status` |
-| Reference pattern: field `Mu Float64` plus method `Mu() Float64` | A field and a method of the same name in one struct is a compile error in Go; the claimed reference cannot compile | language fact |
-| "11 packages" | 15 packages (9 algorithm/core + ratingtest + 5 internal + root) | `go test ./...` output |
+| Claim (injected summary)                                         | Reality (verified)                                                                                                         | Evidence                                                                                                                                                                              |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `type Float64 = parquet.Float64` in `rating/rating.go`           | No `Float64` anywhere in the repo; the contract is `Score() float64` / `Uncertainty() float64`                             | grep `Float64` across all `*.go`; `rating/rating.go:23-35`                                                                                                                            |
+| `mu := s.Mu().Float64()` at `rating/pairwise.go:130-131`         | Zero hits for `.Mu()`/`.Sigma()`/`.Rating()`/`.Deviation()` repo-wide                                                      | grep for each call form                                                                                                                                                               |
+| `M()`/`S()`/`R()`/`D()` methods to remove                        | None exist; skills expose native fields (`Ability`, `Mu`, `Sigma`, `Rating`) plus `Score()`                                | accessor survey: elo.go:52, glicko.go:40,43, glicko2.go:37,40, trueskill.go:34,39, openskill/common.go:20,23, bradleyterry.go:103, davidson.go:122, plackettluce.go:132, whr.go:58,61 |
+| Packages `wholerating`, `openskillv2`, `team`, `arena`           | The real set is `whr` plus the other three absent; 15 packages total                                                       | `ls`, `go test ./...` package list                                                                                                                                                    |
+| `go.mod` needs `parquet-go`, `ginkgo/v2`, `testify`              | One dependency: `github.com/larsartmann/go-error-family v0.12.0`                                                           | `go.mod` read                                                                                                                                                                         |
+| New `bradleyterry.go` with a parquet import, test updated        | The file imports `math`, `slices`, errorfamily, `internal/mathx`; `Skill` is `Ability float64` with a json tag; tree clean | file read at 98-103; `git status`                                                                                                                                                     |
+| Reference pattern: field `Mu Float64` plus method `Mu() Float64` | A field and a method of the same name in one struct is a compile error in Go; the claimed reference cannot compile         | language fact                                                                                                                                                                         |
+| "11 packages"                                                    | 15 packages (9 algorithm/core + ratingtest + 5 internal + root)                                                            | `go test ./...` output                                                                                                                                                                |
 
 History-wide: `git log --all -S "parquet"` and `git log --all -S "Float64 ="` both return zero commits. The refactor was never committed in any branch, ever.
 
@@ -160,22 +160,22 @@ The architecture section lists `mathx`, `duel`, `fit`, `errorcontext`, `errcontr
 
 The user allowed up to 50; these are the 14 that are real, deduplicated against `TODO_LIST.md` (T-IDs cited where a row already owns the item). Every item carries an inline disposition so the docs-gates rule holds whether or not the HARVEST runs: **tracked** (an existing TODO row owns it), **new** (harvest candidate on the owner's go), **gated** (waits on a question below), or **host** (outside this repo).
 
-| #  | Task | Impact | Effort | Category | Disposition |
-| -- | ---- | ------ | ------ | -------- | ----------- |
-| f1 | Owner answers g1: where did the confabulated summary come from | Critical (if context bleed is live) | - | Documentation | gated on owner; feeds f12 |
-| f2 | Owner answers g2: did the Float64 idea have a real motivation | High | - | Documentation | gated on owner; feeds f10 |
-| f3 | T91: delete or finish `internal/dataset` (c3) | Medium | 10m | Cleanup | tracked (T91, BLOCKED; also 2026-12-11 report f42) |
-| f4 | HARVEST the new items (f5, f8, f9, f10, f12, f13, f14) into TODO_LIST/ROADMAP after the owner's pick | Medium | 20m | Documentation | new; pending the owner's "wait for instructions" lift |
-| f5 | Re-run the baseline at HEAD with `-race -count=1 -cover`, and `-coverpkg=./... ./...` for the internal packages | Medium | 15m | Quality | new; may fold into T01/T03 |
-| f6 | BuildFlow gate + `nix flake check` on a committed tree at `6d01624` | High | 30m+ | Quality | tracked (T01, T03) |
-| f7 | `erraudit lint ./... --max` at HEAD | Medium | 10m | Quality | tracked (T03-adjacent) |
-| f8 | `.config/metadata.yaml`: identify the writing tool, then document or gitignore it | Low | 20m | Cleanup | new |
-| f9 | Architecture guard test: no `internal/` package imports a public one (e5) | Medium | 1-2h | Quality | new; ROADMAP fuel if T91 deletes the package first |
-| f10 | Record the Float64/parquet-go verdict: a ROADMAP "considered and rejected 2026-12-15" line, or a clause inside ADR-0005 (T76) | Low | 15m | Documentation | gated on g2 |
-| f11 | Daemon commit messages: name the changed files (e6) | Low | S | Cleanup | host (crush-config) |
-| f12 | AGENTS.md: add the premise-audit rule from e1 | Low | 10m | Documentation | gated on g1 |
-| f13 | AGENTS.md architecture section: add `internal/dataset` or let T91 decide (e7) | Low | 5m | Documentation | follows f3 |
-| f14 | Annotate the 2026-12-11 report's `f12deec` claim in place: the commit carries only `dataset.go`, not three files (struck-in-place convention) | Low | 10m | Documentation | new |
+| #   | Task                                                                                                                                          | Impact                              | Effort | Category      | Disposition                                           |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ------ | ------------- | ----------------------------------------------------- |
+| f1  | Owner answers g1: where did the confabulated summary come from                                                                                | Critical (if context bleed is live) | -      | Documentation | gated on owner; feeds f12                             |
+| f2  | Owner answers g2: did the Float64 idea have a real motivation                                                                                 | High                                | -      | Documentation | gated on owner; feeds f10                             |
+| f3  | T91: delete or finish `internal/dataset` (c3)                                                                                                 | Medium                              | 10m    | Cleanup       | tracked (T91, BLOCKED; also 2026-12-11 report f42)    |
+| f4  | HARVEST the new items (f5, f8, f9, f10, f12, f13, f14) into TODO_LIST/ROADMAP after the owner's pick                                          | Medium                              | 20m    | Documentation | new; pending the owner's "wait for instructions" lift |
+| f5  | Re-run the baseline at HEAD with `-race -count=1 -cover`, and `-coverpkg=./... ./...` for the internal packages                               | Medium                              | 15m    | Quality       | new; may fold into T01/T03                            |
+| f6  | BuildFlow gate + `nix flake check` on a committed tree at `6d01624`                                                                           | High                                | 30m+   | Quality       | tracked (T01, T03)                                    |
+| f7  | `erraudit lint ./... --max` at HEAD                                                                                                           | Medium                              | 10m    | Quality       | tracked (T03-adjacent)                                |
+| f8  | `.config/metadata.yaml`: identify the writing tool, then document or gitignore it                                                             | Low                                 | 20m    | Cleanup       | new                                                   |
+| f9  | Architecture guard test: no `internal/` package imports a public one (e5)                                                                     | Medium                              | 1-2h   | Quality       | new; ROADMAP fuel if T91 deletes the package first    |
+| f10 | Record the Float64/parquet-go verdict: a ROADMAP "considered and rejected 2026-12-15" line, or a clause inside ADR-0005 (T76)                 | Low                                 | 15m    | Documentation | gated on g2                                           |
+| f11 | Daemon commit messages: name the changed files (e6)                                                                                           | Low                                 | S      | Cleanup       | host (crush-config)                                   |
+| f12 | AGENTS.md: add the premise-audit rule from e1                                                                                                 | Low                                 | 10m    | Documentation | gated on g1                                           |
+| f13 | AGENTS.md architecture section: add `internal/dataset` or let T91 decide (e7)                                                                 | Low                                 | 5m     | Documentation | follows f3                                            |
+| f14 | Annotate the 2026-12-11 report's `f12deec` claim in place: the commit carries only `dataset.go`, not three files (struck-in-place convention) | Low                                 | 10m    | Documentation | new                                                   |
 
 Not padded to 50 on purpose: the skill's own warning is that a big N turns into brainstorm fuel, and every extra row here would have been a re-skin of T01-T92. The eight **new** dispositions are the harvest set.
 
