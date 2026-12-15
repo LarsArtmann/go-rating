@@ -2236,8 +2236,10 @@ func (e *Elo) check(skills []Skill) error {
               decision 12 accepts the block of sentinels at the top of a package
               on purpose, and its list of costs accepts that the batch packages
               share no sentinel for a self-comparison, because ADR 0004 decides
-              per-package codes. The roadmap still lists the question under its
-              data-model directions, and the owner can reopen it.
+              per-package codes. Two documents still name the question: the
+              roadmap, under its data-model directions, and row T35 of the task
+              list, which asks to deduplicate the coded error blocks. The owner
+              can reopen the decision.
             </p>
           </div>
         </section>
@@ -2335,7 +2337,9 @@ func (e *Elo) check(skills []Skill) error {
           </div>
           <div class="callout callout-teal">
             <strong>Not open, although a source lists it</strong>
-            M16 stays as it is by decision. The orphan file
+            M16 stays as it is by decision (ADR 0005, decision 12), although
+            row T35 of the task list still asks to deduplicate the sentinel
+            blocks of the batch packages. The orphan file
             <code>internal/dataset/dataset.go</code>, question 3 of the run
             report, is deleted: <code>internal/</code> holds <code>duel</code>,
             <code>errcontract</code>, <code>errorcontext</code>, <code>fit</code>
@@ -2518,6 +2522,11 @@ func (e *Elo) check(skills []Skill) error {
               </tbody>
             </table>
           </div>
+          <p>
+            Two more files were read where a card says so: <code>ROADMAP.md</code>,
+            section 5 (Data model), for the directions named in M14 and M16, and
+            <code>TODO_LIST.md</code>, for the rows a card names.
+          </p>
           <h3>Method</h3>
           <p>
             <strong>Before and after.</strong> Every before excerpt is printed
