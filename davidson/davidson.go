@@ -140,8 +140,8 @@ func (s Skill) Score() float64 {
 // Result is a fitted Davidson model: every competitor's ability and the tie
 // parameter.
 type Result[K comparable] struct {
-	Skills map[K]Skill
-	Tie    float64
+	Skills map[K]Skill `json:"skills"`
+	Tie    float64     `json:"tie"`
 }
 
 // WinProbability returns the chance that winner beats loser at the tie

@@ -177,14 +177,11 @@ func singles(skills []Skill) [][]Skill {
 	return teams
 }
 
-// Rate returns the posterior skills after the sides finished the match m. The zero value of a system is rejected first.
+// Rate returns the posterior skills after the sides finished the match m, each
+// side as a one-member team through rating.RateSingles. The zero value of a
+// system is rejected first.
 func (o *OpenSkill) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
-	rated, err := o.RateTeams(singles(skills), m)
-	if err != nil {
-		return nil, err
-	}
-
-	return slices.Concat(rated...), nil
+	return rating.RateSingles(o, skills, m)
 }
 
 // RateTeams returns the posterior skills after the teams finished the match m. The zero value of a system is rejected first.

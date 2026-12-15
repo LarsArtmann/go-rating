@@ -50,9 +50,9 @@ var _ rating.Uncertain = Skill{Rating: 0, Deviation: 0}
 // Skill is one competitor's rating on one day.
 type Skill struct {
 	// Rating is the estimate on the Elo scale: 400·log10 of gamma.
-	Rating float64
+	Rating float64 `json:"rating"`
 	// Deviation is the standard deviation of the natural rating, in Elo points.
-	Deviation float64
+	Deviation float64 `json:"deviation"`
 }
 
 // Score returns the Elo rating.

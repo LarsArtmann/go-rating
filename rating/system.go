@@ -3,6 +3,11 @@ package rating
 // System is the contract every rating algorithm in the library implements: it
 // creates the skill of a competitor with no history and updates skills after a
 // match. The type parameter S is the concrete Skill type the system rates with.
+//
+// A system comes from the constructor of its package, New or Default. The
+// zero value of a system is no system: every method that can return an error
+// rejects it with an error wrapping the package's ErrInvalidOption. Newcomer
+// has no error to return, so on the zero value it returns the zero skill.
 type System[S Skill] interface {
 	// Newcomer returns the skill of a competitor with no history.
 	Newcomer() S

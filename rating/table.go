@@ -131,7 +131,8 @@ func (t *Table[K, S]) Record(keys []K, m Match) (Snapshot[K, S], error) {
 
 // Restore writes every recorded skill back and forgets the competitors whose
 // Known is false; it undoes the Record or RecordTeams call that produced
-// the snapshot.
+// the snapshot. A forgotten competitor keeps its place in the first-seen
+// order: recorded again, it ranks at that place among equal scores.
 func (t *Table[K, S]) Restore(snapshot Snapshot[K, S]) {
 	for _, recorded := range snapshot {
 		if recorded.Known {
@@ -145,7 +146,9 @@ func (t *Table[K, S]) Restore(snapshot Snapshot[K, S]) {
 }
 
 // Standings returns the known competitors sorted by descending Score; equal
-// scores keep the order in which the competitors were first seen.
+// scores keep the order in which the competitors were first seen, a
+// competitor that Restore forgot included: it keeps the place of its first
+// sight when it is recorded again.
 func (t *Table[K, S]) Standings() []Standing[K, S] {
 	standings := make([]Standing[K, S], 0, t.knownCount)
 	for _, place := range t.entries {

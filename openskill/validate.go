@@ -4,11 +4,11 @@ package openskill
 
 import (
 	"fmt"
-	"math"
 	"slices"
 	"strings"
 
 	"github.com/larsartmann/go-rating/internal/errorcontext"
+	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/rating"
 )
 
@@ -46,7 +46,7 @@ func (o *OpenSkill) check() error {
 // the setting requires it.
 func numberProblem(name string, value float64, positive, belowOne bool) string {
 	switch {
-	case math.IsNaN(value) || math.IsInf(value, 0):
+	case !mathx.Finite(value):
 		return fmt.Sprintf("%s is %v, it must be finite", name, value)
 	case positive && value <= 0:
 		return fmt.Sprintf("%s is %v, it must be positive", name, value)
@@ -62,7 +62,7 @@ func numberProblem(name string, value float64, positive, belowOne bool) string {
 // checkSkill requires a finite mean and a finite positive sigma.
 func checkSkill(skill Skill) error {
 	switch {
-	case math.IsNaN(skill.Mu) || math.IsInf(skill.Mu, 0) || math.IsNaN(skill.Sigma) || math.IsInf(skill.Sigma, 0):
+	case !mathx.Finite(skill.Mu) || !mathx.Finite(skill.Sigma):
 		return errorcontext.Of(rating.ErrInvalidSkill, "mu is %v and sigma is %v, they must be finite",
 			skill.Mu, skill.Sigma)
 	case skill.Sigma <= 0:
@@ -76,8 +76,7 @@ func checkSkill(skill Skill) error {
 // a mean or deviation that is not finite, or a deviation that is not positive.
 // Such a skill means the update overflowed, so the error wraps ErrOverflow.
 func checkPosterior(team, member int, skill Skill) error {
-	if math.IsNaN(skill.Mu) || math.IsInf(skill.Mu, 0) || math.IsNaN(skill.Sigma) || math.IsInf(skill.Sigma, 0) ||
-		skill.Sigma <= 0 {
+	if !mathx.Finite(skill.Mu) || !mathx.Finite(skill.Sigma) || skill.Sigma <= 0 {
 		return errorcontext.Of(ErrOverflow, "team %d member %d came out as mu %v and sigma %v, "+
 			"but mu must be finite and sigma finite and positive", team, member, skill.Mu, skill.Sigma)
 	}
