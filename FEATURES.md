@@ -90,29 +90,33 @@ Batch models fit every skill at once from a `Dataset`. None of them is a `System
 
 ## Documentation
 
-| Feature                                                                                | Status                 | Evidence                                                                                       | Notes                                                                       |
-| -------------------------------------------------------------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `README.md`: what it is, the algorithm table, a quick start and the verification story | `FULLY_FUNCTIONAL`     | `README.md`                                                                                    | Its code is copied from the runnable examples.                              |
-| `docs/DOMAIN_LANGUAGE.md`: the glossary of every term the code speaks                  | `FULLY_FUNCTIONAL`     | `docs/DOMAIN_LANGUAGE.md`                                                                      | Re-verified against the declarations of all twelve packages on 2026-12-07.  |
-| `AGENTS.md`, `STACK.md`, `CONTRIBUTING.md` and `SECURITY.md`                           | `FULLY_FUNCTIONAL`     | The four files in the repository root                                                          | `STACK.md` passes the stack drift check.                                    |
-| Decision records                                                                       | `PARTIALLY_FUNCTIONAL` | `docs/adr/0001-typed-skill-cores-and-the-erased-seam.md`; `docs/adr/0002-zero-dependencies.md` | The third record, verified algorithms only, is missing; `TODO_LIST.md` T09. |
-| `FEATURES.md`, `TODO_LIST.md`, `ROADMAP.md` and `CHANGELOG.md`                         | `FULLY_FUNCTIONAL`     | The four files in the repository root                                                          | Harvested from the status report and both plans on 2026-12-07.              |
+| Feature                                                                                | Status             | Evidence                                                                                                                                  | Notes                                                                                              |
+| -------------------------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `README.md`: what it is, the algorithm table, a quick start and the verification story | `FULLY_FUNCTIONAL` | `README.md`                                                                                                                               | Its code is copied from the runnable examples.                                                     |
+| `docs/DOMAIN_LANGUAGE.md`: the glossary of every term the code speaks                  | `FULLY_FUNCTIONAL` | `docs/DOMAIN_LANGUAGE.md`                                                                                                                 | Re-verified against the declarations of the packages on 2026-12-15.                                |
+| `AGENTS.md`, `STACK.md`, `CONTRIBUTING.md` and `SECURITY.md`                           | `FULLY_FUNCTIONAL` | The four files in the repository root                                                                                                     | `STACK.md` passes the stack drift check.                                                           |
+| Decision records                                                                       | `FULLY_FUNCTIONAL` | `docs/adr/0001-typed-skill-cores-and-the-erased-seam.md` to `docs/adr/0005-one-contract-rejections-at-the-boundary-and-shared-helpers.md` | Five records. The fifth, rejections at the boundary and shared helpers, was written on 2026-12-15. |
+| `FEATURES.md`, `TODO_LIST.md`, `ROADMAP.md` and `CHANGELOG.md`                         | `FULLY_FUNCTIONAL` | The four files in the repository root                                                                                                     | Harvested from the status report and both plans on 2026-12-07.                                     |
 
 ## Verification snapshot
 
-Measured on 2026-12-07 with `go test ./... -race -count=1 -cover`: every package passes under the race detector, and coverage lies between 85.6% and 100%. `go vet ./...`, `gofmt -l .`, `go mod tidy -diff` and `GOWORK=off go build ./...` were clean.
+Measured on 2026-12-15 with `go test ./... -race -count=1 -cover`: every package passes under the race detector, and coverage lies between 86.6% and 100%. `go vet ./...`, `gofmt -l .`, `go mod tidy -diff` and `GOWORK=off go build ./...` were clean.
 
-| Package          | Coverage | Conformance                  | Expected values from                                                |
-| ---------------- | -------- | ---------------------------- | ------------------------------------------------------------------- |
-| `internal/mathx` | 100.0%   | not a system                 | published high-precision values of the normal distribution          |
-| `rating`         | 95.9%    | not a system                 | unit tests and runnable examples                                    |
-| `ratingtest`     | 85.6%    | not a system                 | negative controls for `Assert` and `Recovery`                       |
-| `elo`            | 95.0%    | `Assert` and `Recovery` pass | closed-form values                                                  |
-| `glicko`         | 93.9%    | `Assert` and `Recovery` pass | Glickman's 1999 worked example and an independent recomputation     |
-| `glicko2`        | 91.9%    | `Assert` and `Recovery` pass | Glickman's 2012 worked example                                      |
-| `trueskill`      | 93.3%    | `Assert` and `Recovery` pass | the published cases and quality values of the reference suite       |
-| `openskill`      | 94.6%    | `Assert` and `Recovery` pass | the pinned reference run at 17 significant digits                   |
-| `bradleyterry`   | 96.8%    | not a system                 | closed form, a monotone log-likelihood and an independent optimizer |
-| `plackettluce`   | 96.9%    | not a system                 | closed form, a monotone log-likelihood and an independent optimizer |
-| `davidson`       | 97.2%    | not a system                 | closed form, a monotone log-likelihood and an independent optimizer |
-| `whr`            | 98.1%    | not a system                 | the author's C++ implementation, executed on this machine           |
+| Package                 | Coverage | Conformance                  | Expected values from                                                |
+| ----------------------- | -------- | ---------------------------- | ------------------------------------------------------------------- |
+| `internal/mathx`        | 100.0%   | not a system                 | published high-precision values of the normal distribution          |
+| `internal/duel`         | 100.0%   | not a system                 | the duel and `RatePairwise` tests                                   |
+| `internal/errorcontext` | 100.0%   | not a system                 | tests of `Of`, `In` and `Count`                                     |
+| `internal/fit`          | 98.5%    | not a system                 | the fit and roster tests                                            |
+| `internal/errcontract`  | 96.0%    | not a system                 | contract, path and source tests                                     |
+| `rating`                | 96.7%    | not a system                 | unit tests and runnable examples                                    |
+| `ratingtest`            | 86.6%    | not a system                 | negative controls for `Assert` and `Recovery`                       |
+| `elo`                   | 96.2%    | `Assert` and `Recovery` pass | closed-form values                                                  |
+| `glicko`                | 95.5%    | `Assert` and `Recovery` pass | Glickman's 1999 worked example and an independent recomputation     |
+| `glicko2`               | 94.6%    | `Assert` and `Recovery` pass | Glickman's 2012 worked example                                      |
+| `trueskill`             | 95.1%    | `Assert` and `Recovery` pass | the published cases and quality values of the reference suite       |
+| `openskill`             | 92.9%    | `Assert` and `Recovery` pass | the pinned reference run at 17 significant digits                   |
+| `bradleyterry`          | 96.6%    | not a system                 | closed form, a monotone log-likelihood and an independent optimizer |
+| `plackettluce`          | 97.7%    | not a system                 | closed form, a monotone log-likelihood and an independent optimizer |
+| `davidson`              | 97.6%    | not a system                 | closed form, a monotone log-likelihood and an independent optimizer |
+| `whr`                   | 98.5%    | not a system                 | the author's C++ implementation, executed on this machine           |
