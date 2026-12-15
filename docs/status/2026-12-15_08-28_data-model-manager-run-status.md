@@ -153,7 +153,7 @@ Everything in section e), in that order; `glicko2` is 0.4 points under the 95 th
 - The coded-errors session resumed at about 04:00: `internal/errcontract/source_controls_test.go` and `assert_controls_test.go`, `whr/zero_dataset_test.go`, the corrected `NewDataset` docs of `davidson` and `plackettluce`, the report `2026-12-15_03-54_float64-refactor-verdict-status.md` (from a third session or the same one, I did not establish which), the report `2026-12-15_07-45_manager-resume-and-parallel-wave-status.md`, the commit `d20e625` with a real message, and a staged index that my edits landed in.
 - `flake.lock` changed and was committed by the daemon (`9b2517a`); I did not read the diff.
 - The `F/spacing` finding in the float64-verdict report, line 145.
-- `rating/add_test.go` of `davidson` carries a stale language-server warning (`wsl_v5`); the CLI lints clean.
+- `davidson/add_test.go` carries a stale language-server warning (`wsl_v5`); the CLI lints clean.
 
 ## f) Next things (22, in execution order)
 
