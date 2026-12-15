@@ -46,11 +46,11 @@ var (
 
 // Dataset counts decided games and tied games between pairs of competitors.
 type Dataset[K comparable] struct {
-	counts      map[K]map[K]int // wins of the key competitor over each loser
-	ties        map[K]map[K]int // ties of each pair, recorded in both directions
-	roster      fitting.Roster[K]
-	games       int
-	tieCount    int
+	counts   map[K]map[K]int // wins of the key competitor over each loser
+	ties     map[K]map[K]int // ties of each pair, recorded in both directions
+	roster   fitting.Roster[K]
+	games    int
+	tieCount int
 }
 
 // NewDataset returns an empty Dataset ready to record games. The zero value
