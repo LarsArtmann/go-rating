@@ -254,14 +254,14 @@ second is a defect:
 9. Re-run the catalogue and read every line; add the paths it does not reach yet (the five in "NOT verified").
 10. A nil-option test in each of the nine functions that take options.
 11. `errcontract`: `wrapViolations` through `In`; the one-prefix rule; negative controls in `TestViolations`.
-12. Decide c8, the guard that `Of` never gets an `err`; implement it if yes.
-13. Decide c7, golden-message tests; implement them if yes.
+12. ~~Decide c8, the guard that `Of` never gets an `err`; implement it if yes.~~ done at `117ea43`, `d20e625`
+13. ~~Decide c7, golden-message tests; implement them if yes.~~ done at `a36108f`, `30cb994`
 14. Benchmark `Of` and `In` on the new code; simplify `withMessage` if the copies cost; write the numbers into ADR-0004.
 15. `gofmt`, `goimports`, `gofumpt` and `golines` on the tree; the line budget of 300 lines per file and 30 per function for the files that grew.
 16. `go vet ./...`, which checks the format strings of the new call sites.
-17. `golangci-lint run ./... --timeout 30m`: 0 issues.
-18. `erraudit lint ./... --max`: exit 0.
-19. `go mod tidy -diff`: nothing.
+17. ~~`golangci-lint run ./... --timeout 30m`: 0 issues.~~ done — `golangci-lint run ./... --timeout 30m` printed `0 issues.` on 2026-12-15 (golangci-lint 2.16.0).
+18. ~~`erraudit lint ./... --max`: exit 0.~~ done — `erraudit lint ./... --max` was clean on 2026-12-15.
+19. ~~`go mod tidy -diff`: nothing.~~ done — `go mod tidy -diff` was clean on 2026-12-15.
 20. `nix flake check --no-write-lock-file`: the Go files changed since the last pass.
 21. ADR-0004: rule 3 becomes two rules, statement and place; the nil-option rule; the result line; drop the cost of the repeated prefix; move the flat design from the alternatives to the decision and add the nested wrap as the rejected alternative.
 22. `AGENTS.md`: the error rule at line 57; a gotcha that `errors.Is` compares code and family and that a statement keeps no chain; the printf note for `Of`, `In` and `NilOption`.
