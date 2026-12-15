@@ -49,6 +49,8 @@ Nothing is released yet: no tag exists, so the module cannot be fetched from a p
 - `openskill`: one unexported `side` type replaces `squad` and `team`; no number changed.
 - `mathx.Finite` replaces every hand-written NaN-or-infinity test in validation and in the helpers of `ratingtest`; no behaviour change.
 - `rating`: the doc comments of `System`, `Table.Restore` and `Table.Standings` say what the code does: a system comes from `New` or `Default`, the zero value is rejected by every method that can return an error, `Newcomer` returns the zero skill on the zero value, and a forgotten competitor keeps its place in the first-seen order.
+- `rating.Recorded` and `rating.Standing` have lower-case `json` tags (`key`, `skill`, `known`), like every other result type; `rating/json_test.go` pins them.
+- The Nix flake passed its full check on a committed tree for the first time: `nix flake check --no-write-lock-file` on 2026-12-15 at 18:20 (format, line budget, build, test, race, vet and lint). The four fuzz targets ran 45 seconds each the same day without a failure.
 
 ### Removed
 
