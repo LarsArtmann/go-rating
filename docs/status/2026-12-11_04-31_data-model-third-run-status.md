@@ -160,22 +160,22 @@ Impact: Critical, High, Medium, Low. Effort: S under 30 minutes, M 30 minutes to
 | #  | Task                                                                                                                                             | Impact | Effort | Kind     | Row                   |
 | -- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------ | ------ | -------- | --------------------- |
 | 1  | The owner answers the three questions of section g; a no reverts the change it names                                                             | High   | -      | Decision | none                  |
-| 2  | One prologue per duel package for the zero value and the sides; `art-dupl -t 5` back to 6 groups on the module                                   | High   | S      | Quality  | T80                   |
+| ~~2~~  | ~~One prologue per duel package for the zero value and the sides; `art-dupl -t 5` back to 6 groups on the module~~ done at `d20e625` | ~~High~~ | ~~S~~ | ~~Quality~~ | ~~T80~~ |
 | 3  | A test per guarded method; the coverage of `elo`, `glicko` and `glicko2` back over 95                                                            | High   | S      | Quality  | T80                   |
-| 4  | `trueskill` and `openskill` reject their zero value in every method that can return an error                                                     | High   | S      | Bug      | T80                   |
-| 5  | `ratingtest` lists the zero value of every shipped system next to the system itself                                                              | Medium | S      | Quality  | T80                   |
+| ~~4~~  | ~~`trueskill` and `openskill` reject their zero value in every method that can return an error~~ done at `d20e625` | ~~High~~ | ~~S~~ | ~~Bug~~ | ~~T80~~ |
+| ~~5~~  | ~~`ratingtest` lists the zero value of every shipped system next to the system itself~~ done at `d20e625` | ~~Medium~~ | ~~S~~ | ~~Quality~~ | ~~T80~~ |
 | 6  | Write ADR 0005 from the answers: games as pairs, one skill sentinel, datasets that reject at `Add`, the zero value                               | High   | S      | Decision | T76                   |
-| 7  | `Add` and `AddTie` return an error and name the competitor; the `broken` flag goes (M4)                                                          | High   | M      | Quality  | T79                   |
+| ~~7~~  | ~~`Add` and `AddTie` return an error and name the competitor; the `broken` flag goes (M4)~~ done at `d20e625` | ~~High~~ | ~~M~~ | ~~Quality~~ | ~~T79~~ |
 | 8  | The docs of item 7: the `data.Add` call of `README.md`, `CONTRIBUTING.md`, the glossary                                                          | Medium | S      | Docs     | T86                   |
-| 9  | OpenSkill: one `side` type replaces `squad` and `team` (M6)                                                                                      | Medium | M      | Quality  | T81, T48              |
-| 10 | A `TeamSystem` to `System` adapter shared by `trueskill.Rate` and `openskill.Rate`                                                               | Low    | S      | Cleanup  | T85                   |
+| ~~9~~  | ~~OpenSkill: one `side` type replaces `squad` and `team` (M6)~~ done at `d20e625` | ~~Medium~~ | ~~M~~ | ~~Quality~~ | ~~T81, T48~~ |
+| ~~10~~ | ~~A `TeamSystem` to `System` adapter shared by `trueskill.Rate` and `openskill.Rate`~~ done at `c4cb315` | ~~Low~~ | ~~S~~ | ~~Cleanup~~ | ~~T85~~ |
 | 11 | One first-seen roster for the four datasets (M5)                                                                                                 | Medium | M      | Quality  | T82                   |
-| 12 | Decide the orphan `internal/dataset/dataset.go` (question 3)                                                                                     | Medium | S      | Decision | T91                   |
-| 13 | `Newcomer()` of a zero system: document it, or change the contract                                                                               | Medium | S      | Decision | T92                   |
-| 14 | `mathx.Finite` at the hand-written sites, after the count is taken again                                                                         | Low    | S      | Cleanup  | T69                   |
-| 15 | `json` tags on `whr.Skill` and `davidson.Result`                                                                                                 | Low    | S      | Quality  | T68                   |
-| 16 | Read `rating/table.go` and `rating/table_teams.go` after the split; the first-seen rule into the doc comments                                    | Low    | S      | Quality  | T90                   |
-| 17 | A few minutes of fuzz on each of the four targets, now that `RatePeriod` changed                                                                 | Medium | S      | Quality  | T42                   |
+| ~~12~~ | ~~Decide the orphan `internal/dataset/dataset.go` (question 3)~~ done at `4ce119a` | ~~Medium~~ | ~~S~~ | ~~Decision~~ | ~~T91~~ |
+| ~~13~~ | ~~`Newcomer()` of a zero system: document it, or change the contract~~ done at `c4cb315` | ~~Medium~~ | ~~S~~ | ~~Decision~~ | ~~T92~~ |
+| ~~14~~ | ~~`mathx.Finite` at the hand-written sites, after the count is taken again~~ done at `c4cb315` | ~~Low~~ | ~~S~~ | ~~Cleanup~~ | ~~T69~~ |
+| ~~15~~ | ~~`json` tags on `whr.Skill` and `davidson.Result`~~ done at `c4cb315` | ~~Low~~ | ~~S~~ | ~~Quality~~ | ~~T68~~ |
+| ~~16~~ | ~~Read `rating/table.go` and `rating/table_teams.go` after the split; the first-seen rule into the doc comments~~ done at `c4cb315` | ~~Low~~ | ~~S~~ | ~~Quality~~ | ~~T90~~ |
+| ~~17~~ | ~~A few minutes of fuzz on each of the four targets, now that `RatePeriod` changed~~ done — ran 2026-12-15 13:17 to 13:23 CET: 45 s each on glicko, glicko2, trueskill and openskill, all ok | ~~Medium~~ | ~~S~~ | ~~Quality~~ | ~~T42~~ |
 | 18 | The HTML review under `docs/reviews/`, spliced from the kit's template                                                                           | Medium | M      | Docs     | T87                   |
 | 19 | Refresh the coverage table of `FEATURES.md` after items 3 and 4                                                                                  | Low    | S      | Docs     | T88                   |
 | 20 | The lessons of this run into `AGENTS.md`: one batch per step, measure `art-dupl` before and after, `new(T)` for a zero value under `exhaustruct` | Medium | S      | Docs     | T73                   |
