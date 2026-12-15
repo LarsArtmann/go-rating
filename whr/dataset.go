@@ -59,8 +59,6 @@ func (d *Dataset[K]) AddGame(day int, winner, loser K) error {
 	}
 
 	d.roster.Number(winner)
-	// the second Number call comes after the first so that the order of the
-	// AddGame calls does not matter
 	d.roster.Number(loser)
 	d.games = append(d.games, storedGame[K]{day: day, winner: winner, loser: loser})
 
