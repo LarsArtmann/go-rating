@@ -112,18 +112,19 @@ func prepared[K comparable](data *Dataset[K]) ([]K, [][]float64, []float64, erro
 
 	wins, totals := data.winMatrix()
 
-	return data.competitors, wins, totals, nil
+	return data.roster.Competitors(), wins, totals, nil
 }
 
 // winMatrix spreads the counted wins over the first-seen competitor order.
 func (d *Dataset[K]) winMatrix() ([][]float64, []float64) {
-	position := fit.Positions(d.competitors)
+	competitors := d.roster.Competitors()
+	position := fit.Positions(competitors)
 
-	wins := make([][]float64, len(d.competitors))
+	wins := make([][]float64, len(competitors))
 
-	totals := make([]float64, len(d.competitors))
-	for i, winner := range d.competitors {
-		wins[i] = make([]float64, len(d.competitors))
+	totals := make([]float64, len(competitors))
+	for i, winner := range competitors {
+		wins[i] = make([]float64, len(competitors))
 		for loser, count := range d.counts[winner] {
 			wins[i][position[loser]] = float64(count)
 			totals[i] += float64(count)
@@ -135,7 +136,8 @@ func (d *Dataset[K]) winMatrix() ([][]float64, []float64) {
 
 // connected reports whether the undirected comparison graph spans every competitor.
 func (d *Dataset[K]) connected() bool {
-	opponents := make(map[K][]K, len(d.competitors))
+	competitors := d.roster.Competitors()
+	opponents := make(map[K][]K, len(competitors))
 	for winner, row := range d.counts {
 		for loser := range row {
 			opponents[winner] = append(opponents[winner], loser)
@@ -143,8 +145,8 @@ func (d *Dataset[K]) connected() bool {
 		}
 	}
 
-	reached := map[K]bool{d.competitors[0]: true}
-	for frontier, head := []K{d.competitors[0]}, 0; head < len(frontier); head++ {
+	reached := map[K]bool{competitors[0]: true}
+	for frontier, head := []K{competitors[0]}, 0; head < len(frontier); head++ {
 		for _, neighbour := range opponents[frontier[head]] {
 			if !reached[neighbour] {
 				reached[neighbour] = true
@@ -153,7 +155,7 @@ func (d *Dataset[K]) connected() bool {
 		}
 	}
 
-	return len(reached) == len(d.competitors)
+	return len(reached) == len(competitors)
 }
 
 // step performs one MM update in place and returns the largest relative change.
