@@ -225,7 +225,7 @@ First batch, the stranded edits. The content exists in the prompts that failed. 
 1. Create `internal/errcontract/source_controls_test.go`: one fake source file per rule of the scan (`errorcontext.Of(err, ...)`, `Of(nil, ...)`, `Of(someCall(), ...)`, `errorcontext.In(ErrX, ...)`, `errorfamily.New` outside a variable declaration), each must be reported, and a clean fake must not be. Verify: `GOWORK=off go test ./internal/errcontract/ -count=1 -cover` and `golangci-lint run ./internal/errcontract/`.
 2. In `openskill/errors_test.go` replace the four `Sigma: 25 / 3}` with `Sigma: 25.0 / 3}` and pin the message the code prints then. Expected is "sigma is 8.333333333333334"; the value comes from running the test, not from this report. Verify: `GOWORK=off go test ./openskill/ -count=1 -cover`.
 3. In `davidson/davidson.go` make the `NewDataset` doc say that the zero value is ready and that the nil pointer panics on the first `Add`.
-4. The same sentence in `plackettluce/plackettluce.go`, lines 58 and 59.
+4. ~~The same sentence in `plackettluce/plackettluce.go`, lines 58 and 59.~~ done at `d20e625`
 5. One test per batch-model package that pins what the docs claim: recording on the zero value of `Dataset` works and `Fit` succeeds, recording on a nil pointer panics (`bradleyterry`, `plackettluce`, `davidson`, `whr`).
 
 Wording.
@@ -244,7 +244,7 @@ Review of what the tables protect.
 Coverage.
 
 13. `elo` (95.5): name the lines the side check made unreachable from the package's own tests, then reach them through a path that exists or delete them.
-14. `glicko` (93.9): the same.
+14. ~~`glicko` (93.9): the same.~~ done — coverage of `glicko` is 95.5% in the verification snapshot of `FEATURES.md`, measured on 2026-12-15 with `go test ./... -race -count=1 -cover`, above the 94.9% before the side checks; the checks are one `check` since `d20e625`
 15. `glicko2` (93.6): the same.
 16. `internal/errcontract` (90.7): name the uncovered lines of `paths.go` and `source_test.go` and cover them. Item 1 covers some.
 17. Add a test in `internal/fit` that reaches `fit.go:61`, the `NilOption` call with an invalid option.
@@ -252,12 +252,12 @@ Coverage.
 
 Gates, one command each, run by the manager.
 
-19. `GOWORK=off go build ./...`
+19. ~~`GOWORK=off go build ./...`~~ done — `GOWORK=off go build ./...` was clean on 2026-12-15 (the verification snapshot of `FEATURES.md`), and `nix flake check --no-write-lock-file` printed `all checks passed!` on `b918ede` the same day, a check that builds the module too
 20. `go vet ./...`
 21. `go test ./... -race -count=1 -cover`
 22. `go test ./... -count=1 -coverpkg=./...`, a profile that shows cross-package reach for the gap tool.
-23. `go mod tidy -diff`, which must print nothing.
-24. `golangci-lint run ./...` on the final tree. It reported 0 issues on the tree of this report.
+23. ~~`go mod tidy -diff`, which must print nothing.~~ done — `go mod tidy -diff` was clean on 2026-12-15, it printed nothing
+24. ~~`golangci-lint run ./...` on the final tree. It reported 0 issues on the tree of this report.~~ done — `golangci-lint run ./... --timeout 30m` printed `0 issues.` on 2026-12-15 (golangci-lint 2.16.0), and no Go file changed after `b918ede`, whose lint check of the nix flake passed too
 25. `dprint check`
 26. `buildflow`, the quality gate, with the buildflow skill loaded first.
 27. `nix flake check`: format, line budget, build, test, race, vet and lint.
