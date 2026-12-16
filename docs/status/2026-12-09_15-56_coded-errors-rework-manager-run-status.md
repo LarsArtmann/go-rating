@@ -264,21 +264,21 @@ The split worker uses GLM-5.4; the other fifteen use `glm-5.3-flash` on Z.ai.
 ## f) Next things, in execution order
 
 1. Confirm the split on the committed tree: `cb2cd79` and every later commit compile; `rating/table.go` is 244 lines; `go test ./rating/ -count=1` is green.
-2. `rating/messages_test.go`: one row per error path of `rating`, `rating.Pairwise`, `rating.Erase` and `rating.Table`.
-3. `elo/messages_test.go`.
-4. `glicko/messages_test.go`.
+2. ~~`rating/messages_test.go`: one row per error path of `rating`, `rating.Pairwise`, `rating.Erase` and `rating.Table`.~~ done at `a6b745b`
+3. ~~`elo/messages_test.go`.~~ done at `7863cae`
+4. ~~`glicko/messages_test.go`.~~ done at `449f839`, `d37533b`
 5. `glicko2/messages_test.go`, with the volatility that does not converge.
-6. `trueskill/messages_test.go`, with the floating point underflow, read against `8a39d8a` (c7).
+6. ~~`trueskill/messages_test.go`, with the floating point underflow, read against `8a39d8a` (c7).~~ done at `7189afb`
 7. `openskill/messages_test.go`, with the empty team and a realistic overflow.
 8. `bradleyterry/messages_test.go`, with a competitor that never loses.
-9. `plackettluce/messages_test.go`, with the no-convergence.
+9. ~~`plackettluce/messages_test.go`, with the no-convergence.~~ done at `b1a769f`
 10. `davidson/messages_test.go`, with a dataset that is not connected and the no-convergence.
-11. `whr/messages_test.go`.
+11. ~~`whr/messages_test.go`.~~ done at `63deb0c`
 12. `internal/errcontract/contract.go`: the two new rules, the helpers handed in.
 13. `internal/errcontract/contract_test.go`: a negative control for each new rule.
 14. `internal/errcontract/source_calls_test.go`: the scan and its negative controls.
 15. `elo/elo.go`: the type doc names the zero value.
-16. `glicko/glicko.go`: the same.
+16. ~~`glicko/glicko.go`: the same.~~ done at `511e824`
 17. `trueskill/trueskill.go`: the same.
 18. `rating/pairwise.go`: `Pairwise` names the nil duel.
 19. `rating/erase.go`: `Erase` names the nil system.
@@ -290,9 +290,9 @@ The split worker uses GLM-5.4; the other fifteen use `glm-5.3-flash` on Z.ai.
 25. The benchmark of `Of` and `In`, run from outside the repository, three times.
 26. gofmt, goimports, gofumpt and golines on the tree; the line budget.
 27. `go vet ./...` and `go test ./... -race -count=1`.
-28. `golangci-lint run ./... --timeout 30m`: 0 issues.
-29. `erraudit lint ./... --max`: exit 0.
-30. `go mod tidy -diff`: nothing.
+28. ~~`golangci-lint run ./... --timeout 30m`: 0 issues.~~ done — `golangci-lint run ./... --timeout 30m` printed `0 issues.` on 2026-12-15 (golangci-lint 2.16.0).
+29. ~~`erraudit lint ./... --max`: exit 0.~~ done — `erraudit lint ./... --max` was clean on 2026-12-15.
+30. ~~`go mod tidy -diff`: nothing.~~ done — `go mod tidy -diff` was clean on 2026-12-15.
 31. `nix flake check --no-write-lock-file`.
 32. ADR-0004, rewritten to the flat error: statement and place as two rules, the nil-option rule, the message tables as the pin, the result line, the cost numbers of f25, and the nested wrap as the rejected alternative.
 33. `AGENTS.md`: the error rule; the gotcha that `errors.Is` compares code and family; the printf note for `Of`, `In`, `NilOption` and `Count`; the rule for parallel sessions.
