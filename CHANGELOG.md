@@ -33,6 +33,11 @@ Nothing is released yet: no tag exists, so the module cannot be fetched from a p
 - `rating`: `RateSingles`, the adapter that rates a match of single competitors through a `TeamSystem`, each side as a one-member team; `trueskill.Rate` and `openskill.Rate` are it.
 - `ratingtest`: `TestSystems_ZeroValue` in `ratingtest/systems_test.go` lists the zero value of every shipped system next to the system and checks its rejection.
 - The fifth decision record, `docs/adr/0005-one-contract-rejections-at-the-boundary-and-shared-helpers.md`: a dataset rejects a self-comparison when it is recorded, the zero value of a system is rejected, one shared first-seen roster, `rating.RateSingles`.
+- The fourth decision record, `docs/adr/0004-coded-errors-and-first-party-dependencies.md`: every error is a coded error of go-error-family, and a first-party dependency is allowed when it carries a concrete need.
+- `errorfamily` sentinels in the ten packages: each package declares its errors as coded sentinels with an error code of the package and a condition, for example `elo.invalid_option` and `whr.self_game`, rejections, and `rating.skill_type`, `rating.not_team_system` and `rating.result_count`, orchestrations.
+- The message tables: every package with sentinels has an `errors_test.go` whose `TestMessages` pins the exact message of every error path, ten files with 115 rows in all.
+- `internal/errorcontext`: `Of` states what is wrong in place of the generic message of a sentinel, `In` names the place where an error arose, `Count` forms the plural and `NilOption` builds the error for a nil option; `Of`, `In` and `NilOption` keep the family and the code of the error they build on, and `fit.Configure` rejects a nil option with `NilOption`.
+- The contract tests in `internal/errcontract`: `Assert` checks a package's sentinels and `AssertPaths` its message table, `TestEverySentinelDeclarationKeepsTheContract` parses the sentinel declarations of the module and `TestEveryErrorCallKeepsItsShape` scans every production error call, with the controls `TestViolations`, `TestPathViolations`, `TestAssertPassesAFakeSentinel`, `TestAssertPathsPassAFakePath` and `TestSourceScanControls`.
 
 ### Changed
 
