@@ -56,6 +56,9 @@ Nothing is released yet: no tag exists, so the module cannot be fetched from a p
 - `rating`: the doc comments of `System`, `Table.Restore` and `Table.Standings` say what the code does: a system comes from `New` or `Default`, the zero value is rejected by every method that can return an error, `Newcomer` returns the zero skill on the zero value, and a forgotten competitor keeps its place in the first-seen order.
 - `rating.Recorded` and `rating.Standing` have lower-case `json` tags (`key`, `skill`, `known`), like every other result type; `rating/json_test.go` pins them.
 - The Nix flake passed its full check on a committed tree for the first time: `nix flake check --no-write-lock-file` on 2026-12-15 at 18:20 (format, line budget, build, test, race, vet and lint). The four fuzz targets ran 45 seconds each the same day without a failure.
+- **Breaking:** the message of every error changed: the code prints once, in front, and the statement of the call site stands in place of the generic sentinel text; a `rating.ErrRankCount` for 1 entry against 2 sides used to read `rating: ranks need one entry per side: got 3 for 2 sides` and now reads `[rejection:rating.rank_count] Ranks has 1 entry for 2 sides, but every side needs one`; `errors.Is` still finds the sentinel.
+- The doc comments of `plackettluce.NewDataset`, `davidson.NewDataset`, `bradleyterry.NewDataset` and `whr.NewDataset` say that the zero value of the dataset is ready as well and that the nil pointer panics on the first record.
+- `go.mod` requires `github.com/larsartmann/go-error-family` v0.12.0, the module that gives every error its code and family; the errors are no longer built with the standard library.
 
 ### Removed
 
