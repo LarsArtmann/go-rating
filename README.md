@@ -191,6 +191,29 @@ post, err := system.Rate([]rating.Skill{system.Newcomer(), system.Newcomer()}, r
 
 An erased system is only a `System`: a `Duel`, a `TeamSystem` or a predictor is reached through the concrete system.
 
+### Errors
+
+Every error the package returns carries a code and a family, so a caller can classify it without parsing the message. `errors.Is` finds the sentinel, and `errorfamily.Code` and `errorfamily.Classify` read the code and the family back:
+
+```go
+import (
+	"errors"
+
+	errorfamily "github.com/larsartmann/go-error-family"
+
+	"github.com/larsartmann/go-rating/rating"
+)
+
+err := rating.CheckMatch([]int{1, 1}, rating.Match{Ranks: []int{0}})
+
+sentinel := errors.Is(err, rating.ErrRankCount)
+code, family := errorfamily.Code(err), errorfamily.Classify(err)
+// Output:
+// [rejection:rating.rank_count] Ranks has 1 entry for 2 sides, but every side needs one
+// true
+// rating.rank_count rejection
+```
+
 ## Verifying a system of your own
 
 A new algorithm passes `ratingtest.Assert(t, system)`, the conformance suite for the `rating.System` contract, and `ratingtest.Recovery(t, system, want)`, which simulates matches between competitors of known strength and requires their final scores to recover the true ranking. [CONTRIBUTING.md](CONTRIBUTING.md) walks through adding a system, and [docs/DOMAIN_LANGUAGE.md](docs/DOMAIN_LANGUAGE.md) defines every term the code uses.
