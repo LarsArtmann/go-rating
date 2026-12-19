@@ -59,6 +59,7 @@ Nothing is released yet: no tag exists, so the module cannot be fetched from a p
 - **Breaking:** the message of every error changed: the code prints once, in front, and the statement of the call site stands in place of the generic sentinel text; a `rating.ErrRankCount` for 1 entry against 2 sides used to read `rating: ranks need one entry per side: got 3 for 2 sides` and now reads `[rejection:rating.rank_count] Ranks has 1 entry for 2 sides, but every side needs one`; `errors.Is` still finds the sentinel.
 - The doc comments of `plackettluce.NewDataset`, `davidson.NewDataset`, `bradleyterry.NewDataset` and `whr.NewDataset` say that the zero value of the dataset is ready as well and that the nil pointer panics on the first record.
 - `go.mod` requires `github.com/larsartmann/go-error-family` v0.12.0, the module that gives every error its code and family; the errors are no longer built with the standard library.
+- `bradleyterry`, `plackettluce` and `davidson`: the message of a fit that did not converge says the change must end at or below the tolerance, which is the rule the iteration applies. It said below.
 
 ### Removed
 
