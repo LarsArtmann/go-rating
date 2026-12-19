@@ -9,7 +9,7 @@ Rating code is easy to write and hard to trust: an update that looks plausible c
 - **One contract.** Every online system implements the same small interface, `rating.System`, so a leaderboard, an undo-able match record or a simulation is written once and works with every algorithm.
 - **Typed skills.** Each algorithm owns its skill type. A Glicko-2 skill handed to TrueSkill is a compile-time error, not a wrong number.
 - **Verified algorithms.** Every expected value in the tests comes from a paper's worked example or from a reference implementation that was executed, never from the code under test.
-- **Nothing else.** The module requires the standard library only, in tests too. It never mutates an input, never rounds a result and never panics on bad input.
+- **Nothing else.** The module requires the standard library and one first-party dependency for coded errors; its tests use the standard library only. It never mutates an input, never rounds a result and never panics on bad input.
 
 ## Status
 
