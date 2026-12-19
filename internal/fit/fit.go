@@ -92,7 +92,7 @@ func (s Settings) Validate(invalid error) error {
 // changes above the tolerance; it wraps cause.
 func (s Settings) NoConvergence(cause error) error {
 	return errorcontext.Of(cause, "the fit ran %s and the largest relative change is still above the tolerance %v, "+
-		"but the change must end below it",
+		"but the change must end at or below it",
 		errorcontext.Count(s.MaxIterations, "update"), s.Tolerance)
 }
 
