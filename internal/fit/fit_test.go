@@ -88,6 +88,39 @@ func TestConfigure_Invalid(t *testing.T) {
 	}
 }
 
+// TestConfigure_NilOption checks that a nil option is rejected with an error
+// that wraps the sentinel, names its position and returns the zero settings.
+func TestConfigure_NilOption(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name    string
+		options []func(*Settings) error
+		want    string
+	}{
+		{"a nil option alone", []func(*Settings) error{nil}, "option 1 is nil, it must be one of the option functions of the package"},
+		{"nil after a valid option", []func(*Settings) error{Tolerance(0.5), nil}, "option 2 is nil, it must be one of the option functions of the package"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			settings, err := Configure(tt.options, errInvalid)
+			if !errors.Is(err, errInvalid) {
+				t.Fatalf("Configure = %v, want an error wrapping the sentinel", err)
+			}
+
+			if got := err.Error(); !strings.HasSuffix(got, tt.want) {
+				t.Errorf("Configure = %q, want it to end with %q", got, tt.want)
+			}
+
+			if settings != (Settings{}) {
+				t.Errorf("Configure left the settings %+v, want the zero settings", settings)
+			}
+		})
+	}
+}
+
 // TestNoConvergence checks the error of a fit that ran out of updates.
 func TestNoConvergence(t *testing.T) {
 	t.Parallel()
