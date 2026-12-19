@@ -17,9 +17,11 @@ func TestDatasetZeroValueRecords(t *testing.T) {
 	if err := data.Add("a", "b"); err != nil {
 		t.Fatalf("Add on the zero value = %v, want nil", err)
 	}
+
 	if err := data.Add("b", "c"); err != nil {
 		t.Fatalf("Add on the zero value = %v, want nil", err)
 	}
+
 	if err := data.Add("c", "a"); err != nil {
 		t.Fatalf("Add on the zero value = %v, want nil", err)
 	}
