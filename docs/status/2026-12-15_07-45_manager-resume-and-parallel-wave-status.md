@@ -121,7 +121,7 @@ All items reference section f of `docs/status/2026-12-11_01-15_coded-errors-mess
 
 The tree is clean and green, the wave is committed, so every deferred item is unblocked. Order matters only where a production text and its rows must land together.
 
-1. Apply the ADR-0004 blocks (draft exists; item 31).
+1. ~~Apply the ADR-0004 blocks (draft exists; item 31).~~ done at `30cb994`
 2. whr: `ErrNoGames` text to "the dataset holds no games, a fit needs at least one recorded game" and its row (`whr/dataset.go:21`, `whr/errors_test.go:110`).
 3. `internal/fit/fit.go`: end the clause "but the change must end at or below it".
 4. `internal/fit/fit_test.go`: assert the new clause.
@@ -143,7 +143,7 @@ The tree is clean and green, the wave is committed, so every deferred item is un
 10. DOMAIN_LANGUAGE.md: `Path`, `AssertPaths`, `PathViolations`, message table, source scan; the self-comparison row after the wave.
 11. CONTRIBUTING.md: how to add an error path.
 12. README.md: what an error looks like and how to match it, snippets from the runnable examples.
-13. FEATURES.md: the rework status.
+13. ~~FEATURES.md: the rework status.~~ done at `0485d66`
 14. CHANGELOG.md: the finished items.
 15. TODO_LIST.md: the harvest (this report's f-section, the verdict report's f4 set, T55 and T80 settled against the wave, T91 stays BLOCKED).
     44-45. Annotate the 2026-12-09 12:37 and 15:56 reports with `done at` hashes.
