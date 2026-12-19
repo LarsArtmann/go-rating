@@ -144,7 +144,7 @@ The tree is clean and green, the wave is committed, so every deferred item is un
 11. CONTRIBUTING.md: how to add an error path.
 12. README.md: what an error looks like and how to match it, snippets from the runnable examples.
 13. ~~FEATURES.md: the rework status.~~ done at `0485d66`
-14. CHANGELOG.md: the finished items.
+14. ~~CHANGELOG.md: the finished items.~~ done — logged in caaf5ab and 82d48d3 on 2026-12-19; benchmark numbers and tests of internal packages are not changelog material, decided on 2026-12-19
 15. TODO_LIST.md: the harvest (this report's f-section, the verdict report's f4 set, T55 and T80 settled against the wave, T91 stays BLOCKED).
     44-45. Annotate the 2026-12-09 12:37 and 15:56 reports with `done at` hashes.
 16. The docs-gates battery, green (item 40).

@@ -270,9 +270,9 @@ The split worker uses GLM-5.4; the other fifteen use `glm-5.3-flash` on Z.ai.
 5. `glicko2/messages_test.go`, with the volatility that does not converge.
 6. ~~`trueskill/messages_test.go`, with the floating point underflow, read against `8a39d8a` (c7).~~ done at `7189afb`
 7. `openskill/messages_test.go`, with the empty team and a realistic overflow.
-8. `bradleyterry/messages_test.go`, with a competitor that never loses.
+8. ~~`bradleyterry/messages_test.go`, with a competitor that never loses.~~ done at `737b0f8`
 9. ~~`plackettluce/messages_test.go`, with the no-convergence.~~ done at `b1a769f`
-10. `davidson/messages_test.go`, with a dataset that is not connected and the no-convergence.
+10. ~~`davidson/messages_test.go`, with a dataset that is not connected and the no-convergence.~~ done at `a36108f`
 11. ~~`whr/messages_test.go`.~~ done at `63deb0c`
 12. `internal/errcontract/contract.go`: the two new rules, the helpers handed in.
 13. `internal/errcontract/contract_test.go`: a negative control for each new rule.
@@ -300,7 +300,7 @@ The split worker uses GLM-5.4; the other fifteen use `glm-5.3-flash` on Z.ai.
 35. `CONTRIBUTING.md`: the coded-error rule.
 36. `README.md`: line 12; an `### Errors` section whose code equals `Example_errors`.
 37. `FEATURES.md`: the coded errors, the contract tests, the nil-option guard, the message tables, the coverage.
-38. `CHANGELOG.md`: the entries of `[Unreleased]`.
+38. ~~`CHANGELOG.md`: the entries of `[Unreleased]`.~~ done at `caaf5ab`, `82d48d3`, `44e8603`
 39. `TODO_LIST.md`: the rows this task finished are removed; T61 is closed by the documentation of the zero values, or kept if question g2 goes the other way; T67 gets n5.
 40. This report and the report of 12:37 are annotated in place with `done at <hash>`.
 41. The report of 2026-12-07 is annotated in place.

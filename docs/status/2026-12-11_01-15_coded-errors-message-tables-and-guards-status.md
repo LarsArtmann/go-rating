@@ -273,7 +273,7 @@ Documents.
 34. Update `CONTRIBUTING.md`: how to add an error path.
 35. Update `README.md`: what an error looks like, how to match it with `errors.Is`, what the message promises. Snippets from the runnable examples.
 36. Update `FEATURES.md` with the status of the rework.
-37. Log the finished items in `CHANGELOG.md`.
+37. ~~Log the finished items in `CHANGELOG.md`.~~ done at `caaf5ab`, `82d48d3`, `44e8603`
 38. Update `TODO_LIST.md`: remove the finished items, settle T55 and T80 against question 2, add the open items of this section.
 
 Hygiene and closure.
