@@ -30,6 +30,7 @@ func TestDatasetZeroValueRecords(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Fit of the zero-value dataset = %v, want skills", err)
 	}
+
 	if len(skills) != 3 {
 		t.Fatalf("len(skills) = %d, want 3", len(skills))
 	}
