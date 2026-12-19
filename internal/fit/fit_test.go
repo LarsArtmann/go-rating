@@ -98,8 +98,16 @@ func TestConfigure_NilOption(t *testing.T) {
 		options []func(*Settings) error
 		want    string
 	}{
-		{"a nil option alone", []func(*Settings) error{nil}, "option 1 is nil, it must be one of the option functions of the package"},
-		{"nil after a valid option", []func(*Settings) error{Tolerance(0.5), nil}, "option 2 is nil, it must be one of the option functions of the package"},
+		{
+			"a nil option alone",
+			[]func(*Settings) error{nil},
+			"option 1 is nil, it must be one of the option functions of the package",
+		},
+		{
+			"nil after a valid option",
+			[]func(*Settings) error{Tolerance(0.5), nil},
+			"option 2 is nil, it must be one of the option functions of the package",
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
