@@ -15,8 +15,8 @@
 The evidence of T01 to T19 was verified on 2026-12-07, that of T30 to T53 on
 2026-12-08, and that of T55 to T67 on 2026-12-08 at 13:45, that of T68 to T71 on 2026-12-09 at 14:40 and that of T74 to T90 on
 2026-12-09 at 16:30, that of T73, T76, T80, T86, T88, T91 and T92 on 2026-12-11 at 04:31, and that of T93 to T95 on
-2026-12-15 at 08:30, and T61 and T96 on 2026-12-15 at 15:50. Counts are a snapshot: re-run the named command before working on a
-row.
+2026-12-15 at 08:30, and T61 and T96 on 2026-12-15 at 15:50, and T97 to T102 on 2026-12-19 at 17:40. Counts are a snapshot:
+re-run the named command before working on a row.
 
 ## High impact
 
