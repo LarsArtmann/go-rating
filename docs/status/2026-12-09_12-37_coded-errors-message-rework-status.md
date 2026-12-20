@@ -267,7 +267,7 @@ second is a defect:
 22. `AGENTS.md`: the error rule at line 57; a gotcha that `errors.Is` compares code and family and that a statement keeps no chain; the printf note for `Of`, `In` and `NilOption`.
 23. `docs/DOMAIN_LANGUAGE.md`: the row `Error context` becomes `Error statement` and `Error place`; a row for the nil option.
 24. `CONTRIBUTING.md`: the coded-error rule at line 54 and line 89.
-25. `README.md`: line 12; the `### Errors` section, its code equal to `Example_errors`.
+25. ~~`README.md`: line 12; the `### Errors` section, its code equal to `Example_errors`.~~ done — README.md line 12 names the one first-party dependency since `8d41013`, and the `### Errors` section stands since `c29cf11` with the call and the three output lines of `rating.Example_errors`
 26. `FEATURES.md`: the rows named in c2; the coverage of the final run.
 27. `CHANGELOG.md`: the entries named in c3, including the nil-option guard and the two behaviour changes of the message format.
 28. ~~`TODO_LIST.md`: the removals and the additions named in c4; extend T61 with the zero value of `openskill`.~~ done — T12, T43, T55, T63, T64 and T65 left the list in 6d21aa5 and 8d41013, T97 to T102 hold what was still open (the last of them since 733d435), T33 and T62 left it in d3f99a1 on 2026-12-19, T39 stays as a row, and the zero value of a system, openskill included, is a coded error since d20e625 (rule 4 of ADR-0005), so nothing is left to add to T61
@@ -275,7 +275,7 @@ second is a defect:
 30. `dprint fmt` on every edited document; `dprint check` on the tree.
 31. The BuildFlow gate; triage what remains, and name who owns it.
 32. `docs-gates freshness . --audit-all`, with this report counted.
-33. `stack-drift-check.sh`: exit 0.
+33. ~~`stack-drift-check.sh`: exit 0.~~ done — `stack-drift-check.sh` exits 0 on 2026-12-20: PASS, every first-party require of go.mod is declared in STACK.md (go-error-family in Chosen foundation)
 34. Delete or commit the catalogue program (e9).
 35. A final run of every gate on one tree, and the final report with the hashes.
 
