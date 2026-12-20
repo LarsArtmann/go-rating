@@ -298,7 +298,7 @@ The split worker uses GLM-5.4; the other fifteen use `glm-5.3-flash` on Z.ai.
 33. `AGENTS.md`: the error rule; the gotcha that `errors.Is` compares code and family; the printf note for `Of`, `In`, `NilOption` and `Count`; the rule for parallel sessions.
 34. `docs/DOMAIN_LANGUAGE.md`: the rows `Error statement` and `Error place`, a row for the nil option, after the other session's edit of `7841321`.
 35. `CONTRIBUTING.md`: the coded-error rule.
-36. `README.md`: line 12; an `### Errors` section whose code equals `Example_errors`.
+36. ~~`README.md`: line 12; an `### Errors` section whose code equals `Example_errors`.~~ done — README.md line 12 names the one first-party dependency since `8d41013`, and the `### Errors` section stands since `c29cf11` with the call and the three output lines of `rating.Example_errors`
 37. `FEATURES.md`: the coded errors, the contract tests, the nil-option guard, the message tables, the coverage.
 38. ~~`CHANGELOG.md`: the entries of `[Unreleased]`.~~ done at `caaf5ab`, `82d48d3`, `44e8603`
 39. `TODO_LIST.md`: the rows this task finished are removed; T61 is closed by the documentation of the zero values, or kept if question g2 goes the other way; T67 gets n5.
@@ -308,7 +308,7 @@ The split worker uses GLM-5.4; the other fifteen use `glm-5.3-flash` on Z.ai.
 43. The catalogue program and its outputs are trashed.
 44. The BuildFlow gate; what remains is triaged and named.
 45. `docs-gates freshness . --audit-all`.
-46. The stack drift check: exit 0.
+46. ~~The stack drift check: exit 0.~~ done — `stack-drift-check.sh` exits 0 on 2026-12-20: PASS, every first-party require of go.mod is declared in STACK.md (go-error-family in Chosen foundation)
 47. One final run of every gate on one tree, and the final report with the hashes.
 
 ## g) Questions I cannot answer myself
