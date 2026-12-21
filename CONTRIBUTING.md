@@ -52,10 +52,14 @@ GOWORK=off go build ./...          # Build must not rely on a Go workspace
 - Invalid input returns an error (prefer the sentinel errors of the `rating`
   package) — never a panic, never an invented value.
 - Errors are coded errors of go-error-family. A package declares a sentinel as
-  `var ErrX error = errorfamily.NewRejection("<package>.<condition>", "<what is wrong>")`,
-  a call site says where it arose with `errorcontext.Of`, and `errors.New`, `fmt.Errorf`
-  and `errors.Join` stay out of production code. A new sentinel is listed in the
-  `errors_test.go` of its package; the test of `internal/errcontract` fails until it is.
+  `var ErrX error = errorfamily.NewRejection("<package>.<condition>", "<what is wrong>")`.
+  A call site states what it found with `errorcontext.Of`, whose message replaces the
+  generic message of the sentinel, and when the place matters `errorcontext.In` puts
+  the place in front of the message. Nothing is wrapped: `%w`, `fmt.Errorf` and
+  `errors.Join` stay out of production code, and so does `errors.New`. A new sentinel
+  is declared as a coded rejection and listed in the `errors_test.go` of its package
+  as a sentinel row, and every error path of the package has a path row there; the
+  test of `internal/errcontract` fails until both exist.
 
 ## Testing Conventions
 
@@ -85,9 +89,10 @@ tight where it prints many.
    `Skill` value type and implement `rating.System[S]` (`Newcomer`, `Rate`).
    Implement the optional extensions you genuinely support: `rating.Duel[S]`,
    `rating.TeamSystem[S]`, `rating.Predictor[S]` and `rating.WinPredictor[S]`.
-   Validate all input and return errors — the `rating` package's sentinel set
-   covers the shared cases; wrap one with `errorcontext.Of` so the message says
-   where it arose, and declare the package's own conditions as coded sentinels.
+   Validate all input and return errors: the `rating` package's sentinel set
+   covers the shared cases; state what you found with `errorcontext.Of`, whose
+   message replaces the generic message of the sentinel, and declare the
+   package's own conditions as coded sentinels.
 2. **Pass the conformance suite.** Add the system to `shipped()` in
    `ratingtest/systems_test.go`, the registry that runs the suite on every
    shipped system; the algorithm packages do not import `ratingtest`
