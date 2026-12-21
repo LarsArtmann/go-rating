@@ -46,7 +46,7 @@ func pairCounts(data *Dataset[string], a, b string) (float64, float64, float64) 
 	return float64(data.counts[a][b]), float64(data.counts[b][a]), float64(data.ties[a][b])
 }
 
-func fit(t *testing.T, data *Dataset[string]) Result[string] {
+func runFit(t *testing.T, data *Dataset[string]) Result[string] {
 	t.Helper()
 
 	result, err := Fit(data)
@@ -131,7 +131,7 @@ func TestFit_TwoCompetitors(t *testing.T) {
 		t.Run(fmt.Sprintf("(%d,%d,%d)", tc.w, tc.l, tc.t), func(t *testing.T) {
 			t.Parallel()
 
-			result := fit(t, pairDataset(tc.w, tc.l, tc.t))
+			result := runFit(t, pairDataset(tc.w, tc.l, tc.t))
 			half := math.Log(float64(tc.w)/float64(tc.l)) / 2
 			assertClose(t, "ability of a", result.Skills["a"].Ability, half, fitTolerance)
 			assertClose(t, "ability of b", result.Skills["b"].Ability, -half, fitTolerance)
@@ -144,7 +144,7 @@ func TestFit_NoTiesIsBradleyTerry(t *testing.T) {
 	t.Parallel()
 
 	// The Bradley-Terry fit of three wins to one is ln(3)/2 and -ln(3)/2, centred like the Davidson abilities.
-	result := fit(t, pairDataset(3, 1, 0))
+	result := runFit(t, pairDataset(3, 1, 0))
 	assertClose(t, "ability of a", result.Skills["a"].Ability, math.Log(3)/2, fitTolerance)
 	assertClose(t, "ability of b", result.Skills["b"].Ability, -math.Log(3)/2, fitTolerance)
 
@@ -198,7 +198,7 @@ func TestLogLikelihood(t *testing.T) {
 	t.Parallel()
 
 	decided := pairDataset(3, 1, 0)
-	fitted := fit(t, decided)
+	fitted := runFit(t, decided)
 	a, b := fitted.Skills["a"], fitted.Skills["b"]
 	// A tie parameter of zero is usable: the tie-free fit's likelihood is the hand-summed logarithms of its win probabilities.
 	probabilities := 3*math.Log(WinProbability(a, b, 0)) + math.Log(WinProbability(b, a, 0))
@@ -216,7 +216,7 @@ func TestLogLikelihood(t *testing.T) {
 	t.Run("hand-written evaluation", func(t *testing.T) {
 		t.Parallel()
 
-		result := fit(t, fourWay)
+		result := runFit(t, fourWay)
 		assertClose(t, "log-likelihood", logLik(t, result, fourWay), handLikelihood(fourWay, result), 1e-12)
 	})
 	t.Run("negative tie parameter", func(t *testing.T) {
