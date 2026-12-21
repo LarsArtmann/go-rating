@@ -141,9 +141,9 @@ func TestNoConvergence(t *testing.T) {
 	}
 }
 
-// TestIterate checks that the iteration starts every worth at StartWorth,
-// stops on a settled step and reports an unsettled one.
-func TestIterate(t *testing.T) {
+// TestIterate_Converges checks that the iteration starts every worth at
+// StartWorth and stops on a settled step, reporting convergence.
+func TestIterate_Converges(t *testing.T) {
 	t.Parallel()
 
 	const competitors = 4
@@ -167,16 +167,18 @@ func TestIterate(t *testing.T) {
 
 	worths, converged := Default().Iterate(competitors, settled)
 	if !converged || len(worths) != competitors || calls != 3 {
-		t.Errorf(
-			"Iterate = %v worths after %d steps, settled %v; want %d worths after 3 steps, settled",
-			len(worths),
-			calls,
-			converged,
-			competitors,
-		)
+		t.Errorf("Iterate = %v worths after %d steps, settled %v; want %d worths after 3 steps, settled", len(worths), calls, converged, competitors)
 	}
+}
 
-	_, converged = Settings{Tolerance: 0.5, MaxIterations: 5}.Iterate(competitors, func([]float64) float64 { return 1 })
+// TestIterate_NeverSettles checks that an unsettled step runs out of updates
+// without reporting convergence.
+func TestIterate_NeverSettles(t *testing.T) {
+	t.Parallel()
+
+	const competitors = 4
+
+	_, converged := Settings{Tolerance: 0.5, MaxIterations: 5}.Iterate(competitors, func([]float64) float64 { return 1 })
 	if converged {
 		t.Error("Iterate with a step that never settles reports convergence")
 	}
