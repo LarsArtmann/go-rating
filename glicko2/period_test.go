@@ -1,4 +1,4 @@
-// This file tests the rating period of Glicko-2: the rejections of RatePeriod and of Idle.
+// This file tests the rating period of Glicko-2: the rejections of RatePeriod and of Idle, and a period without an informative game.
 
 package glicko2
 
@@ -101,6 +101,61 @@ func rejectCases() []periodCase {
 			comer,
 			[]Game{win},
 			ErrInvalidOption,
+		},
+	}
+}
+
+// uninformedCase is one period with a single game that carries no
+// information: the player and the game.
+type uninformedCase struct {
+	name   string
+	player Skill
+	game   Game
+}
+
+// TestRatePeriod_NoInformativeGame checks the idle rule for a period whose
+// only game carries no information: whatever the outcome, the result is
+// exactly the one the same player gets from one idle period.
+func TestRatePeriod_NoInformativeGame(t *testing.T) {
+	t.Parallel()
+
+	system := Default()
+	for _, tc := range uninformedCases() {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			got, err := system.RatePeriod(tc.player, tc.game)
+			if err != nil {
+				t.Fatalf("RatePeriod(%v, %v): %v", tc.player, tc.game, err)
+			}
+
+			want, err := system.Idle(tc.player, 1)
+			if err != nil {
+				t.Fatalf("Idle(%v, 1): %v", tc.player, err)
+			}
+
+			if got != want {
+				t.Errorf("RatePeriod() = %v, want the idle skill %v", got, want)
+			}
+		})
+	}
+}
+
+// uninformedCases lists the two games that leave the variance sum of step 3
+// at 0: an opponent whose deviation 1e200 is finite, so it passes the skill
+// check, but overflows phi squared, so its weight g is 0; and an opponent so
+// far above the player that the expected score E is 0, so E (1 - E) is 0.
+func uninformedCases() []uninformedCase {
+	return []uninformedCase{
+		{
+			"opponent deviation 1e200 weighs nothing",
+			examplePlayer,
+			Game{Opponent: Skill{Rating: 1500, Deviation: 1e200, Volatility: 0.06}, Outcome: rating.Win},
+		},
+		{
+			"a certain loss carries no information",
+			examplePlayer,
+			Game{Opponent: Skill{Rating: 1e6, Deviation: 200, Volatility: 0.06}, Outcome: rating.Loss},
 		},
 	}
 }
