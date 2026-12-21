@@ -14,7 +14,8 @@ const noMatrixEntry = 0.0
 // crossProduct returns factor times aᵀ d a, the symmetric matrix of the
 // products of the rows of the comparison matrix a with cols columns, each
 // member contributing its entry of weights, or full participation when
-// weights is nil.
+// weights is nil. cols is the number of members of the match and never
+// zero, because comparisonMatrix rejects a match without members.
 func crossProduct(a []float64, cols int, weights []float64, factor float64) []float64 {
 	pairs := len(a) / cols
 
@@ -47,7 +48,8 @@ func addTo(to, from []float64) {
 }
 
 // rowSums returns the rectangular matrix a of rows by cols times the vector
-// v of length cols.
+// v of length cols. cols is the number of members of the match and never
+// zero, because comparisonMatrix rejects a match without members.
 func rowSums(a []float64, cols int, v []float64) []float64 {
 	out := make([]float64, len(a)/cols)
 	for i := range out {

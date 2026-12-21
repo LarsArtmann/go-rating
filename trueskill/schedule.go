@@ -64,6 +64,9 @@ func sendDifferences(m *match) {
 }
 
 // drawMargin is the performance difference within which size members draw.
+// size is the number of members of the two sides and at least two, because
+// an empty side is rejected before a match is built, so the margin is
+// positive.
 func drawMargin(probability, size, beta float64) float64 {
 	upper := (probability + probabilityRange) / probabilityHalves
 
