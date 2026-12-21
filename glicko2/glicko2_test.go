@@ -6,6 +6,7 @@ import (
 	"math"
 	"testing"
 
+	"github.com/larsartmann/go-rating/internal/errorcontext"
 	"github.com/larsartmann/go-rating/rating"
 )
 
@@ -36,6 +37,45 @@ func TestDefault(t *testing.T) {
 	want := Skill{Rating: 1500, Deviation: 350, Volatility: 0.06}
 	if got := Default().Newcomer(); got != want {
 		t.Errorf("Default().Newcomer() = %v, want %v", got, want)
+	}
+}
+
+// accessorCase is one Skill with the rating and the deviation its two
+// accessors must return.
+type accessorCase struct {
+	name  string
+	skill Skill
+}
+
+// TestSkill_Interfaces checks the accessors through the interfaces of the
+// rating package: Score is the rating, so a Skill is a rating.Skill, and
+// Uncertainty is the deviation, so it is a rating.Uncertain as well.
+func TestSkill_Interfaces(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range accessorCases() {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			var point rating.Skill = tc.skill
+			if got := point.Score(); got != tc.skill.Rating {
+				t.Errorf("Score() = %v, want the rating %v", got, tc.skill.Rating)
+			}
+
+			var uncertain rating.Uncertain = tc.skill
+			if got := uncertain.Uncertainty(); got != tc.skill.Deviation {
+				t.Errorf("Uncertainty() = %v, want the deviation %v", got, tc.skill.Deviation)
+			}
+		})
+	}
+}
+
+// accessorCases lists a skill from three places the package hands one out.
+func accessorCases() []accessorCase {
+	return []accessorCase{
+		{"Default's newcomer", Default().Newcomer()},
+		{"the paper's player", examplePlayer},
+		{"the winner of a duel between newcomers", duelWinner},
 	}
 }
 
@@ -98,6 +138,68 @@ func newCases() []optionCase {
 		},
 		{"zero initial volatility is rejected", []Option{Initial(1500, 350, 0)}, ErrInvalidOption, Skill{}},
 		{"negative initial volatility is rejected", []Option{Initial(1500, 350, -0.06)}, ErrInvalidOption, Skill{}},
+	}
+}
+
+// optionErrorCase is one New call with an option a caller wrote that rejects
+// its setting: the options and the error the option returns.
+type optionErrorCase struct {
+	name      string
+	options   []Option
+	rejection error
+}
+
+// TestNew_OptionError checks the error of an option a caller wrote: New
+// returns no system and the option's error unchanged, wherever the option
+// sits among the others.
+func TestNew_OptionError(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range optionErrorCases() {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			got, err := New(tc.options...)
+
+			if got != nil {
+				t.Errorf("New() system = %v, want nil next to the error", got)
+			}
+
+			if !errors.Is(err, ErrInvalidOption) || err.Error() != tc.rejection.Error() {
+				t.Errorf("New() error = %v, want the option's error %v unchanged", err, tc.rejection)
+			}
+		})
+	}
+}
+
+// ceiling is the largest tau the caller's option cautious accepts.
+const ceiling = 0.8
+
+// cautious is an Option a caller writes on top of the package's: it sets tau
+// through Tau, unless tau is above ceiling, which it rejects.
+func cautious(tau float64) Option {
+	return func(system *Glicko2) error {
+		if tau > ceiling {
+			return errorcontext.Of(ErrInvalidOption, "tau is %v, this program allows at most %v", tau, ceiling)
+		}
+
+		return Tau(tau)(system)
+	}
+}
+
+// optionErrorCases lists a rejecting option alone and between two valid ones.
+func optionErrorCases() []optionErrorCase {
+	return []optionErrorCase{
+		{
+			"a lone rejecting option",
+			[]Option{cautious(0.9)},
+			errorcontext.Of(ErrInvalidOption, "tau is %v, this program allows at most %v", 0.9, ceiling),
+		},
+		{
+			"a rejecting option between valid ones",
+			[]Option{Initial(1400, 50, 0.05), cautious(1.2), Tau(0.7)},
+			errorcontext.Of(ErrInvalidOption, "tau is %v, this program allows at most %v", 1.2, ceiling),
+		},
 	}
 }
 
