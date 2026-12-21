@@ -33,6 +33,7 @@ func sentinels() []errcontract.Sentinel {
 		errcontract.Rejection("rating.invalid_skill", rating.ErrInvalidSkill),
 		errcontract.Rejection("rating.unsupported", rating.ErrUnsupported),
 		errcontract.Orchestration("rating.skill_type", rating.ErrSkillType),
+		errcontract.Orchestration("rating.nil_duel", rating.ErrNilDuel),
 		errcontract.Rejection("rating.duplicate_key", rating.ErrDuplicateKey),
 		errcontract.Orchestration("rating.not_team_system", rating.ErrNotTeamSystem),
 		errcontract.Orchestration("rating.result_count", rating.ErrResultCount),
@@ -155,6 +156,16 @@ func paths() []errcontract.Path {
 				return rating.CheckMatch([]int{1, 1}, rating.Match{Weights: [][]float64{{-1}, {1}}})
 			},
 			Message: "side 0 member 0 has weight -1, it must be finite and non-negative",
+		},
+		{
+			Name:     "nil duel",
+			Sentinel: rating.ErrNilDuel,
+			Trigger: func() error {
+				_, err := rating.Pairwise[tally](nil).Rate(nil, rating.Match{})
+
+				return err
+			},
+			Message: "the duel of the pairwise system is nil, it must be a system built by its package, such as Default()",
 		},
 		{
 			Name:     "partial play in a pairwise duel",
