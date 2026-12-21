@@ -96,6 +96,17 @@ The shape of a match, a game and a rejected value. The bounded work is in
   (`docs/status/2026-12-09_16-14_data-model-second-run-status.md`, question 2).
   Update 2026-12-11: `elo`, `glicko` and `glicko2` reject the zero value
   (`ca1c4dc`); `trueskill` and `openskill` are open.
+- The catalogue program: delete or commit it, or trash it with its outputs. It lives
+  in the cache directory `~/.cache/go-rating/error-migration/catalogue/`, outside the
+  repository; decision 5 of `docs/status/2026-12-09_15-56_coded-errors-rework-manager-run-status.md`
+  keeps it there until the message tables replace it and says it is trashed then, and a
+  cache directory is lost with the cache. The owner says whether it is trashed, kept
+  or committed (`TODO_LIST.md`, T105).
+- The seeding-name grep at push time. `AGENTS.md:63` asks for a search of the tree for
+  the name of the seeding platform before every commit and before the push, and this
+  repository never names the platform, so a session has nothing to search for until
+  the owner names the platform to it. The owner also says who runs the search
+  (`TODO_LIST.md`, T106).
 
 ## Non-goals
 
