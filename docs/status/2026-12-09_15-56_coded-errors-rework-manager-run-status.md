@@ -277,9 +277,9 @@ The split worker uses GLM-5.4; the other fifteen use `glm-5.3-flash` on Z.ai.
 12. `internal/errcontract/contract.go`: the two new rules, the helpers handed in.
 13. `internal/errcontract/contract_test.go`: a negative control for each new rule.
 14. `internal/errcontract/source_calls_test.go`: the scan and its negative controls.
-15. `elo/elo.go`: the type doc names the zero value.
+15. ~~`elo/elo.go`: the type doc names the zero value.~~ done at `d20e625`
 16. ~~`glicko/glicko.go`: the same.~~ done at `511e824`
-17. `trueskill/trueskill.go`: the same.
+17. ~~`trueskill/trueskill.go`: the same.~~ done at `d20e625`
 18. `rating/pairwise.go`: `Pairwise` names the nil duel.
 19. `rating/erase.go`: `Erase` names the nil system.
 20. `whr/dataset.go`: `NewDataset` names the zero value and the nil pointer.
@@ -297,7 +297,7 @@ The split worker uses GLM-5.4; the other fifteen use `glm-5.3-flash` on Z.ai.
 32. ADR-0004, rewritten to the flat error: statement and place as two rules, the nil-option rule, the message tables as the pin, the result line, the cost numbers of f25, and the nested wrap as the rejected alternative.
 33. `AGENTS.md`: the error rule; the gotcha that `errors.Is` compares code and family; the printf note for `Of`, `In`, `NilOption` and `Count`; the rule for parallel sessions.
 34. `docs/DOMAIN_LANGUAGE.md`: the rows `Error statement` and `Error place`, a row for the nil option, after the other session's edit of `7841321`.
-35. `CONTRIBUTING.md`: the coded-error rule.
+35. ~~`CONTRIBUTING.md`: the coded-error rule.~~ done at `83d434c`
 36. ~~`README.md`: line 12; an `### Errors` section whose code equals `Example_errors`.~~ done — README.md line 12 names the one first-party dependency since `8d41013`, and the `### Errors` section stands since `c29cf11` with the call and the three output lines of `rating.Example_errors`
 37. `FEATURES.md`: the coded errors, the contract tests, the nil-option guard, the message tables, the coverage.
 38. ~~`CHANGELOG.md`: the entries of `[Unreleased]`.~~ done at `caaf5ab`, `82d48d3`, `44e8603`

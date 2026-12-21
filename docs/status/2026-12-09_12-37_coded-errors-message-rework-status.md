@@ -266,7 +266,7 @@ second is a defect:
 21. ADR-0004: rule 3 becomes two rules, statement and place; the nil-option rule; the result line; drop the cost of the repeated prefix; move the flat design from the alternatives to the decision and add the nested wrap as the rejected alternative.
 22. `AGENTS.md`: the error rule at line 57; a gotcha that `errors.Is` compares code and family and that a statement keeps no chain; the printf note for `Of`, `In` and `NilOption`.
 23. `docs/DOMAIN_LANGUAGE.md`: the row `Error context` becomes `Error statement` and `Error place`; a row for the nil option.
-24. `CONTRIBUTING.md`: the coded-error rule at line 54 and line 89.
+24. ~~`CONTRIBUTING.md`: the coded-error rule at line 54 and line 89.~~ done at `83d434c`
 25. ~~`README.md`: line 12; the `### Errors` section, its code equal to `Example_errors`.~~ done — README.md line 12 names the one first-party dependency since `8d41013`, and the `### Errors` section stands since `c29cf11` with the call and the three output lines of `rating.Example_errors`
 26. `FEATURES.md`: the rows named in c2; the coverage of the final run.
 27. `CHANGELOG.md`: the entries named in c3, including the nil-option guard and the two behaviour changes of the message format.
