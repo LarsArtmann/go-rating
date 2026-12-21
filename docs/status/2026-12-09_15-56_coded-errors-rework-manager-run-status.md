@@ -280,7 +280,7 @@ The split worker uses GLM-5.4; the other fifteen use `glm-5.3-flash` on Z.ai.
 15. ~~`elo/elo.go`: the type doc names the zero value.~~ done at `d20e625`
 16. ~~`glicko/glicko.go`: the same.~~ done at `511e824`
 17. ~~`trueskill/trueskill.go`: the same.~~ done at `d20e625`
-18. `rating/pairwise.go`: `Pairwise` names the nil duel.
+18. ~~`rating/pairwise.go`: `Pairwise` names the nil duel.~~ done at `d77947f`
 19. `rating/erase.go`: `Erase` names the nil system.
 20. `whr/dataset.go`: `NewDataset` names the zero value and the nil pointer.
 21. `bradleyterry/fit.go`: `Fit` names the nil option.
