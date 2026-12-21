@@ -35,6 +35,10 @@ var (
 	// ErrSkillType is returned when an erased skill is nil or not of the concrete
 	// skill type the wrapped system rates with.
 	ErrSkillType error = errorfamily.NewOrchestration("rating.skill_type", "skill type does not match the system")
+	// ErrNilDuel is returned by the Rate of a pairwise system whose Duel is nil
+	// or a nil pointer, which no constructor of its package built. Newcomer of
+	// such a system has no error to return and answers with the zero skill.
+	ErrNilDuel error = errorfamily.NewOrchestration("rating.nil_duel", "a pairwise system has no duel")
 	// ErrDuplicateKey is returned when the same competitor appears on two sides
 	// of one match.
 	ErrDuplicateKey error = errorfamily.NewRejection("rating.duplicate_key", "a competitor cannot appear on two sides")

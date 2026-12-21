@@ -1,6 +1,7 @@
 package rating
 
 import (
+	"reflect"
 	"slices"
 
 	"github.com/larsartmann/go-rating/internal/errorcontext"
@@ -17,7 +18,10 @@ const fullParticipation = 1.0
 // sides: it replays the match as one duel per ordered pair of sides in rank
 // order, an earlier side wins against a lower-ranked side and equal ranks draw,
 // and each side's skill carries forward from one duel to the next. Every side
-// has one member and only full participation is supported.
+// has one member and only full participation is supported. A duel that is nil
+// or a nil pointer is no system: Rate rejects it with an error wrapping
+// ErrNilDuel before it looks at the match, and Newcomer answers with the zero
+// skill.
 func Pairwise[S Skill](duel Duel[S]) System[S] {
 	return pairwise[S]{duel: duel}
 }
@@ -28,16 +32,28 @@ type pairwise[S Skill] struct {
 }
 
 // Newcomer returns the underlying duel system's skill for a competitor with
-// no history.
+// no history, or the zero value of S when the duel is nil or a nil pointer.
 func (p pairwise[S]) Newcomer() S {
+	if nilDuel(p.duel) {
+		var zero S
+
+		return zero
+	}
+
 	return p.duel.Newcomer()
 }
 
 // Rate returns the posterior skills after the sides with the given prior
 // skills finished the match described by m; the inputs are never modified and
-// the results keep the input order. A rejected match returns a nil slice and
-// one of this package's errors.
+// the results keep the input order. A duel that is nil or a nil pointer is an
+// error wrapping ErrNilDuel, returned before the match is looked at. A
+// rejected match returns a nil slice and one of this package's errors.
 func (p pairwise[S]) Rate(skills []S, m Match) ([]S, error) {
+	if nilDuel(p.duel) {
+		return nil, errorcontext.Of(ErrNilDuel,
+			"the duel of the pairwise system is nil, it must be a system built by its package, such as Default()")
+	}
+
 	if err := p.check(skills, m); err != nil {
 		return nil, err
 	}
@@ -102,4 +118,20 @@ func (p pairwise[S]) playAll(states []S, order, ranks []int) error {
 	}
 
 	return nil
+}
+
+// nilDuel reports whether duel holds no system: a nil interface, or a nil
+// pointer, map, slice, channel or function stored in one, which no constructor
+// built and which panics in the first method that reads it.
+func nilDuel(duel any) bool {
+	if duel == nil {
+		return true
+	}
+
+	value := reflect.ValueOf(duel)
+	kind := value.Kind()
+	nilable := kind == reflect.Chan || kind == reflect.Func || kind == reflect.Map ||
+		kind == reflect.Pointer || kind == reflect.Slice
+
+	return nilable && value.IsNil()
 }
