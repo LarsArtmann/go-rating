@@ -41,8 +41,8 @@ Nothing is released yet: no tag exists, so the module cannot be fetched from a p
 
 ### Changed
 
-- Every package lints to zero findings: golangci-lint 2.15.0 reports no issue in the module through `buildflow -s golangci-lint`.
-- The CI workflow pins golangci-lint `v2.15.0`, the version the local binary reports.
+- Every package lints to zero findings: golangci-lint 2.16.0 reports no issue in the module (`golangci-lint run ./... --timeout 30m` printed `0 issues.` on 2026-12-19; the `buildflow` lint step could not run it because the installed `buildflow` binary calls a flag that 2.16.0 rejects).
+- The CI workflow pins golangci-lint `v2.16.0`, the version the local binary reports.
 - **Breaking:** `glicko.RatePeriod` and `glicko2.RatePeriod` take the games of a rating period as `...Game`. They used to take two slices, opponents and outcomes, that had to agree.
 - **Breaking:** `rating.ErrInvalidSkill` replaces `rating.ErrNonFiniteSkill`. A skill whose uncertainty is not positive wraps it too, where `glicko`, `glicko2`, `trueskill` and `openskill` used to wrap their own `ErrInvalidOption`.
 - `elo`, `glicko`, `glicko2`, `trueskill` and `openskill`: the zero value of a system is rejected by `Duel`, `Rate` and `ExpectedScore` and, for the period systems, by `RatePeriod` and `Idle`, by the `RateTeams` and `ExpectedScore` of `trueskill`, and by the `Rate`, `RateTeams`, `PredictWin`, `PredictDraw` and `ExpectedScore` of `openskill`, with an error that wraps the package's `ErrInvalidOption` and a message that ends with "the system is the zero value, build it with New or Default". It used to rate with settings that are all zero.
