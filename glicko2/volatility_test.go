@@ -86,16 +86,31 @@ func checkSearch(t *testing.T, tc stepCase, a float64, objective func(float64) f
 func stepCases() []stepCase {
 	return []stepCase{
 		{
-			name: "a large improvement takes the logarithm",
-			sigma: 0.06, phi: 2, v: 1, delta: 3, tau: 0.5, wantK: 0,
+			name:  "a large improvement takes the logarithm",
+			sigma: 0.06,
+			phi:   2,
+			v:     1,
+			delta: 3,
+			tau:   0.5,
+			wantK: 0,
 		},
 		{
-			name: "a tau of the system's range stops after one step",
-			sigma: 0.06, phi: 2, v: 1, delta: 1, tau: 0.5, wantK: 1,
+			name:  "a tau of the system's range stops after one step",
+			sigma: 0.06,
+			phi:   2,
+			v:     1,
+			delta: 1,
+			tau:   0.5,
+			wantK: 1,
 		},
 		{
-			name: "a tau above 2 takes a second step",
-			sigma: 1, phi: 0.08, v: 0.0036, delta: 0, tau: 3, wantK: 2,
+			name:  "a tau above 2 takes a second step",
+			sigma: 1,
+			phi:   0.08,
+			v:     0.0036,
+			delta: 0,
+			tau:   3,
+			wantK: 2,
 		},
 	}
 }
