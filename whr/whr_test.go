@@ -50,8 +50,8 @@ func record(t *testing.T, games []game) *Dataset[string] {
 	return data
 }
 
-// fit records the games and fits them, failing the test on an error.
-func fit(t *testing.T, games []game) *Ratings[string] {
+// runFit records the games and fits them, failing the test on an error.
+func runFit(t *testing.T, games []game) *Ratings[string] {
 	t.Helper()
 
 	fitted, err := Fit(record(t, games))
@@ -183,7 +183,7 @@ func TestFit_Options(t *testing.T) {
 func TestRatings_Days(t *testing.T) {
 	t.Parallel()
 
-	fitted := fit(t, sampleHistory[:])
+	fitted := runFit(t, sampleHistory[:])
 
 	cases := []struct {
 		player string
@@ -217,7 +217,7 @@ func TestRatings_Days(t *testing.T) {
 func TestRatings_On(t *testing.T) {
 	t.Parallel()
 
-	fitted := fit(t, sampleHistory[:])
+	fitted := runFit(t, sampleHistory[:])
 
 	cases := []struct {
 		name   string
@@ -260,7 +260,7 @@ func TestRatings_On(t *testing.T) {
 func TestRatings_At_OutsidePlayedDays(t *testing.T) {
 	t.Parallel()
 
-	fitted := fit(t, sampleHistory[:])
+	fitted := runFit(t, sampleHistory[:])
 
 	cases := []struct {
 		name   string

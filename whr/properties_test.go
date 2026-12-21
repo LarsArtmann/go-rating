@@ -17,7 +17,7 @@ func TestRatings_At_Interpolates(t *testing.T) {
 	t.Parallel()
 
 	// Cy plays days 4 and 12 only; day 8 is exactly in the middle.
-	fitted := fit(t, []game{{4, "Ada", "Cy"}, {8, "Ada", "Ben"}, {12, "Cy", "Ada"}})
+	fitted := runFit(t, []game{{4, "Ada", "Cy"}, {8, "Ada", "Ben"}, {12, "Cy", "Ada"}})
 	if days := fitted.Days("Cy"); !slices.Equal(days, []int{4, 12}) {
 		t.Fatalf("Days(Cy) = %v, want [4 12]", days)
 	}
@@ -61,19 +61,19 @@ func TestFit_Deterministic(t *testing.T) {
 		return values
 	}
 
-	want := snapshot(fit(t, sampleHistory[:]))
+	want := snapshot(runFit(t, sampleHistory[:]))
 
 	reversedGames := slices.Clone(sampleHistory[:])
 	slices.Reverse(reversedGames)
 
-	if got := snapshot(fit(t, reversedGames)); !slices.Equal(got, want) {
+	if got := snapshot(runFit(t, reversedGames)); !slices.Equal(got, want) {
 		t.Errorf("a history added in reversed order gives %v, want %v", got, want)
 	}
 
 	t.Run("repeated", func(t *testing.T) {
 		t.Parallel()
 
-		if got := snapshot(fit(t, sampleHistory[:])); !slices.Equal(got, want) {
+		if got := snapshot(runFit(t, sampleHistory[:])); !slices.Equal(got, want) {
 			t.Errorf("a second fit gives %v, want %v", got, want)
 		}
 	})
@@ -137,7 +137,7 @@ func TestWinProbability_BradleyTerry(t *testing.T) {
 	t.Run("fitted skills", func(t *testing.T) {
 		t.Parallel()
 
-		fitted := fit(t, sampleHistory[:])
+		fitted := runFit(t, sampleHistory[:])
 		winner, _ := fitted.On("Ada", 9)
 
 		loser, _ := fitted.On("Ben", 9)
@@ -167,7 +167,7 @@ func TestFit_SoleWinner(t *testing.T) {
 		games = append(games, game{day: win * daysBetween, winner: "Ada", loser: "Ben"})
 	}
 
-	fitted := fit(t, games)
+	fitted := runFit(t, games)
 	lastDay := (wins - 1) * daysBetween
 
 	winner, winnerPlayed := fitted.On("Ada", lastDay)
@@ -195,7 +195,7 @@ func TestFit_SoleWinner(t *testing.T) {
 func TestSkill_Interfaces(t *testing.T) {
 	t.Parallel()
 
-	skill, played := fit(t, sampleHistory[:]).On("Cy", 9)
+	skill, played := runFit(t, sampleHistory[:]).On("Cy", 9)
 	if !played {
 		t.Fatal("On(Cy, 9) played = false, want true")
 	}
