@@ -48,7 +48,7 @@ func TestInitialB(t *testing.T) {
 
 			improved := tc.delta * tc.delta
 			if improved > tc.phi*tc.phi+tc.v {
-				assertNear(t, "B", got, math.Log(improved - tc.phi*tc.phi - tc.v), stepTolerance)
+				assertNear(t, "B", got, math.Log(improved-tc.phi*tc.phi-tc.v), stepTolerance)
 
 				return
 			}
@@ -64,7 +64,7 @@ func checkSearch(t *testing.T, tc stepCase, a float64, objective func(float64) f
 	t.Helper()
 
 	if k := (a - got) / tc.tau; math.Abs(k-tc.wantK) > stepTolerance {
-		t.Errorf("B = %v, want a - %v*tau = %v, so k = %v", got, tc.wantK, a - tc.wantK*tc.tau, k)
+		t.Errorf("B = %v, want a - %v*tau = %v, so k = %v", got, tc.wantK, a-tc.wantK*tc.tau, k)
 	}
 
 	if value := objective(got); value < 0 {
