@@ -1,6 +1,7 @@
 package fit
 
 import (
+	"slices"
 	"testing"
 )
 
@@ -51,7 +52,7 @@ func runCase[K comparable](t *testing.T, prefix string, tt rosterCase[K]) {
 		var roster Roster[K]
 
 		for i, call := range tt.calls {
-			want := position(tt.order, call)
+			want := slices.Index(tt.order, call)
 
 			if got := roster.Number(call); got != want {
 				t.Errorf("call %d: Number(%v) = %d, want %d", i, call, got, want)
@@ -69,15 +70,7 @@ func runCase[K comparable](t *testing.T, prefix string, tt rosterCase[K]) {
 }
 
 // position returns where competitor sits in order, or -1 when it is missing.
-func position[K comparable](order []K, competitor K) int {
-	for i, seen := range order {
-		if seen == competitor {
-			return i
-		}
-	}
-
-	return -1
-}
+func position[K comparable](order []K, competitor K) int { return slices.Index(order, competitor) }
 
 // equal reports whether the two slices hold the same competitors in the same order.
 func equal[K comparable](got, want []K) bool {
