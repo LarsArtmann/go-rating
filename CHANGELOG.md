@@ -13,6 +13,7 @@ Nothing is released yet: no tag exists, so the module cannot be fetched from a p
 - `rating`: the contract every rating system implements. A `Skill` and its `Score`, an `Uncertain` skill's `Uncertainty`, an `Outcome` with `Points` and `Opposite`, a `Match` with `Tie` and `CheckMatch`, the `Conservative` score and the `Confidence` helper, sentinel errors, and the `System`, `Duel`, `TeamSystem`, `Predictor` and `WinPredictor` interfaces.
 - `rating`: the `Pairwise` adapter, which turns a two-sided `Duel` into a `System` for matches with any number of sides.
 - `rating`: type erasure for systems chosen at runtime, `Any` and `Erase`, which rejects a wrongly typed skill with `ErrSkillType` before the wrapped system runs.
+- `rating`: `Pairwise` rejects a nil `Duel` with `ErrNilDuel` instead of panicking, and `Newcomer` of such a system answers with the zero skill.
 - `rating`: the keyed `Table`. It records matches with `Record` and `RecordTeams`, returns the prior `Snapshot` of every competitor, undoes a recording with `Restore`, and ranks the competitors with `Standings`.
 - `rating`: `InputRanks` and `RankOrder`, the ranks of a match whose finishing order is its input order and the side indices in rank order. The pairwise adapter, TrueSkill and OpenSkill share them.
 - `ratingtest`: the conformance suite `Assert`, with the `Sides`, `SideAdvantage` and `Collect` options, and the order-recovery simulation `Recovery`.
