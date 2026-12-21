@@ -307,7 +307,7 @@ The split worker uses GLM-5.4; the other fifteen use `glm-5.3-flash` on Z.ai.
 42. `dprint fmt` on the edited documents; `dprint check` on the tree.
 43. The catalogue program and its outputs are trashed.
 44. The BuildFlow gate; what remains is triaged and named.
-45. `docs-gates freshness . --audit-all`.
+45. ~~`docs-gates freshness . --audit-all`.~~ done — `docs-gates freshness . --audit-all` exits 0 on 2026-12-21 after the final harvest
 46. ~~The stack drift check: exit 0.~~ done — `stack-drift-check.sh` exits 0 on 2026-12-20: PASS, every first-party require of go.mod is declared in STACK.md (go-error-family in Chosen foundation)
 47. One final run of every gate on one tree, and the final report with the hashes.
 

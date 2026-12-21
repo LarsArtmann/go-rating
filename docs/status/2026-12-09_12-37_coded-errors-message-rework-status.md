@@ -274,7 +274,7 @@ second is a defect:
 29. Annotate the status report of 2026-12-07 with `done at <hash>`.
 30. `dprint fmt` on every edited document; `dprint check` on the tree.
 31. The BuildFlow gate; triage what remains, and name who owns it.
-32. `docs-gates freshness . --audit-all`, with this report counted.
+32. ~~`docs-gates freshness . --audit-all`, with this report counted.~~ done — `docs-gates freshness . --audit-all` exits 0 on 2026-12-21 after the final harvest
 33. ~~`stack-drift-check.sh`: exit 0.~~ done — `stack-drift-check.sh` exits 0 on 2026-12-20: PASS, every first-party require of go.mod is declared in STACK.md (go-error-family in Chosen foundation)
 34. Delete or commit the catalogue program (e9).
 35. A final run of every gate on one tree, and the final report with the hashes.
