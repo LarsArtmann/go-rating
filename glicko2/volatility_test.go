@@ -9,8 +9,8 @@ import (
 )
 
 // stepTolerance is how far B may miss the formula of the doc comment: the
-// test evaluates the same expression, so only the rounding of k as a ratio
-// of two differences remains.
+// test evaluates the same expression on the first branch, and the k of the
+// search is a ratio of two rounded differences.
 const stepTolerance = 1e-9
 
 // stepCase is one call of initialB with the inputs of step 5 of the paper:

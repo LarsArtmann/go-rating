@@ -120,6 +120,7 @@ func TestRatePeriod_NoInformativeGame(t *testing.T) {
 	t.Parallel()
 
 	system := Default()
+
 	for _, tc := range uninformedCases() {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
