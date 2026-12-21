@@ -1,5 +1,7 @@
 # Status: the coded errors rework, run as a manager session, 2026-12-09 15:56
 
+> **Live remainder:** TODO_LIST.md T03, T16, T34, T101, T105, T107, T109; ROADMAP.md, the open questions on parallel sessions and on the catalogue program.
+
 > **Scope.** Written 2026-12-09 at 15:56 CET. It covers this session only: the
 > run that began at about 14:10 CET with the owner's instruction to get the
 > rework of the error messages done, as a manager that hands one item to each

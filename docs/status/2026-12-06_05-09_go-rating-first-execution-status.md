@@ -1,5 +1,7 @@
 # go-rating: status of the first execution run
 
+> **Live remainder:** TODO_LIST.md T03, T04, T05, T06, T07, T08, T11, T15, T19; ROADMAP.md, theme 1 (the rating-rule presets and the TrueSkill 2 and Elo-MMR research), theme 2 (OpenSkill scores and balance) and theme 3 (the documentation website).
+
 > **Scope.** Written 2026-12-06 05:09 CET from this session's run only. Verified at report
 > time with `date`, `git log`, `git status`, `gofmt -l .`, `go build ./...` and one
 > `go test -cover` per package, on the committed history plus the uncommitted working tree.

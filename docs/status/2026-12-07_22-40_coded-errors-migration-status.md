@@ -1,5 +1,7 @@
 # Status: coded errors through go-error-family, 2026-12-07 22:40
 
+> **Live remainder:** TODO_LIST.md T03, T34, T39, T67, T107; ROADMAP.md, theme 4 (the What/Why/Fix templates and the structured context) and the open question on parallel sessions.
+
 **Scope line.** This report describes the working tree of `go-rating` at HEAD `5952f94`
 (`git rev-parse --short HEAD`, run at 22:57 on 2026-12-07) plus the uncommitted changes
 other sessions had in flight at that moment. It covers one session's work: the migration

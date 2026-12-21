@@ -1,5 +1,7 @@
 # Coded errors: message tables and source guards, status of the third manager run
 
+> **Live remainder:** TODO_LIST.md T16, T100, T101, T104, T105, T106, T107, T108, T109.
+
 _Written 2026-12-11 01:15 CET (2026-12-11 00:15 UTC, 2026-12-11 08:15 +08). It reports the manager run of 2026-12-09, 16:37 to 21:46 CET, and what was verified on 2026-12-11. It is a snapshot: a resolved item is struck in place with `done at <hash>`, never rewritten._
 
 ## Summary
