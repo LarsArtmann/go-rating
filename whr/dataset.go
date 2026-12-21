@@ -10,7 +10,7 @@ import (
 	errorfamily "github.com/larsartmann/go-error-family"
 
 	"github.com/larsartmann/go-rating/internal/errorcontext"
-	fitting "github.com/larsartmann/go-rating/internal/fit"
+	"github.com/larsartmann/go-rating/internal/fit"
 )
 
 var (
@@ -25,7 +25,7 @@ var (
 // Dataset holds the games a fit rates.
 type Dataset[K comparable] struct {
 	games  []storedGame[K]   // games in the order they were added
-	roster fitting.Roster[K] // the competitors and their positions
+	roster fit.Roster[K] // the competitors and their positions
 }
 
 // storedGame is one game of a Dataset.
@@ -37,7 +37,7 @@ type storedGame[K comparable] struct {
 // NewDataset returns an empty Dataset ready to record games. The zero value
 // is ready too; the nil pointer is not: recording on it panics.
 func NewDataset[K comparable]() *Dataset[K] {
-	return &Dataset[K]{games: nil, roster: fitting.Roster[K]{}}
+	return &Dataset[K]{games: nil, roster: fit.Roster[K]{}}
 }
 
 // AddGame records that winner beat loser on day. A negative day or a
@@ -99,7 +99,7 @@ func (d *Dataset[K]) orderedGames() []storedGame[K] {
 // orderedCompetitors returns the competitors in order of first appearance in
 // orderedGames.
 func (d *Dataset[K]) orderedCompetitors() []K {
-	var roster fitting.Roster[K]
+	var roster fit.Roster[K]
 
 	for _, game := range d.orderedGames() {
 		roster.Number(game.winner)

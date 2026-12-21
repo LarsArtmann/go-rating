@@ -17,7 +17,7 @@ import (
 	errorfamily "github.com/larsartmann/go-error-family"
 
 	"github.com/larsartmann/go-rating/internal/errorcontext"
-	fitting "github.com/larsartmann/go-rating/internal/fit"
+	"github.com/larsartmann/go-rating/internal/fit"
 	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/rating"
 )
@@ -160,7 +160,7 @@ func Fit[K comparable](data *Dataset[K], options ...Option) (*Ratings[K], error)
 	history.computeVariances()
 
 	return &Ratings[K]{
-		index:     fitting.Positions(data.orderedCompetitors()),
+		index:     fit.Positions(data.orderedCompetitors()),
 		history:   history,
 		logLikeli: history.logLikelihood(),
 	}, nil

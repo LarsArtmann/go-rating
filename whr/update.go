@@ -6,7 +6,7 @@ import (
 	"math"
 	"slices"
 
-	fitting "github.com/larsartmann/go-rating/internal/fit"
+	"github.com/larsartmann/go-rating/internal/fit"
 )
 
 const (
@@ -72,7 +72,7 @@ type system struct {
 // game to its two nodes. The games must be sorted as orderedGames does.
 func buildModel[K comparable](games []storedGame[K], competitors []K) *model {
 	history := newModel(len(games), len(competitors))
-	positions := fitting.Positions(competitors)
+	positions := fit.Positions(competitors)
 	last := history.lastNodes()
 
 	for _, game := range games {
