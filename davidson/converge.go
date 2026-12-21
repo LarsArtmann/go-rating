@@ -6,7 +6,7 @@ import (
 	"math"
 	"slices"
 
-	fitting "github.com/larsartmann/go-rating/internal/fit"
+	"github.com/larsartmann/go-rating/internal/fit"
 )
 
 const (
@@ -17,8 +17,8 @@ const (
 
 // iterate runs the damped fixed-point updates until the values settle, the
 // likelihood stalls at a stationary point, or the update limit is reached.
-func (c *comparisons[K]) iterate(f fitting.Settings) ([]float64, float64, bool) {
-	roots := slices.Repeat([]float64{fitting.StartWorth}, len(c.competitors))
+func (c *comparisons[K]) iterate(f fit.Settings) ([]float64, float64, bool) {
+	roots := slices.Repeat([]float64{fit.StartWorth}, len(c.competitors))
 
 	tie := initialTieParameter
 	if c.tiesAll > 0 {

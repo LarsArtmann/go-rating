@@ -5,7 +5,7 @@ import (
 	"slices"
 
 	"github.com/larsartmann/go-rating/internal/errorcontext"
-	fitting "github.com/larsartmann/go-rating/internal/fit"
+	"github.com/larsartmann/go-rating/internal/fit"
 )
 
 // tieHalfWeight is the weight of a tie beside a win in the likelihood equations.
@@ -51,7 +51,7 @@ func prepared[K comparable](data *Dataset[K]) (*comparisons[K], error) {
 // spread fills the win and tie matrices and the per-competitor totals from
 // the counted games.
 func (c *comparisons[K]) spread(data *Dataset[K]) {
-	position := fitting.Positions(data.roster.Competitors())
+	position := fit.Positions(data.roster.Competitors())
 
 	for i, winner := range data.roster.Competitors() {
 		for loser, count := range data.counts[winner] {
@@ -97,7 +97,7 @@ func (c *comparisons[K]) finiteEstimates() error {
 // worthRoots holds the square root of every competitor's worth; a
 // competitor that has no skill is rejected.
 func (c *comparisons[K]) worthRoots(skills map[K]Skill) ([]float64, error) {
-	ordered, err := fitting.InOrder(c.competitors, skills, ErrMissingSkill)
+	ordered, err := fit.InOrder(c.competitors, skills, ErrMissingSkill)
 	if err != nil {
 		return nil, err
 	}
@@ -113,7 +113,7 @@ func (c *comparisons[K]) worthRoots(skills map[K]Skill) ([]float64, error) {
 // result turns the fitted square roots of worths and the tie parameter into
 // the abilities of the competitors.
 func (c *comparisons[K]) result(roots []float64, tie float64) Result[K] {
-	return Result[K]{Skills: fitting.By(c.competitors, abilities(roots), ability), Tie: tie}
+	return Result[K]{Skills: fit.By(c.competitors, abilities(roots), ability), Tie: tie}
 }
 
 // square allocates a size by size matrix of zeros.

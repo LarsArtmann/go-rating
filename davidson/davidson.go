@@ -11,7 +11,7 @@ import (
 	errorfamily "github.com/larsartmann/go-error-family"
 
 	"github.com/larsartmann/go-rating/internal/errorcontext"
-	fitting "github.com/larsartmann/go-rating/internal/fit"
+	"github.com/larsartmann/go-rating/internal/fit"
 	"github.com/larsartmann/go-rating/internal/mathx"
 )
 
@@ -48,7 +48,7 @@ var (
 type Dataset[K comparable] struct {
 	counts   map[K]map[K]int // wins of the key competitor over each loser
 	ties     map[K]map[K]int // ties of each pair, recorded in both directions
-	roster   fitting.Roster[K]
+	roster   fit.Roster[K]
 	games    int
 	tieCount int
 }
@@ -59,7 +59,7 @@ func NewDataset[K comparable]() *Dataset[K] {
 	return &Dataset[K]{
 		counts:   make(map[K]map[K]int),
 		ties:     make(map[K]map[K]int),
-		roster:   fitting.Roster[K]{},
+		roster:   fit.Roster[K]{},
 		games:    0,
 		tieCount: 0,
 	}
@@ -170,16 +170,16 @@ func Elo(s Skill) float64 {
 }
 
 // Option changes one setting of a Fit call.
-type Option func(*fitting.Settings) error
+type Option func(*fit.Settings) error
 
 // Tolerance returns an Option that sets the convergence tolerance.
 func Tolerance(tol float64) Option {
-	return fitting.Tolerance(tol)
+	return fit.Tolerance(tol)
 }
 
 // MaxIterations returns an Option that sets the update limit.
 func MaxIterations(n int) Option {
-	return fitting.MaxIterations(n)
+	return fit.MaxIterations(n)
 }
 
 // ability is the skill of one ability.
@@ -193,7 +193,7 @@ func ability(a float64) Skill {
 // is rejected with ErrNoFiniteEstimate before the iteration starts. A nil
 // option, or a setting out of range, is an error wrapping ErrInvalidOption.
 func Fit[K comparable](data *Dataset[K], options ...Option) (Result[K], error) {
-	settings, err := fitting.Configure(options, ErrInvalidOption)
+	settings, err := fit.Configure(options, ErrInvalidOption)
 	if err != nil {
 		return Result[K]{}, err
 	}
