@@ -248,14 +248,8 @@ func (r *Ratings[K]) At(player K, day int) (Skill, bool) {
 	}
 
 	nodes := r.history.nodes
-
-	first, last := chain[0], chain[len(chain)-1]
-	if day <= nodes[first].day {
-		return r.history.skill(first), true
-	}
-
-	if day >= nodes[last].day {
-		return r.history.skill(last), true
+	if day <= nodes[chain[0]].day {
+		return r.history.skill(chain[0]), true
 	}
 
 	for i := range chain[:len(chain)-1] {
@@ -265,7 +259,7 @@ func (r *Ratings[K]) At(player K, day int) (Skill, bool) {
 		}
 	}
 
-	return r.history.skill(last), true
+	return r.history.skill(chain[len(chain)-1]), true
 }
 
 // LogLikelihood returns the log-likelihood of the fitted ratings relative to
