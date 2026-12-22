@@ -47,9 +47,10 @@ func both[S rating.Skill](name string, system rating.System[S], zero rating.Any,
 }
 
 // assertNoViolation runs the suite on system and fails t listing every
-// violation it collects.
+// violation it collects, and when the suite skips the test instead.
 func assertNoViolation[S rating.Skill](t *testing.T, system rating.System[S], options ...Option) {
 	t.Helper()
+	failIfSkipped(t)
 
 	var failures []string
 	Assert(t, system, append(slices.Clone(options), Collect(&failures))...)

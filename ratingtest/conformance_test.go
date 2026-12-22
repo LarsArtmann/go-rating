@@ -183,19 +183,14 @@ func (declining) ExpectedScore(skills []score) ([]float64, error) {
 
 // failedCases runs the suite without failing t and returns the sorted names
 // of the cases that reported a violation, each once however many violations
-// it reported. The suite runs in a subtest of t: should a case ever skip the
-// test again instead of recording nothing, the violation of a later case is
-// missing here and the control fails instead of being skipped.
+// it reported. The test fails when the suite skips it, so no control passes
+// because a violation was never collected.
 func failedCases(t *testing.T, system rating.System[score], options ...Option) []string {
 	t.Helper()
+	failIfSkipped(t)
 
 	var failures []string
-
-	// The subtest runs synchronously on purpose: the violations it collects
-	// are named as soon as it returns.
-	t.Run("suite", func(t *testing.T) { //nolint:tparallel // a parallel subtest would return before it collected anything
-		Assert(t, system, append(slices.Clone(options), Collect(&failures))...)
-	})
+	Assert(t, system, append(slices.Clone(options), Collect(&failures))...)
 
 	names := make([]string, 0, len(failures))
 
@@ -207,6 +202,18 @@ func failedCases(t *testing.T, system rating.System[score], options ...Option) [
 	slices.Sort(names)
 
 	return slices.Compact(names)
+}
+
+// failIfSkipped fails t when it ends skipped: the Collect mode of the suite
+// records a violation and never skips the test, so a skip would hide one.
+func failIfSkipped(t *testing.T) {
+	t.Helper()
+
+	t.Cleanup(func() {
+		if t.Skipped() {
+			t.Errorf("the conformance suite skipped the test: a case that does not apply must record nothing")
+		}
+	})
 }
 
 // assertCases fails t unless got equals want.
