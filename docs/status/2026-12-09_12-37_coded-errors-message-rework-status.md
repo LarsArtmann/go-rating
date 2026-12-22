@@ -256,7 +256,7 @@ second is a defect:
 11. `errcontract`: `wrapViolations` through `In`; the one-prefix rule; negative controls in `TestViolations`.
 12. ~~Decide c8, the guard that `Of` never gets an `err`; implement it if yes.~~ done at `117ea43`, `d20e625`
 13. ~~Decide c7, golden-message tests; implement them if yes.~~ done at `a36108f`, `30cb994`
-14. Benchmark `Of` and `In` on the new code; simplify `withMessage` if the copies cost; write the numbers into ADR-0004.
+14. ~~Benchmark `Of` and `In` on the new code; simplify `withMessage` if the copies cost; write the numbers into ADR-0004.~~ done at `done at`ac5c866`:`BenchmarkOf`and`BenchmarkIn`of`internal/errorcontext`measure`Of`at 240 ns in 4 allocations and`In`at 287 to 315 ns in 5`, `the medians of five runs stand in the section "Cost of the error context" of ADR 0004`, `and`withMessage`stays as it is because it copies nothing a simpler form would save`
 15. `gofmt`, `goimports`, `gofumpt` and `golines` on the tree; the line budget of 300 lines per file and 30 per function for the files that grew.
 16. `go vet ./...`, which checks the format strings of the new call sites.
 17. ~~`golangci-lint run ./... --timeout 30m`: 0 issues.~~ done — `golangci-lint run ./... --timeout 30m` printed `0 issues.` on 2026-12-15 (golangci-lint 2.16.0).

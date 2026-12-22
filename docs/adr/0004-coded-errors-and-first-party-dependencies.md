@@ -63,7 +63,7 @@ Gained:
 
 ### Cost of the error context
 
-The wrapper that adds what is wrong and where was measured on 2026-12-22 with the benchmarks of `internal/errorcontext`, which time `Of` on a bare sentinel, `In` on that sentinel and `In` on a statement `Of` had built; five runs each, medians, one run on the author's x86_64 Linux machine, 2026-12-22. `Of` costs 240 ns/op and 232 B/op in 4 allocs/op, `In` on the sentinel 287 ns/op, 288 B/op in 5, and `In` on the wrapped statement 315 ns/op, 304 B/op in 5. On a sentinel `withMessage` performs one `New` and no `With` call, so it copies nothing that a simpler form would save; on an error that carries a cause, context or a status, each conditional `With` clone is the only way to swap the message, because go-error-family offers no in place mutation. The wrapper stays as it is.
+The wrapper that adds what is wrong and where was measured on 2026-12-22 with the benchmarks of `internal/errorcontext`, `BenchmarkOf` and `BenchmarkIn`, as the medians of five runs on one x86_64 Linux machine: `Of` on a bare sentinel costs 240 ns, 232 bytes in 4 allocations; `In` on that sentinel 287 ns, 288 bytes in 5; `In` on a statement `Of` had built 315 ns, 304 bytes in 5. On a sentinel `withMessage` performs one `New` and no `With` call, so nothing is copied that a simpler form would save; on an error that carries a cause, context or a status, each conditional `With` clone is the only way to swap the message, because go-error-family offers no in-place mutation. The wrapper stays as it is.
 
 Costs, measured on 2026-12-08 and accepted:
 
