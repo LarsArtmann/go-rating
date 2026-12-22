@@ -113,17 +113,14 @@ func splitOutput(lines []string) ([]string, []string) {
 
 // uncomment returns the output that the // Output: comment states.
 func uncomment(lines []string) []string {
-	output := []string{strings.TrimSpace(strings.TrimPrefix(commentBody(lines[0]), outputPrefix))}
+	output := slices.Clone(lines)
+	output[0] = strings.TrimSpace(strings.TrimPrefix(commentBody(output[0]), outputPrefix))
 
-	for _, line := range lines[1:] {
-		output = append(output, commentBody(line))
+	for i := 1; i < len(output); i++ {
+		output[i] = commentBody(output[i])
 	}
 
-	if output[0] == "" {
-		output = output[1:]
-	}
-
-	return output
+	return trimBlank(output)
 }
 
 // commentBody returns the text of a comment line without its slashes.
