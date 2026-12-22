@@ -236,12 +236,14 @@ linters:
         - v2
       ignore-type-assert-ok: true
     wrapcheck:
-      # The last two patterns are go-error-family and the packages of this
-      # module. The constructors of go-error-family build an error by wrapping
-      # the sentinel the caller hands them, so a second layer at the call site
-      # adds nothing. An error from a package of this module is coded and says
-      # where it arose, so a call site passes it on unchanged when it has
-      # nothing to add and wraps it with errorcontext.Of when it has.
+      # The last three patterns are go-error-family, the packages under
+      # internal/ and the core package rating. The constructors of
+      # go-error-family build an error by wrapping the sentinel the caller
+      # hands them, so a second layer at the call site adds nothing. An error
+      # from internal/ or from rating is coded and says where it arose, so a
+      # call site passes it on unchanged when it has nothing to add and wraps
+      # it with errorcontext.Of when it has. An error from another algorithm
+      # package stays checked.
       ignore-sigs:
         - .Errorf(
         - errors.New(
@@ -254,7 +256,8 @@ linters:
         - .WithStack(
         - .WithCause(
         - github.com/larsartmann/go-error-family
-        - github.com/larsartmann/go-rating
+        - larsartmann/go-rating/internal/
+        - larsartmann/go-rating/rating.
   exclusions:
     generated: lax
     rules:
