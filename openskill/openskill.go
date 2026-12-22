@@ -140,17 +140,7 @@ func New(model Model, options ...Option) (*OpenSkill, error) {
 		models[model],
 	}
 
-	for position, option := range options {
-		if option == nil {
-			return nil, errorcontext.NilOption(ErrInvalidOption, position)
-		}
-
-		if err := option(system); err != nil {
-			return nil, err
-		}
-	}
-
-	if err := system.validate(); err != nil {
+	if err := system.configure(options); err != nil {
 		return nil, err
 	}
 
@@ -186,16 +176,20 @@ func (o *OpenSkill) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
 
 // RateTeams returns the posterior skills after the teams finished the match m. The zero value of a system is rejected first.
 func (o *OpenSkill) RateTeams(teams [][]Skill, m rating.Match) ([][]Skill, error) {
-	if err := o.check(); err != nil {
-		return nil, err
-	}
-
-	if err := checkTeams(teams, &m); err != nil {
+	if err := o.checkMatch(teams, &m); err != nil {
 		return nil, err
 	}
 
 	sides := buildSides(teams, m.Ranks, m.Weights, o.tau)
 
+	return o.rateSides(sides)
+}
+
+// rateSides rates the sides with the model in ascending rank order, where
+// ties keep the input order, and returns the posterior skills of every team
+// in input order; a skill the update overflowed is an error wrapping
+// ErrOverflow.
+func (o *OpenSkill) rateSides(sides []side) ([][]Skill, error) {
 	order := rating.RankOrder(sideRanks(sides))
 
 	sorted := make([]side, len(order))
@@ -212,7 +206,7 @@ func (o *OpenSkill) RateTeams(teams [][]Skill, m rating.Match) ([][]Skill, error
 		}
 	}
 
-	result := make([][]Skill, len(teams))
+	result := make([][]Skill, len(sides))
 	for i, s := range rated {
 		result[order[i]] = s.skills
 	}
@@ -261,11 +255,7 @@ func sideRanks(sides []side) []int {
 
 // sidesFor validates the teams and returns their sides, each with the collective rating summed from its members.
 func (o *OpenSkill) sidesFor(teams [][]Skill) ([]side, error) {
-	if err := o.check(); err != nil {
-		return nil, err
-	}
-
-	if err := checkTeams(teams, nil); err != nil {
+	if err := o.checkMatch(teams, nil); err != nil {
 		return nil, err
 	}
 
