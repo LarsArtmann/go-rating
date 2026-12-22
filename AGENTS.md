@@ -29,6 +29,7 @@ GOWORK=off go build ./...            # build without a workspace file
 golangci-lint run ./...              # lint directly
 erraudit lint ./... --max            # must exit 0: no error is built with the standard library
 dprint check                         # Markdown, JSON and YAML formatting, except CHANGELOG.md
+gitleaks git . --redact               # the secret scan of CI: must print `no leaks found`
 
 nix develop                          # development shell with the pinned toolchain
 nix flake check                      # format, line budget, build, test, race, vet and lint
@@ -86,6 +87,7 @@ nix run .#coverage                   # coverage
 - `gofmt` alone is not the format gate: the flake's `format` check runs treefmt with gofumpt, goimports and golines. Format with the flake before a commit wave, then re-run lint and the line budget, because golines adds lines.
 - `go test -cover` counts a package only through its own test files. Before calling a coverage gap for a package under `internal/`, measure with `go test -coverpkg=./... ./...`.
 - Several sessions may work in this repository at once, and another session may stage and commit whatever it finds in the tree under its own message (`d20e625` on 2026-12-15 carried a whole wave): `git log` decides what is committed, not who wrote it. Before a batch of work, run `git status --short` and `git log -n 5`: changes you did not make belong to another session, so never revert or reformat them, and name the one file an item may touch in every prompt.
+- CI scans the full history with gitleaks. Its default `sourcegraph-access-token` rule flags any string of 40 hex digits of enough entropy, which is the shape of a commit hash, so a report that quotes `git show --stat` with a full hash turns the scan red (2026-12-22, `71fa6225`). `.gitleaks.toml` extends the default rules with one allowlist: a hash that a git command names on the same line. Write short hashes in documents, and run `gitleaks git . --redact` before asking for a push.
 - `golangci-lint` rejects the wrapcheck setting `ignore-package-patterns`, and an entry of `ignore-sigs` is a regular expression over the call signature.
 - `gofumpt` in the flake's `format` check splits a composite literal that is the receiver of a method call (`Settings{...}.Iterate(...)`) over many lines; bind the literal to a variable first (`internal/fit/fit_test.go`, 2026-12-22).
 - `.buildflow-baseline.json` accepts one rule on purpose, `go-humanize-linter:H004`: `errorcontext.Count` pluralizes by hand because the module takes no dependency for a plural `s` (`docs/adr/0004`). A baseline entry that matches no finding makes the BuildFlow gate warn; the seven older entries did on 2026-12-22 and were removed.
