@@ -32,8 +32,9 @@ func (o *OpenSkill) validate() error {
 }
 
 // configure applies the options to the system in order, none of which may be
-// nil, and validates the result: the error of an option, or one wrapping
-// ErrInvalidOption for a nil option or a value out of range.
+// nil, and validates the result. The error of an option is returned as it
+// is; a nil option or a value out of range is an error wrapping
+// ErrInvalidOption.
 func (o *OpenSkill) configure(options []Option) error {
 	for position, option := range options {
 		if option == nil {
