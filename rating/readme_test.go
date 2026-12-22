@@ -25,8 +25,7 @@ const (
 // TestReadmeSnippetsMatchExamples keeps the rule of AGENTS.md that the Go
 // snippets of README.md are taken from the runnable examples in the tests: the
 // statements of every fenced `go` block are one contiguous run of the lines of
-// an Example function, and the output the block shows is the // Output: comment
-// of an example with those lines.
+// an Example function whose // Output: comment is the output the block shows.
 func TestReadmeSnippetsMatchExamples(t *testing.T) {
 	t.Parallel()
 
@@ -61,10 +60,9 @@ type driftCase struct {
 	block *readmeBlock
 }
 
-// driftCases returns, for every README block that an example pins, the block
-// with one of its lines changed. A block that no example pins is reported here,
-// since it has nothing to drift from, and by TestReadmeSnippetsMatchExamples
-// with the reason.
+// driftCases returns every README block that an example pins, each with one
+// of its lines changed. A block that no example pins is reported here, since it
+// has nothing to drift from, and by TestReadmeSnippetsMatchExamples with the reason.
 func driftCases(t *testing.T, examples []example) []driftCase {
 	t.Helper()
 
@@ -84,8 +82,7 @@ func driftCases(t *testing.T, examples []example) []driftCase {
 }
 
 // driftCasesOf returns the cases of one pinned README block: the go.mod snippet
-// gets another module path, a block of Go a changed statement, a changed output
-// comment and a changed output block.
+// gets another module path, a block of Go a changed statement and changed outputs.
 func driftCasesOf(block readmeBlock) []driftCase {
 	if !parsesAsStatements(block.statements) {
 		return []driftCase{{drift: "another module path", block: withOtherModule(block)}}
@@ -103,8 +100,7 @@ func driftCasesOf(block readmeBlock) []driftCase {
 	}
 }
 
-// withOtherModule returns a copy of the go.mod block whose module path line
-// is another one.
+// withOtherModule returns a copy of the go.mod block with another module path.
 func withOtherModule(block readmeBlock) *readmeBlock {
 	at := slices.Index(block.code, userModule)
 	changed := block
@@ -231,8 +227,7 @@ func describe(line string) string {
 }
 
 // outputDiffers explains why the example, which has the lines of the block,
-// does not print the output the block shows: its // Output: comment, or else
-// the text block that follows it.
+// does not print the // Output: comment or the text block the README shows.
 func (b *readmeBlock) outputDiffers(found *example) string {
 	shown := b.output
 	if shown == nil {

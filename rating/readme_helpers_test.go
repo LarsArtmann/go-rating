@@ -16,10 +16,6 @@ import (
 const (
 	// moduleRoot is the root of the module, seen from the directory of this package.
 	moduleRoot = ".."
-	// readmePath is the README of the module, seen from the directory of this package.
-	readmePath = moduleRoot + "/README.md"
-	// fence opens and closes a fenced code block of the README.
-	fence = "```"
 	// outputPrefix opens the comment that holds the output an example asserts.
 	outputPrefix = "Output:"
 )
@@ -48,14 +44,13 @@ type fenced struct {
 	lines []string // the lines between the fences
 }
 
-// readReadmeBlocks returns every fenced `go` block of the README of the module,
-// numbered from 1 in the order of the file.
+// readReadmeBlocks returns every fenced `go` block of the README, numbered from 1.
 func readReadmeBlocks(t *testing.T) []readmeBlock {
 	t.Helper()
 
-	content, err := os.ReadFile(readmePath)
+	content, err := os.ReadFile(moduleRoot + "/README.md")
 	if err != nil {
-		t.Fatalf("read %s: %v", readmePath, err)
+		t.Fatalf("read the README: %v", err)
 	}
 
 	lines := strings.Split(string(content), "\n")
@@ -68,20 +63,14 @@ func readReadmeBlocks(t *testing.T) []readmeBlock {
 			continue
 		}
 
-		prepared := newReadmeBlock(len(blocks)+1, block)
-		if text := followingText(fences, i, lines); text != nil {
-			prepared.text = trimBlank(trimLines(text.lines))
-		}
-
-		blocks = append(blocks, prepared)
+		blocks = append(blocks, newReadmeBlock(len(blocks)+1, block, followingText(fences, i, lines)))
 	}
 
 	return blocks
 }
 
-// followingText returns the `text` block that follows the i-th fenced block
-// directly, with nothing but blank lines in between, or nil.
-func followingText(fences []fenced, i int, lines []string) *fenced {
+// followingText returns the `text` block that follows the i-th fenced block directly, or nil.
+func followingText(fences []fenced, i int, lines []string) []string {
 	next := i + 1
 	if next >= len(fences) || fences[next].lang != "text" {
 		return nil
@@ -95,12 +84,12 @@ func followingText(fences []fenced, i int, lines []string) *fenced {
 		}
 	}
 
-	return &fences[next]
+	return trimBlank(trimLines(fences[next].lines))
 }
 
-// newReadmeBlock prepares one fenced `go` block: the // Output: comment at its
-// end is the output it shows, the rest its statements.
-func newReadmeBlock(number int, block fenced) readmeBlock {
+// newReadmeBlock prepares a `go` block: its // Output: comment is the output it
+// shows, the rest its statements.
+func newReadmeBlock(number int, block fenced, text []string) readmeBlock {
 	code := trimLines(block.lines)
 	statements, output := splitOutput(code)
 
@@ -110,6 +99,7 @@ func newReadmeBlock(number int, block fenced) readmeBlock {
 		code:       code,
 		statements: stripProgram(statements),
 		output:     output,
+		text:       text,
 	}
 }
 
@@ -136,6 +126,7 @@ func uncomment(lines []string) []string {
 	return output
 }
 
+// commentBody returns the text of a comment line without its slashes.
 func commentBody(comment string) string {
 	return strings.TrimSpace(strings.TrimPrefix(comment, "//"))
 }
@@ -144,8 +135,8 @@ func isOutputText(comment string) bool {
 	return strings.HasPrefix(commentBody(comment), outputPrefix)
 }
 
-// stripProgram drops what an example does not repeat: the package clause, the
-// import block and the frame of a program, then the blank lines around the rest.
+// stripProgram drops the package clause, the import block, the frame of a program
+// and the blank lines around what is left.
 func stripProgram(lines []string) []string {
 	var kept []string
 
@@ -176,12 +167,12 @@ func splitFenced(lines []string) []fenced {
 	var fences []fenced
 
 	for i := 0; i < len(lines); i++ {
-		if !strings.HasPrefix(lines[i], fence) {
+		if !strings.HasPrefix(lines[i], "```") {
 			continue
 		}
 
-		block := fenced{lang: strings.TrimSpace(strings.TrimPrefix(lines[i], fence)), line: i + 1}
-		for i++; i < len(lines) && !strings.HasPrefix(lines[i], fence); i++ {
+		block := fenced{lang: strings.TrimSpace(strings.TrimPrefix(lines[i], "```")), line: i + 1}
+		for i++; i < len(lines) && !strings.HasPrefix(lines[i], "```"); i++ {
 			block.lines = append(block.lines, lines[i])
 		}
 
@@ -215,8 +206,7 @@ func trimBlank(lines []string) []string {
 	return lines[first:last]
 }
 
-// collectExamples returns every Example function of every *_test.go file under
-// the root of the module.
+// collectExamples returns every Example function of the *_test.go files.
 func collectExamples(t *testing.T) []example {
 	t.Helper()
 
@@ -230,8 +220,8 @@ func collectExamples(t *testing.T) []example {
 	return examples
 }
 
-// testFiles returns every *_test.go file under dir, in order; a directory whose
-// name starts with a dot, such as .git, holds no test and is skipped.
+// testFiles returns every *_test.go file under dir, in order; a directory such
+// as .git, whose name starts with a dot, holds no test and is skipped.
 func testFiles(t *testing.T, dir string) []string {
 	t.Helper()
 
@@ -243,8 +233,7 @@ func testFiles(t *testing.T, dir string) []string {
 	var files []string
 
 	for _, entry := range entries {
-		name := entry.Name()
-		switch {
+		switch name := entry.Name(); {
 		case entry.IsDir() && !strings.HasPrefix(name, "."):
 			files = append(files, testFiles(t, filepath.Join(dir, name))...)
 		case !entry.IsDir() && strings.HasSuffix(name, "_test.go"):
@@ -273,8 +262,8 @@ func parseExamples(t *testing.T, path string) []example {
 	return examplesIn(fset, file, strings.Split(string(content), "\n"), path)
 }
 
-// examplesIn returns the Example functions of a parsed test file as go/doc
-// reads them: the output of each is the comment go test asserts.
+// examplesIn returns the Example functions of a parsed test file as go/doc reads
+// them, so the output of each is the comment go test asserts.
 func examplesIn(fset *token.FileSet, file *ast.File, source []string, path string) []example {
 	outputs := outputsOf(file)
 	examples := make([]example, 0, len(outputs))
@@ -297,8 +286,7 @@ func examplesIn(fset *token.FileSet, file *ast.File, source []string, path strin
 	return examples
 }
 
-// outputsOf returns the output lines of every Example function go/doc finds in
-// the file, by function name.
+// outputsOf returns the output lines of the Example functions go/doc finds, by name.
 func outputsOf(file *ast.File) map[string][]string {
 	outputs := make(map[string][]string)
 
