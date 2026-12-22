@@ -163,5 +163,7 @@ jobs:
         uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        # Locally, BuildFlow can run gitleaks on demand (`buildflow -s
-        # gitleaks`), so treat any CI finding as new and real.
+          GITLEAKS_CONFIG: .gitleaks.toml
+        # Locally, `gitleaks git . --redact` runs the same scan with the
+        # repository config, `.gitleaks.toml`, which allows only a commit hash
+        # that a git command names; treat any other CI finding as new and real.
