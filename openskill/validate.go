@@ -16,11 +16,11 @@ import (
 // one that is out of range in one error wrapping ErrInvalidOption.
 func (o *OpenSkill) validate() error {
 	problems := []string{
-		numberProblem("mu", o.mu, false, false),
-		numberProblem("sigma", o.sigma, true, false),
-		numberProblem("beta", o.beta, true, false),
-		numberProblem("tau", o.tau, false, false),
-		numberProblem("kappa", o.kappa, false, true),
+		nonNegativeProblem("mu", o.mu),
+		positiveProblem("sigma", o.sigma),
+		positiveProblem("beta", o.beta),
+		nonNegativeProblem("tau", o.tau),
+		belowOneProblem("kappa", o.kappa),
 	}
 	problems = slices.DeleteFunc(problems, func(problem string) bool { return problem == "" })
 
@@ -69,22 +69,56 @@ func (o *OpenSkill) checkMatch(teams [][]Skill, m *rating.Match) error {
 	return checkTeams(teams, m)
 }
 
-// numberProblem returns what is wrong with a setting, or an empty string when
-// the value is valid: finite, not negative, and positive or below one where
-// the setting requires it.
-func numberProblem(name string, value float64, positive, belowOne bool) string {
-	switch {
-	case !mathx.Finite(value):
+// finiteProblem returns what is wrong with a setting that is not finite, or
+// an empty string when it is.
+func finiteProblem(name string, value float64) string {
+	if !mathx.Finite(value) {
 		return fmt.Sprintf("%s is %v, it must be finite", name, value)
-	case positive && value <= 0:
-		return fmt.Sprintf("%s is %v, it must be positive", name, value)
-	case !positive && value < 0:
-		return fmt.Sprintf("%s is %v, it must not be negative", name, value)
-	case belowOne && value >= 1:
-		return fmt.Sprintf("%s is %v, it must be below 1", name, value)
-	default:
-		return ""
 	}
+
+	return ""
+}
+
+// nonNegativeProblem returns what is wrong with a setting that must be
+// finite and not negative, or an empty string when it is valid.
+func nonNegativeProblem(name string, value float64) string {
+	if problem := finiteProblem(name, value); problem != "" {
+		return problem
+	}
+
+	if value < 0 {
+		return fmt.Sprintf("%s is %v, it must not be negative", name, value)
+	}
+
+	return ""
+}
+
+// positiveProblem returns what is wrong with a setting that must be finite
+// and positive, or an empty string when it is valid.
+func positiveProblem(name string, value float64) string {
+	if problem := finiteProblem(name, value); problem != "" {
+		return problem
+	}
+
+	if value <= 0 {
+		return fmt.Sprintf("%s is %v, it must be positive", name, value)
+	}
+
+	return ""
+}
+
+// belowOneProblem returns what is wrong with a setting that must be finite,
+// not negative and below 1, or an empty string when it is valid.
+func belowOneProblem(name string, value float64) string {
+	if problem := nonNegativeProblem(name, value); problem != "" {
+		return problem
+	}
+
+	if value >= 1 {
+		return fmt.Sprintf("%s is %v, it must be below 1", name, value)
+	}
+
+	return ""
 }
 
 // checkSkill requires a finite mean and a finite positive sigma.
