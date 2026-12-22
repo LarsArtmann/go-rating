@@ -33,8 +33,8 @@ func capped(a, b score) float64 { return math.Min(0.4, bradleyTerry(a, b)) }
 func reversed(a, b score) float64 { return 1 / (1 + math.Exp(a.Score()-b.Score())) }
 
 // nanDraw answers NaN for equal skills and zero otherwise, so only the range
-// check of the win predictor case can catch it: a NaN draw between two
-// different skills already fails the symmetry check of the rated win.
+// check of the win predictor case can catch it: a NaN between different
+// skills would fail the symmetry check of the rated win as well.
 func nanDraw(a, b score) float64 {
 	if a.Score() == b.Score() {
 		return math.NaN()
