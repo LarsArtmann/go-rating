@@ -251,3 +251,29 @@ func TestRateSinglesResultCount(t *testing.T) {
 		})
 	}
 }
+
+// TestRateSinglesNilSystem checks that RateSingles without a team system
+// answers with ErrNilSystem and a nil slice instead of a panic, whether the
+// system is a nil interface or a typed nil pointer.
+func TestRateSinglesNilSystem(t *testing.T) {
+	t.Parallel()
+
+	newcomer := trueskill.Default().Newcomer()
+
+	tests := []struct {
+		name   string
+		system rating.TeamSystem[trueskill.Skill]
+		skills []trueskill.Skill
+	}{
+		{"nil system", nil, []trueskill.Skill{newcomer, newcomer}},
+		{"nil pointer system", (*trueskill.TrueSkill)(nil), []trueskill.Skill{newcomer, newcomer}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			got, err := rating.RateSingles(tc.system, tc.skills, rating.Match{})
+			checkNilSystem(t, err, got == nil)
+		})
+	}
+}
