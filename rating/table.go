@@ -130,12 +130,12 @@ func (t *Table[K, S]) check() error {
 // returns the competitors' prior state. A table that rates with no system
 // returns an error wrapping ErrNilSystem before the keys are looked at. A
 // key that does not compare equal to itself, such as a NaN float, returns an
-// error wrapping ErrInvalidKey, and a key that appears twice one wrapping
-// ErrDuplicateKey; the table is unchanged in both cases. When the system
-// rejects the match the table is unchanged and the snapshot is nil. It returns
-// ErrResultCount when the system returns a different number of skills than
-// there are sides; the table is then unchanged and the snapshot is nil as
-// well.
+// error wrapping ErrInvalidKey, and a key that appears twice returns one
+// wrapping ErrDuplicateKey; the table is unchanged in both cases. When the
+// system rejects the match the table is unchanged and the snapshot is nil. It
+// returns ErrResultCount when the system returns a different number of skills
+// than there are sides; the table is then unchanged and the snapshot is nil
+// as well.
 func (t *Table[K, S]) Record(keys []K, m Match) (Snapshot[K, S], error) {
 	if err := t.check(); err != nil {
 		return nil, err
