@@ -115,10 +115,6 @@ func (t *Table[K, S]) stored(key K) (S, bool) {
 	return t.entries[position].skill, true
 }
 
-// Set stores the skill of a competitor and marks it as known.
-func (t *Table[K, S]) Set(key K, skill S) {
-	t.store(key, skill)
-}
 
 // check reports whether the table rates with no system: a nil system, or a
 // nil pointer stored in one, which no constructor built.
@@ -134,8 +130,10 @@ func (t *Table[K, S]) check() error {
 // Record applies m, a match with one competitor per side in keys order, and
 // returns the competitors' prior state. A table that rates with no system
 // returns an error wrapping ErrNilSystem before the keys are looked at. A
-// key that appears twice returns ErrDuplicateKey; when the system rejects
-// the match the table is unchanged and the snapshot is nil. It returns
+// key that does not compare equal to itself, such as a NaN float, returns an
+// error wrapping ErrInvalidKey, and a key that appears twice one wrapping
+// ErrDuplicateKey; the table is unchanged in both cases. When the system
+// rejects the match the table is unchanged and the snapshot is nil. It returns
 // ErrResultCount when the system returns a different number of skills than
 // there are sides; the table is then unchanged and the snapshot is nil as
 // well.
@@ -167,8 +165,11 @@ func (t *Table[K, S]) Record(keys []K, m Match) (Snapshot[K, S], error) {
 
 // Restore writes every recorded skill back and forgets the competitors whose
 // Known is false; it undoes the Record or RecordTeams call that produced
-// the snapshot. A forgotten competitor keeps its place in the first-seen
-// order: recorded again, it ranks at that place among equal scores.
+// the snapshot. Only the latest snapshot undoes a recording: an older one
+// restores what it saw and leaves every later posterior as it is, although
+// that posterior was computed from the skill the snapshot puts back. A
+// forgotten competitor keeps its place in the first-seen order: recorded
+// again, it ranks at that place among equal scores.
 func (t *Table[K, S]) Restore(snapshot Snapshot[K, S]) {
 	for _, recorded := range snapshot {
 		if recorded.Known {
@@ -208,9 +209,14 @@ func (t *Table[K, S]) prior(key K) Recorded[K, S] {
 	return Recorded[K, S]{Key: key, Skill: skill, Known: known}
 }
 
-// priors returns the recorded state of every key in order, or
+// priors returns the recorded state of every key in order, or an error
+// wrapping ErrInvalidKey for a key that no table can find again and
 // ErrDuplicateKey when a key repeats.
 func (t *Table[K, S]) priors(keys []K) (Snapshot[K, S], error) {
+	if err := checkSideKeys(keys); err != nil {
+		return nil, err
+	}
+
 	prior := make(Snapshot[K, S], 0, len(keys))
 
 	seen := make(map[K]struct{}, len(keys))
