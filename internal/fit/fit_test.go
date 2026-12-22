@@ -167,7 +167,8 @@ func TestIterate_Converges(t *testing.T) {
 
 	worths, converged := Default().Iterate(competitors, settled)
 	if !converged || len(worths) != competitors || calls != 3 {
-		t.Errorf("Iterate = %v worths after %d steps, settled %v; want %d worths after 3 steps, settled", len(worths), calls, converged, competitors)
+		t.Errorf("Iterate = %v worths after %d steps, settled %v; want %d worths after 3 steps, settled",
+			len(worths), calls, converged, competitors)
 	}
 }
 
@@ -178,7 +179,9 @@ func TestIterate_NeverSettles(t *testing.T) {
 
 	const competitors = 4
 
-	_, converged := Settings{Tolerance: 0.5, MaxIterations: 5}.Iterate(competitors, func([]float64) float64 { return 1 })
+	settings := Settings{Tolerance: 0.5, MaxIterations: 5}
+
+	_, converged := settings.Iterate(competitors, func([]float64) float64 { return 1 })
 	if converged {
 		t.Error("Iterate with a step that never settles reports convergence")
 	}
