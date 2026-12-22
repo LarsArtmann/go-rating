@@ -77,34 +77,6 @@ func (duel) Duel(a, b tally, _ rating.Outcome) (tally, tally, error) {
 	return tally{score: a.score + 1}, tally{score: b.score - 1}, nil
 }
 
-// teamDuel is a team system that answers Rate with teams skills and
-// RateTeams with teams of members skills each, whatever the match.
-type teamDuel struct {
-	teams   int
-	members int
-}
-
-func (teamDuel) Newcomer() tally {
-	return tally{score: 1500}
-}
-
-func (t teamDuel) Rate(_ []tally, _ rating.Match) ([]tally, error) {
-	return make([]tally, t.teams), nil
-}
-
-func (teamDuel) Duel(a, b tally, _ rating.Outcome) (tally, tally, error) {
-	return a, b, nil
-}
-
-func (t teamDuel) RateTeams(_ [][]tally, _ rating.Match) ([][]tally, error) {
-	answer := make([][]tally, t.teams)
-	for index := range answer {
-		answer[index] = make([]tally, t.members)
-	}
-
-	return answer, nil
-}
-
 // paths lists every error path of the package, file by file in the order of
 // the source.
 func paths() []errcontract.Path {
@@ -282,6 +254,28 @@ func paths() []errcontract.Path {
 				return err
 			},
 			Message: "the system returned 1 skill for team 1, but the team has 2 members",
+		},
+		{
+			Name:     "team count of RateSingles",
+			Sentinel: rating.ErrResultCount,
+			Trigger: func() error {
+				skills := []tally{{score: 1500}, {score: 1500}}
+				_, err := rating.RateSingles(teamDuel{teams: 1, members: 1}, skills, rating.Match{})
+
+				return err
+			},
+			Message: "the system returned 1 team, but the match has 2 sides",
+		},
+		{
+			Name:     "skill count of a side of RateSingles",
+			Sentinel: rating.ErrResultCount,
+			Trigger: func() error {
+				skills := []tally{{score: 1500}, {score: 1500}}
+				_, err := rating.RateSingles(teamDuel{teams: 2, members: 0}, skills, rating.Match{})
+
+				return err
+			},
+			Message: "the system returned 0 skills for side 0, but the side has 1 competitor",
 		},
 	}
 }

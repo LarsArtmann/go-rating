@@ -151,7 +151,7 @@ func (b *readmeBlock) check(examples []example) string {
 	}
 
 	for _, found := range pinned {
-		if shown := b.shown(); shown == nil || slices.Equal(examples[found].output, shown) {
+		if b.printsOutput(&examples[found]) {
 			return ""
 		}
 	}
@@ -191,14 +191,11 @@ func (b *readmeBlock) pinnedBy(examples []example) []int {
 	return pinned
 }
 
-// shown returns the output the block shows: its // Output: comment, or else
-// the text block that follows it.
-func (b *readmeBlock) shown() []string {
-	if b.output != nil {
-		return b.output
-	}
-
-	return b.text
+// printsOutput reports whether the example prints every output the block shows:
+// its // Output: comment and the text block that follows it.
+func (b *readmeBlock) printsOutput(found *example) bool {
+	return (b.output == nil || slices.Equal(found.output, b.output)) &&
+		(b.text == nil || slices.Equal(found.output, b.text))
 }
 
 // unmatched explains that no example contains the lines of the block.
@@ -214,7 +211,7 @@ func (b *readmeBlock) lineOf(i int) int {
 	next := 0
 
 	for _, statement := range b.statements[:i+1] {
-		for b.code[next] != statement {
+		for next < len(b.code) && b.code[next] != statement {
 			next++
 		}
 
@@ -234,17 +231,21 @@ func describe(line string) string {
 }
 
 // outputDiffers explains why the example, which has the lines of the block,
-// does not print the output the block shows.
+// does not print the output the block shows: its // Output: comment, or else
+// the text block that follows it.
 func (b *readmeBlock) outputDiffers(found *example) string {
+	shown := b.output
+	if shown == nil {
+		shown = b.text
+	}
+
 	return fmt.Sprintf("its lines are those of %s, but the output it shows is not the // Output: "+
-		"comment of that example: %s. %s", found.where, b.firstDifference(found.output), readmeRule)
+		"comment of that example: %s. %s", found.where, firstDifference(shown, found.output), readmeRule)
 }
 
-// firstDifference describes the first line at which the output the block shows
+// firstDifference describes the first line at which the output the README shows
 // differs from what the example prints; a missing line reads as nothing.
-func (b *readmeBlock) firstDifference(printed []string) string {
-	shown := b.shown()
-
+func firstDifference(shown, printed []string) string {
 	for i := range max(len(shown), len(printed)) {
 		if i >= len(shown) || i >= len(printed) || shown[i] != printed[i] {
 			return fmt.Sprintf("its line %d shows %s where the example prints %s", i+1, at(shown, i), at(printed, i))

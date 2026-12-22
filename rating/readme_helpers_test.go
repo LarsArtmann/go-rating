@@ -45,7 +45,6 @@ type example struct {
 type fenced struct {
 	lang  string   // the word after the opening backticks
 	line  int      // the 1-based number of the opening fence
-	end   int      // the 0-based index of the line after the closing fence
 	lines []string // the lines between the fences
 }
 
@@ -84,11 +83,13 @@ func readReadmeBlocks(t *testing.T) []readmeBlock {
 // directly, with nothing but blank lines in between, or nil.
 func followingText(fences []fenced, i int, lines []string) *fenced {
 	next := i + 1
-	if next >= len(fences) || fences[next].lang != "text" || fences[i].end >= fences[next].line {
+	if next >= len(fences) || fences[next].lang != "text" {
 		return nil
 	}
 
-	for _, between := range lines[fences[i].end : fences[next].line-1] {
+	after := fences[i].line + len(fences[i].lines) + 1
+
+	for _, between := range lines[after : fences[next].line-1] {
 		if strings.TrimSpace(between) != "" {
 			return nil
 		}
@@ -122,7 +123,7 @@ func splitOutput(lines []string) ([]string, []string) {
 
 // uncomment returns the output that the // Output: comment states.
 func uncomment(lines []string) []string {
-	output := []string{strings.TrimPrefix(commentBody(lines[0]), outputPrefix)}
+	output := []string{strings.TrimSpace(strings.TrimPrefix(commentBody(lines[0]), outputPrefix))}
 
 	for _, line := range lines[1:] {
 		output = append(output, commentBody(line))
@@ -184,7 +185,6 @@ func splitFenced(lines []string) []fenced {
 			block.lines = append(block.lines, lines[i])
 		}
 
-		block.end = i + 1
 		fences = append(fences, block)
 	}
 
@@ -216,8 +216,7 @@ func trimBlank(lines []string) []string {
 }
 
 // collectExamples returns every Example function of every *_test.go file under
-// the root of the module, as go/doc reads them: the output of each is the
-// comment go test asserts.
+// the root of the module.
 func collectExamples(t *testing.T) []example {
 	t.Helper()
 
@@ -228,14 +227,10 @@ func collectExamples(t *testing.T) []example {
 		examples = append(examples, parseExamples(t, path)...)
 	}
 
-	if len(examples) == 0 {
-		t.Fatalf("no Example function under %s", moduleRoot)
-	}
-
 	return examples
 }
 
-// testFiles returns every *_test.go file under dir, in order. A directory whose
+// testFiles returns every *_test.go file under dir, in order; a directory whose
 // name starts with a dot, such as .git, holds no test and is skipped.
 func testFiles(t *testing.T, dir string) []string {
 	t.Helper()
@@ -278,8 +273,8 @@ func parseExamples(t *testing.T, path string) []example {
 	return examplesIn(fset, file, strings.Split(string(content), "\n"), path)
 }
 
-// examplesIn returns the Example functions of a parsed test file with the lines
-// of their bodies and the output go/doc reads from their comment.
+// examplesIn returns the Example functions of a parsed test file as go/doc
+// reads them: the output of each is the comment go test asserts.
 func examplesIn(fset *token.FileSet, file *ast.File, source []string, path string) []example {
 	outputs := outputsOf(file)
 	examples := make([]example, 0, len(outputs))

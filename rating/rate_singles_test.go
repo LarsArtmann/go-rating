@@ -3,6 +3,7 @@ package rating_test
 import (
 	"errors"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/larsartmann/go-rating/rating"
@@ -87,6 +88,34 @@ func (s *teamSpy) RateTeams(teams [][]spySkill, m rating.Match) ([][]spySkill, e
 	return out, nil
 }
 
+// teamDuel is a team system that answers Rate with teams skills and
+// RateTeams with teams of members skills each, whatever the match.
+type teamDuel struct {
+	teams   int
+	members int
+}
+
+func (teamDuel) Newcomer() tally {
+	return tally{score: 1500}
+}
+
+func (t teamDuel) Rate(_ []tally, _ rating.Match) ([]tally, error) {
+	return make([]tally, t.teams), nil
+}
+
+func (teamDuel) Duel(a, b tally, _ rating.Outcome) (tally, tally, error) {
+	return a, b, nil
+}
+
+func (t teamDuel) RateTeams(_ [][]tally, _ rating.Match) ([][]tally, error) {
+	answer := make([][]tally, t.teams)
+	for index := range answer {
+		answer[index] = make([]tally, t.members)
+	}
+
+	return answer, nil
+}
+
 // TestRateSingles proves the adapter with the double: every skill arrives as a
 // one-member team, the results come back one per side in input order and a
 // match the team system rejects comes back with the same error and no result.
@@ -140,5 +169,85 @@ func TestRateSingles_TrueSkill(t *testing.T) {
 
 	if !slices.Equal(got, want) {
 		t.Errorf("RateSingles = %v, want %v", got, want)
+	}
+}
+
+// TestRateSinglesResultCount rejects the result of a team system whose shape
+// does not match the match: the error wraps ErrResultCount and names the
+// numbers, and the result is nil. teamDuel answers every team with zero
+// skills, so the want of the last row is what the system returned, not what
+// it received: a well-formed result passes unchanged.
+func TestRateSinglesResultCount(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name    string
+		system  rating.TeamSystem[tally]
+		want    []tally
+		message string
+	}{
+		{
+			name:    "one team too few",
+			system:  teamDuel{teams: 1, members: 1},
+			want:    nil,
+			message: "the system returned 1 team, but the match has 2 sides",
+		},
+		{
+			name:    "one team too many",
+			system:  teamDuel{teams: 3, members: 1},
+			want:    nil,
+			message: "the system returned 3 teams, but the match has 2 sides",
+		},
+		{
+			name:    "empty team",
+			system:  teamDuel{teams: 2, members: 0},
+			want:    nil,
+			message: "the system returned 0 skills for side 0, but the side has 1 competitor",
+		},
+		{
+			name:    "two-member team",
+			system:  teamDuel{teams: 2, members: 2},
+			want:    nil,
+			message: "the system returned 2 skills for side 0, but the side has 1 competitor",
+		},
+		{
+			name:    "one team of one skill per side",
+			system:  teamDuel{teams: 2, members: 1},
+			want:    []tally{{score: 0}, {score: 0}},
+			message: "",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			skills := []tally{{score: 1500}, {score: 1500}}
+			got, err := rating.RateSingles(tt.system, skills, rating.Match{})
+
+			if tt.message == "" {
+				if err != nil {
+					t.Fatalf("RateSingles returned error: %v", err)
+				}
+
+				if !slices.Equal(got, tt.want) {
+					t.Errorf("RateSingles = %v, want %v", got, tt.want)
+				}
+
+				return
+			}
+
+			if !errors.Is(err, rating.ErrResultCount) {
+				t.Fatalf("RateSingles error = %v, want %v", err, rating.ErrResultCount)
+			}
+
+			if !strings.Contains(err.Error(), tt.message) {
+				t.Errorf("RateSingles error = %q, want it to say %q", err.Error(), tt.message)
+			}
+
+			if got != nil {
+				t.Errorf("RateSingles = %v, want nil slice on error", got)
+			}
+		})
 	}
 }
