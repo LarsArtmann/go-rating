@@ -1,0 +1,14 @@
+title = "go-rating"
+
+[extend]
+useDefault = true
+
+# The default sourcegraph-access-token rule flags any string of 40 hex digits,
+# which is also the shape of a full Git commit hash. The reports under
+# docs/status quote git commands with the hashes they proved a fact with.
+[[allowlists]]
+description = "a commit hash named by a git command in the documentation"
+regexTarget = "line"
+regexes = [
+	'''git (show|log|diff|rev-parse|archive)[^\n]*\s[0-9a-f]{40}\b''',
+]
