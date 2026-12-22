@@ -5,6 +5,7 @@ import (
 	"go/parser"
 	"go/token"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"unicode"
@@ -197,7 +198,16 @@ func (b *readmeBlock) unmatched(examples []example) string {
 	line := b.statements[firstUnmatched(examples, b.statements)]
 
 	return fmt.Sprintf("no example contains its lines in this order: the first line without a match "+
-		"is README.md:%d, %q. %s", line.line, line.text, readmeRule)
+		"is README.md:%d, %s. %s", line.line, describe(line), readmeRule)
+}
+
+// describe names a line of the README the way a reader finds it.
+func describe(line readmeLine) string {
+	if line.text == "" {
+		return "the blank line"
+	}
+
+	return strconv.Quote(line.text)
 }
 
 // outputDiffers explains why the example, which has the lines of the block,

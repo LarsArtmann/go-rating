@@ -89,3 +89,41 @@ func ExampleNewTable() {
 	// bob 1484.00
 	// 0
 }
+
+// ExampleTable records a match between two newcomers and prints the standings
+// of the table, which is the quick start of the README.
+func ExampleTable() {
+	table := rating.NewTable[string, elo.Skill](elo.Default())
+
+	_, err := table.Record([]string{"ada", "bob"}, rating.Match{})
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	for _, s := range table.Standings() {
+		fmt.Printf("%s %.2f\n", s.Key, s.Skill.Rating)
+	}
+	// Output:
+	// ada 1516.00
+	// bob 1484.00
+}
+
+// ExampleCheckMatch classifies a rejected match without parsing its message:
+// errors.Is finds the sentinel, and go-error-family reads the code and the
+// family back.
+func ExampleCheckMatch() {
+	err := rating.CheckMatch([]int{1, 1}, rating.Match{Ranks: []int{0}})
+
+	sentinel := errors.Is(err, rating.ErrRankCount)
+	code, family := errorfamily.Code(err), errorfamily.Classify(err)
+
+	fmt.Println(err)
+	fmt.Println(sentinel)
+	fmt.Println(code, family)
+	// Output:
+	// [rejection:rating.rank_count] Ranks has 1 entry for 2 sides, but every side needs one
+	// true
+	// rating.rank_count rejection
+}
