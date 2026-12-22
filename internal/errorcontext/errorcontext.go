@@ -52,13 +52,22 @@ func NilOption(invalid error, position int) error {
 }
 
 // Count names n things for a message: Count(1, "side") is "1 side" and
-// Count(2, "side") is "2 sides". Give the noun in its singular form.
+// Count(2, "side") is "2 sides". Give the noun in its singular form; a noun
+// whose plural is not the singular with an s appended goes through Plural.
 func Count(n int, noun string) string {
+	return Plural(n, noun, noun+"s")
+}
+
+// Plural names n things for a message whose plural is irregular, given in
+// both forms: Plural(1, "entry", "entries") is "1 entry" and
+// Plural(2, "entry", "entries") is "2 entries". A noun that takes an s goes
+// through Count.
+func Plural(n int, singular, plural string) string {
 	if n == 1 {
-		return strconv.Itoa(n) + " " + noun
+		return strconv.Itoa(n) + " " + singular
 	}
 
-	return strconv.Itoa(n) + " " + noun + "s"
+	return strconv.Itoa(n) + " " + plural
 }
 
 // familyError returns err when err itself is the Error of go-error-family,
