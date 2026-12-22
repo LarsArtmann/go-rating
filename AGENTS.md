@@ -86,6 +86,10 @@ nix run .#coverage                   # coverage
 - `gofmt` alone is not the format gate: the flake's `format` check runs treefmt with gofumpt, goimports and golines. Format with the flake before a commit wave, then re-run lint and the line budget, because golines adds lines.
 - `go test -cover` counts a package only through its own test files. Before calling a coverage gap for a package under `internal/`, measure with `go test -coverpkg=./... ./...`.
 - Several sessions may work in this repository at once, and another session may stage and commit whatever it finds in the tree under its own message (`d20e625` on 2026-12-15 carried a whole wave): `git log` decides what is committed, not who wrote it. Before a batch of work, run `git status --short` and `git log -n 5`: changes you did not make belong to another session, so never revert or reformat them, and name the one file an item may touch in every prompt.
+- `golangci-lint` rejects the wrapcheck setting `ignore-package-patterns`, and an entry of `ignore-sigs` is a regular expression over the call signature.
+- `gofumpt` in the flake's `format` check splits a composite literal that is the receiver of a method call (`Settings{...}.Iterate(...)`) over many lines; bind the literal to a variable first (`internal/fit/fit_test.go`, 2026-12-22).
+- `.buildflow-baseline.json` accepts one rule on purpose, `go-humanize-linter:H004`: `errorcontext.Count` pluralizes by hand because the module takes no dependency for a plural `s` (`docs/adr/0004`). A baseline entry that matches no finding makes the BuildFlow gate warn; the seven older entries did on 2026-12-22 and were removed.
+- An empty file `.tq/daemon-pause` in the repository root coincided with thirteen hours without an auto-commit (18:02 on 2026-12-21 to about 07:00 on 2026-12-22); commits resumed after it was gone. The mechanism is not read: what is edited meanwhile stays uncommitted.
 
 ## Documentation
 
