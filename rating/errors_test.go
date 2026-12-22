@@ -33,7 +33,7 @@ func sentinels() []errcontract.Sentinel {
 		errcontract.Rejection("rating.invalid_skill", rating.ErrInvalidSkill),
 		errcontract.Rejection("rating.unsupported", rating.ErrUnsupported),
 		errcontract.Orchestration("rating.skill_type", rating.ErrSkillType),
-		errcontract.Orchestration("rating.nil_duel", rating.ErrNilDuel),
+		errcontract.Orchestration("rating.nil_system", rating.ErrNilSystem),
 		errcontract.Rejection("rating.duplicate_key", rating.ErrDuplicateKey),
 		errcontract.Orchestration("rating.not_team_system", rating.ErrNotTeamSystem),
 		errcontract.Orchestration("rating.result_count", rating.ErrResultCount),
@@ -158,8 +158,8 @@ func paths() []errcontract.Path {
 			Message: "side 0 member 0 has weight -1, it must be finite and non-negative",
 		},
 		{
-			Name:     "nil duel",
-			Sentinel: rating.ErrNilDuel,
+			Name:     "nil system of a pairwise system",
+			Sentinel: rating.ErrNilSystem,
 			Trigger: func() error {
 				_, err := rating.Pairwise[tally](nil).Rate(nil, rating.Match{})
 
@@ -190,6 +190,16 @@ func paths() []errcontract.Path {
 			Message: "the duel between sides 0 and 1: a skill holds a value its system cannot use",
 		},
 		{
+			Name:     "nil system of an erased system",
+			Sentinel: rating.ErrNilSystem,
+			Trigger: func() error {
+				_, err := rating.Erase[tally](nil).Rate(nil, rating.Match{})
+
+				return err
+			},
+			Message: "the system of the erased system is nil, it must be a system built by its package, such as Default()",
+		},
+		{
 			Name:     "nil skill",
 			Sentinel: rating.ErrSkillType,
 			Trigger: func() error {
@@ -208,6 +218,16 @@ func paths() []errcontract.Path {
 				return err
 			},
 			Message: "position 0 holds rating_test.scaled, it must hold a skill of the wrapped system's type",
+		},
+		{
+			Name:     "nil system of a table",
+			Sentinel: rating.ErrNilSystem,
+			Trigger: func() error {
+				_, err := rating.NewTable[string, tally](nil).Record([]string{"a", "b"}, rating.Match{})
+
+				return err
+			},
+			Message: "the system of the table is nil, it must be a system built by its package, such as Default()",
 		},
 		{
 			Name:     "competitor on two sides",
