@@ -1,20 +1,26 @@
 package rating
 
 import (
+	"math"
 	"slices"
 	"testing"
 )
 
+// TestInputRanks checks the ranks of a match in input order, and that a
+// number of sides that is not positive answers nil instead of a panic.
 func TestInputRanks(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
 		name  string
 		sides int
+		want  []int // nil when the call answers nil
 	}{
-		{"no sides", 0},
-		{"one side", 1},
-		{"four sides", 4},
+		{"no sides", 0, nil},
+		{"one side", 1, []int{0}},
+		{"four sides", 4, []int{0, 1, 2, 3}},
+		{"one side fewer than none", -1, nil},
+		{"the smallest int", math.MinInt, nil},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -22,8 +28,8 @@ func TestInputRanks(t *testing.T) {
 
 			got := InputRanks(tc.sides)
 
-			if len(got) != tc.sides {
-				t.Fatalf("len(InputRanks(%d)) = %d, want %d", tc.sides, len(got), tc.sides)
+			if len(got) != len(tc.want) || (got == nil) != (tc.want == nil) {
+				t.Fatalf("InputRanks(%d) = %v, want %v", tc.sides, got, tc.want)
 			}
 
 			for side, rank := range got {
