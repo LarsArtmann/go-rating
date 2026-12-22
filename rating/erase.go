@@ -12,7 +12,10 @@ type Any = System[Skill]
 // Erase wraps a typed system so it can be used through Any, which hides the
 // system's concrete skill type behind the Skill interface. Rate rejects nil
 // or wrongly typed skills with an error wrapping ErrSkillType before the
-// wrapped system runs, so a wrong type never yields a partial result.
+// wrapped system runs, so a wrong type never yields a partial result. A
+// system that is nil or a nil pointer is no system: Rate rejects it with an
+// error wrapping ErrNilSystem before the skills are checked, and Newcomer
+// answers nil.
 //
 //nolint:ireturn // hiding the concrete skill type behind Any is the purpose of this seam
 func Erase[S Skill](system System[S]) Any {
@@ -24,18 +27,29 @@ type erasedSystem[S Skill] struct {
 	system System[S]
 }
 
-// Newcomer returns the wrapped system's newcomer skill as a Skill.
+// Newcomer returns the wrapped system's newcomer skill as a Skill, or nil
+// when the wrapped system is nil or a nil pointer.
 //
 //nolint:ireturn // the erased system hides its concrete skill type, so the newcomer can only surface as Skill
 func (e erasedSystem[S]) Newcomer() Skill {
+	if nilSystem(e.system) {
+		return nil
+	}
+
 	return e.system.Newcomer()
 }
 
 // Rate checks every element of skills, then rates through the wrapped system.
-// The first nil or wrongly typed element produces an error wrapping
-// ErrSkillType that names the position and its dynamic type; no system call
-// happens in that case.
+// A wrapped system that is nil or a nil pointer is an error wrapping
+// ErrNilSystem, returned before the skills are checked. The first nil or
+// wrongly typed element produces an error wrapping ErrSkillType that names
+// the position and its dynamic type; no system call happens in that case.
 func (e erasedSystem[S]) Rate(skills []Skill, m Match) ([]Skill, error) {
+	if nilSystem(e.system) {
+		return nil, errorcontext.Of(ErrNilSystem,
+			"the system of the erased system is nil, it must be a system built by its package, such as Default()")
+	}
+
 	typed := make([]S, len(skills))
 	for pos, skill := range skills {
 		concrete, ok := skill.(S)
