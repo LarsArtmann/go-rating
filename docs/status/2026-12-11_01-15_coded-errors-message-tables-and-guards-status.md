@@ -283,7 +283,7 @@ Hygiene and closure.
 41. Trash the catalogue: `probe.txt` holds 243,366 lines of reference material that must never be committed. Decide whether `gaps` becomes a check of the repo or stays a documented cache tool.
 42. `internal/dataset` after question 3: give its two error paths rows, a test, and an import direction that cannot become a cycle with `plackettluce`.
 43. Benchmark `errorcontext.withMessage` outside the repo and put the numbers into ADR-0004.
-44. Run items 19 to 27 once on the final tree, in that order.
+44. ~~Run items 19 to 27 once on the final tree, in that order.~~ done — the ordered gate run of items 19 to 27 ran on the final tree on 2026-12-22 from 13:42 to 13:49 CET, every step exit 0 after one whitespace fix; the closing report of 2026-12-22 names the numbers
 45. Write the closing status report with the final hashes.
 
 ## g) Questions
