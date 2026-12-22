@@ -1,5 +1,4 @@
 {
-  "schema_version": 1,
   "rule_accepts": [
     "go-humanize-linter:H004",
     "branching-flow:DUPLICATE_TYPE",
@@ -8,7 +7,7 @@
     "go-structure-linter:examples-directory",
     "flake-meta-checker:meta-main-program",
     "nix-checker:hardcoded-hash",
-    "go-auto-upgrade:third-party-json-semantics",
     "branching-flow:INDEX_OUT_OF_RANGE"
-  ]
+  ],
+  "schema_version": 1
 }

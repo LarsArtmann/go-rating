@@ -1,5 +1,5 @@
-# Every BuildFlow tool runs here with its defaults, except the tool named
-# under skip_steps.
+# Every BuildFlow tool runs here with its defaults, except the migrators that
+# go-auto-upgrade leaves out.
 # The `go` directive of go.mod moves together with the Go version pins in
 # .golangci.yml and AGENTS.md, which a CI drift guard compares.
 # The Nix flake pins the same toolchain.
@@ -9,7 +9,10 @@
 baseline: .buildflow-baseline.json
 
 # Policy: the module requires the standard library and one first-party
-# dependency (docs/adr/0004), and every finding of stdlib2lo asks for the
-# samber/lo module.
-skip_steps:
-  - stdlib2lo
+# dependency (docs/adr/0004) and stays on encoding/json. Every finding of the
+# stdlib2lo migrator asks for the samber/lo module, and every finding of the
+# jsonv1tov2 migrator asks for the move to encoding/json/v2, which is a
+# decision and never an automatic rewrite.
+tool_options:
+  go-auto-upgrade:
+    selector: recommended,-stdlib2lo,-jsonv1tov2
