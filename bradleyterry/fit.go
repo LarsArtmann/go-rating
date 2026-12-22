@@ -29,6 +29,7 @@ func ability(a float64) Skill {
 
 // Fit estimates the ability of every competitor on the natural-log scale of
 // the worths, centred so that the abilities of all competitors sum to zero.
+// A nil option, like an unusable one, is an error wrapping ErrInvalidOption.
 func Fit[K comparable](data *Dataset[K], options ...Option) (map[K]Skill, error) {
 	settings, err := fit.Configure(options, ErrInvalidOption)
 	if err != nil {
