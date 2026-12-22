@@ -328,7 +328,7 @@ X01 are row T67; they land in other repositories.
 
 | Source                                                                        | What it holds                                                                                                      |
 | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `docs/status/2026-12-06_05-09_go-rating-first-execution-status.md`            | first run; resolved in place                                                                                       |
+| `docs/status/archived/2026-12-06_05-09_go-rating-first-execution-status.md`   | first run; resolved in place                                                                                       |
 | `docs/status/2026-12-07_18-05_go-rating-second-execution-status.md`           | 50 next items, 3 owner questions (answered through the code manager's queue)                                       |
 | `docs/status/2026-12-07_22-40_coded-errors-migration-status.md`               | the error migration: 45 next items, the owner's ruling on dependencies                                             |
 | `docs/status/2026-12-07_22-42_go-rating-docs-health-audit-status.md`          | this session's audit: 22 next items, 3 questions                                                                   |
