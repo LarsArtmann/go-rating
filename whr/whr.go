@@ -121,6 +121,29 @@ func (s settings) validate() error {
 	return nil
 }
 
+// newSettings returns the default settings with the options applied in
+// order. A nil option or a setting the fit cannot use is an error wrapping
+// ErrInvalidOption, and the error of an option is returned as it is.
+func newSettings(options []Option) (settings, error) {
+	config := settings{drift: DefaultDrift, iterations: DefaultIterations, priorWins: DefaultPriorWins}
+
+	for i, option := range options {
+		if option == nil {
+			return settings{}, errorcontext.NilOption(ErrInvalidOption, i)
+		}
+
+		if err := option(&config); err != nil {
+			return settings{}, err
+		}
+	}
+
+	if err := config.validate(); err != nil {
+		return settings{}, err
+	}
+
+	return config, nil
+}
+
 // Ratings is the result of a fit: one rating per competitor and played day.
 // It shares nothing with the dataset, which may be changed or reused after
 // Fit without affecting the result.
@@ -134,19 +157,8 @@ type Ratings[K comparable] struct {
 // the defaults, and none may be nil; a dataset without games, an unusable
 // option or a nil one is an error wrapping ErrNoGames or ErrInvalidOption.
 func Fit[K comparable](data *Dataset[K], options ...Option) (*Ratings[K], error) {
-	config := settings{drift: DefaultDrift, iterations: DefaultIterations, priorWins: DefaultPriorWins}
-
-	for i, option := range options {
-		if option == nil {
-			return nil, errorcontext.NilOption(ErrInvalidOption, i)
-		}
-
-		if err := option(&config); err != nil {
-			return nil, err
-		}
-	}
-
-	if err := config.validate(); err != nil {
+	config, err := newSettings(options)
+	if err != nil {
 		return nil, err
 	}
 
@@ -154,6 +166,13 @@ func Fit[K comparable](data *Dataset[K], options ...Option) (*Ratings[K], error)
 		return nil, ErrNoGames
 	}
 
+	return newRatings(data, config), nil
+}
+
+// newRatings returns the ratings of every game of data fitted with the
+// settings: the fitted history, its log-likelihood and the position of every
+// competitor.
+func newRatings[K comparable](data *Dataset[K], config settings) *Ratings[K] {
 	history := buildModel(data.orderedGames(), data.orderedCompetitors())
 	history.configure(config)
 	history.iterate(config.iterations)
@@ -163,7 +182,7 @@ func Fit[K comparable](data *Dataset[K], options ...Option) (*Ratings[K], error)
 		index:     fit.Positions(data.orderedCompetitors()),
 		history:   history,
 		logLikeli: history.logLikelihood(),
-	}, nil
+	}
 }
 
 // linkStrength returns L = 2·s²/w², the number of virtual games of a link
