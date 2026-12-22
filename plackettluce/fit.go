@@ -33,6 +33,7 @@ func ability(a float64) Skill {
 // A dataset without rankings, or with a competitor that no ranking places
 // first or that never loses, is rejected with ErrNoRankings, ErrNeverFirst
 // or ErrNoFiniteEstimate.
+// A nil option, like an unusable one, is an error wrapping ErrInvalidOption.
 func Fit[K comparable](data *Dataset[K], options ...Option) (map[K]Skill, error) {
 	settings, err := fit.Configure(options, ErrInvalidOption)
 	if err != nil {
