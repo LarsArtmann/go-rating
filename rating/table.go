@@ -29,7 +29,11 @@ type Standing[K comparable, S Skill] struct {
 }
 
 // Table holds the current skill of every competitor and applies matches to
-// it with its system. A Table is not safe for concurrent use.
+// it with its system. A Table is not safe for concurrent use. The zero value
+// of Table is ready as well, but rates with no system: Record and
+// RecordTeams return an error wrapping ErrNilSystem and an unknown competitor
+// has the zero skill, while Set, Restore and Standings work as on any table.
+// Only the nil pointer panics, on the first method call.
 type Table[K comparable, S Skill] struct {
 	system System[S]
 	// entries holds one entry per competitor ever seen, in first-seen
@@ -50,8 +54,10 @@ type entry[K comparable, S Skill] struct {
 	known bool
 }
 
-// NewTable returns an empty Table that rates with system. A nil system is
-// accepted and panics at the first Record.
+// NewTable returns an empty Table that rates with system. A system that is
+// nil or a nil pointer is accepted: Record and RecordTeams then return an
+// error wrapping ErrNilSystem, and Skill answers the zero skill for an
+// unknown competitor.
 func NewTable[K comparable, S Skill](system System[S]) *Table[K, S] {
 	return &Table[K, S]{
 		system:     system,
@@ -62,10 +68,23 @@ func NewTable[K comparable, S Skill](system System[S]) *Table[K, S] {
 }
 
 // Skill returns the stored skill of the competitor, or the newcomer skill
-// when the competitor is unknown.
+// when the competitor is unknown; when the table rates with no system, an
+// unknown competitor gets the zero skill.
 func (t *Table[K, S]) Skill(key K) S {
 	if skill, ok := t.stored(key); ok {
 		return skill
+	}
+
+	return t.newcomer()
+}
+
+// newcomer returns the skill the system gives a competitor with no history,
+// or the zero skill when the table rates with no system.
+func (t *Table[K, S]) newcomer() S {
+	if nilSystem(t.system) {
+		var zero S
+
+		return zero
 	}
 
 	return t.system.Newcomer()
@@ -101,13 +120,30 @@ func (t *Table[K, S]) Set(key K, skill S) {
 	t.store(key, skill)
 }
 
+// check reports whether the table rates with no system: a nil system, or a
+// nil pointer stored in one, which no constructor built.
+func (t *Table[K, S]) check() error {
+	if nilSystem(t.system) {
+		return errorcontext.Of(ErrNilSystem,
+			"the system of the table is nil, it must be a system built by its package, such as Default()")
+	}
+
+	return nil
+}
+
 // Record applies m, a match with one competitor per side in keys order, and
-// returns the competitors' prior state. A key that appears twice returns
-// ErrDuplicateKey; when the system rejects the match the table is unchanged
-// and the snapshot is nil. It returns ErrResultCount when the system returns
-// a different number of skills than there are sides; the table is then
-// unchanged and the snapshot is nil as well.
+// returns the competitors' prior state. A table that rates with no system
+// returns an error wrapping ErrNilSystem before the keys are looked at. A
+// key that appears twice returns ErrDuplicateKey; when the system rejects
+// the match the table is unchanged and the snapshot is nil. It returns
+// ErrResultCount when the system returns a different number of skills than
+// there are sides; the table is then unchanged and the snapshot is nil as
+// well.
 func (t *Table[K, S]) Record(keys []K, m Match) (Snapshot[K, S], error) {
+	if err := t.check(); err != nil {
+		return nil, err
+	}
+
 	prior, err := t.priors(keys)
 	if err != nil {
 		return nil, err
@@ -166,7 +202,7 @@ func (t *Table[K, S]) Standings() []Standing[K, S] {
 func (t *Table[K, S]) prior(key K) Recorded[K, S] {
 	skill, known := t.stored(key)
 	if !known {
-		skill = t.system.Newcomer()
+		skill = t.newcomer()
 	}
 
 	return Recorded[K, S]{Key: key, Skill: skill, Known: known}
@@ -198,8 +234,13 @@ func (t *Table[K, S]) apply(keys []K, posterior []S) {
 	}
 }
 
-// store saves a competitor's skill, creating its entry on first sight.
+// store saves a competitor's skill, creating its entry on first sight; the
+// zero value of Table gets its positions on the first store.
 func (t *Table[K, S]) store(key K, skill S) {
+	if t.positions == nil {
+		t.positions = make(map[K]int)
+	}
+
 	position, seen := t.positions[key]
 	if !seen {
 		position = len(t.entries)
