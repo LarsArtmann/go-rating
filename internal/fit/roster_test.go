@@ -1,6 +1,7 @@
 package fit
 
 import (
+	"math"
 	"slices"
 	"testing"
 )
@@ -85,4 +86,67 @@ func equal[K comparable](got, want []K) bool {
 	}
 
 	return true
+}
+
+// keyed is a struct key: comparable, and not equal to itself while its score
+// is a NaN.
+type keyed struct {
+	name  string
+	score float64
+}
+
+// selfEqualCase is one key of TestSelfEqual with the answer SelfEqual must give.
+type selfEqualCase[K comparable] struct {
+	name string
+	key  K
+	want bool
+}
+
+// TestSelfEqual checks that a key which does not compare equal to itself is
+// told apart from an ordinary one: a NaN float and a struct holding one never
+// find their entry in a map.
+func TestSelfEqual(t *testing.T) {
+	t.Parallel()
+
+	t.Run("float64", func(t *testing.T) {
+		t.Parallel()
+
+		checkSelfEqual(t, []selfEqualCase[float64]{
+			{name: "NaN", key: math.NaN(), want: false},
+			{name: "zero", key: 0, want: true},
+			{name: "an ordinary float", key: 1.5, want: true},
+			{name: "positive infinity", key: math.Inf(1), want: true},
+			{name: "negative infinity", key: math.Inf(-1), want: true},
+		})
+	})
+
+	t.Run("struct", func(t *testing.T) {
+		t.Parallel()
+
+		checkSelfEqual(t, []selfEqualCase[keyed]{
+			{name: "holding a NaN", key: keyed{name: "ada", score: math.NaN()}, want: false},
+			{name: "ordinary", key: keyed{name: "ada", score: 1.5}, want: true},
+		})
+	})
+
+	t.Run("string", func(t *testing.T) {
+		t.Parallel()
+
+		checkSelfEqual(t, []selfEqualCase[string]{{name: "an ordinary key", key: "ada", want: true}})
+	})
+}
+
+// checkSelfEqual runs one table of TestSelfEqual: every key must give its answer.
+func checkSelfEqual[K comparable](t *testing.T, cases []selfEqualCase[K]) {
+	t.Helper()
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			if got := SelfEqual(tc.key); got != tc.want {
+				t.Errorf("SelfEqual(%v) = %t, want %t", tc.key, got, tc.want)
+			}
+		})
+	}
 }

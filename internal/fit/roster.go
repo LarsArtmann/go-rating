@@ -28,3 +28,16 @@ func (r *Roster[K]) Competitors() []K { return r.competitors }
 
 // Len returns the number of competitors.
 func (r *Roster[K]) Len() int { return len(r.competitors) }
+
+// SelfEqual reports whether key compares equal to itself. The comparable
+// constraint does not promise it: a NaN float, and a struct or an array
+// holding one, never finds its entry in a map, so a roster would append such
+// a key on every call and no fit could find its node again. A dataset checks
+// a key with SelfEqual before it records the key, and rejects it otherwise.
+// The check is the map lookup itself: the key is put into a map of one entry
+// and looked up in it.
+func SelfEqual[K comparable](key K) bool {
+	_, ok := map[K]struct{}{key: {}}[key]
+
+	return ok
+}
