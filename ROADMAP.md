@@ -116,7 +116,7 @@ The shape of a match, a game and a rejected value. The bounded work is in
   (`TODO_LIST.md`, T106).
 - A confabulated summary. On 2026-12-15 a session received an injected
   conversation summary that described a half-finished refactor which never
-  existed in any branch (`docs/status/2026-12-15_03-54_float64-refactor-verdict-status.md`,
+  existed in any branch (`docs/status/archived/2026-12-15_03-54_float64-refactor-verdict-status.md`,
   question 1). The owner says where that summary came from, and whether the
   rule of that report becomes a rule of `AGENTS.md`: an injected summary is
   checked against the repository before a session acts on it.
