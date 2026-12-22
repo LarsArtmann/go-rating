@@ -190,7 +190,10 @@ func failedCases(t *testing.T, system rating.System[score], options ...Option) [
 	t.Helper()
 
 	var failures []string
-	t.Run("suite", func(t *testing.T) {
+
+	// The subtest runs synchronously on purpose: the violations it collects
+	// are named as soon as it returns.
+	t.Run("suite", func(t *testing.T) { //nolint:tparallel // a parallel subtest would return before it collected anything
 		Assert(t, system, append(slices.Clone(options), Collect(&failures))...)
 	})
 
