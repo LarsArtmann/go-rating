@@ -230,6 +230,7 @@ func TestTableZeroValueMatchesNewTable(t *testing.T) {
 	t.Parallel()
 
 	var zero rating.Table[string, elo.Skill]
+
 	built := rating.NewTable[string, elo.Skill](nil)
 
 	newcomer := elo.Default().Newcomer()
