@@ -33,8 +33,7 @@ const (
 
 // opponent is one game of a node, seen from that node's competitor.
 type opponent struct {
-	node int  // the node of the other competitor, of the same day
-	won  bool // whether this node's competitor won
+	node int // the node of the other competitor, of the same day
 }
 
 // node is one competitor's rating on one day they played.
@@ -78,8 +77,8 @@ func buildModel[K comparable](games []storedGame[K], competitors []K) *model {
 	for _, game := range games {
 		winner := history.nodeOf(last, positions[game.winner], game.day)
 		loser := history.nodeOf(last, positions[game.loser], game.day)
-		history.nodes[winner].games = append(history.nodes[winner].games, opponent{node: loser, won: true})
-		history.nodes[loser].games = append(history.nodes[loser].games, opponent{node: winner, won: false})
+		history.nodes[winner].games = append(history.nodes[winner].games, opponent{node: loser})
+		history.nodes[loser].games = append(history.nodes[loser].games, opponent{node: winner})
 		history.nodes[winner].wins++
 		history.results = append(history.results, [2]int{winner, loser})
 	}
