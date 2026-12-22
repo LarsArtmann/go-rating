@@ -107,23 +107,23 @@ Batch models fit every skill at once from a `Dataset`. None of them is a `System
 
 ## Verification snapshot
 
-Measured on 2026-12-15 with `go test ./... -race -count=1 -cover`: every package passes under the race detector, and coverage lies between 86.6% and 100%. `go vet ./...`, `gofmt -l .`, `go mod tidy -diff` and `GOWORK=off go build ./...` were clean.
+Measured on 2026-12-22 (commits `2c31749` and `f27badd`) with `go test ./... -race -count=1 -cover`: every package passes under the race detector, and coverage lies between 86.6% and 100% through each package's own tests. With `go test ./... -count=1 -coverpkg=./...` the statements of all packages together are 96.2% covered, and every package under `internal/` is at 100% except `errcontract` at 96.0%. `go vet ./...`, `gofmt -l .`, `go mod tidy -diff` and `GOWORK=off go build ./...` were clean, `golangci-lint run ./... --timeout 30m` printed `0 issues.`, `nix flake check --no-write-lock-file` passed every check, and `buildflow` exited 0 with its findings gate green.
 
 | Package                 | Coverage | Conformance                  | Expected values from                                                |
 | ----------------------- | -------- | ---------------------------- | ------------------------------------------------------------------- |
 | `internal/mathx`        | 100.0%   | not a system                 | published high-precision values of the normal distribution          |
 | `internal/duel`         | 100.0%   | not a system                 | the duel and `RatePairwise` tests                                   |
 | `internal/errorcontext` | 100.0%   | not a system                 | tests of `Of`, `In` and `Count`                                     |
-| `internal/fit`          | 98.5%    | not a system                 | the fit and roster tests                                            |
+| `internal/fit`          | 100.0%   | not a system                 | the fit and roster tests                                            |
 | `internal/errcontract`  | 96.0%    | not a system                 | contract, path and source tests                                     |
-| `rating`                | 96.7%    | not a system                 | unit tests and runnable examples                                    |
+| `rating`                | 97.1%    | not a system                 | unit tests and runnable examples                                    |
 | `ratingtest`            | 86.6%    | not a system                 | negative controls for `Assert` and `Recovery`                       |
 | `elo`                   | 96.2%    | `Assert` and `Recovery` pass | closed-form values                                                  |
 | `glicko`                | 95.5%    | `Assert` and `Recovery` pass | Glickman's 1999 worked example and an independent recomputation     |
-| `glicko2`               | 94.6%    | `Assert` and `Recovery` pass | Glickman's 2012 worked example                                      |
-| `trueskill`             | 95.1%    | `Assert` and `Recovery` pass | the published cases and quality values of the reference suite       |
+| `glicko2`               | 100.0%   | `Assert` and `Recovery` pass | Glickman's 2012 worked example                                      |
+| `trueskill`             | 95.3%    | `Assert` and `Recovery` pass | the published cases and quality values of the reference suite       |
 | `openskill`             | 92.9%    | `Assert` and `Recovery` pass | the pinned reference run at 17 significant digits                   |
-| `bradleyterry`          | 96.6%    | not a system                 | closed form, a monotone log-likelihood and an independent optimizer |
-| `plackettluce`          | 97.7%    | not a system                 | closed form, a monotone log-likelihood and an independent optimizer |
-| `davidson`              | 97.6%    | not a system                 | closed form, a monotone log-likelihood and an independent optimizer |
-| `whr`                   | 98.5%    | not a system                 | the author's C++ implementation, executed on this machine           |
+| `bradleyterry`          | 98.9%    | not a system                 | closed form, a monotone log-likelihood and an independent optimizer |
+| `plackettluce`          | 98.9%    | not a system                 | closed form, a monotone log-likelihood and an independent optimizer |
+| `davidson`              | 98.2%    | not a system                 | closed form, a monotone log-likelihood and an independent optimizer |
+| `whr`                   | 98.6%    | not a system                 | the author's C++ implementation, executed on this machine           |
