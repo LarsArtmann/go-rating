@@ -13,3 +13,10 @@ baseline: .buildflow-baseline.json
 # samber/lo module.
 skip_steps:
   - stdlib2lo
+
+# branching-flow reads every slice index without the loop bound above it. Its
+# 212 index findings were read one by one on 2026-12-22 (AGENTS.md) and none
+# was open, so they stay visible under this ceiling: a new index site shows as
+# over budget and gets read too.
+warnings_budget:
+  branching-flow: 212
