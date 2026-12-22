@@ -138,7 +138,7 @@ func checkRanks(sides int, ranks []int) error {
 
 	if len(ranks) != sides {
 		return errorcontext.Of(ErrRankCount, "Ranks has %s for %s, but every side needs one",
-			errorcontext.Count(len(ranks), "entry"), errorcontext.Count(sides, "side"))
+			errorcontext.Plural(len(ranks), "entry", "entries"), errorcontext.Count(sides, "side"))
 	}
 
 	for side, rank := range ranks {
@@ -157,7 +157,7 @@ func checkWeights(members []int, weights [][]float64) error {
 
 	if len(weights) != len(members) {
 		return errorcontext.Of(ErrWeightCount, "Weights has %s for %s, but every side needs one",
-			errorcontext.Count(len(weights), "entry"), errorcontext.Count(len(members), "side"))
+			errorcontext.Plural(len(weights), "entry", "entries"), errorcontext.Count(len(members), "side"))
 	}
 
 	for side, sideWeights := range weights {
@@ -210,8 +210,12 @@ func Confidence[S Uncertain](skill, newcomer S) float64 {
 }
 
 // InputRanks returns the ranks of a match whose finishing order is its input
-// order: side i has rank i.
+// order: side i has rank i. It returns nil when sides is not positive.
 func InputRanks(sides int) []int {
+	if sides <= 0 {
+		return nil
+	}
+
 	ranks := make([]int, sides)
 	for side := range ranks {
 		ranks[side] = side
