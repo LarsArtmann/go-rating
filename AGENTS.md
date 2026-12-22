@@ -30,6 +30,7 @@ golangci-lint run ./...              # lint directly
 erraudit lint ./... --max            # must exit 0: no error is built with the standard library
 dprint check                         # Markdown, JSON and YAML formatting, except CHANGELOG.md
 gitleaks git . --redact               # the secret scan of CI: must print `no leaks found`
+gh run list --limit 3                 # the CI state of the last pushes: red stays red until somebody looks
 
 nix develop                          # development shell with the pinned toolchain
 nix flake check                      # format, line budget, build, test, race, vet and lint
@@ -92,6 +93,9 @@ nix run .#coverage                   # coverage
 - `gofumpt` in the flake's `format` check splits a composite literal that is the receiver of a method call (`Settings{...}.Iterate(...)`) over many lines; bind the literal to a variable first (`internal/fit/fit_test.go`, 2026-12-22).
 - `.buildflow-baseline.json` accepts one rule on purpose, `go-humanize-linter:H004`: `errorcontext.Count` pluralizes by hand because the module takes no dependency for a plural `s` (`docs/adr/0004`). A baseline entry that matches no finding makes the BuildFlow gate warn; the seven older entries did on 2026-12-22 and were removed.
 - An empty file `.tq/daemon-pause` in the repository root coincided with thirteen hours without an auto-commit (18:02 on 2026-12-21 to about 07:00 on 2026-12-22); commits resumed after it was gone. The mechanism is not read: what is edited meanwhile stays uncommitted.
+- Strike the report item in place before removing the `TODO_LIST.md` row it was harvested through: the freshness gate matches words, so a removed row brings the item back as unharvested (eleven items resurfaced on 2026-12-21 and 2026-12-22).
+- A report is ready for `docs/status/archived/` only when `go run /home/lars/.config/crush/skills/docs-health/assets/annotate.go check-rows --strict <file>` says complete; the default mode passes wholly unstruck tables by design, which read as complete on 2026-12-21 for seven reports of which two were archivable. Facts tables carry `<!-- check-rows:ledger -->` above the header.
+- Read `gh run list` after a push wave: CI was red on its secret scan for most of 2026-12-22 (two full commit hashes in a report) before anybody looked.
 
 ## Documentation
 
