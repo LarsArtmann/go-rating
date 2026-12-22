@@ -7,8 +7,8 @@
 > subagent provider had stopped the work. The tree moved from `44e8603`
 > (2026-12-19) to `07b11ba`; the whole run from `c4cb315`. I committed
 > nothing and pushed nothing: the auto-commit daemon committed every change.
-> 24 subagents ran on Z.ai in this stretch; 7 of their runs, on five agents, died on the
-> five-hour usage limit and were resumed on the same models.
+> 25 subagents ran on Z.ai in this stretch; 7 of their runs, on five agents,
+> died on the five-hour usage limit and were resumed on the same models.
 
 ## Verified at report time
 
@@ -48,7 +48,7 @@ for the last whitespace fix, the later commits hold documents only):
 - **Secrets.** `gitleaks git . --redact` prints `no leaks found` over 491
   commits with `.gitleaks.toml` (`1cf3093`); a probe proved that a token
   is still flagged and only a hash that a git command names is allowed.
-- **Docs gates.** `docs-gates annotate .` CLEAN with 341 struck items;
+- **Docs gates.** `docs-gates annotate .` CLEAN with 345 struck items;
   `docs-gates freshness . --audit-all` FRESH; `docs-gates cadence .`
   ARCHIVE-HEALTHY and PURGE-HEALTHY, 14 unarchived reports, 15 with this
   one, against the threshold of 15.
@@ -126,7 +126,7 @@ independent reviews, benchmarks, the first release.
    terms, 7 corrected, 2 added); `CHANGELOG.md` names four `Orchestration`
    errors and counts 118 message rows, ADR 0004 names the four;
    `ROADMAP.md` has two questions brought up to date and two new ones.
-10. **Harvest**: 341 struck items over 21 files; every item of the 16 live
+10. **Harvest**: 345 struck items over 21 files; every item of the 16 live
     reports is struck with evidence or routed to a row that exists; the
     report of 2026-12-06 and the verdict report of 2026-12-15 are archived
     under `docs/status/archived/` with their live-remainder banners and
@@ -138,6 +138,11 @@ independent reviews, benchmarks, the first release.
     ran on the final tree in that order (T107), including the
     `-coverpkg` profile and the gap tool (T100), the shuffled runs and the
     workspace-off run (T59).
+13. **The cost of the error context is measured**: `BenchmarkOf` and
+    `BenchmarkIn` in `internal/errorcontext/bench_test.go` (`ac5c866`), the
+    medians of five runs in the section "Cost of the error context" of ADR
+    0004: `Of` 240 ns in 4 allocations, `In` 287 to 315 ns in 5;
+    `withMessage` stays as it is, it copies nothing a simpler form would save.
 
 ## b) PARTIALLY DONE
 
