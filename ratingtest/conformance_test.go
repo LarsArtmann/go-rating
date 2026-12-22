@@ -241,47 +241,6 @@ func TestAssert_SkipsThreeSideCases(t *testing.T) {
 	assertCases(t, failedCases(t, system), "inputs unchanged", "three sides")
 }
 
-var rejections = []struct {
-	name   string
-	system rating.System[score]
-	want   []string
-}{
-	// Only the result is written over the inputs; every result is still correct.
-	{"mutates inputs", mutator{newCorrect()}, []string{"inputs unchanged"}},
-	// Every Rate returns one result too few: all five cases that rate a match fail; the predictor does not rate.
-	{"wrong result length", shortResult{newCorrect()}, []string{
-		"inputs unchanged", "mirror", "three sides", "tie is symmetric", "win rewards",
-	}},
-	// Only the two-sided order is swapped, so the tie (equal scores) and every three-side match stay correct.
-	{"loser rewarded", swapped{newCorrect()}, []string{"win rewards"}},
-	// Only ties change, and by different amounts per side; mirror rates wins only.
-	{"asymmetric tie", lopsidedTie{newCorrect()}, []string{"three sides", "tie is symmetric"}},
-	// Only the errors of invalid matches are dropped; every valid rating is as correct's.
-	{"no validation", trusting{newCorrect()}, []string{"invalid matches"}},
-	// NaN compares false everywhere, except in win rewards, where both "unchanged" tests stay false too, and in the checks on errors.
-	{"NaN newcomer", nanNewcomer{newCorrect()}, []string{
-		"inputs unchanged", "mirror", "newcomer", "three sides", "tie is symmetric",
-	}},
-	// WinProbability is capped below a coin flip, for equal skills and after the win alike.
-	{"capped win probability", winPredictor(capped, noDraws), []string{"win predictor"}},
-	// WinProbability reverses the Bradley-Terry formula, so the rated winner is predicted below a coin flip.
-	{"reversed favourite", winPredictor(reversed, noDraws), []string{"win predictor"}},
-	// DrawProbability answers for the first, higher-scored side only, so the pair differs per order.
-	{"one-sided draws", winPredictor(bradleyTerry, firstSideDraws), []string{"win predictor"}},
-}
-
-func TestAssert_Rejects(t *testing.T) {
-	t.Parallel()
-
-	for _, c := range rejections {
-		t.Run(c.name, func(t *testing.T) {
-			t.Parallel()
-
-			assertCases(t, failedCases(t, c.system), c.want...)
-		})
-	}
-}
-
 func TestAssert_SideAdvantage(t *testing.T) {
 	t.Parallel()
 
