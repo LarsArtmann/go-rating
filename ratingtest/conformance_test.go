@@ -183,12 +183,16 @@ func (declining) ExpectedScore(skills []score) ([]float64, error) {
 
 // failedCases runs the suite without failing t and returns the sorted names
 // of the cases that reported a violation, each once however many violations
-// it reported.
+// it reported. The suite runs in a subtest of t: should a case ever skip the
+// test again instead of recording nothing, the violation of a later case is
+// missing here and the control fails instead of being skipped.
 func failedCases(t *testing.T, system rating.System[score], options ...Option) []string {
 	t.Helper()
 
 	var failures []string
-	Assert(t, system, append(options, Collect(&failures))...)
+	t.Run("suite", func(t *testing.T) {
+		Assert(t, system, append(slices.Clone(options), Collect(&failures))...)
+	})
 
 	names := make([]string, 0, len(failures))
 
