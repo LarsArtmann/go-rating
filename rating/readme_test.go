@@ -31,6 +31,7 @@ func TestReadmeSnippetsMatchExamples(t *testing.T) {
 	t.Parallel()
 
 	examples := collectExamples(t)
+
 	for _, block := range readReadmeBlocks(t) {
 		if problem := block.check(examples); problem != "" {
 			t.Errorf("README.md go block %d (README.md:%d): %s", block.number, block.line, problem)
@@ -45,6 +46,7 @@ func TestReadmeCheckRejectsDrift(t *testing.T) {
 	t.Parallel()
 
 	examples := collectExamples(t)
+
 	for _, tc := range driftCases(t, examples) {
 		if problem := tc.block.check(examples); problem == "" {
 			t.Errorf("README.md go block %d was accepted with %s, so the check cannot fail", tc.block.number, tc.drift)
@@ -66,6 +68,7 @@ func driftCases(t *testing.T, examples []example) []driftCase {
 	t.Helper()
 
 	var cases []driftCase
+
 	for _, block := range readReadmeBlocks(t) {
 		if problem := block.check(examples); problem != "" {
 			t.Errorf("README.md go block %d has no drift case because no example pins it: %s", block.number, problem)
@@ -184,6 +187,7 @@ func mentions(lines []string, text string) bool {
 // statements of the block as one contiguous run.
 func (b *readmeBlock) pinnedBy(examples []example) []int {
 	var pinned []int
+
 	for i, found := range examples {
 		if containsRun(found.body, b.statements) {
 			pinned = append(pinned, i)
@@ -307,7 +311,7 @@ func sameLines(printed, shown []readmeLine) bool {
 // firstUnmatched returns the index of the first line of want that ends the
 // longest prefix of want that no example contains as a contiguous run.
 func firstUnmatched(examples []example, want []readmeLine) int {
-	for i := range len(want) {
+	for i := range want {
 		prefix := want[:i+1]
 		if !slices.ContainsFunc(examples, func(found example) bool { return containsRun(found.body, prefix) }) {
 			return i

@@ -45,7 +45,7 @@ type readmeBlock struct {
 
 // example is one Example function of a test file of the module.
 type example struct {
-	where string       // the function and the place of its declaration
+	where  string       // the function and the place of its declaration
 	body   []string     // the lines between the braces, trimmed, without the output comment
 	output []readmeLine // the lines of the // Output: comment
 }
@@ -77,6 +77,7 @@ func readmeBlocks(text string) []readmeBlock {
 	fences := splitFenced(lines)
 
 	var blocks []readmeBlock
+
 	for i, block := range fences {
 		if block.lang == "go" {
 			text := followingText(fences, i, lines)
@@ -136,6 +137,7 @@ func splitOutput(lines []readmeLine) ([]readmeLine, []readmeLine) {
 // go too.
 func stripProgram(lines []readmeLine) []readmeLine {
 	var kept []readmeLine
+
 	inMain := false
 
 	i := 0
@@ -204,8 +206,10 @@ func splitFenced(lines []string) []fenced {
 func collectExamples(t *testing.T) []example {
 	t.Helper()
 
-	var examples []example
-	for _, path := range testFiles(t, moduleRoot) {
+	files := testFiles(t, moduleRoot)
+	examples := make([]example, 0, len(files))
+
+	for _, path := range files {
 		examples = append(examples, parseExamples(t, path)...)
 	}
 
@@ -227,6 +231,7 @@ func testFiles(t *testing.T, dir string) []string {
 	}
 
 	var files []string
+
 	for _, entry := range entries {
 		name := entry.Name()
 		switch {
@@ -250,13 +255,16 @@ func parseExamples(t *testing.T, path string) []example {
 	}
 
 	fset := token.NewFileSet()
+
 	file, err := parser.ParseFile(fset, path, content, parser.ParseComments)
 	if err != nil {
 		t.Fatalf("parse %s: %v", path, err)
 	}
 
 	source := strings.Split(string(content), "\n")
+
 	var examples []example
+
 	for _, decl := range file.Decls {
 		if fn, ok := decl.(*ast.FuncDecl); ok && isExample(fn) {
 			examples = append(examples, newExample(fset, source, file.Comments, fn, path))
@@ -285,27 +293,50 @@ func isExample(decl *ast.FuncDecl) bool {
 }
 
 // newExample reads one Example function out of the lines of its file.
-func newExample(fset *token.FileSet, source []string, comments []*ast.CommentGroup, fn *ast.FuncDecl, path string) example {
+func newExample(
+	fset *token.FileSet,
+	source []string,
+	comments []*ast.CommentGroup,
+	fn *ast.FuncDecl,
+	path string,
+) example {
 	body := fn.Body
 	open, last := fset.Position(body.Lbrace).Line, fset.Position(body.Rbrace).Line-1
+
 	group := outputComment(comments, body)
 	if group != nil {
 		last = fset.Position(group.Pos()).Line - 1
 	}
 
-	place := fmt.Sprintf("%s (%s:%d)", fn.Name.Name, strings.TrimPrefix(path, moduleRoot+"/"), fset.Position(fn.Pos()).Line)
-	found := example{where: place, body: trimLines(source[open : max(open, last)])}
-	if group != nil {
-		found.output = uncomment(toReadmeLines(commentTexts(group), fset.Position(group.Pos()).Line))
+	return example{
+		where:  whereOf(fset, fn, path),
+		body:   trimLines(source[open:max(open, last)]),
+		output: outputLines(fset, group),
+	}
+}
+
+// whereOf names the function and the place of its declaration.
+func whereOf(fset *token.FileSet, fn *ast.FuncDecl, path string) string {
+	file := strings.TrimPrefix(path, moduleRoot+"/")
+
+	return fmt.Sprintf("%s (%s:%d)", fn.Name.Name, file, fset.Position(fn.Pos()).Line)
+}
+
+// outputLines returns the lines of the output comment of an example, or nil
+// when the example has none.
+func outputLines(fset *token.FileSet, group *ast.CommentGroup) []readmeLine {
+	if group == nil {
+		return nil
 	}
 
-	return found
+	return uncomment(toReadmeLines(commentTexts(group), fset.Position(group.Pos()).Line))
 }
 
 // outputComment returns the // Output: comment of an example, which go/doc
 // takes to be the last comment of its body, or nil when there is none.
 func outputComment(comments []*ast.CommentGroup, body *ast.BlockStmt) *ast.CommentGroup {
 	var last *ast.CommentGroup
+
 	for _, group := range comments {
 		if group.Pos() > body.Lbrace && group.End() < body.Rbrace {
 			last = group
@@ -335,6 +366,7 @@ func commentTexts(group *ast.CommentGroup) []string {
 func uncomment(lines []readmeLine) []readmeLine {
 	texts := slices.Clone(lines)
 	texts[0].text = strings.TrimSpace(commentBody(texts[0].text)[len(outputPrefix):])
+
 	for i := 1; i < len(texts); i++ {
 		texts[i].text = commentBody(texts[i].text)
 	}
