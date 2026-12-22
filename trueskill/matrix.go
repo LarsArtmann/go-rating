@@ -128,14 +128,14 @@ func largestPivot(a []float64, n, col int) int {
 	return best
 }
 
-// swapRows exchanges rows first and second of a, and of b when it is not nil.
-func swapRows(a []float64, n int, b []float64, first, second int) {
+// swapRows exchanges the rows pivotRow and targetRow of a, and of b when it is not nil.
+func swapRows(a []float64, n int, b []float64, pivotRow, targetRow int) {
 	for k := range n {
-		a[first*n+k], a[second*n+k] = a[second*n+k], a[first*n+k]
+		a[pivotRow*n+k], a[targetRow*n+k] = a[targetRow*n+k], a[pivotRow*n+k]
 	}
 
 	if b != nil {
-		b[first], b[second] = b[second], b[first]
+		b[pivotRow], b[targetRow] = b[targetRow], b[pivotRow]
 	}
 }
 
