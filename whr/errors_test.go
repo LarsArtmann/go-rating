@@ -1,6 +1,7 @@
 package whr_test
 
 import (
+	"math"
 	"testing"
 
 	"github.com/larsartmann/go-rating/internal/errcontract"
@@ -27,6 +28,7 @@ func sentinels() []errcontract.Sentinel {
 	return []errcontract.Sentinel{
 		errcontract.Rejection("whr.negative_day", whr.ErrNegativeDay),
 		errcontract.Rejection("whr.self_game", whr.ErrSelfGame),
+		errcontract.Rejection("whr.invalid_key", whr.ErrInvalidKey),
 		errcontract.Rejection("whr.no_games", whr.ErrNoGames),
 		errcontract.Rejection("whr.invalid_option", whr.ErrInvalidOption),
 	}
@@ -98,6 +100,22 @@ func paths() []errcontract.Path {
 				return whr.NewDataset[string]().AddGame(0, "a", "a")
 			},
 			Message: "a plays against themselves on day 0, but a game needs two competitors",
+		},
+		{
+			Name:     "invalid winner key",
+			Sentinel: whr.ErrInvalidKey,
+			Trigger: func() error {
+				return whr.NewDataset[float64]().AddGame(0, math.NaN(), 1)
+			},
+			Message: "the winner of a game on day 0 does not compare equal to itself, so no dataset can count it",
+		},
+		{
+			Name:     "invalid loser key",
+			Sentinel: whr.ErrInvalidKey,
+			Trigger: func() error {
+				return whr.NewDataset[float64]().AddGame(0, 1, math.NaN())
+			},
+			Message: "the loser of a game on day 0 does not compare equal to itself, so no dataset can count it",
 		},
 		{
 			Name:     "no games",

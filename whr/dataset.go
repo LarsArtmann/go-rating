@@ -18,6 +18,8 @@ var (
 	ErrNegativeDay error = errorfamily.NewRejection("whr.negative_day", "a game is dated before day zero")
 	// ErrSelfGame is returned when a competitor plays against themselves.
 	ErrSelfGame error = errorfamily.NewRejection("whr.self_game", "a competitor plays against themselves")
+	// ErrInvalidKey is returned when a competitor does not compare equal to itself, such as a NaN float.
+	ErrInvalidKey error = errorfamily.NewRejection("whr.invalid_key", "a competitor does not compare equal to itself")
 	// ErrNoGames is returned when the dataset holds no games.
 	ErrNoGames error = errorfamily.NewRejection("whr.no_games", "the dataset holds no games")
 )
@@ -40,10 +42,12 @@ func NewDataset[K comparable]() *Dataset[K] {
 	return &Dataset[K]{games: nil, roster: fit.Roster[K]{}}
 }
 
-// AddGame records that winner beat loser on day. A negative day or a
-// competitor playing against themselves is an error wrapping ErrNegativeDay
-// or ErrSelfGame; the game is not recorded in that case. The order of the
-// AddGame calls does not matter: a fit depends only on the set of games.
+// AddGame records that winner beat loser on day. A negative day, a competitor
+// playing against themselves or a competitor that does not compare equal to
+// itself, such as a NaN float, is an error wrapping ErrNegativeDay,
+// ErrSelfGame or ErrInvalidKey, checked in that order; the game is not
+// recorded in that case. The order of the AddGame calls does not matter: a
+// fit depends only on the set of games.
 func (d *Dataset[K]) AddGame(day int, winner, loser K) error {
 	if day < 0 {
 		return errorcontext.Of(ErrNegativeDay, "day is %d, days start at zero", day)
@@ -58,9 +62,37 @@ func (d *Dataset[K]) AddGame(day int, winner, loser K) error {
 		)
 	}
 
+	if err := checkKeys(day, winner, loser); err != nil {
+		return err
+	}
+
 	d.roster.Number(winner)
 	d.roster.Number(loser)
 	d.games = append(d.games, storedGame[K]{day: day, winner: winner, loser: loser})
+
+	return nil
+}
+
+// checkKeys rejects a winner or a loser that does not compare equal to
+// itself, such as a NaN float, before the roster numbers it: the roster would
+// append such a competitor on every call, and no fit could find its node.
+// The winner is checked first.
+func checkKeys[K comparable](day int, winner, loser K) error {
+	if !fit.SelfEqual(winner) {
+		return errorcontext.Of(
+			ErrInvalidKey,
+			"the winner of a game on day %d does not compare equal to itself, so no dataset can count it",
+			day,
+		)
+	}
+
+	if !fit.SelfEqual(loser) {
+		return errorcontext.Of(
+			ErrInvalidKey,
+			"the loser of a game on day %d does not compare equal to itself, so no dataset can count it",
+			day,
+		)
+	}
 
 	return nil
 }
