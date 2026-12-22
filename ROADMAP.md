@@ -89,6 +89,10 @@ The shape of a match, a game and a rejected value. The bounded work is in
   (`82d0e1e`, `f743e5c`, `ee5fba6`), made by a session on its own reading of the
   owner's go; the second is not started. The owner confirms or reverts
   (`docs/status/2026-12-11_04-31_data-model-third-run-status.md`, question 1).
+  Update 2026-12-15: the second change is in the tree as well, `Add` and
+  `AddTie` return an error wrapping `ErrSelfComparison` and record nothing
+  (`d20e625`); all three are recorded in ADR 0005, and the owner confirms or
+  reverts before `v0.1.0`.
 - A system that was never built. `trueskill.TrueSkill{}` rates and returns
   numbers, and `openskill.OpenSkill{}` holds a nil model. Reject the zero
   value of the five online systems with the package's `ErrInvalidOption`, or
@@ -96,6 +100,9 @@ The shape of a match, a game and a rejected value. The bounded work is in
   (`docs/status/2026-12-09_16-14_data-model-second-run-status.md`, question 2).
   Update 2026-12-11: `elo`, `glicko` and `glicko2` reject the zero value
   (`ca1c4dc`); `trueskill` and `openskill` are open.
+  Update 2026-12-15: all five online systems reject the zero value with the
+  package's `ErrInvalidOption` (`d20e625`), pinned by a `zero_test.go` in each
+  package and by `TestSystems_ZeroValue` in `ratingtest`.
 - The catalogue program: delete or commit it, or trash it with its outputs. It lives
   in the cache directory `~/.cache/go-rating/error-migration/catalogue/`, outside the
   repository; decision 5 of `docs/status/2026-12-09_15-56_coded-errors-rework-manager-run-status.md`
@@ -107,6 +114,16 @@ The shape of a match, a game and a rejected value. The bounded work is in
   repository never names the platform, so a session has nothing to search for until
   the owner names the platform to it. The owner also says who runs the search
   (`TODO_LIST.md`, T106).
+- A confabulated summary. On 2026-12-15 a session received an injected
+  conversation summary that described a half-finished refactor which never
+  existed in any branch (`docs/status/2026-12-15_03-54_float64-refactor-verdict-status.md`,
+  question 1). The owner says where that summary came from, and whether the
+  rule of that report becomes a rule of `AGENTS.md`: an injected summary is
+  checked against the repository before a session acts on it.
+- The commit messages of the auto-commit daemon. They name the number of the
+  changed files, not the files (`chore: auto-commit 2 changed file(s)`), so
+  `git log` cannot say what a commit carries. The owner of the daemon says
+  whether it can name the files.
 
 ## Non-goals
 
