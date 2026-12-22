@@ -49,7 +49,8 @@ type fenced struct {
 	lines []string // the lines between the fences
 }
 
-// readReadmeBlocks returns every fenced `go` block of the README of the module.
+// readReadmeBlocks returns every fenced `go` block of the README of the module,
+// numbered from 1 in the order of the file.
 func readReadmeBlocks(t *testing.T) []readmeBlock {
 	t.Helper()
 
@@ -58,13 +59,7 @@ func readReadmeBlocks(t *testing.T) []readmeBlock {
 		t.Fatalf("read %s: %v", readmePath, err)
 	}
 
-	return readmeBlocks(string(content))
-}
-
-// readmeBlocks prepares every fenced `go` block of a Markdown text, numbered
-// from 1 in the order of the file.
-func readmeBlocks(text string) []readmeBlock {
-	lines := strings.Split(text, "\n")
+	lines := strings.Split(string(content), "\n")
 	fences := splitFenced(lines)
 
 	var blocks []readmeBlock
@@ -102,7 +97,8 @@ func followingText(fences []fenced, i int, lines []string) *fenced {
 	return &fences[next]
 }
 
-// newReadmeBlock prepares one fenced `go` block for the comparison.
+// newReadmeBlock prepares one fenced `go` block: the // Output: comment at its
+// end is the output it shows, the rest its statements.
 func newReadmeBlock(number int, block fenced) readmeBlock {
 	code := trimLines(block.lines)
 	statements, output := splitOutput(code)
@@ -116,8 +112,6 @@ func newReadmeBlock(number int, block fenced) readmeBlock {
 	}
 }
 
-// splitOutput separates the // Output: comment at the end of a README `go`
-// block from the code before it: the comment is the output the block shows.
 func splitOutput(lines []string) ([]string, []string) {
 	if i := slices.IndexFunc(lines, isOutputText); i >= 0 {
 		return lines[:i], uncomment(lines[i:])
@@ -128,15 +122,10 @@ func splitOutput(lines []string) ([]string, []string) {
 
 // uncomment returns the output that the // Output: comment states.
 func uncomment(lines []string) []string {
-	output := make([]string, 0, len(lines))
+	output := []string{strings.TrimPrefix(commentBody(lines[0]), outputPrefix)}
 
-	for i, line := range lines {
-		text := commentBody(line)
-		if i == 0 {
-			text = strings.TrimSpace(text[len(outputPrefix):])
-		}
-
-		output = append(output, text)
+	for _, line := range lines[1:] {
+		output = append(output, commentBody(line))
 	}
 
 	if output[0] == "" {
@@ -146,17 +135,12 @@ func uncomment(lines []string) []string {
 	return output
 }
 
-// commentBody returns the text of a comment line without its slashes.
 func commentBody(comment string) string {
 	return strings.TrimSpace(strings.TrimPrefix(comment, "//"))
 }
 
-// isOutputText reports whether a comment line opens an output comment, which
-// go/doc reads whatever the case of the prefix is.
 func isOutputText(comment string) bool {
-	body := commentBody(comment)
-
-	return len(body) >= len(outputPrefix) && strings.EqualFold(body[:len(outputPrefix)], outputPrefix)
+	return strings.HasPrefix(commentBody(comment), outputPrefix)
 }
 
 // stripProgram drops what an example does not repeat: the package clause, the
@@ -187,15 +171,11 @@ func stripProgram(lines []string) []string {
 	return trimBlank(kept)
 }
 
-// splitFenced returns every fenced code block of the lines of a Markdown file.
 func splitFenced(lines []string) []fenced {
 	var fences []fenced
 
-	i := 0
-	for i < len(lines) {
+	for i := 0; i < len(lines); i++ {
 		if !strings.HasPrefix(lines[i], fence) {
-			i++
-
 			continue
 		}
 
@@ -206,13 +186,11 @@ func splitFenced(lines []string) []fenced {
 
 		block.end = i + 1
 		fences = append(fences, block)
-		i++
 	}
 
 	return fences
 }
 
-// trimLines returns a trimmed copy of the lines.
 func trimLines(lines []string) []string {
 	trimmed := make([]string, 0, len(lines))
 
@@ -223,7 +201,7 @@ func trimLines(lines []string) []string {
 	return trimmed
 }
 
-// trimBlank drops the blank lines at both ends of the lines.
+// trimBlank drops the blank lines at both ends of the trimmed lines.
 func trimBlank(lines []string) []string {
 	first, last := 0, len(lines)
 	for first < last && lines[first] == "" {
@@ -238,7 +216,8 @@ func trimBlank(lines []string) []string {
 }
 
 // collectExamples returns every Example function of every *_test.go file under
-// the root of the module, in the order of the directories and the files.
+// the root of the module, as go/doc reads them: the output of each is the
+// comment go test asserts.
 func collectExamples(t *testing.T) []example {
 	t.Helper()
 
@@ -281,8 +260,6 @@ func testFiles(t *testing.T, dir string) []string {
 	return files
 }
 
-// parseExamples returns the Example functions of one test file as go/doc reads
-// them: the output of each is the comment go test asserts.
 func parseExamples(t *testing.T, path string) []example {
 	t.Helper()
 
@@ -301,10 +278,12 @@ func parseExamples(t *testing.T, path string) []example {
 	return examplesIn(fset, file, strings.Split(string(content), "\n"), path)
 }
 
-// examplesIn returns the Example functions of a parsed test file.
+// examplesIn returns the Example functions of a parsed test file with the lines
+// of their bodies and the output go/doc reads from their comment.
 func examplesIn(fset *token.FileSet, file *ast.File, source []string, path string) []example {
 	outputs := outputsOf(file)
 	examples := make([]example, 0, len(outputs))
+	testFile := strings.TrimPrefix(path, moduleRoot+"/")
 
 	for _, decl := range file.Decls {
 		fn, ok := decl.(*ast.FuncDecl)
@@ -313,39 +292,28 @@ func examplesIn(fset *token.FileSet, file *ast.File, source []string, path strin
 		}
 
 		if output, found := outputs[fn.Name.Name]; found {
-			examples = append(examples, newExample(fset, source, fn, path, output))
+			open := fset.Position(fn.Body.Lbrace).Line
+			last := max(open, fset.Position(fn.Body.Rbrace).Line-1)
+			place := fmt.Sprintf("%s (%s:%d)", fn.Name.Name, testFile, fset.Position(fn.Pos()).Line)
+			examples = append(examples, example{where: place, body: trimLines(source[open:last]), output: output})
 		}
 	}
 
 	return examples
 }
 
-// outputsOf returns the output lines of every Example function go/doc finds
-// in the file, by function name.
+// outputsOf returns the output lines of every Example function go/doc finds in
+// the file, by function name.
 func outputsOf(file *ast.File) map[string][]string {
-	found := doc.Examples(file)
-	outputs := make(map[string][]string, len(found))
+	outputs := make(map[string][]string)
 
-	for _, one := range found {
-		if one.Output != "" {
-			outputs["Example"+one.Name] = strings.Split(one.Output, "\n")
+	for _, one := range doc.Examples(file) {
+		if trimmed := strings.TrimSpace(one.Output); trimmed != "" {
+			outputs["Example"+one.Name] = strings.Split(trimmed, "\n")
 		} else {
 			outputs["Example"+one.Name] = nil
 		}
 	}
 
 	return outputs
-}
-
-// newExample reads one Example function out of the lines of its file.
-func newExample(fset *token.FileSet, source []string, fn *ast.FuncDecl, path string, output []string) example {
-	open := fset.Position(fn.Body.Lbrace).Line
-	last := max(open, fset.Position(fn.Body.Rbrace).Line-1)
-	file := strings.TrimPrefix(path, moduleRoot+"/")
-
-	return example{
-		where:  fmt.Sprintf("%s (%s:%d)", fn.Name.Name, file, fset.Position(fn.Pos()).Line),
-		body:   trimLines(source[open:last]),
-		output: output,
-	}
 }
