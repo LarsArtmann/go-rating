@@ -32,17 +32,25 @@ var (
 	)
 	// ErrUnsupported is returned when a system cannot rate or predict a kind of match.
 	ErrUnsupported error = errorfamily.NewRejection("rating.unsupported", "this system does not support that match")
-	// ErrSkillType is returned when an erased skill is nil or not of the concrete
-	// skill type the wrapped system rates with.
+	// ErrSkillType is returned when an erased skill is nil, a nil pointer of
+	// the concrete skill type, or of another type than the one the wrapped
+	// system rates with.
 	ErrSkillType error = errorfamily.NewOrchestration("rating.skill_type", "skill type does not match the system")
-	// ErrNilSystem is returned by Rate of Pairwise and Erase and by the
-	// methods of a Table that rate, when the wrapped system or duel is nil or
-	// a nil pointer, which no constructor of its package built. A method
-	// without an error answers the zero value.
+	// ErrNilSystem is returned by Rate of Pairwise and Erase, by RateSingles and
+	// by the methods of a Table that rate, when the wrapped system, team system
+	// or duel is nil or a nil pointer, which no constructor of its package built.
+	// A method without an error answers the zero value.
 	ErrNilSystem error = errorfamily.NewOrchestration("rating.nil_system", "a system adapter holds no system")
 	// ErrDuplicateKey is returned when the same competitor appears on two sides
 	// of one match.
 	ErrDuplicateKey error = errorfamily.NewRejection("rating.duplicate_key", "a competitor cannot appear on two sides")
+	// ErrInvalidKey is returned by Set, Record and RecordTeams when a competitor
+	// key does not compare equal to itself, such as a NaN float: no table can
+	// find such a key again. Nothing is stored.
+	ErrInvalidKey error = errorfamily.NewRejection(
+		"rating.invalid_key",
+		"a competitor key does not compare equal to itself",
+	)
 	// ErrNotTeamSystem is returned by RecordTeams when the table's system does
 	// not implement TeamSystem, which the calling program can know beforehand.
 	ErrNotTeamSystem error = errorfamily.NewOrchestration("rating.not_team_system", "the system does not rate teams")

@@ -35,6 +35,7 @@ func sentinels() []errcontract.Sentinel {
 		errcontract.Orchestration("rating.skill_type", rating.ErrSkillType),
 		errcontract.Orchestration("rating.nil_system", rating.ErrNilSystem),
 		errcontract.Rejection("rating.duplicate_key", rating.ErrDuplicateKey),
+		errcontract.Rejection("rating.invalid_key", rating.ErrInvalidKey),
 		errcontract.Orchestration("rating.not_team_system", rating.ErrNotTeamSystem),
 		errcontract.Orchestration("rating.result_count", rating.ErrResultCount),
 	}
