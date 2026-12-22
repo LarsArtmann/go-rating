@@ -1,6 +1,6 @@
-// This file holds the negative controls of the conformance suite: the broken
-// systems that Assert must reject, the options they are checked under, and the
-// tests that feed them to the suite.
+// This file holds the negative controls of the conformance suite: the table of
+// broken systems with the cases they must fail and the options they are
+// checked under, and the tests that feed them to Assert.
 
 package ratingtest
 
