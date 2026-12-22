@@ -31,6 +31,23 @@ func (o *OpenSkill) validate() error {
 	return nil
 }
 
+// configure applies the options to the system in order, none of which may be
+// nil, and validates the result: the error of an option, or one wrapping
+// ErrInvalidOption for a nil option or a value out of range.
+func (o *OpenSkill) configure(options []Option) error {
+	for position, option := range options {
+		if option == nil {
+			return errorcontext.NilOption(ErrInvalidOption, position)
+		}
+
+		if err := option(o); err != nil {
+			return err
+		}
+	}
+
+	return o.validate()
+}
+
 // check rejects the zero value of a system: it has no model because no
 // constructor built it.
 func (o *OpenSkill) check() error {
@@ -39,6 +56,16 @@ func (o *OpenSkill) check() error {
 	}
 
 	return nil
+}
+
+// checkMatch rejects the zero value of a system and teams that are not valid
+// or do not fit the match; a nil match is not checked.
+func (o *OpenSkill) checkMatch(teams [][]Skill, m *rating.Match) error {
+	if err := o.check(); err != nil {
+		return err
+	}
+
+	return checkTeams(teams, m)
 }
 
 // numberProblem returns what is wrong with a setting, or an empty string when
