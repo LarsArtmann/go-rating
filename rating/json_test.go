@@ -52,7 +52,12 @@ func TestMatchJSON(t *testing.T) {
 		v1   string // what encoding/json writes for the same value
 	}{
 		{"zero match", rating.Match{}, `{"ranks":[],"weights":[]}`, `{"ranks":null,"weights":null}`},
-		{"ranks only", rating.Match{Ranks: []int{0, 1}}, `{"ranks":[0,1],"weights":[]}`, `{"ranks":[0,1],"weights":null}`},
+		{
+			"ranks only",
+			rating.Match{Ranks: []int{0, 1}},
+			`{"ranks":[0,1],"weights":[]}`,
+			`{"ranks":[0,1],"weights":null}`,
+		},
 		{
 			"ranks and weights",
 			rating.Match{Ranks: []int{0, 1}, Weights: [][]float64{{1}, {0.5}}},
