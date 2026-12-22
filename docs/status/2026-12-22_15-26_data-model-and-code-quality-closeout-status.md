@@ -72,7 +72,7 @@ for the last whitespace fix, the later commits hold documents only):
 The run is closed where it could be closed by a session. Every code and
 document item of the data-model and code-quality work is done, every gate
 is green on the final tree, every report item is struck in place or owned
-by a row of `TODO_LIST.md` (34 rows, 54 on 2026-12-19), and two reports are
+by a row of `TODO_LIST.md` (33 rows, 54 on 2026-12-19), and two reports are
 archived. What remains is owner-gated (the name, the seeding-platform grep,
 the parallel-session rule, the `art-dupl` standard, four smaller
 decisions), or named in a row: the triage of the BuildFlow warnings, two
@@ -86,7 +86,7 @@ independent reviews, benchmarks, the first release.
    rate, when the system or duel is nil or a typed nil pointer; a method
    without an error answers the zero value. The zero value of `Table` is
    ready without a constructor, only the nil pointer panics (documented).
-   Eleven tests in `rating/adapters_nil_test.go` and
+   Ten tests in `rating/adapters_nil_test.go` and
    `rating/table_zero_test.go`, three path rows in `rating/errors_test.go`.
    It replaces `rating.ErrNilDuel` of the same morning, which covered one
    adapter.
@@ -123,17 +123,17 @@ independent reviews, benchmarks, the first release.
    rule of `errorcontext.Of` and `In` and eight gotchas learned here;
    `FEATURES.md` was read row by row (43 rows, 2 added, T104) and carries
    the coverage of 2026-12-22; the glossary was read term by term (160
-   terms, 7 corrected, 2 added); `CHANGELOG.md`, ADR 0004 and ADR 0005
-   count four `Orchestration` errors and 118 message rows; `ROADMAP.md`
-   has two questions brought up to date and two new ones.
-10. **Harvest**: 341 struck items over 20 files; every item of the 16 live
+   terms, 7 corrected, 2 added); `CHANGELOG.md` names four `Orchestration`
+   errors and counts 118 message rows, ADR 0004 names the four;
+   `ROADMAP.md` has two questions brought up to date and two new ones.
+10. **Harvest**: 341 struck items over 21 files; every item of the 16 live
     reports is struck with evidence or routed to a row that exists; the
     report of 2026-12-06 and the verdict report of 2026-12-15 are archived
     under `docs/status/archived/` with their live-remainder banners and
     `MANIFEST.md`; the three docs gates are green.
-11. **`TODO_LIST.md`**: 54 rows on 2026-12-19, 34 today; every row that is
-    left was read against the code on 2026-12-22, and four stale ones were
-    rewritten to what is open (T03, T06, T39, T110).
+11. **`TODO_LIST.md`**: 54 rows on 2026-12-19, 33 today; every row that is
+    left was read against the code on 2026-12-22, and three stale ones were
+    rewritten to what is open (T03, T06, T39).
 12. **The ordered gate run** of the report of 2026-12-11, items 19 to 27,
     ran on the final tree in that order (T107), including the
     `-coverpkg` profile and the gap tool (T100), the shuffled runs and the
