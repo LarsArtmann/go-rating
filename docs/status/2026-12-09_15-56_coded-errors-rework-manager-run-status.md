@@ -283,8 +283,8 @@ The split worker uses GLM-5.4; the other fifteen use `glm-5.3-flash` on Z.ai.
 18. ~~`rating/pairwise.go`: `Pairwise` names the nil duel.~~ done at `d77947f`
 19. `rating/erase.go`: `Erase` names the nil system.
 20. `whr/dataset.go`: `NewDataset` names the zero value and the nil pointer.
-21. `bradleyterry/fit.go`: `Fit` names the nil option.
-22. `plackettluce/fit.go`: the same.
+21. ~~`bradleyterry/fit.go`: `Fit` names the nil option.~~ done at `6e0a472`
+22. ~~`plackettluce/fit.go`: the same.~~ done at `6e0a472`
 23. `internal/errorcontext/errorcontext.go`: `withMessage` copies only what is there.
 24. `internal/errorcontext/errorcontext_test.go`: a rich error keeps its cause, context, exit code and HTTP status through `Of` and `In`.
 25. The benchmark of `Of` and `In`, run from outside the repository, three times.
