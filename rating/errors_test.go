@@ -234,7 +234,7 @@ func paths() []errcontract.Path {
 
 				return err
 			},
-			Message: "position 0 holds rating_test.pointerSkill, it must hold a skill of the wrapped system's type",
+			Message: "position 0 holds *rating_test.pointerSkill, it must hold a skill of the wrapped system's type",
 		},
 		{
 			Name:     "skill of another type",
