@@ -216,9 +216,10 @@ func weightedSum(msgs []gaussian, coeffs []float64) gaussian {
 // of this factor is read on portTruncate: it divides the marginal by that
 // message, standardizes it and sets the node's value on portTruncate to
 // precision div.pi / (1 - w) and tau (div.tau + sqrt(div.pi) * v) / (1 - w),
-// with v and w those of a decided match or of a tie according to tie. It
-// returns the change of the marginal, or the error of the W function.
-func truncateUp(diff *node, tie bool, margin float64) (float64, error) {
+// with v and w those of a decided match or, when tie is true, of a tie,
+// evaluated at the standardized difference and at margin times sqrt(div.pi).
+// It returns the change of the marginal, or the error of the W function.
+func truncateUp(diff *node, margin float64, tie bool) (float64, error) {
 	div := diff.marginal.div(diff.ports[portTruncate])
 	sqrtPi := math.Sqrt(div.pi)
 	std := div.tau / sqrtPi

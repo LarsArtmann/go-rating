@@ -91,36 +91,38 @@ func qualityParts(scaled, middle, start []float64) (float64, float64, float64, b
 
 // eliminate reduces the square matrix a of order n to upper triangular form
 // in place by Gaussian elimination with partial pivoting, doing the same to
-// the right-hand side b unless it is nil. It returns the determinant, and
-// false when a pivot is not positive, which for these positive definite
-// matrices means singular.
+// the right-hand side b unless it is nil. It walks the diagonal: at each
+// position it moves the row with the largest entry of that column into the
+// row of the position. It returns the determinant, and false when a pivot is
+// not positive, which for these positive definite matrices means singular.
 func eliminate(a []float64, n int, b []float64) (float64, bool) {
 	det := fullParticipation
 
-	for col := range n {
-		pivot := largestPivot(a, n, col)
-		if !(a[pivot*n+col] > noQuality) || !mathx.Finite(a[pivot*n+col]) {
+	for diag := range n {
+		pivotRow := largestPivot(a, n, diag)
+		if !(a[pivotRow*n+diag] > noQuality) || !mathx.Finite(a[pivotRow*n+diag]) {
 			return noQuality, false
 		}
 
-		if pivot != col {
-			swapRows(a, n, b, pivot, col)
+		if pivotRow != diag {
+			swapRows(a, n, b, pivotRow, diag)
 
 			det = -det
 		}
 
-		det *= a[col*n+col]
-		removeBelow(a, n, b, col)
+		det *= a[diag*n+diag]
+		removeBelow(a, n, b, diag)
 	}
 
 	return det, true
 }
 
-// largestPivot returns the row at or below col whose entry in col is largest.
-func largestPivot(a []float64, n, col int) int {
-	best := col
-	for row := col + 1; row < n; row++ {
-		if math.Abs(a[row*n+col]) > math.Abs(a[best*n+col]) {
+// largestPivot returns the row at or below diag whose entry in the diagonal
+// column diag is largest.
+func largestPivot(a []float64, n, diag int) int {
+	best := diag
+	for row := diag + 1; row < n; row++ {
+		if math.Abs(a[row*n+diag]) > math.Abs(a[best*n+diag]) {
 			best = row
 		}
 	}
@@ -128,28 +130,32 @@ func largestPivot(a []float64, n, col int) int {
 	return best
 }
 
-// swapRows exchanges the rows pivotRow and targetRow of a, and of b when it is not nil.
-func swapRows(a []float64, n int, b []float64, pivotRow, targetRow int) {
+// swapRows exchanges the rows pivotRow and diagRow of a, and the entries
+// pivotRow and diagRow of b when it is not nil. Both are row numbers of the
+// square matrix a of order n: pivotRow is the row with the largest entry of
+// a diagonal column, diagRow the row of the diagonal entry of that column,
+// whose place the pivot row takes.
+func swapRows(a []float64, n int, b []float64, pivotRow, diagRow int) {
 	for k := range n {
-		a[pivotRow*n+k], a[targetRow*n+k] = a[targetRow*n+k], a[pivotRow*n+k]
+		a[pivotRow*n+k], a[diagRow*n+k] = a[diagRow*n+k], a[pivotRow*n+k]
 	}
 
 	if b != nil {
-		b[pivotRow], b[targetRow] = b[targetRow], b[pivotRow]
+		b[pivotRow], b[diagRow] = b[diagRow], b[pivotRow]
 	}
 }
 
-// removeBelow subtracts from every row below col a multiple of row col that
-// clears its entry in col, in a and likewise in b.
-func removeBelow(a []float64, n int, b []float64, col int) {
-	for row := col + 1; row < n; row++ {
-		factor := a[row*n+col] / a[col*n+col]
-		for k := col; k < n; k++ {
-			a[row*n+k] -= factor * a[col*n+k]
+// removeBelow subtracts from every row below diag a multiple of row diag
+// that clears its entry in the diagonal column, in a and likewise in b.
+func removeBelow(a []float64, n int, b []float64, diag int) {
+	for row := diag + 1; row < n; row++ {
+		factor := a[row*n+diag] / a[diag*n+diag]
+		for k := diag; k < n; k++ {
+			a[row*n+k] -= factor * a[diag*n+k]
 		}
 
 		if b != nil {
-			b[row] -= factor * b[col]
+			b[row] -= factor * b[diag]
 		}
 	}
 }

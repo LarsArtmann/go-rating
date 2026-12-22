@@ -117,7 +117,7 @@ func differenceCoeffs() []float64 {
 func (m *match) fold(x int) (float64, error) {
 	sumDown(m.between[x].node, m.pair(x), differenceCoeffs())
 
-	change, err := truncateUp(m.between[x].node, m.between[x].tie, m.between[x].margin)
+	change, err := truncateUp(m.between[x].node, m.between[x].margin, m.between[x].tie)
 	if err != nil {
 		return 0, errorcontext.In(err, "the result between the teams in rank positions %d and %d", x, x+1)
 	}
