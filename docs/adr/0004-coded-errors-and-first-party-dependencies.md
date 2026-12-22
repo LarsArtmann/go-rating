@@ -61,6 +61,10 @@ Gained:
 - One message format in every package, and each message says what was found and what is required.
 - A new sentinel is checked without anyone remembering to: the scan of the declarations fails until the package's `errors_test.go` lists it.
 
+### Cost of the error context
+
+The wrapper that adds what is wrong and where was measured on 2026-12-22 with the benchmarks of `internal/errorcontext`, which time `Of` on a bare sentinel, `In` on that sentinel and `In` on a statement `Of` had built; five runs each, medians, one run on the author's x86_64 Linux machine, 2026-12-22. `Of` costs 240 ns/op and 232 B/op in 4 allocs/op, `In` on the sentinel 287 ns/op, 288 B/op in 5, and `In` on the wrapped statement 315 ns/op, 304 B/op in 5. On a sentinel `withMessage` performs one `New` and no `With` call, so it copies nothing that a simpler form would save; on an error that carries a cause, context or a status, each conditional `With` clone is the only way to swap the message, because go-error-family offers no in place mutation. The wrapper stays as it is.
+
 Costs, measured on 2026-12-08 and accepted:
 
 - A program that imports only `elo` links 210 packages instead of 63, and its binary grows from 2.4 MB to 5.7 MB. The root package of go-error-family imports `net/http`, `database/sql`, `log/slog` and `encoding/json`, and a compiled check of the library now needs a C compiler for the `net` package. The module graph itself grows by one module, because go-error-family v0.12.0 requires nothing.
