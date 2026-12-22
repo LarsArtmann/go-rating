@@ -15,6 +15,8 @@
 
 ## Snapshot
 
+<!-- check-rows:ledger -->
+
 | Measure                   | Value                                                                                                                      |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | Commits                   | 5 (`1e12761` plan, `ab319f8` go.mod fix, `6ad0211` core, `c4318d3` algorithms, `b882a6c` TrueSkill and OpenSkill finished) |
@@ -23,6 +25,8 @@
 | Coverage (green packages) | 91.7% to 100%                                                                                                              |
 | Planned items             | 103; about 62 done, 3 partial, about 38 not started                                                                        |
 | Pushed                    | nothing                                                                                                                    |
+
+<!-- check-rows:ledger -->
 
 | Package          | Test | Coverage | State                                     |
 | ---------------- | ---- | -------- | ----------------------------------------- |
