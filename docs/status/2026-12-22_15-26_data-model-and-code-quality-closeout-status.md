@@ -164,12 +164,12 @@ independent reviews, benchmarks, the first release.
 
 ## d) TOTALLY FUCKED UP
 
-1. **The provider limit cost three days.** Eight subagent runs died on the
-   five-hour usage limit of Z.ai in this stretch (one of them three
-   times); each cost a resume, and three times the run stood still for a
-   day until the owner said "resume". The reset time in the error is not
-   when the limit lifts: at 21:18 on 2026-12-19 two resumed subagents ran
-   to completion seven hours before a stated reset.
+1. **The provider limit cost about a day of waiting.** Seven subagent runs died
+   on the five-hour usage limit of Z.ai in this stretch, on five agents, one
+   of them three times; each cost a resume, and the run stood still for
+   about a day in total until the owner said "resume". The reset time in
+   the error is not when the limit lifts: at 21:18 on 2026-12-19 two
+   resumed subagents ran to completion seven hours before a stated reset.
 2. **Two code items shipped without a lint run**, because my verification
    commands named gofmt, vet and tests but no lint. One `wsl_v5` finding
    each reached my gate run instead of theirs: a blank line in
@@ -233,9 +233,9 @@ independent reviews, benchmarks, the first release.
 
 ## g) Questions I cannot answer myself
 
-1. **Subagents when Z.ai is over its limit.** Eight dispatches died on the
-   five-hour usage limit in this stretch, and the run stood still about
-   three days in total until a "resume" came. May a session switch the
+1. **Subagents when Z.ai is over its limit.** Seven dispatches died on the
+   five-hour usage limit in this stretch, and the run stood still for
+   about a day in total until a "resume" came. May a session switch the
    subagents to another provider when that limit stops them, or does it
    wait for the reset and tell you at once?
 2. **Four decisions I took in your name.** A nil system is a coded error,
