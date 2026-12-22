@@ -1,8 +1,15 @@
-# Every BuildFlow tool runs here with its defaults; nothing is skipped.
+# Every BuildFlow tool runs here with its defaults, except the tool named
+# under skip_steps.
 # The `go` directive of go.mod moves together with the Go version pins in
 # .golangci.yml and AGENTS.md, which a CI drift guard compares.
 # The Nix flake pins the same toolchain.
 
 # Findings that were reviewed and stay on purpose are accepted in the baseline
-# file, with the reason written next to each accepted rule there.
+# file; the reason of each accepted rule stands in the Gotchas of AGENTS.md.
 baseline: .buildflow-baseline.json
+
+# Policy: the module requires the standard library and one first-party
+# dependency (docs/adr/0004), and every finding of stdlib2lo asks for the
+# samber/lo module.
+skip_steps:
+  - stdlib2lo
