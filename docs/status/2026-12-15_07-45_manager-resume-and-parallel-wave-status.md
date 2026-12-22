@@ -1,7 +1,5 @@
 # Manager Resume and Parallel Wave — Status
 
-> **Live remainder:** TODO_LIST.md T100, T101, T104, T106, T107, T108, T109.
-
 > **Scope.** This report covers this session only: the run that began when the owner lifted the wait with the standing execution order (READ, UNDERSTAND, RESEARCH, REFLECT, execute and verify, manager not worker) and ends with the status order at 07:41:40 CET. The parallel session's wave is named and honored, never attributed to me and never touched while it was in flight. Verified with: `date`; `git log`, `git status`, `git show --stat`; build, vet and `go test ./... -count=1` at HEAD `bed0a46` (16 test packages `ok`); `golangci-lint` on `./internal/errcontract/`, `./internal/errorcontext/` and `./whr/` (`0 issues.` each); coverage runs for `internal/errcontract`; the overlay benchmark; probes 6 to 8 in the cache module; `dprint` on the touched report.
 
 ## Time facts

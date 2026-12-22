@@ -1,7 +1,5 @@
 # Status: the rework of the error messages, 2026-12-09 12:37
 
-> **Live remainder:** TODO_LIST.md T03, T16, T34, T67, T101, T105, T107, T109.
-
 > **Scope.** Written 2026-12-09 at 12:37 CET on the tree of `b9729d5`
 > (`git rev-parse --short HEAD`; the working tree was clean). It covers this
 > session only: the resumed run of the coded-errors task, which began on
