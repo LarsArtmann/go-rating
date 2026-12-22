@@ -32,6 +32,17 @@ func capped(a, b score) float64 { return math.Min(0.4, bradleyTerry(a, b)) }
 // reversed swaps the Bradley-Terry arguments, so the loser of a duel is the favourite.
 func reversed(a, b score) float64 { return 1 / (1 + math.Exp(a.Score()-b.Score())) }
 
+// nanDraw answers NaN for equal skills and zero otherwise, so only the range
+// check of the win predictor case can catch it: a NaN draw between two
+// different skills already fails the symmetry check of the rated win.
+func nanDraw(a, b score) float64 {
+	if a.Score() == b.Score() {
+		return math.NaN()
+	}
+
+	return 0
+}
+
 // firstSideDraws answers 0.25 only when the first side has the higher score.
 func firstSideDraws(a, b score) float64 {
 	if a.Score() > b.Score() {

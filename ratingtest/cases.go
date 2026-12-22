@@ -83,17 +83,19 @@ func checkTie[S rating.Skill](r *reporter, system rating.System[S], a S, n int, 
 	}
 }
 
+// checkInputsUnchanged rates a match between two or three sides, as many as
+// the system declared: the first side wins and the other sides draw with each
+// other. Rate must leave its inputs as they were and return one result per side.
 func checkInputsUnchanged[S rating.Skill](r *reporter, system rating.System[S], a S, sides int) {
-	if sides < defaultSides {
-		r.skip("system rates at most two sides")
-
-		return
-	}
-
-	skills := newcomers(a, defaultSides)
+	skills := newcomers(a, min(sides, defaultSides))
 	before := append([]S(nil), skills...)
 
-	got, err := system.Rate(skills, rating.Match{Ranks: []int{0, 1, 1}})
+	ranks := []int{0, 1}
+	if len(skills) == defaultSides {
+		ranks = append(ranks, 1)
+	}
+
+	got, err := system.Rate(skills, rating.Match{Ranks: ranks})
 	if err != nil {
 		r.errorf("Rate returned an error: %v", err)
 
@@ -223,7 +225,7 @@ func checkWinPredictor[S rating.Skill](r *reporter, system rating.System[S], a S
 	}
 
 	draw := predictor.DrawProbability(a, a)
-	if draw < 0 || draw > 1 {
+	if !finite(draw) || draw < 0 || draw > 1 {
 		r.errorf("DrawProbability of equal skills %v and %v is %v, want a value in [0, 1]", a, a, draw)
 	}
 
