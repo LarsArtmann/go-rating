@@ -258,7 +258,7 @@ Gates, one command each, run by the manager.
 22. `go test ./... -count=1 -coverpkg=./...`, a profile that shows cross-package reach for the gap tool.
 23. ~~`go mod tidy -diff`, which must print nothing.~~ done — `go mod tidy -diff` was clean on 2026-12-15, it printed nothing
 24. ~~`golangci-lint run ./...` on the final tree. It reported 0 issues on the tree of this report.~~ done — `golangci-lint run ./... --timeout 30m` printed `0 issues.` on 2026-12-15 (golangci-lint 2.16.0), and no Go file changed after `b918ede`, whose lint check of the nix flake passed too
-25. `dprint check`
+25. ~~`dprint check`~~ done — `dprint check` prints nothing on the tree of 2026-12-22
 26. `buildflow`, the quality gate, with the buildflow skill loaded first.
 27. `nix flake check`: format, line budget, build, test, race, vet and lint.
 28. Measure `paths()` in the ten `errors_test.go` files against the 30-line rule, decide whether a table literal counts as a function, and record the decision in `AGENTS.md`.

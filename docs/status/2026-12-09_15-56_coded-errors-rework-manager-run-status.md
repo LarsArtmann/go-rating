@@ -304,7 +304,7 @@ The split worker uses GLM-5.4; the other fifteen use `glm-5.3-flash` on Z.ai.
 39. `TODO_LIST.md`: the rows this task finished are removed; T61 is closed by the documentation of the zero values, or kept if question g2 goes the other way; T67 gets n5.
 40. This report and the report of 12:37 are annotated in place with `done at <hash>`.
 41. The report of 2026-12-07 is annotated in place. **→ routed to TODO_LIST Low impact section, the "Annotate the report of 2026-12-07 in place" row**
-42. `dprint fmt` on the edited documents; `dprint check` on the tree.
+42. ~~`dprint fmt` on the edited documents; `dprint check` on the tree.~~ done — `dprint check` prints nothing on the tree of 2026-12-22
 43. The catalogue program and its outputs are trashed.
 44. The BuildFlow gate; what remains is triaged and named.
 45. ~~`docs-gates freshness . --audit-all`.~~ done — `docs-gates freshness . --audit-all` exits 0 on 2026-12-21 after the final harvest
