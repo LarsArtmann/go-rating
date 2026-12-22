@@ -36,7 +36,7 @@ Nothing is released yet: no tag exists, so the module cannot be fetched from a p
 - The fifth decision record, `docs/adr/0005-one-contract-rejections-at-the-boundary-and-shared-helpers.md`: a dataset rejects a self-comparison when it is recorded, the zero value of a system is rejected, one shared first-seen roster, `rating.RateSingles`.
 - The fourth decision record, `docs/adr/0004-coded-errors-and-first-party-dependencies.md`: every error is a coded error of go-error-family, and a first-party dependency is allowed when it carries a concrete need.
 - `errorfamily` sentinels in the ten packages: each package declares its errors as coded sentinels with an error code of the package and a condition, for example `elo.invalid_option` and `whr.self_game`, rejections, and `rating.skill_type`, `rating.nil_system`, `rating.not_team_system` and `rating.result_count`, orchestrations.
-- The message tables: every package with sentinels has an `errors_test.go` whose `TestMessages` pins the exact message of every error path, ten files with 118 rows in all.
+- The message tables: every package with sentinels has an `errors_test.go` whose `TestMessages` pins the exact message of every error path, ten files with 120 rows in all.
 - `internal/errorcontext`: `Of` states what is wrong in place of the generic message of a sentinel, `In` names the place where an error arose, `Count` forms the plural and `NilOption` builds the error for a nil option; `Of`, `In` and `NilOption` keep the family and the code of the error they build on, and `fit.Configure` rejects a nil option with `NilOption`.
 - The contract tests in `internal/errcontract`: `Assert` checks a package's sentinels and `AssertPaths` its message table, `TestEverySentinelDeclarationKeepsTheContract` parses the sentinel declarations of the module and `TestEveryErrorCallKeepsItsShape` scans every production error call, with the controls `TestViolations`, `TestPathViolations`, `TestAssertPassesAFakeSentinel`, `TestAssertPathsPassAFakePath` and `TestSourceScanControls`.
 
@@ -70,4 +70,5 @@ Nothing is released yet: no tag exists, so the module cannot be fetched from a p
 ### Fixed
 
 - `rating`: `Record` and `RecordTeams` return an error that wraps `ErrResultCount` and leave the table unchanged when a system returns a wrong number of skills or teams. They used to panic.
+- `rating`: `RateSingles` returns an error that wraps `ErrResultCount` and no result when the team system returns another number of teams than the match has sides, or a team of another size than one. An empty team used to panic with an index out of range.
 - `rating`: `Standings` lists every known competitor once. A newcomer that was recorded, forgotten by a restore and recorded again used to appear twice; it now keeps its first-seen position.
