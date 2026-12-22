@@ -16,10 +16,10 @@ const (
 	readmeRule = "Change the README and the example together."
 	// userModule is the module path line the go.mod snippet of the README shows.
 	userModule = "module example.com/yourapp"
-	// goRatingModule is what the go.mod snippet of the README has to mention.
-	goRatingModule = "github.com/larsartmann/go-rating"
 	// otherModule is a module path line no rule of the README accepts.
 	otherModule = "module example.com/other"
+	// goRatingModule is what the go.mod snippet of the README has to mention.
+	goRatingModule = "github.com/larsartmann/go-rating"
 )
 
 // TestReadmeSnippetsMatchExamples keeps the rule of AGENTS.md that the Go
@@ -61,9 +61,10 @@ type driftCase struct {
 	block *readmeBlock
 }
 
-// driftCases builds the cases of every README block that an example pins. A
-// block that no example pins is reported here, since it has nothing to drift
-// from, and by TestReadmeSnippetsMatchExamples with the reason.
+// driftCases returns, for every README block that an example pins, the block
+// with one of its lines changed. A block that no example pins is reported here,
+// since it has nothing to drift from, and by TestReadmeSnippetsMatchExamples
+// with the reason.
 func driftCases(t *testing.T, examples []example) []driftCase {
 	t.Helper()
 
@@ -83,55 +84,49 @@ func driftCases(t *testing.T, examples []example) []driftCase {
 }
 
 // driftCasesOf returns the cases of one pinned README block: the go.mod snippet
-// gets another module path, a snippet of Go a changed statement and, where it
-// shows an output, a changed output.
+// gets another module path, a block of Go a changed statement, a changed output
+// comment and a changed output block.
 func driftCasesOf(block readmeBlock) []driftCase {
-	if !parsesAsStatements(texts(block.statements)) {
+	if !parsesAsStatements(block.statements) {
 		return []driftCase{{drift: "another module path", block: withOtherModule(block)}}
 	}
 
-	statement := block
+	statement, comment, text := block, block, block
 	statement.statements = changeNumber(block.statements)
-	cases := []driftCase{{drift: "a changed statement", block: &statement}}
+	comment.output = changeNumber(block.output)
+	text.text = changeNumber(block.text)
 
-	if block.output != nil {
-		comment := block
-		comment.output = changeNumber(block.output)
-		cases = append(cases, driftCase{drift: "a changed output comment", block: &comment})
+	return []driftCase{
+		{drift: "a changed statement", block: &statement},
+		{drift: "a changed output comment", block: &comment},
+		{drift: "a changed output block", block: &text},
 	}
-
-	if block.text != nil {
-		text := block
-		text.text = changeNumber(block.text)
-		cases = append(cases, driftCase{drift: "a changed output block", block: &text})
-	}
-
-	return cases
 }
 
 // withOtherModule returns a copy of the go.mod block whose module path line
 // is another one.
 func withOtherModule(block readmeBlock) *readmeBlock {
 	at := slices.Index(block.code, userModule)
-	lines := slices.Replace(slices.Clone(block.code), at, at+1, otherModule)
-	changed := newReadmeBlock(block.number, fenced{lang: "go", line: block.line, lines: lines}, block.text)
+	changed := block
+	changed.code = slices.Replace(slices.Clone(block.code), at, at+1, otherModule)
 
 	return &changed
 }
 
 // changeNumber returns a copy of the lines in which the first digit is another
 // digit, or with a line added when no line holds a digit.
-func changeNumber(lines []readmeLine) []readmeLine {
+func changeNumber(lines []string) []string {
 	changed := slices.Clone(lines)
+
 	for i, line := range changed {
-		if j := strings.IndexFunc(line.text, unicode.IsDigit); j >= 0 {
-			changed[i].text = line.text[:j] + otherDigit(line.text[j]) + line.text[j+1:]
+		if j := strings.IndexFunc(line, unicode.IsDigit); j >= 0 {
+			changed[i] = line[:j] + otherDigit(line[j]) + line[j+1:]
 
 			return changed
 		}
 	}
 
-	return append(changed, readmeLine{text: "drift", line: changed[len(changed)-1].line})
+	return append(changed, "drift")
 }
 
 // otherDigit returns a digit that differs from the one given.
@@ -146,7 +141,7 @@ func otherDigit(digit byte) string {
 // check returns an empty string when an example pins the block, and the reason
 // it does not otherwise.
 func (b *readmeBlock) check(examples []example) string {
-	if !parsesAsStatements(texts(b.statements)) {
+	if !parsesAsStatements(b.statements) {
 		return b.checkGoMod()
 	}
 
@@ -156,7 +151,7 @@ func (b *readmeBlock) check(examples []example) string {
 	}
 
 	for _, found := range pinned {
-		if sameLines(examples[found].output, b.output) && sameLines(examples[found].output, b.text) {
+		if shown := b.shown(); shown == nil || slices.Equal(examples[found].output, shown) {
 			return ""
 		}
 	}
@@ -168,14 +163,13 @@ func (b *readmeBlock) check(examples []example) string {
 // go.mod snippet: it must show the module path the README promises and mention
 // this module.
 func (b *readmeBlock) checkGoMod() string {
-	lines := trimLines(b.code)
-	if slices.Contains(lines, userModule) && mentions(lines, goRatingModule) {
+	if slices.Contains(b.code, userModule) && mentions(b.code, goRatingModule) {
 		return ""
 	}
 
 	return fmt.Sprintf("the block holds no Go statement, so it is read as a go.mod snippet: "+
 		"it must have the line `%s` and mention `%s`, but its lines are %q. %s",
-		userModule, goRatingModule, lines, readmeRule)
+		userModule, goRatingModule, b.code, readmeRule)
 }
 
 // mentions reports whether one of the lines contains the text.
@@ -197,69 +191,76 @@ func (b *readmeBlock) pinnedBy(examples []example) []int {
 	return pinned
 }
 
+// shown returns the output the block shows: its // Output: comment, or else
+// the text block that follows it.
+func (b *readmeBlock) shown() []string {
+	if b.output != nil {
+		return b.output
+	}
+
+	return b.text
+}
+
 // unmatched explains that no example contains the lines of the block.
 func (b *readmeBlock) unmatched(examples []example) string {
-	line := b.statements[firstUnmatched(examples, b.statements)]
+	first := firstUnmatched(examples, b.statements)
 
 	return fmt.Sprintf("no example contains its lines in this order: the first line without a match "+
-		"is README.md:%d, %s. %s", line.line, describe(line), readmeRule)
+		"is README.md:%d, %s. %s", b.lineOf(first), describe(b.statements[first]), readmeRule)
+}
+
+// lineOf returns the README line of the i-th statement of the block.
+func (b *readmeBlock) lineOf(i int) int {
+	next := 0
+
+	for _, statement := range b.statements[:i+1] {
+		for b.code[next] != statement {
+			next++
+		}
+
+		next++
+	}
+
+	return b.line + next
 }
 
 // describe names a line of the README the way a reader finds it.
-func describe(line readmeLine) string {
-	if line.text == "" {
+func describe(line string) string {
+	if line == "" {
 		return "the blank line"
 	}
 
-	return strconv.Quote(line.text)
+	return strconv.Quote(line)
 }
 
 // outputDiffers explains why the example, which has the lines of the block,
 // does not print the output the block shows.
 func (b *readmeBlock) outputDiffers(found *example) string {
-	for _, shown := range [][]readmeLine{b.output, b.text} {
-		if !sameLines(found.output, shown) {
-			return fmt.Sprintf("its lines are those of %s, but the output it shows is not the // Output: "+
-				"comment of that example: %s. %s", found.where, firstDifference(shown, found.output, b.line), readmeRule)
+	return fmt.Sprintf("its lines are those of %s, but the output it shows is not the // Output: "+
+		"comment of that example: %s. %s", found.where, b.firstDifference(found.output), readmeRule)
+}
+
+// firstDifference describes the first line at which the output the block shows
+// differs from what the example prints; a missing line reads as nothing.
+func (b *readmeBlock) firstDifference(printed []string) string {
+	shown := b.shown()
+
+	for i := range max(len(shown), len(printed)) {
+		if i >= len(shown) || i >= len(printed) || shown[i] != printed[i] {
+			return fmt.Sprintf("its line %d shows %s where the example prints %s", i+1, at(shown, i), at(printed, i))
 		}
 	}
 
 	return ""
 }
 
-// difference is the first line at which an output the README shows differs
-// from what an example prints.
-type difference struct {
-	line    int    // the 1-based number of the README line
-	shown   string // what the README shows there, or nothing
-	printed string // what the example prints at the same place, or nothing
-}
-
-// String renders the difference for the message of a drift.
-func (d difference) String() string {
-	return fmt.Sprintf("README.md:%d shows %s where the example prints %s", d.line, d.shown, d.printed)
-}
-
-// firstDifference returns the first line at which the output the README shows
-// differs from what the example prints; a missing line reads as nothing.
-func firstDifference(shown, printed []readmeLine, block int) difference {
-	for i := range max(len(shown), len(printed)) {
-		switch {
-		case i >= len(shown):
-			return difference{line: shown[len(shown)-1].line + 1, shown: "nothing", printed: quoted(printed[i].text)}
-		case i >= len(printed):
-			return difference{line: shown[i].line, shown: quoted(shown[i].text), printed: "nothing"}
-		case shown[i].text != printed[i].text:
-			return difference{line: shown[i].line, shown: quoted(shown[i].text), printed: quoted(printed[i].text)}
-		}
+// at returns the i-th line between backticks, or nothing when there is none.
+func at(lines []string, i int) string {
+	if i >= len(lines) {
+		return "nothing"
 	}
 
-	return difference{line: block}
-}
-
-// quoted returns the text between backticks, as the README writes code.
-func quoted(text string) string {
-	return "`" + text + "`"
+	return "`" + lines[i] + "`"
 }
 
 // parsesAsStatements reports whether the lines read as the statements of a
@@ -277,9 +278,9 @@ func parsesAsStatements(lines []string) bool {
 
 // containsRun reports whether want appears in have as one contiguous run of
 // equal lines, in order.
-func containsRun(have []string, want []readmeLine) bool {
+func containsRun(have, want []string) bool {
 	for start := range max(len(have)-len(want)+1, 0) {
-		if equalRun(have[start:start+len(want)], want) {
+		if slices.Equal(have[start:start+len(want)], want) {
 			return true
 		}
 	}
@@ -287,32 +288,12 @@ func containsRun(have []string, want []readmeLine) bool {
 	return len(want) == 0
 }
 
-// equalRun reports whether the two line lists are equal, line by line.
-func equalRun(have []string, want []readmeLine) bool {
-	for i, line := range want {
-		if have[i] != line.text {
-			return false
-		}
-	}
-
-	return true
-}
-
-// sameLines reports whether the output of an example is the output the README
-// shows, or the README shows none.
-func sameLines(printed, shown []readmeLine) bool {
-	if shown == nil {
-		return true
-	}
-
-	return equalRun(texts(printed), shown)
-}
-
 // firstUnmatched returns the index of the first line of want that ends the
 // longest prefix of want that no example contains as a contiguous run.
-func firstUnmatched(examples []example, want []readmeLine) int {
+func firstUnmatched(examples []example, want []string) int {
 	for i := range want {
 		prefix := want[:i+1]
+
 		if !slices.ContainsFunc(examples, func(found example) bool { return containsRun(found.body, prefix) }) {
 			return i
 		}
