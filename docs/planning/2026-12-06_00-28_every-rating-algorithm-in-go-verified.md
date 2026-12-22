@@ -572,7 +572,7 @@ pipeline, the overflow guard and full test suites), `7cfefd6` (the batch models,
 conformance suite, the examples and the project files). At 08:27 the finishing plan
 (`ab1cff8`) superseded the items that were still open; they were finished under it, and
 section 7 marks each item's outcome. The work up to `ead555b` is the subject of the
-first status report, `docs/status/2026-12-06_05-09_go-rating-first-execution-status.md`.
+first status report, `docs/status/archived/2026-12-06_05-09_go-rating-first-execution-status.md`.
 
 ### 12.2 Annotation, 2026-12-07
 
