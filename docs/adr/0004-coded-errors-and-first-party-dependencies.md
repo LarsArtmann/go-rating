@@ -27,7 +27,7 @@ Every error the library returns is a coded error of go-error-family.
 1. **Sentinels.** Each package declares its errors as
    `var ErrX error = errorfamily.NewRejection("<package>.<condition>", "<what is wrong>")`.
    The code names the package and a lower snake case condition; the message says what is wrong and does not repeat the package.
-2. **Families.** Data the library cannot use is a `Rejection`: a match, a skill, a setting or a dataset, and nothing changed. Four errors are an `Orchestration`, because the calling program or a `System` broke the contract of the package and the data is not at fault: `rating.ErrSkillType`, `rating.ErrNilDuel`, `rating.ErrNotTeamSystem` and `rating.ErrResultCount`.
+2. **Families.** Data the library cannot use is a `Rejection`: a match, a skill, a setting or a dataset, and nothing changed. Four errors are an `Orchestration`, because the calling program or a `System` broke the contract of the package and the data is not at fault: `rating.ErrSkillType`, `rating.ErrNilSystem`, `rating.ErrNotTeamSystem` and `rating.ErrResultCount`.
 3. **Where it arose.** A call site adds what it found and where with `errorcontext.Of(cause, format, args...)`: the result keeps the family and the code of the cause and the cause stays reachable through `errors.Is`. When the sentinel is the generic `invalid option`, the message of the call site also states the requirement, for example `tau is 0.2, it must be finite and in the range from 0.3 to 1.2`.
 4. **Seams.** A call site with nothing to add passes the error on unchanged.
 5. **Matching.** `errors.Is` stays the way to recognize a sentinel. It is the standard API for matching a value, and the migration to `errors.AsType` that erraudit suggests for it would be wrong here.
