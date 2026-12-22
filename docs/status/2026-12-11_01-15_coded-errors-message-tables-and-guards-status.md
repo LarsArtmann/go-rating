@@ -247,7 +247,7 @@ Coverage.
 
 13. `elo` (95.5): name the lines the side check made unreachable from the package's own tests, then reach them through a path that exists or delete them.
 14. ~~`glicko` (93.9): the same.~~ done — coverage of `glicko` is 95.5% in the verification snapshot of `FEATURES.md`, measured on 2026-12-15 with `go test ./... -race -count=1 -cover`, above the 94.9% before the side checks; the checks are one `check` since `d20e625`
-15. `glicko2` (93.6): the same.
+15. ~~`glicko2` (93.6): the same.~~ done at `808907d`
 16. `internal/errcontract` (90.7): name the uncovered lines of `paths.go` and `source_test.go` and cover them. Item 1 covers some.
 17. Add a test in `internal/fit` that reaches `fit.go:61`, the `NilOption` call with an invalid option.
 18. Run the gap tool again after items 13 to 17. Target: no unreached site among my files.

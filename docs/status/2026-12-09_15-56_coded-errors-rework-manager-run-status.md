@@ -271,7 +271,7 @@ The split worker uses GLM-5.4; the other fifteen use `glm-5.3-flash` on Z.ai.
 4. ~~`glicko/messages_test.go`.~~ done at `449f839`, `d37533b`
 5. `glicko2/messages_test.go`, with the volatility that does not converge.
 6. ~~`trueskill/messages_test.go`, with the floating point underflow, read against `8a39d8a` (c7).~~ done at `7189afb`
-7. `openskill/messages_test.go`, with the empty team and a realistic overflow.
+7. ~~`openskill/messages_test.go`, with the empty team and a realistic overflow.~~ done — the table of openskill/errors_test.go has the empty-team row and the overflow row, and openskill/overflow_test.go pins the realistic bound since 9fc9507
 8. ~~`bradleyterry/messages_test.go`, with a competitor that never loses.~~ done at `737b0f8`
 9. ~~`plackettluce/messages_test.go`, with the no-convergence.~~ done at `b1a769f`
 10. ~~`davidson/messages_test.go`, with a dataset that is not connected and the no-convergence.~~ done at `a36108f`
