@@ -115,7 +115,6 @@ func (t *Table[K, S]) stored(key K) (S, bool) {
 	return t.entries[position].skill, true
 }
 
-
 // check reports whether the table rates with no system: a nil system, or a
 // nil pointer stored in one, which no constructor built.
 func (t *Table[K, S]) check() error {
