@@ -153,54 +153,24 @@ func (m *model) chain(first int) []int {
 // newSystem builds one competitor's system: the Hessian and the gradient of
 // every node, with the forward elimination of the LU decomposition done.
 func (m *model) newSystem(chain []int) system {
-	count := len(chain)
-	sys := system{
-		diagonal: make([]float64, count),
-		hessian:  make([]float64, count),
-		gradient: make([]float64, count),
-		link:     make([]float64, count),
-		step:     make([]float64, count),
-	}
+	sys := emptySystem(len(chain))
 
 	for i, idx := range chain {
 		current := &m.nodes[idx]
-		if i == 0 { // the prior against rating zero on the first day
-			div := 1 / (current.gamma + 1)
-			sys.gradient[i] = m.priorWins * (1 - 2*current.gamma*div)
-			sys.hessian[i] = -2 * m.priorWins * current.gamma * div * div
-			sys.diagonal[i] = sys.hessian[i]
+		if i == 0 {
+			sys.addPrior(m.priorWins, current.gamma)
 		}
 
-		var gamesSum, curvature float64
+		gamesSum, curvature := m.gameTerms(current)
+		sys.addGames(i, current, gamesSum, curvature)
 
-		for _, game := range current.games {
-			opponentGamma := m.nodes[game.node].gamma
-			inv := 1 / (current.gamma + opponentGamma)
-			gamesSum += inv
-			curvature += opponentGamma * inv * inv
-		}
-
-		sys.diagonal[i] -= curvature*current.gamma + hessianEpsilon
-		sys.hessian[i] -= curvature*current.gamma + hessianEpsilon
-		sys.gradient[i] += current.wins - current.gamma*gamesSum
-
-		if i == count-1 {
+		if i == len(chain)-1 {
 			break
 		}
 
-		next := i + 1
-		nextGamma := m.nodes[chain[next]].gamma
-		virtualGames := m.link / float64(m.nodes[chain[next]].day-current.day)
-		sys.link[i] = virtualGames * halfLink
-		sys.diagonal[i] -= sys.link[i]
-		sys.hessian[i] -= sys.link[i]
-		linkGradient := (nextGamma - current.gamma) / current.gamma * virtualGames * halfLink
-		sys.gradient[i] += linkGradient
-
-		elimination := sys.link[i] / sys.diagonal[i]
-		sys.diagonal[next] = -sys.link[i] - elimination*sys.link[i]
-		sys.hessian[next] = -sys.link[i]
-		sys.gradient[next] = -linkGradient - elimination*sys.gradient[i]
+		next := &m.nodes[chain[i+1]]
+		virtualGames := m.link / float64(next.day-current.day)
+		sys.addLink(i, virtualGames, current.gamma, next.gamma)
 	}
 
 	return sys
