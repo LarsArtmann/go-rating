@@ -50,9 +50,16 @@ func SideAdvantage() Option {
 
 // reporter routes every violation of one case to the test or to Collect's slice.
 type reporter struct {
-	t        testing.TB // nil while collecting
+	t        testing.TB // the subtest of the case; nil while collecting
 	name     string
 	failures *[]string
+}
+
+// newReporter returns the reporter of one named case: a violation fails the
+// test that runs the suite as a subtest, or goes to failures when the Collect
+// option gave a slice. Only perform hands it the subtest.
+func newReporter(name string, failures *[]string) *reporter {
+	return &reporter{t: nil, name: name, failures: failures}
 }
 
 func (r *reporter) errorf(format string, args ...any) {
@@ -66,11 +73,15 @@ func (r *reporter) errorf(format string, args ...any) {
 	r.t.Errorf(format, args...)
 }
 
-// skip ends the check because it does not apply to the system.
+// skip ends the check because it does not apply to the system: it skips only
+// the subtest of the case, and records nothing while collecting, so that the
+// other cases still run.
 func (r *reporter) skip(reason string) {
-	if r.t != nil {
-		r.t.Skip(reason) // a skipped check collects nothing
+	if r.t == nil {
+		return
 	}
+
+	r.t.Skip(reason)
 }
 
 func two[S rating.Skill](r *reporter, system rating.System[S], skills []S, m rating.Match, what string) []S {
@@ -89,10 +100,36 @@ func two[S rating.Skill](r *reporter, system rating.System[S], skills []S, m rat
 	return got
 }
 
+// namedCheck is one case of the suite: its name and the check that runs it.
+type namedCheck struct {
+	name  string
+	check func(*reporter)
+}
+
+// steps returns the cases of the suite in the order Assert runs them, bound to
+// system, its newcomer skill and the options.
+func steps[S rating.Skill](system rating.System[S], cfg config) []namedCheck {
+	a, b := system.Newcomer(), system.Newcomer()
+
+	return []namedCheck{
+		{name: "newcomer", check: func(r *reporter) { checkNewcomer(r, a, b) }},
+		{name: "win rewards", check: func(r *reporter) { checkWinRewards(r, system, a, b) }},
+		{name: "tie is symmetric", check: func(r *reporter) { checkTie(r, system, a, 2, cfg) }},
+		{name: "inputs unchanged", check: func(r *reporter) { checkInputsUnchanged(r, system, a, cfg.sides) }},
+		{name: "three sides", check: func(r *reporter) { checkTie(r, system, a, defaultSides, cfg) }},
+		{name: "mirror", check: func(r *reporter) { checkMirror(r, system, a, b) }},
+		{name: "invalid matches", check: func(r *reporter) { checkInvalidMatches(r, system, a, b) }},
+		{name: "predictor", check: func(r *reporter) { checkPredictor(r, system, a, cfg.sides) }},
+		{name: "win predictor", check: func(r *reporter) { checkWinPredictor(r, system, a) }},
+	}
+}
+
 // Assert verifies that system keeps the rating.System contract. Every
 // violation is reported through t as a failed subtest, or recorded by the
-// Collect option; Assert never panics and always returns normally. By default
-// the system is expected to rate matches of up to three sides.
+// Collect option; a case that does not apply to the system skips its subtest
+// and records nothing. Assert never panics and always returns normally: a nil
+// system is reported like a violation. By default the system is expected to
+// rate matches of up to three sides.
 func Assert[S rating.Skill](t *testing.T, system rating.System[S], options ...Option) {
 	t.Helper() // a collected violation never reaches t, so this is harmless
 
@@ -101,22 +138,18 @@ func Assert[S rating.Skill](t *testing.T, system rating.System[S], options ...Op
 		option(&cfg)
 	}
 
-	a, b := system.Newcomer(), system.Newcomer()
+	if system == nil {
+		perform(t, newReporter("nil system", cfg.failures), reportNilSystem)
 
-	for _, step := range []struct {
-		name  string
-		check func(*reporter)
-	}{
-		{"newcomer", func(r *reporter) { checkNewcomer(r, a, b) }},
-		{"win rewards", func(r *reporter) { checkWinRewards(r, system, a, b) }},
-		{"tie is symmetric", func(r *reporter) { checkTie(r, system, a, 2, cfg) }},
-		{"inputs unchanged", func(r *reporter) { checkInputsUnchanged(r, system, a, cfg.sides) }},
-		{"three sides", func(r *reporter) { checkTie(r, system, a, defaultSides, cfg) }},
-		{"mirror", func(r *reporter) { checkMirror(r, system, a, b) }},
-		{"invalid matches", func(r *reporter) { checkInvalidMatches(r, system, a, b) }},
-		{"predictor", func(r *reporter) { checkPredictor(r, system, a, cfg.sides) }},
-		{"win predictor", func(r *reporter) { checkWinPredictor(r, system, a) }},
-	} {
-		perform(t, &reporter{t: t, name: step.name, failures: cfg.failures}, step.check)
+		return
 	}
+
+	for _, c := range steps(system, cfg) {
+		perform(t, newReporter(c.name, cfg.failures), c.check)
+	}
+}
+
+// reportNilSystem reports a system that is nil: no case can run on it.
+func reportNilSystem(r *reporter) {
+	r.errorf("no case can run on a system that is nil")
 }
