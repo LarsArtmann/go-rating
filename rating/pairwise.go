@@ -20,8 +20,8 @@ const fullParticipation = 1.0
 // and each side's skill carries forward from one duel to the next. Every side
 // has one member and only full participation is supported. A duel that is nil
 // or a nil pointer is no system: Rate rejects it with an error wrapping
-// ErrNilDuel before it looks at the match, and Newcomer answers with the zero
-// skill.
+// ErrNilSystem before it looks at the match, and Newcomer answers with the
+// zero skill.
 func Pairwise[S Skill](duel Duel[S]) System[S] {
 	return pairwise[S]{duel: duel}
 }
@@ -34,7 +34,7 @@ type pairwise[S Skill] struct {
 // Newcomer returns the underlying duel system's skill for a competitor with
 // no history, or the zero value of S when the duel is nil or a nil pointer.
 func (p pairwise[S]) Newcomer() S {
-	if nilDuel(p.duel) {
+	if nilSystem(p.duel) {
 		var zero S
 
 		return zero
@@ -46,11 +46,11 @@ func (p pairwise[S]) Newcomer() S {
 // Rate returns the posterior skills after the sides with the given prior
 // skills finished the match described by m; the inputs are never modified and
 // the results keep the input order. A duel that is nil or a nil pointer is an
-// error wrapping ErrNilDuel, returned before the match is looked at. A
+// error wrapping ErrNilSystem, returned before the match is looked at. A
 // rejected match returns a nil slice and one of this package's errors.
 func (p pairwise[S]) Rate(skills []S, m Match) ([]S, error) {
-	if nilDuel(p.duel) {
-		return nil, errorcontext.Of(ErrNilDuel,
+	if nilSystem(p.duel) {
+		return nil, errorcontext.Of(ErrNilSystem,
 			"the duel of the pairwise system is nil, it must be a system built by its package, such as Default()")
 	}
 
@@ -120,15 +120,16 @@ func (p pairwise[S]) playAll(states []S, order, ranks []int) error {
 	return nil
 }
 
-// nilDuel reports whether duel holds no system: a nil interface, or a nil
+// nilSystem reports whether system holds no system: a nil interface, or a nil
 // pointer, map, slice, channel or function stored in one, which no constructor
-// built and which panics in the first method that reads it.
-func nilDuel(duel any) bool {
-	if duel == nil {
+// built and which panics in the first method that reads it. Every adapter of
+// the package asks it before it uses the system it holds.
+func nilSystem(system any) bool {
+	if system == nil {
 		return true
 	}
 
-	value := reflect.ValueOf(duel)
+	value := reflect.ValueOf(system)
 	kind := value.Kind()
 	nilable := kind == reflect.Chan || kind == reflect.Func || kind == reflect.Map ||
 		kind == reflect.Pointer || kind == reflect.Slice
