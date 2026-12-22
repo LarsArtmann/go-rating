@@ -10,12 +10,18 @@ import (
 )
 
 // RecordTeams applies m, a match with one team per entry of teams, and
-// returns the competitors' prior state in team-then-member order. It returns
-// an error wrapping ErrNotTeamSystem when the system cannot rate teams,
-// ErrDuplicateKey when a competitor plays on two sides, and ErrResultCount
-// when the system returns a different number of teams or skills than the
-// teams have members; the table is then unchanged and the snapshot is nil.
+// returns the competitors' prior state in team-then-member order. A table
+// that rates with no system returns an error wrapping ErrNilSystem before
+// the teams are looked at. It returns an error wrapping ErrNotTeamSystem
+// when the system cannot rate teams, ErrDuplicateKey when a competitor plays
+// on two sides, and ErrResultCount when the system returns a different
+// number of teams or skills than the teams have members; the table is then
+// unchanged and the snapshot is nil.
 func (t *Table[K, S]) RecordTeams(teams [][]K, m Match) (Snapshot[K, S], error) {
+	if err := t.check(); err != nil {
+		return nil, err
+	}
+
 	teamSystem, ok := t.system.(TeamSystem[S])
 	if !ok {
 		return nil, errorcontext.Of(ErrNotTeamSystem,
