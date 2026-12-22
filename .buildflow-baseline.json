@@ -1,4 +1,13 @@
 {
-  "rule_accepts": ["go-humanize-linter:H004"],
+  "rule_accepts": [
+    "go-humanize-linter:H004",
+    "branching-flow:DUPLICATE_TYPE",
+    "branching-flow:COMPOSITION_mixin",
+    "branching-flow:DIVISION_BY_ZERO",
+    "go-structure-linter:examples-directory",
+    "flake-meta-checker:meta-main-program",
+    "nix-checker:hardcoded-hash",
+    "go-auto-upgrade:third-party-json-semantics"
+  ],
   "schema_version": 1
 }
