@@ -1,4 +1,4 @@
-// This file holds the terms that fill one competitor's system: the prior on a first day, the games of a day and the link to the next day with its elimination step.
+// This file holds how one competitor's system is filled, term by term: the empty system, the prior on a first day, the games of a day and the link to the next day with its elimination step.
 
 package whr
 

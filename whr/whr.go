@@ -169,8 +169,8 @@ func Fit[K comparable](data *Dataset[K], options ...Option) (*Ratings[K], error)
 	return newRatings(data, config), nil
 }
 
-// newRatings returns the ratings of every game of data fitted with the
-// settings: the fitted history, its log-likelihood and the position of every
+// newRatings fits every game of data with the settings and returns the
+// result: the fitted history, its log-likelihood and the position of every
 // competitor.
 func newRatings[K comparable](data *Dataset[K], config settings) *Ratings[K] {
 	history := buildModel(data.orderedGames(), data.orderedCompetitors())
