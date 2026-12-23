@@ -1,6 +1,7 @@
 package davidson_test
 
 import (
+	"math"
 	"testing"
 
 	"github.com/larsartmann/go-rating/davidson"
@@ -27,6 +28,7 @@ func sentinels() []errcontract.Sentinel {
 	return []errcontract.Sentinel{
 		errcontract.Rejection("davidson.invalid_option", davidson.ErrInvalidOption),
 		errcontract.Rejection("davidson.self_comparison", davidson.ErrSelfComparison),
+		errcontract.Rejection("davidson.invalid_key", davidson.ErrInvalidKey),
 		errcontract.Rejection("davidson.no_games", davidson.ErrNoGames),
 		errcontract.Rejection("davidson.disconnected", davidson.ErrDisconnected),
 		errcontract.Rejection("davidson.missing_skill", davidson.ErrMissingSkill),
@@ -132,6 +134,40 @@ func paths() []errcontract.Path {
 				return davidson.NewDataset[string]().AddTie("b", "b")
 			},
 			Message: "b ties with themselves, but a game needs two competitors",
+		},
+		{
+			Name:     "invalid winner key",
+			Sentinel: davidson.ErrInvalidKey,
+			Trigger: func() error {
+				return davidson.NewDataset[float64]().Add(math.NaN(), 1)
+			},
+			Message: "the winner NaN does not compare equal to itself, so the dataset can never find it again",
+		},
+		{
+			Name:     "invalid loser key",
+			Sentinel: davidson.ErrInvalidKey,
+			Trigger: func() error {
+				return davidson.NewDataset[float64]().Add(1, math.NaN())
+			},
+			Message: "the loser NaN does not compare equal to itself, so the dataset can never find it again",
+		},
+		{
+			Name:     "invalid key of the first competitor of a tie",
+			Sentinel: davidson.ErrInvalidKey,
+			Trigger: func() error {
+				return davidson.NewDataset[float64]().AddTie(math.NaN(), 1)
+			},
+			Message: "the first competitor of a tie NaN does not compare equal to itself, " +
+				"so the dataset can never find it again",
+		},
+		{
+			Name:     "invalid key of the second competitor of a tie",
+			Sentinel: davidson.ErrInvalidKey,
+			Trigger: func() error {
+				return davidson.NewDataset[float64]().AddTie(1, math.NaN())
+			},
+			Message: "the second competitor of a tie NaN does not compare equal to itself, " +
+				"so the dataset can never find it again",
 		},
 		{
 			Name:     "disconnected",

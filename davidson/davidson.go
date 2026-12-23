@@ -23,6 +23,11 @@ var (
 		"davidson.self_comparison",
 		"a competitor was compared with itself",
 	)
+	// ErrInvalidKey is returned when a competitor does not compare equal to itself, such as a NaN float.
+	ErrInvalidKey error = errorfamily.NewRejection(
+		"davidson.invalid_key",
+		"a competitor does not compare equal to itself",
+	)
 	// ErrNoGames is returned when the dataset holds no games.
 	ErrNoGames error = errorfamily.NewRejection("davidson.no_games", "the dataset holds no games")
 	// ErrDisconnected is returned when the comparison graph is not connected.
@@ -67,7 +72,9 @@ func NewDataset[K comparable]() *Dataset[K] {
 
 // Add records one game that winner won over loser. When winner and loser are
 // the same competitor, it returns an error wrapping ErrSelfComparison and
-// records nothing; any other game is recorded and it returns nil.
+// records nothing; when one of them does not compare equal to itself, such
+// as a NaN float, it returns an error wrapping ErrInvalidKey and records
+// nothing too; any other game is recorded and it returns nil.
 func (d *Dataset[K]) Add(winner, loser K) error {
 	if winner == loser {
 		return errorcontext.Of(
@@ -75,6 +82,10 @@ func (d *Dataset[K]) Add(winner, loser K) error {
 			"%v plays against themselves, but a game needs two competitors",
 			winner,
 		)
+	}
+
+	if err := checkKeys(winner, loser, "the winner", "the loser"); err != nil {
+		return err
 	}
 
 	d.firstSeen(winner)
@@ -87,10 +98,20 @@ func (d *Dataset[K]) Add(winner, loser K) error {
 
 // AddTie records one game that a and b tied. When a and b are the same
 // competitor, it returns an error wrapping ErrSelfComparison and records
-// nothing; any other game is recorded and it returns nil.
+// nothing; when one of them does not compare equal to itself, such as a NaN
+// float, it returns an error wrapping ErrInvalidKey and records nothing too;
+// any other game is recorded and it returns nil.
 func (d *Dataset[K]) AddTie(a, b K) error {
 	if a == b {
 		return errorcontext.Of(ErrSelfComparison, "%v ties with themselves, but a game needs two competitors", a)
+	}
+
+	if err := checkKeys(
+		a, b,
+		"the first competitor of a tie",
+		"the second competitor of a tie",
+	); err != nil {
+		return err
 	}
 
 	d.firstSeen(a)
@@ -98,6 +119,25 @@ func (d *Dataset[K]) AddTie(a, b K) error {
 	d.ties[a][b]++
 	d.ties[b][a]++
 	d.games, d.tieCount = d.games+1, d.tieCount+1
+
+	return nil
+}
+
+// checkKeys rejects first and second when either does not compare equal to
+// itself, such as a NaN float, before any map is written: the key never
+// finds its rows again, so its games would be lost and no fit could find its
+// skill. The two roles name the keys in the error, as "the winner" or "the
+// first competitor of a tie"; first is checked before second.
+func checkKeys[K comparable](first, second K, role, secondRole string) error {
+	if !fit.SelfEqual(first) {
+		return errorcontext.Of(ErrInvalidKey,
+			"%s %v does not compare equal to itself, so the dataset can never find it again", role, first)
+	}
+
+	if !fit.SelfEqual(second) {
+		return errorcontext.Of(ErrInvalidKey,
+			"%s %v does not compare equal to itself, so the dataset can never find it again", secondRole, second)
+	}
 
 	return nil
 }
