@@ -95,7 +95,7 @@ func Kappa(kappa float64) Option {
 	}
 }
 
-// ErrInvalidOption is returned for a configuration value or skill a system cannot use, for a nil option, and by the zero value of a system.
+// ErrInvalidOption is returned for a configuration value or skill a system cannot use, for a nil option, and by the zero value of a system and by a nil pointer, which every method treats as the zero value.
 var ErrInvalidOption error = errorfamily.NewRejection("openskill.invalid_option", "invalid option")
 
 // ErrOverflow is returned when the update overflowed for these skills. No
