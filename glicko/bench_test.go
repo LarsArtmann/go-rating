@@ -8,8 +8,10 @@ import (
 	"github.com/larsartmann/go-rating/rating"
 )
 
-// BenchmarkRatePeriod_OneGame measures one RatePeriod call for a newcomer
-// against a single game.
+// BenchmarkRatePeriod_OneGame measures one RatePeriod call against a single
+// game. The first iteration rates a newcomer, every later iteration rates the
+// posterior of the previous one on a winning streak, and that is what the
+// number describes.
 func BenchmarkRatePeriod_OneGame(b *testing.B) {
 	system := Default()
 	player := system.Newcomer()
@@ -31,9 +33,11 @@ func BenchmarkRatePeriod_OneGame(b *testing.B) {
 	}
 }
 
-// BenchmarkRatePeriod_FifteenGames measures one RatePeriod call for a
-// newcomer against fifteen games in one slice, built once before the loop and
-// passed once per call.
+// BenchmarkRatePeriod_FifteenGames measures one RatePeriod call against
+// fifteen games in one slice, built once before the loop and passed once per
+// call. The first iteration rates a newcomer, every later iteration rates the
+// posterior of the previous one on a winning streak, and that is what the
+// number describes.
 func BenchmarkRatePeriod_FifteenGames(b *testing.B) {
 	system := Default()
 	player := system.Newcomer()
