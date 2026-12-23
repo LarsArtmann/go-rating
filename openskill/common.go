@@ -31,7 +31,8 @@ type modelConfig struct {
 // side is one side of a match as every Weng-Lin model sees it: its members'
 // prior skills, its collective rating (the summed means and the summed
 // variances of its members), its finishing rank and, optionally, each
-// member's contribution weight (nil means every member counts fully).
+// member's contribution weight rescaled onto the range weightFloor to
+// weightCeiling (nil counts every member as weightFloor).
 type side struct {
 	teamRating
 
