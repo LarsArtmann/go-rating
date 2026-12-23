@@ -52,10 +52,12 @@ func (g *Glicko2) RatePeriod(player Skill, games ...Game) (Skill, error) {
 
 // Idle returns the player's skill after periods rating periods in a row
 // without competition: rating and volatility stay unchanged and the deviation
-// grows each period per the paper's idle rule, capped at the newcomer
-// deviation. The zero value of a system and a negative periods are errors
-// wrapping ErrInvalidOption, an unusable player one wrapping
-// rating.ErrInvalidSkill; zero periods returns the player unchanged.
+// grows each period per the paper's idle rule, in one step whatever the number
+// of periods. The grown deviation is capped at the larger of the player's own
+// deviation and the newcomer deviation, so Idle never lowers a deviation. The
+// zero value of a system and a negative periods are errors wrapping
+// ErrInvalidOption, an unusable player one wrapping rating.ErrInvalidSkill;
+// zero periods returns the player unchanged.
 func (g *Glicko2) Idle(player Skill, periods int) (Skill, error) {
 	if err := duel.CheckSystem(g, ErrInvalidOption); err != nil {
 		return Skill{}, err
@@ -64,19 +66,28 @@ func (g *Glicko2) Idle(player Skill, periods int) (Skill, error) {
 	return duel.Idle(player, periods, checkSkill, ErrInvalidOption, g.grown)
 }
 
-// grown returns the player's skill after periods idle periods: step 6
-// without a game, phi growing to sqrt(phi^2 + sigma^2), applied that many
-// times, with the deviation capped at the newcomer's.
+// grown returns the player's skill after periods idle periods: the deviation
+// grown in one step by grownDeviation, then kept between the player's own
+// deviation and the larger of the player's own and the newcomer's.
 func (g *Glicko2) grown(player Skill, periods int) Skill {
-	grown := toScale(player)
-	for range periods {
-		grown.phi = math.Sqrt(grown.phi*grown.phi + player.Volatility*player.Volatility)
-	}
+	reached := grownDeviation(player, periods)
+	limit := math.Max(player.Deviation, g.initial.Deviation)
 
 	idle := player
-	idle.Deviation = math.Min(scaleFactor*grown.phi, g.initial.Deviation)
+	idle.Deviation = math.Min(math.Max(reached, player.Deviation), limit)
 
 	return idle
+}
+
+// grownDeviation returns the player's deviation after periods idle periods,
+// uncapped: step 6 without a game grows phi to sqrt(phi^2 + sigma^2) per
+// period, so periods of them grow it to sqrt(phi^2 + periods*sigma^2), which
+// one step computes on the Glicko-2 scale for any number of periods.
+func grownDeviation(player Skill, periods int) float64 {
+	phi := player.Deviation / scaleFactor
+	sigma := player.Volatility
+
+	return scaleFactor * math.Sqrt(phi*phi+float64(periods)*sigma*sigma)
 }
 
 // opponentSums returns the variance sum of step 3 and the improvement sum of

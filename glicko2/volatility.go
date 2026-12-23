@@ -6,11 +6,13 @@ import (
 	errorfamily "github.com/larsartmann/go-error-family"
 
 	"github.com/larsartmann/go-rating/internal/errorcontext"
+	"github.com/larsartmann/go-rating/internal/mathx"
 )
 
 // ErrNoConvergence is returned by newVolatility when the Illinois iteration
 // fails to narrow the bracket to the convergence tolerance within the
-// permitted number of iterations.
+// permitted number of iterations, or when it ends at a volatility that is not
+// positive and finite.
 var ErrNoConvergence error = errorfamily.NewRejection("glicko2.no_convergence", "volatility iteration did not converge")
 
 const (
@@ -31,10 +33,13 @@ const (
 // volatility may move. It implements step 5 of Glickman's "Example of the
 // Glicko-2 system" (2012) and returns an error wrapping ErrNoConvergence if
 // the iteration exceeds maxVolatilityIterations without meeting the
-// convergence tolerance.
+// convergence tolerance, or if it ends at a volatility that is not positive
+// and finite.
 func newVolatility(sigma, phi, v, delta, tau float64) (float64, error) {
-	// Step 5.1: a = ln(sigma^2).
-	a := math.Log(sigma * sigma)
+	// Step 5.1: a = ln(sigma^2), written as 2 ln(sigma): sigma^2 underflows
+	// below about 1e-162 and overflows above about 1e154, where the logarithm
+	// stays finite.
+	a := 2 * math.Log(sigma)
 	f := func(x float64) float64 {
 		return volatilityObjective(x, a, phi, v, delta, tau)
 	}
@@ -50,7 +55,20 @@ func newVolatility(sigma, phi, v, delta, tau float64) (float64, error) {
 	}
 
 	// Step 5.5: sigma' = e^(A/2).
-	return math.Exp(paperA / 2), nil
+	return posterior(paperA)
+}
+
+// posterior returns sigma' = e^(A/2), step 5.5 of the paper, for the A the
+// iteration ended at; an A whose volatility is not positive and finite is an
+// error wrapping ErrNoConvergence, because no later period could use it.
+func posterior(paperA float64) (float64, error) {
+	sigmaPrime := math.Exp(paperA / 2)
+	if !mathx.Finite(sigmaPrime) || sigmaPrime <= 0 {
+		return 0, errorcontext.Of(ErrNoConvergence, "the volatility is %v after the iteration, it must be positive and finite",
+			sigmaPrime)
+	}
+
+	return sigmaPrime, nil
 }
 
 // initialB returns the initial value B that brackets ln(sigma'^2) together
