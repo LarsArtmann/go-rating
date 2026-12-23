@@ -1,4 +1,4 @@
-// This file benchmarks the rating period and the idle period of the original Glicko system on a newcomer's skill.
+// This file benchmarks the rating period and the idle period of the original Glicko system on a newcomer's skill, whose posterior each later iteration rates again.
 
 package glicko
 
