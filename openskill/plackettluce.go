@@ -46,10 +46,10 @@ func plRate(cfg *modelConfig, sides []side, scale float64, terms plTerms) []side
 // plTerms is what the model derives once per match from the quotient mu / c
 // of every side, with c the scale of the match in the paper.
 type plTerms struct {
-	quotients   []float64 // mu / c of every side
+	quotients    []float64 // mu / c of every side
 	exponentials []float64 // exp(mu / c) of every side, nil once the sums are shifted
-	shifts      []float64 // per team, the largest quotient of its sum once the sums are shifted, nil otherwise
-	sums        []float64 // per team q, the sum over the teams that did not finish above q of the exponential each adds to q
+	shifts       []float64 // per team, the largest quotient of its sum once the sums are shifted, nil otherwise
+	sums         []float64 // per team q, the sum over the teams that did not finish above q of the exponential each adds to q
 }
 
 // exponential returns the term team i adds to the sum of team q: exp(mu / c)
