@@ -105,31 +105,31 @@ func TestPairwiseHomeSide(t *testing.T) {
 		{
 			"two sides in input order: side 0 wins at home",
 			Match{},
-			[]ask{{home: 0, away: 1, outcome: Win}},
+			[]ask{{0, 1, Win}},
 			[]float64{11, 9},
 		},
 		{
 			"two sides, ranks {1, 0}: side 0 loses at home",
 			Match{Ranks: []int{1, 0}},
-			[]ask{{home: 0, away: 1, outcome: Loss}},
+			[]ask{{0, 1, Loss}},
 			[]float64{9, 11},
 		},
 		{
 			"three sides, ranks {2, 0, 1}",
 			Match{Ranks: []int{2, 0, 1}},
-			[]ask{{home: 1, away: 2, outcome: Win}, {home: 0, away: 1, outcome: Loss}, {home: 0, away: 2, outcome: Loss}},
+			[]ask{{1, 2, Win}, {0, 1, Loss}, {0, 2, Loss}},
 			[]float64{8, 12, 10},
 		},
 		{
 			"three sides, ranks {1, 2, 0}",
 			Match{Ranks: []int{1, 2, 0}},
-			[]ask{{home: 0, away: 2, outcome: Loss}, {home: 1, away: 2, outcome: Loss}, {home: 0, away: 1, outcome: Win}},
+			[]ask{{0, 2, Loss}, {1, 2, Loss}, {0, 1, Win}},
 			[]float64{10, 8, 12},
 		},
 		{
 			"three sides, ranks {1, 0, 1}: the tied sides draw",
 			Match{Ranks: []int{1, 0, 1}},
-			[]ask{{home: 0, away: 1, outcome: Loss}, {home: 1, away: 2, outcome: Win}, {home: 0, away: 2, outcome: Draw}},
+			[]ask{{0, 1, Loss}, {1, 2, Win}, {0, 2, Draw}},
 			[]float64{9.5, 12, 8.5},
 		},
 	}
@@ -142,15 +142,18 @@ func TestPairwiseHomeSide(t *testing.T) {
 	}
 }
 
-// checkHomeSide replays m on three seated sides with a home duel and checks
-// the duels it was asked, in order, and the points the sides end with.
+// checkHomeSide replays m on as many seated sides as result holds, with a home
+// duel, and checks the duels it was asked, in order, and the points the sides
+// end with, in input order.
 func checkHomeSide(t *testing.T, m Match, want []ask, result []float64) {
 	t.Helper()
 
 	duel := newHomeDuel(10)
 
-	skills := []seat{{index: 0, points: 10}, {index: 1, points: 10}, {index: 2, points: 10}}
-	skills = skills[:len(m.Ranks)]
+	skills := make([]seat, len(result))
+	for side := range skills {
+		skills[side] = seat{index: side, points: 10}
+	}
 
 	got, err := Pairwise(duel).Rate(skills, m)
 	if err != nil {
