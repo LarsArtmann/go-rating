@@ -1,7 +1,7 @@
 # go-rating: what the manager run forgot, did badly and leaves open, status of 2026-12-23
 
 > **Scope.** Written 2026-12-23 between 19:51 and 20:29 CET (`date`, run
-> twice) and finished about 20:55. It reports the manager run of this day,
+> twice) and finished about 21:55. It reports the manager run of this day,
 > from `081ee0e` at 02:22 to `013a817` at 21:41 plus the edits of this
 > report, and it sums up the whole run that began on 2026-12-19, whose
 > finished work the closing report of 2026-12-22 and its update record. The
