@@ -27,7 +27,12 @@ func NormalCDF(x float64) float64 {
 	return half * math.Erfc(-x/sqrtTwo)
 }
 
-// NormalCDFInverse returns the inverse of NormalCDF for p strictly between 0 and 1.
+// NormalCDFInverse returns the inverse of NormalCDF, finite only for p
+// strictly between 0 and 1. For p of 0 it answers minus infinity and for p of
+// 1 plus infinity, the mathematical values of the quantile at the ends of the
+// support; callers reject a non-finite result. A p at or below 1e-17 also
+// answers minus infinity, because the complementary error function inversion
+// cannot resolve an argument that small.
 func NormalCDFInverse(p float64) float64 {
 	return -sqrtTwo * math.Erfcinv(two*p)
 }
