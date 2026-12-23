@@ -20,6 +20,7 @@ func BenchmarkRateTeams_FourSides(b *testing.B) {
 	var rated [][]Skill
 
 	b.ReportAllocs()
+
 	for b.Loop() {
 		result, err := system.RateTeams(teams, match)
 		if err != nil {
@@ -52,6 +53,7 @@ func BenchmarkRateTeams_Partial(b *testing.B) {
 	var rated [][]Skill
 
 	b.ReportAllocs()
+
 	for b.Loop() {
 		result, err := system.RateTeams(teams, match)
 		if err != nil {
@@ -79,6 +81,7 @@ func BenchmarkPredictWin(b *testing.B) {
 	var wins []float64
 
 	b.ReportAllocs()
+
 	for b.Loop() {
 		result, err := system.PredictWin(teams)
 		if err != nil {
