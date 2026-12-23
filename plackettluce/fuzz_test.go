@@ -34,6 +34,10 @@ func FuzzFit(f *testing.F) {
 			return // the rotation is rejected only when the first one was not
 		}
 
+		if err := data.AddRanking([]float64{third, first, second}); err != nil {
+			return // the second rotation is rejected only when the earlier ones were not
+		}
+
 		skills, err := plackettluce.Fit(
 			data,
 			plackettluce.Tolerance(tol),
