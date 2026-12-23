@@ -104,7 +104,8 @@ func fullOmegaDelta(cfg *modelConfig, sides []side, i int, pair pairFunc) (float
 
 // windowOmegaDelta averages, over the teams within pairingWindow places of
 // team i, the contributions pair gives to the mean shift omega and the
-// variance shrinkage delta of team i.
+// variance shrinkage delta of team i. A match has at least two sides, so the
+// window of every team holds at least one other team to compare it with.
 func windowOmegaDelta(cfg *modelConfig, sides []side, i int, pair pairFunc) (float64, float64) {
 	start, end := max(0, i-pairingWindow), min(len(sides), i+pairingWindow+1)
 
@@ -121,10 +122,6 @@ func windowOmegaDelta(cfg *modelConfig, sides []side, i int, pair pairFunc) (flo
 		omega += pairOmega
 		delta += pairDelta
 		comparisons++
-	}
-
-	if comparisons == 0 {
-		return 0, 0
 	}
 
 	count := float64(comparisons)
