@@ -66,11 +66,16 @@ func sendDifferences(m *match) {
 // drawMargin is the performance difference within which size members draw.
 // size is the number of members of the two sides and at least two, because
 // an empty side is rejected before a match is built, so the margin is
-// positive.
+// positive; a draw probability of zero pins it at exactly zero, without the
+// negative zero the inverse of the median can return.
 func drawMargin(probability, size, beta float64) float64 {
 	upper := (probability + probabilityRange) / probabilityHalves
+	margin := mathx.NormalCDFInverse(upper) * math.Sqrt(size) * beta
+	if margin == 0 {
+		return 0
+	}
 
-	return mathx.NormalCDFInverse(upper) * math.Sqrt(size) * beta
+	return margin
 }
 
 // iterate sweeps the differences until the largest change of a sweep is at
