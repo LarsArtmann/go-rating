@@ -37,10 +37,11 @@ Nothing is released yet: no tag exists, so the module cannot be fetched from a p
 - The fifth decision record, `docs/adr/0005-one-contract-rejections-at-the-boundary-and-shared-helpers.md`: a dataset rejects a self-comparison when it is recorded, the zero value of a system is rejected, one shared first-seen roster, `rating.RateSingles`.
 - The fourth decision record, `docs/adr/0004-coded-errors-and-first-party-dependencies.md`: every error is a coded error of go-error-family, and a first-party dependency is allowed when it carries a concrete need.
 - `errorfamily` sentinels in the ten packages: each package declares its errors as coded sentinels with an error code of the package and a condition, for example `elo.invalid_option` and `whr.self_game`, rejections, and `rating.skill_type`, `rating.nil_system`, `rating.not_team_system` and `rating.result_count`, orchestrations.
-- The message tables: every package with sentinels has an `errors_test.go` whose `TestMessages` pins the exact message of every error path: ten files with 129 rows in all, the 27 rows of `rating` split between `errors_test.go` and `errors_table_test.go` to stay under the line budget.
+- The message tables: every package with sentinels has an `errors_test.go` whose `TestMessages` pins the exact message of every error path: ten files with 136 rows in all, the 27 rows of `rating` split between `errors_test.go` and `errors_table_test.go` to stay under the line budget.
 - `internal/errorcontext`: `Of` states what is wrong in place of the generic message of a sentinel, `In` names the place where an error arose, `Count` forms the plural of a noun that takes an s, `Plural` the plural of one given in both forms, as `Plural(2, "entry", "entries")`, and `NilOption` builds the error for a nil option; `Of`, `In` and `NilOption` keep the family and the code of the error they build on, and `fit.Configure` rejects a nil option with `NilOption`.
 - The contract tests in `internal/errcontract`: `Assert` checks a package's sentinels and `AssertPaths` its message table, `TestEverySentinelDeclarationKeepsTheContract` parses the sentinel declarations of the module and `TestEveryErrorCallKeepsItsShape` scans every production error call, with the controls `TestViolations`, `TestPathViolations`, `TestAssertPassesAFakeSentinel`, `TestAssertPathsPassAFakePath` and `TestSourceScanControls`.
 - `whr`: `ErrInvalidKey`, the rejection of a competitor key that does not compare equal to itself, such as a NaN float in a `Dataset[float64]`: `AddGame` returns an error wrapping it before anything is recorded, because no dataset could count such a key again. The day is checked first, then the self game, then the winner, then the loser.
+- `bradleyterry`, `davidson` and `plackettluce`: `ErrInvalidKey`, the rejection of a competitor key that does not compare equal to itself, such as a NaN float in a `Dataset[float64]`: `Add`, `AddTie` and `AddRanking` return an error that wraps it before anything is recorded, because no dataset can find such a key again. The self-comparison, or a too short or repeated ranking, is checked first, then the winner, the loser, the first and the second competitor of a tie, then each competitor of a ranking in order, counted from one.
 - `internal/fit`: `SelfEqual`, the shared check behind it: a key that does not compare equal to itself, such as a NaN float or a struct holding one, never finds its entry in a map.
 
 ### Changed
@@ -75,6 +76,8 @@ Nothing is released yet: no tag exists, so the module cannot be fetched from a p
 - `glicko.ErrMismatchedResult` and `glicko2.ErrMismatchedResult`. A rating period is a list of games, so it can no longer hold an outcome without an opponent.
 - `rating.ErrNonFiniteSkill`, replaced by `rating.ErrInvalidSkill`.
 
+- `internal/fit`: `Roster.Len` is removed; nothing called it.
+
 ### Fixed
 
 - `rating`: `Record` and `RecordTeams` return an error that wraps `ErrResultCount` and leave the table unchanged when a system returns a wrong number of skills or teams. They used to panic.
@@ -86,3 +89,5 @@ Nothing is released yet: no tag exists, so the module cannot be fetched from a p
 - `rating`: `Standings` lists every known competitor once. A newcomer that was recorded, forgotten by a restore and recorded again used to appear twice; it now keeps its first-seen position.
 - `ratingtest`: a case of `Assert` that does not apply to the system records nothing while `Collect` is used, and the next case runs. The case used to call `Skip` on the test that runs the suite, which ended it at the first inapplicable case and dropped every violation collected before it.
 - `whr`: a competitor key that does not compare equal to itself, such as `math.NaN()` in a `Dataset[float64]`, is rejected by `AddGame` with an error that wraps `ErrInvalidKey`, and nothing is recorded. It used to be appended to the players on every call and to get no node, so `Players()` listed it again and again and `Fit` panicked with an index out of range.
+- `bradleyterry` and `davidson`: `Add(NaN, 1)` with a float dataset used to panic with "assignment to entry in nil map", and `Add(1, NaN)` used to record a phantom competitor that `Fit` then blamed for never winning. Both are rejected with an error that wraps `ErrInvalidKey` and record nothing.
+- `plackettluce`: `AddRanking([]float64{NaN, NaN})` used to be accepted although a repeated competitor is rejected. It now returns an error that wraps `ErrInvalidKey` and records nothing.
