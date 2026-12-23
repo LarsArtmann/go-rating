@@ -95,6 +95,7 @@ func checkNilCountsOne(t *testing.T, system *OpenSkill) {
 
 	withNil := rateNewcomers(t, system, []int{1, 1}, nil)
 	withWeights := rateNewcomers(t, system, []int{1, 1}, [][]float64{{1}, {1}})
+
 	if slices.Equal(withNil, withWeights) {
 		t.Fatalf("nil weights and weights of 1 gave the same result %v, want nil to differ", withNil)
 	}
@@ -131,6 +132,7 @@ func checkAffineWeights(t *testing.T, system *OpenSkill, tc refCase) {
 	t.Helper()
 
 	teams := newcomers(tc.mu, tc.sigma, tc.sizes)
+
 	got, err := system.RateTeams(teams, rating.Match{Ranks: tc.ranks, Weights: affineWeights(tc.weights, 3, 7)})
 	if err != nil {
 		t.Fatalf("RateTeams: %v", err)
