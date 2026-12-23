@@ -163,7 +163,7 @@
             '';
 
             function-budget = mkCheck "function-budget" [ goPkg ] ''
-              files=$(find . -name '*.go' -not -name '*_test.go' | sort)
+              files=$(find "$PWD" -name '*.go' -not -name '*_test.go' | sort)
               mkdir functionbudget
               cat > functionbudget/go.mod <<'EOF'
               module functionbudget
