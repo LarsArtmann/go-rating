@@ -138,7 +138,7 @@ func checkRanks(sides int, ranks []int) error {
 
 	if len(ranks) != sides {
 		return errorcontext.Of(ErrRankCount, "Ranks has %s for %s, but every side needs one",
-			errorcontext.Plural(len(ranks), "entry", "entries"), errorcontext.Count(sides, "side"))
+			errorcontext.Plural(len(ranks), errorcontext.Noun{One: "entry", Many: "entries"}), errorcontext.Count(sides, "side"))
 	}
 
 	for side, rank := range ranks {
@@ -157,7 +157,8 @@ func checkWeights(members []int, weights [][]float64) error {
 
 	if len(weights) != len(members) {
 		return errorcontext.Of(ErrWeightCount, "Weights has %s for %s, but every side needs one",
-			errorcontext.Plural(len(weights), "entry", "entries"), errorcontext.Count(len(members), "side"))
+			errorcontext.Plural(len(weights), errorcontext.Noun{One: "entry", Many: "entries"}),
+			errorcontext.Count(len(members), "side"))
 	}
 
 	for side, sideWeights := range weights {
