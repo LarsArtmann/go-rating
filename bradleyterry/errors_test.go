@@ -1,6 +1,7 @@
 package bradleyterry_test
 
 import (
+	"math"
 	"testing"
 
 	"github.com/larsartmann/go-rating/bradleyterry"
@@ -27,6 +28,7 @@ func sentinels() []errcontract.Sentinel {
 	return []errcontract.Sentinel{
 		errcontract.Rejection("bradleyterry.invalid_option", bradleyterry.ErrInvalidOption),
 		errcontract.Rejection("bradleyterry.self_comparison", bradleyterry.ErrSelfComparison),
+		errcontract.Rejection("bradleyterry.invalid_key", bradleyterry.ErrInvalidKey),
 		errcontract.Rejection("bradleyterry.no_games", bradleyterry.ErrNoGames),
 		errcontract.Rejection("bradleyterry.disconnected", bradleyterry.ErrDisconnected),
 		errcontract.Rejection("bradleyterry.missing_skill", bradleyterry.ErrMissingSkill),
@@ -109,6 +111,22 @@ func paths() []errcontract.Path {
 				return bradleyterry.NewDataset[string]().Add("a", "a")
 			},
 			Message: "a is compared with themselves, but a comparison needs two competitors",
+		},
+		{
+			Name:     "invalid winner key",
+			Sentinel: bradleyterry.ErrInvalidKey,
+			Trigger: func() error {
+				return bradleyterry.NewDataset[float64]().Add(math.NaN(), 1)
+			},
+			Message: "the winner NaN does not compare equal to itself, so the dataset can never find it again",
+		},
+		{
+			Name:     "invalid loser key",
+			Sentinel: bradleyterry.ErrInvalidKey,
+			Trigger: func() error {
+				return bradleyterry.NewDataset[float64]().Add(1, math.NaN())
+			},
+			Message: "the loser NaN does not compare equal to itself, so the dataset can never find it again",
 		},
 		{
 			Name:     "disconnected",

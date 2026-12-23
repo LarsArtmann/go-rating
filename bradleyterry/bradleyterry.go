@@ -23,6 +23,11 @@ var (
 		"bradleyterry.self_comparison",
 		"a competitor was compared with itself",
 	)
+	// ErrInvalidKey is returned when a competitor does not compare equal to itself, such as a NaN float.
+	ErrInvalidKey error = errorfamily.NewRejection(
+		"bradleyterry.invalid_key",
+		"a competitor does not compare equal to itself",
+	)
 	// ErrNoGames is returned when the dataset holds no games.
 	ErrNoGames error = errorfamily.NewRejection("bradleyterry.no_games", "the dataset holds no games")
 	// ErrDisconnected is returned when the comparison graph is not connected.
@@ -63,17 +68,41 @@ func NewDataset[K comparable]() *Dataset[K] {
 
 // Add records one comparison that winner won over loser and returns nil. When
 // winner and loser are the same competitor, Add records nothing and returns
-// an error that wraps ErrSelfComparison.
+// an error that wraps ErrSelfComparison. A winner or a loser that does not
+// compare equal to itself, such as a NaN float, records nothing as well and
+// returns an error that wraps ErrInvalidKey.
 func (d *Dataset[K]) Add(winner, loser K) error {
 	if winner == loser {
 		return errorcontext.Of(ErrSelfComparison,
 			"%v is compared with themselves, but a comparison needs two competitors", winner)
 	}
 
+	if err := checkKeys(winner, loser); err != nil {
+		return err
+	}
+
 	d.firstSeen(winner)
 	d.firstSeen(loser)
 	d.counts[winner][loser]++
 	d.games++
+
+	return nil
+}
+
+// checkKeys rejects a winner or a loser that does not compare equal to
+// itself, such as a NaN float, before any map is written: the key never
+// finds its entry again, so its counts would be lost and no fit could find
+// its skill. The winner is checked first.
+func checkKeys[K comparable](winner, loser K) error {
+	if !fit.SelfEqual(winner) {
+		return errorcontext.Of(ErrInvalidKey,
+			"the winner %v does not compare equal to itself, so the dataset can never find it again", winner)
+	}
+
+	if !fit.SelfEqual(loser) {
+		return errorcontext.Of(ErrInvalidKey,
+			"the loser %v does not compare equal to itself, so the dataset can never find it again", loser)
+	}
 
 	return nil
 }
