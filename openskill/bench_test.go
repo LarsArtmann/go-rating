@@ -35,7 +35,7 @@ func BenchmarkRateTeams_FourSides(b *testing.B) {
 	}
 }
 
-// BenchmarkRateTeams_Partial measures the Thurstone-Mosteller model with the partial pair approximation rating the same match of four single-member sides of newcomers with ranks in a non-input order.
+// BenchmarkRateTeams_Partial measures the Thurstone-Mosteller model with the partial pair approximation rating a match of six single-member sides of newcomers with ranks in a non-input order: the pairing window of four covers every other side up to five sides, so six is the smallest match the window cuts.
 func BenchmarkRateTeams_Partial(b *testing.B) {
 	system, err := New(ThurstoneMostellerPartial)
 	if err != nil {
@@ -47,8 +47,10 @@ func BenchmarkRateTeams_Partial(b *testing.B) {
 		{system.Newcomer()},
 		{system.Newcomer()},
 		{system.Newcomer()},
+		{system.Newcomer()},
+		{system.Newcomer()},
 	}
-	match := rating.Match{Ranks: []int{2, 0, 3, 1}}
+	match := rating.Match{Ranks: []int{3, 0, 5, 1, 4, 2}}
 
 	var rated [][]Skill
 
