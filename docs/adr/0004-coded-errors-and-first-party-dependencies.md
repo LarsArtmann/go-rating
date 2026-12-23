@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-08
 **Status:** Accepted. Supersedes ADR-0002 where the two differ: the module may require a first-party library, and errors are no longer built with the standard library. Everything else ADR-0002 decided stays in force: the standard library remains the default, tests use `testing` only, and a third-party dependency still needs its own record.
-**Plan:** [the coded errors migration](../status/2026-12-07_22-40_coded-errors-migration-status.md), [the plan for a public v0.1.0](../planning/2026-12-08_11-52_everything-left-for-a-public-verified-v0.1.0.md)
+**Plan:** [the coded errors migration](../status/archived/2026-12-07_22-40_coded-errors-migration-status.md), [the plan for a public v0.1.0](../planning/2026-12-08_11-52_everything-left-for-a-public-verified-v0.1.0.md)
 
 ## Context
 

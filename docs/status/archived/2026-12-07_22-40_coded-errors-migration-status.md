@@ -1,6 +1,7 @@
 # Status: coded errors through go-error-family, 2026-12-07 22:40
 
 > **Live remainder:** TODO_LIST.md T101, the striking of this report's done rows in place. None of its items is open in the tree at `a3cda6f` on 2026-12-23: the coded-errors work that the reports of 2026-12-09 record closed the items of sections b, c, d and f, and `68d39c9` closed the `wrapcheck` decision of row b4. Archived 2026-12-23, when a sixteenth live report would have passed the cadence threshold.
+
 **Scope line.** This report describes the working tree of `go-rating` at HEAD `5952f94`
 (`git rev-parse --short HEAD`, run at 22:57 on 2026-12-07) plus the uncommitted changes
 other sessions had in flight at that moment. It covers one session's work: the migration
