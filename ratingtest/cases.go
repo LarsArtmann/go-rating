@@ -135,6 +135,12 @@ func checkMirror[S rating.Skill](r *reporter, system rating.System[S], a, b S, c
 		return
 	}
 
+	reportMirrorGaps(r, straight, reversed)
+}
+
+// reportMirrorGaps reports every side whose score differs between the
+// follow-up win and its mirror.
+func reportMirrorGaps[S rating.Skill](r *reporter, straight, reversed []S) {
 	for i := range straight {
 		// The mirrored match lists the sides in the other order, so 1-i.
 		if j := 1 - i; !nearlyEqual(straight[i].Score(), reversed[j].Score()) {
