@@ -212,6 +212,8 @@ func FuzzRatePeriod(f *testing.F) {
 	f.Add(1500.0, 0.0, 0.06, 1500.0, 350.0, 0.06, uint8(rating.Win))
 	f.Add(1500.0, -350.0, 0.06, 1500.0, 350.0, 0.06, uint8(rating.Win))
 	f.Add(1500.0, 350.0, 0.0, 1500.0, 350.0, 0.06, uint8(rating.Win))
+	f.Add(1500.0, 350.0, 1e-170, 1500.0, 350.0, 0.06, uint8(rating.Win))
+	f.Add(1500.0, 350.0, 1e155, 1500.0, 350.0, 0.06, uint8(rating.Win))
 	f.Add(1e300, 350.0, 0.06, 1e300, 350.0, 0.06, uint8(rating.Win))
 	f.Add(-1e300, 350.0, 0.06, -1e300, 350.0, 0.06, uint8(rating.Win))
 	f.Add(1500.0, 350.0, 0.06, 1500.0, 350.0, 0.06, uint8(9))
