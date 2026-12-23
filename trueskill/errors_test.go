@@ -56,6 +56,16 @@ func paths() []errcontract.Path {
 			Message: "the system is the zero value, build it with New or Default",
 		},
 		{
+			Name:     "nil pointer",
+			Sentinel: trueskill.ErrInvalidOption,
+			Trigger: func() error {
+				_, err := (*trueskill.TrueSkill)(nil).RateTeams(nil, rating.Match{})
+
+				return err
+			},
+			Message: "the system is the zero value, build it with New or Default",
+		},
+		{
 			Name:     "one competitor",
 			Sentinel: rating.ErrUnsupported,
 			Trigger: func() error {
@@ -75,6 +85,17 @@ func paths() []errcontract.Path {
 				return err
 			},
 			Message: "competitor 0 has mean NaN and deviation 1, they must be finite",
+		},
+		{
+			Name:     "negative deviation in the expected score",
+			Sentinel: rating.ErrInvalidSkill,
+			Trigger: func() error {
+				skills := []trueskill.Skill{{Mu: 25, Sigma: -1}, trueskill.Default().Newcomer()}
+				_, err := trueskill.Default().ExpectedScore(skills)
+
+				return err
+			},
+			Message: "competitor 0 has deviation -1, it must be finite and positive",
 		},
 		{
 			Name:     "one team",
@@ -200,6 +221,42 @@ func paths() []errcontract.Path {
 				return err
 			},
 			Message: "the result between the teams in rank positions 0 and 1: the draw interval has denominator 0 for standardized difference 1.65e+05 and standardized draw margin 0.122, but a denominator must not be 0",
+		},
+		{
+			Name:     "draw margin not finite",
+			Sentinel: trueskill.ErrFloatingPoint,
+			Trigger: func() error {
+				system, err := trueskill.New(trueskill.DrawProbability(0.9999999999999999))
+				if err != nil {
+					return err
+				}
+
+				teams := [][]trueskill.Skill{{system.Newcomer()}, {system.Newcomer()}}
+
+				_, err = system.RateTeams(teams, rating.Match{})
+
+				return err
+			},
+			Message: "the result between the teams in rank positions 0 and 1: " +
+				"the draw margin of the match is not finite for sigma 13.176683953104439",
+		},
+		{
+			Name:     "standardized difference not finite",
+			Sentinel: trueskill.ErrFloatingPoint,
+			Trigger: func() error {
+				system, err := trueskill.New(trueskill.Sigma(1.3e154))
+				if err != nil {
+					return err
+				}
+
+				teams := [][]trueskill.Skill{{system.Newcomer()}, {system.Newcomer()}}
+
+				_, err = system.RateTeams(teams, rating.Match{})
+
+				return err
+			},
+			Message: "the result between the teams in rank positions 0 and 1: " +
+				"the standardized difference of the match is not finite for sigma +Inf",
 		},
 	}
 }

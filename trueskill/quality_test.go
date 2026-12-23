@@ -190,6 +190,7 @@ func expectedScoreErrors() []errorCase {
 		{"three sides", []Skill{newcomerSkill(), newcomerSkill(), newcomerSkill()}, rating.ErrUnsupported},
 		{"one side", []Skill{newcomerSkill()}, rating.ErrUnsupported},
 		{"NaN skill", []Skill{rated(math.NaN(), 25.0/3.0), newcomerSkill()}, rating.ErrInvalidSkill},
+		{"zero deviation", []Skill{rated(25, 0), newcomerSkill()}, rating.ErrInvalidSkill},
 	}
 }
 
