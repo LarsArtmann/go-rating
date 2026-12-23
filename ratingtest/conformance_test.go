@@ -174,17 +174,17 @@ func newHomeAdvantage() homeAdvantage {
 	return homeAdvantage{rating.Pairwise[score](homeDraw{})}
 }
 
-// homeWin is a duel whose first side, the home side, gains two points for a
-// win where a win away from home gains one, so the mirror of a match is not
-// the mirrored result; homeAdvantage makes it a system.
+// homeWin is a zero-sum duel whose first side, the home side, gains two
+// points for a win where a win away from home gains one, so the mirror of a
+// match is not the mirrored result; homeAdvantage makes it a system.
 type homeWin struct{ onePoint }
 
 func (d homeWin) Duel(a, b score, outcome rating.Outcome) (score, score, error) {
 	switch outcome {
 	case rating.Win:
-		return score{a.value + 2}, b, nil
+		return score{a.value + 2}, score{b.value - 2}, nil
 	case rating.Loss:
-		return a, score{b.value + 1}, nil
+		return score{a.value - 1}, score{b.value + 1}, nil
 	}
 
 	return d.onePoint.Duel(a, b, outcome)
