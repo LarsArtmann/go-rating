@@ -56,9 +56,10 @@ func CheckSystem[S comparable](system *S, invalid error) error {
 	return nil
 }
 
-// isNil reports whether value holds no system: a nil interface, or a nil
-// pointer, map, slice, channel or function stored in one, which no constructor
-// built and which panics in the first method that reads it.
+// isNil reports whether value is nil: a nil interface, or a nil pointer, map,
+// slice, channel or function stored in one. CheckSystem reads such a system
+// as the zero value, because no constructor built it and the first method that
+// reads it panics.
 func isNil(value any) bool {
 	if value == nil {
 		return true
