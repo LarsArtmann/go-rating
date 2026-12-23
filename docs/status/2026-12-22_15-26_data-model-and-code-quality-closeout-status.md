@@ -290,17 +290,17 @@ a function in `ratingtest/cases.go`):
   packages (`-coverpkg=./...`) 97.5% of all statements.
 - **Flake.** `nix flake check --no-write-lock-file` exits 0.
 - **BuildFlow.** `buildflow` exits 0 at 16:20 CET: "passed with warnings",
-  the findings gate green, 26 findings below the error severity in two
-  owner-gated groups, `art-dupl` 12 (T32) and `govulncheck` (T112), and two
+  the findings gate green, 28 findings below the error severity in two
+  owner-gated groups, `art-dupl` 14 (T32) and `govulncheck` (T112), and two
   preflight warnings that come from the installed binary (T03).
 - **Errors, secrets, docs.** `erraudit lint ./... --max` exits 0,
   `go mod tidy -diff` prints nothing, `gitleaks git . --redact` prints `no
-  leaks found`, `docs-gates annotate .` is CLEAN with 350 struck items,
+  leaks found`, `docs-gates annotate .` is CLEAN with 352 struck items,
   `freshness --audit-all` FRESH and `cadence` HEALTHY.
 - **Budgets.** 1117 functions measured with `go/parser`: none in production
   over 30 lines, 88 in tests, most of them table-driven; no file over 300
-  lines; `art-dupl -t 5 .` detects 6 clone groups, each a declaration or a
-  prologue a package owns by design.
+  lines; `art-dupl -t 5 .` detects 7 clone groups, each a declaration, a prologue or a benchmark file that a package owns by design
+  benchmark file a package owns by design.
 - **CI.** The secret scan is green since the allowlist. The two latest push
   runs (`51240883998`, `51321738340`) failed in the lint job on
   intermediate commits of the fix wave, `golines` and `wsl_v5` in two test
