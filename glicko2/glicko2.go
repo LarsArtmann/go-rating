@@ -139,8 +139,15 @@ func (g *Glicko2) validate() error {
 	return nil
 }
 
-// Newcomer returns the skill of a competitor with no history.
-func (g *Glicko2) Newcomer() Skill { return g.initial }
+// Newcomer returns the skill of a competitor with no history. A nil pointer
+// answers the zero skill, as the zero value does.
+func (g *Glicko2) Newcomer() Skill {
+	if g == nil {
+		return Skill{}
+	}
+
+	return g.initial
+}
 
 // Duel returns both skills after a played against b and finished with
 // outcome, seen from a's side: each side is rated in its own rating period

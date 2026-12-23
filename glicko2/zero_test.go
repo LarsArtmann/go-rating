@@ -20,11 +20,32 @@ type zeroCase struct {
 func TestZeroValue(t *testing.T) {
 	t.Parallel()
 
+	assertRejectsEveryMethod(t, new(glicko2.Glicko2))
+}
+
+// TestNilPointer proves that a nil pointer is treated like the zero value by
+// every method: the same rejection, and Newcomer answers the zero skill.
+func TestNilPointer(t *testing.T) {
+	t.Parallel()
+
+	var system *glicko2.Glicko2
+
+	assertRejectsEveryMethod(t, system)
+	if got := system.Newcomer(); got != (glicko2.Skill{}) {
+		t.Fatalf("Newcomer on a nil pointer returned %v, want the zero skill", got)
+	}
+}
+
+// assertRejectsEveryMethod runs every method that can return an error on
+// system and requires the rejection of the zero value with its message.
+func assertRejectsEveryMethod(t *testing.T, system *glicko2.Glicko2) {
+	t.Helper()
+
 	for _, tc := range zeroCases() {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
-			err := tc.call(new(glicko2.Glicko2))
+			err := tc.call(system)
 			if !errors.Is(err, glicko2.ErrInvalidOption) {
 				t.Fatalf("%s on the zero value returned error %v, want ErrInvalidOption", tc.name, err)
 			}
