@@ -21,6 +21,7 @@ func buildBenchDataset(tb testing.TB) *Dataset[int] {
 	tb.Helper()
 
 	data := NewDataset[int]()
+
 	for i := range benchSetupGames {
 		winner := i % benchCompetitors
 		loser := (i*7 + 3) % benchCompetitors
@@ -29,6 +30,7 @@ func buildBenchDataset(tb testing.TB) *Dataset[int] {
 		if winner == loser {
 			continue
 		}
+
 		if err := data.AddGame(day, winner, loser); err != nil {
 			tb.Fatalf("AddGame(%d, %d, %d) = %v, want nil", day, winner, loser, err)
 		}
@@ -55,6 +57,7 @@ func BenchmarkAddGame(b *testing.B) {
 
 			break
 		}
+
 		last = len(data.games)
 	}
 
@@ -68,6 +71,7 @@ func BenchmarkAddGame(b *testing.B) {
 // whr.Iterations(10) so the run stays short.
 func BenchmarkFit_TenIterations(b *testing.B) {
 	data := buildBenchDataset(b)
+
 	var fitted *Ratings[int]
 
 	for b.Loop() {
@@ -77,6 +81,7 @@ func BenchmarkFit_TenIterations(b *testing.B) {
 
 			break
 		}
+
 		fitted = result
 	}
 
