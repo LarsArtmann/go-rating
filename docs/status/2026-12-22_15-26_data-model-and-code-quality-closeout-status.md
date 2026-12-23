@@ -350,3 +350,20 @@ a function in `ratingtest/cases.go`):
    (T32) and `govulncheck` (T112).
 3. The Glicko-2 deviation cap against the paper (T113), the OpenSkill
    weights (roadmap), the 30-line gate for production functions (T114).
+
+### Closed after the gates above were run
+
+1. T11: the doc comment of `NormalCDFInverse` states its limits (minus
+   infinity at 0 and at or below 1e-17, plus infinity at 1) and
+   `internal/mathx/limits_test.go` pins them.
+2. T15: a `bench_test.go` per system, 22 benchmarks in all with the two of
+   `internal/errorcontext`; measured values stand in `FEATURES.md`.
+3. T18: the execution log is appended to both plans (`a0dc050`).
+4. T60: `nix flake check --all-systems --no-build` evaluates the derivations
+   and apps of `aarch64-linux` and `aarch64-darwin` and prints `all checks
+   passed!`; nothing was built on them.
+5. T114 was added: no gate enforces the 30-line budget of production
+   functions, which a `go/parser` measurement finds kept (1117 functions,
+   none in production over the budget).
+6. `ratingtest.checkMirror` was split after that measurement found it at 36
+   lines.
