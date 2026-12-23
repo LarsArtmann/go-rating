@@ -32,22 +32,12 @@ func FuzzRate(f *testing.F) {
 	f.Fuzz(func(t *testing.T, a, b float64, outcome uint8) {
 		result := rating.Outcome(outcome)
 
-		var ranks []int
-
-		switch result {
-		case rating.Win: // side 0 won, so side 0 has the better rank
-			ranks = []int{0, 1}
-		case rating.Draw:
-			ranks = []int{0, 0}
-		case rating.Loss:
-			ranks = []int{1, 0}
-		default:
+		ranks := ranksOf(result)
+		if ranks == nil {
 			return // an unknown outcome has no result the posteriors could agree with
 		}
 
-		skills := []elo.Skill{{Rating: a}, {Rating: b}}
-
-		got, err := system.Rate(skills, rating.Match{Ranks: ranks})
+		got, err := system.Rate([]elo.Skill{{Rating: a}, {Rating: b}}, rating.Match{Ranks: ranks})
 		if err != nil {
 			return // any rejection is acceptable
 		}
@@ -56,56 +46,79 @@ func FuzzRate(f *testing.F) {
 			t.Fatalf("Rate(%v, %v, %v) returned %d skills, want 2", a, b, result, len(got))
 		}
 
-		for side, posterior := range got {
-			if math.IsNaN(posterior.Rating) || math.IsInf(posterior.Rating, 0) {
-				t.Fatalf(
-					"Rate(%v, %v, %v) side %d is %v, want finite ratings",
-					a, b, result, side, posterior.Rating,
-				)
-			}
-		}
+		checkPosteriors(t, a, b, result, got)
+	})
+}
 
-		if math.IsNaN(a) || math.IsInf(a, 0) || math.IsNaN(b) || math.IsInf(b, 0) {
-			return // only finite inputs carry an ordering the posteriors must agree with
-		}
+// ranksOf maps an outcome to the finishing ranks of the two sides, where the
+// winner has the better rank, and nil for an outcome no match can carry.
+func ranksOf(result rating.Outcome) []int {
+	switch result {
+	case rating.Win: // side 0 won, so side 0 has the better rank
+		return []int{0, 1}
+	case rating.Draw:
+		return []int{0, 0}
+	case rating.Loss:
+		return []int{1, 0}
+	default:
+		return nil
+	}
+}
 
-		if result == rating.Draw {
-			if a == b && got[0].Rating != got[1].Rating {
-				t.Fatalf(
-					"Rate(%v, %v, %v) = %v, %v, want equal skills to stay equal on a draw",
-					a, b, result, got[0].Rating, got[1].Rating,
-				)
-			}
+// checkPosteriors asserts the posterior ratings of a rated match: both stay
+// finite, and, on finite inputs, agree with the outcome.
+func checkPosteriors(t *testing.T, a, b float64, result rating.Outcome, got []elo.Skill) {
+	t.Helper()
 
-			return
-		}
-
-		winner, loser := got[0].Rating, got[1].Rating
-		if result == rating.Loss {
-			winner, loser = got[1].Rating, got[0].Rating
-		}
-
-		if a == b {
-			if winner < loser {
-				t.Fatalf(
-					"Rate(%v, %v, %v) = %v, %v, want equal skills to move toward the outcome",
-					a, b, result, got[0].Rating, got[1].Rating,
-				)
-			}
-
-			return
-		}
-
-		winnerPrior, loserPrior := a, b
-		if result == rating.Loss {
-			winnerPrior, loserPrior = b, a
-		}
-
-		if winner < winnerPrior || loser > loserPrior {
+	for side, posterior := range got {
+		if math.IsNaN(posterior.Rating) || math.IsInf(posterior.Rating, 0) {
 			t.Fatalf(
-				"Rate(%v, %v, %v) = %v, %v, want ratings to move toward the outcome",
+				"Rate(%v, %v, %v) side %d is %v, want finite ratings",
+				a, b, result, side, posterior.Rating,
+			)
+		}
+	}
+
+	if math.IsNaN(a) || math.IsInf(a, 0) || math.IsNaN(b) || math.IsInf(b, 0) {
+		return // only finite inputs carry an ordering the posteriors must agree with
+	}
+
+	if result == rating.Draw {
+		if a == b && got[0].Rating != got[1].Rating {
+			t.Fatalf(
+				"Rate(%v, %v, %v) = %v, %v, want equal skills to stay equal on a draw",
 				a, b, result, got[0].Rating, got[1].Rating,
 			)
 		}
-	})
+
+		return
+	}
+
+	winner, loser := got[0].Rating, got[1].Rating
+	if result == rating.Loss {
+		winner, loser = got[1].Rating, got[0].Rating
+	}
+
+	if a == b {
+		if winner < loser {
+			t.Fatalf(
+				"Rate(%v, %v, %v) = %v, %v, want equal skills to move toward the outcome",
+				a, b, result, got[0].Rating, got[1].Rating,
+			)
+		}
+
+		return
+	}
+
+	winnerPrior, loserPrior := a, b
+	if result == rating.Loss {
+		winnerPrior, loserPrior = b, a
+	}
+
+	if winner < winnerPrior || loser > loserPrior {
+		t.Fatalf(
+			"Rate(%v, %v, %v) = %v, %v, want ratings to move toward the outcome",
+			a, b, result, got[0].Rating, got[1].Rating,
+		)
+	}
 }
