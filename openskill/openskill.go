@@ -101,8 +101,8 @@ var ErrInvalidOption error = errorfamily.NewRejection("openskill.invalid_option"
 // ErrOverflow is returned when the update overflowed for these skills. No
 // model reaches it on a mean alone, as far as 1e300 from the others, since
 // the Plackett-Luce model reduces each of its sums by the largest quotient
-// it holds; every model reaches it from a sigma of about 1.34e154 on, where
-// its square leaves the float64 range.
+// it holds; every model reaches it only above a sigma of about 1.34e154,
+// where its square leaves the float64 range.
 var ErrOverflow error = errorfamily.NewRejection("openskill.overflow", "the update overflowed for these skills")
 
 // OpenSkill is a rating system using one of the Weng-Lin models. A system
