@@ -161,6 +161,61 @@
               done < <(shopt -s globstar nullglob; printf '%s\n' **/*.go | sort)
               [ "$failed" -eq 0 ] || exit 1
             '';
+
+            function-budget = mkCheck "function-budget" [ goPkg ] ''
+              files=$(find . -name '*.go' -not -name '*_test.go' | sort)
+              mkdir functionbudget
+              cat > functionbudget/go.mod <<'EOF'
+              module functionbudget
+
+              go 1.27
+              EOF
+              cat > functionbudget/main.go <<'EOF'
+              package main
+
+              import (
+                "fmt"
+                "go/ast"
+                "go/parser"
+                "go/token"
+                "os"
+              )
+
+              func main() {
+                found := 0
+                for _, path := range os.Args[1:] {
+                  set := token.NewFileSet()
+                  file, err := parser.ParseFile(set, path, nil, 0)
+                  if err != nil {
+                    fmt.Println(path, err)
+                    found++
+
+                    continue
+                  }
+
+                  for _, decl := range file.Decls {
+                    fn, ok := decl.(*ast.FuncDecl)
+                    if !ok || fn.Body == nil {
+                      continue
+                    }
+
+                    start := set.Position(fn.Pos())
+                    lines := set.Position(fn.End()).Line - start.Line + 1
+                    if lines > 30 {
+                      fmt.Printf("%s:%d: %s is %d lines (budget is under 30)\n", path, start.Line, fn.Name.Name, lines)
+                      found++
+                    }
+                  }
+                }
+
+                if found > 0 {
+                  os.Exit(1)
+                }
+              }
+              EOF
+              GOWORK=off GOFLAGS=-mod=mod GOPROXY=off go run ./functionbudget $files
+              [ $? -eq 0 ] || exit 1
+            '';
           };
 
           packages.default = goRating;
