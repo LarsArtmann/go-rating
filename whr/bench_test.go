@@ -13,11 +13,11 @@ const (
 	benchDays = 30
 )
 
-// buildBenchDataset returns a dataset of benchSetupGames games between
-// benchCompetitors competitors over benchDays days, built from the index i
-// with the deterministic pattern winner i % 20, loser (i*7+3) % 20 when the
-// two differ, day i / 34.
-func buildBenchDataset(tb testing.TB) *Dataset[int] {
+// recordBenchGames returns a fresh dataset with benchSetupGames games recorded
+// into it, between benchCompetitors competitors over benchDays days, built
+// from the index i with the deterministic pattern winner i % 20, loser
+// (i*7+3) % 20 when the two differ, day i / 34.
+func recordBenchGames(tb testing.TB) *Dataset[int] {
 	tb.Helper()
 
 	data := NewDataset[int]()
@@ -39,32 +39,25 @@ func buildBenchDataset(tb testing.TB) *Dataset[int] {
 	return data
 }
 
-// BenchmarkAddGame measures one AddGame call: appending a single decided game
-// to a dataset that already holds benchSetupGames games. Every iteration
-// builds a fresh dataset outside the timer, because AddGame appends and a
-// shared dataset would grow by more than a million games at the default
-// benchtime.
+// BenchmarkAddGame measures a fresh dataset plus a thousand recorded games:
+// every iteration builds a new dataset with benchSetupGames games recorded
+// into it through AddGame, so the reported time and allocations are per
+// thousand games, not per game. Every iteration builds a fresh dataset,
+// because AddGame appends and a shared dataset would grow by more than a
+// million games at the default benchtime.
 func BenchmarkAddGame(b *testing.B) {
 	b.ReportAllocs()
 
 	last := 0
 
 	for b.Loop() {
-		b.StopTimer()
-		data := buildBenchDataset(b)
-		b.StartTimer()
-
-		if err := data.AddGame(benchDays, benchCompetitors, benchCompetitors+1); err != nil {
-			last = -1
-
-			break
-		}
+		data := recordBenchGames(b)
 
 		last = len(data.games)
 	}
 
-	if last <= benchSetupGames {
-		b.Fatalf("game count after the run is %d, want more than %d", last, benchSetupGames)
+	if last != benchSetupGames {
+		b.Fatalf("game count after the run is %d, want %d", last, benchSetupGames)
 	}
 }
 
@@ -74,7 +67,7 @@ func BenchmarkAddGame(b *testing.B) {
 func BenchmarkFit_TenIterations(b *testing.B) {
 	b.ReportAllocs()
 
-	data := buildBenchDataset(b)
+	data := recordBenchGames(b)
 
 	var fitted *Ratings[int]
 
