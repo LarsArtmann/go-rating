@@ -45,6 +45,8 @@ func buildBenchDataset(tb testing.TB) *Dataset[int] {
 // shared dataset would grow by more than a million games at the default
 // benchtime.
 func BenchmarkAddGame(b *testing.B) {
+	b.ReportAllocs()
+
 	last := 0
 
 	for b.Loop() {
@@ -70,7 +72,7 @@ func BenchmarkAddGame(b *testing.B) {
 // games between benchCompetitors competitors spread over benchDays days, with
 // whr.Iterations(10) so the run stays short.
 func BenchmarkFit_TenIterations(b *testing.B) {
-	data := buildBenchDataset(b)
+  	data := buildBenchDataset(b)
 
 	var fitted *Ratings[int]
 
