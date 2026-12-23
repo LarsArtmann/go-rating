@@ -109,7 +109,8 @@ func TestRate_OverflowStartsWhereTheSigmaSquareOverflows(t *testing.T) {
 
 			_, err = system.Rate([]openskill.Skill{{Mu: 25, Sigma: 1.35e154}, newcomer}, rating.Match{})
 			if !errors.Is(err, openskill.ErrOverflow) {
-				t.Errorf("Rate with a sigma of 1.35e154 gave %v, want an error that matches %v", err, openskill.ErrOverflow)
+				t.Errorf("Rate with a sigma of 1.35e154 gave %v, want an error that matches %v",
+					err, openskill.ErrOverflow)
 			}
 		})
 	}

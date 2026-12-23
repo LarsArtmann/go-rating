@@ -13,9 +13,9 @@ func newPlackettLuce() rater { //nolint:ireturn // the constructor deliberately 
 // plQuotientLimit is the range of the quotient mu / c, from minus the limit
 // to plus the limit, within which the model exponentiates every quotient as
 // it is, as the reference implementation does, so that every result stays as
-// it was: exp(600) is about 3.8e260 and exp(-600) about 2.6e-261, far from
+// it was: exp(600) is about 3.8e260 and exp(-600) about 2.65e-261, far from
 // the points where exp overflows (710) or vanishes (-745), and a sum of them
-// cannot overflow, which would take some 1e47 sides. A quotient outside the
+// cannot overflow, which would take some 5e47 sides. A quotient outside the
 // range makes every sum reduce its terms by its own largest quotient: the
 // factor cancels in each ratio the model forms, every exponential is at most
 // 1 and every sum is at least 1, so none of them can overflow or vanish,
@@ -181,12 +181,13 @@ func plOmegaDelta(sides []side, i int, scale float64, terms plTerms, a []int) (f
 		}
 
 		quotient := terms.quotient(i, other)
-		delta += quotient * (1 - quotient) / float64(a[other])
 		if other == i {
 			omega += (1 - quotient) / float64(a[other])
 		} else {
 			omega -= quotient / float64(a[other])
 		}
+
+		delta += quotient * (1 - quotient) / float64(a[other])
 	}
 
 	omega *= teamI.sigmaSquared / scale
