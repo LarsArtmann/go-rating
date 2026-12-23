@@ -1,4 +1,4 @@
-// This file tests isNil, the check that reads a nil pointer as the zero value.
+// This file tests isNil, the check CheckSystem makes before it reads a system.
 
 package duel
 
