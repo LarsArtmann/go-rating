@@ -37,9 +37,11 @@ Nothing is released yet: no tag exists, so the module cannot be fetched from a p
 - The fifth decision record, `docs/adr/0005-one-contract-rejections-at-the-boundary-and-shared-helpers.md`: a dataset rejects a self-comparison when it is recorded, the zero value of a system is rejected, one shared first-seen roster, `rating.RateSingles`.
 - The fourth decision record, `docs/adr/0004-coded-errors-and-first-party-dependencies.md`: every error is a coded error of go-error-family, and a first-party dependency is allowed when it carries a concrete need.
 - `errorfamily` sentinels in the ten packages: each package declares its errors as coded sentinels with an error code of the package and a condition, for example `elo.invalid_option` and `whr.self_game`, rejections, and `rating.skill_type`, `rating.nil_system`, `rating.not_team_system` and `rating.result_count`, orchestrations.
-- The message tables: every package with sentinels has an `errors_test.go` whose `TestMessages` pins the exact message of every error path: ten files with 127 rows in all, the 27 rows of `rating` split between `errors_test.go` and `errors_table_test.go` to stay under the line budget.
+- The message tables: every package with sentinels has an `errors_test.go` whose `TestMessages` pins the exact message of every error path: ten files with 129 rows in all, the 27 rows of `rating` split between `errors_test.go` and `errors_table_test.go` to stay under the line budget.
 - `internal/errorcontext`: `Of` states what is wrong in place of the generic message of a sentinel, `In` names the place where an error arose, `Count` forms the plural of a noun that takes an s, `Plural` the plural of one given in both forms, as `Plural(2, "entry", "entries")`, and `NilOption` builds the error for a nil option; `Of`, `In` and `NilOption` keep the family and the code of the error they build on, and `fit.Configure` rejects a nil option with `NilOption`.
 - The contract tests in `internal/errcontract`: `Assert` checks a package's sentinels and `AssertPaths` its message table, `TestEverySentinelDeclarationKeepsTheContract` parses the sentinel declarations of the module and `TestEveryErrorCallKeepsItsShape` scans every production error call, with the controls `TestViolations`, `TestPathViolations`, `TestAssertPassesAFakeSentinel`, `TestAssertPathsPassAFakePath` and `TestSourceScanControls`.
+- `whr`: `ErrInvalidKey`, the rejection of a competitor key that does not compare equal to itself, such as a NaN float in a `Dataset[float64]`: `AddGame` returns an error wrapping it before anything is recorded, because no dataset could count such a key again. The day is checked first, then the self game, then the winner, then the loser.
+- `internal/fit`: `SelfEqual`, the shared check behind it: a key that does not compare equal to itself, such as a NaN float or a struct holding one, never finds its entry in a map.
 
 ### Changed
 
@@ -66,6 +68,7 @@ Nothing is released yet: no tag exists, so the module cannot be fetched from a p
 - The doc comments of `plackettluce.NewDataset`, `davidson.NewDataset`, `bradleyterry.NewDataset` and `whr.NewDataset` say that the zero value of the dataset is ready as well and that the nil pointer panics on the first record.
 - `go.mod` requires `github.com/larsartmann/go-error-family` v0.12.0, the module that gives every error its code and family; the errors are no longer built with the standard library.
 - `bradleyterry`, `plackettluce` and `davidson`: the message of a fit that did not converge says the change must end at or below the tolerance, which is the rule the iteration applies. It said below.
+- `whr`: the `won` flag of a game of the history, which nothing read, is gone, and `Ratings.At` answers a day after the last played one with the return that follows its loop instead of a second check before the loop and an unreachable return after it; no number changed.
 
 ### Removed
 
@@ -82,3 +85,4 @@ Nothing is released yet: no tag exists, so the module cannot be fetched from a p
 - `rating`: `RateSingles` returns an error that wraps `ErrResultCount` and no result when the team system returns another number of teams than the match has sides, or a team of another size than one. An empty team used to panic with an index out of range.
 - `rating`: `Standings` lists every known competitor once. A newcomer that was recorded, forgotten by a restore and recorded again used to appear twice; it now keeps its first-seen position.
 - `ratingtest`: a case of `Assert` that does not apply to the system records nothing while `Collect` is used, and the next case runs. The case used to call `Skip` on the test that runs the suite, which ended it at the first inapplicable case and dropped every violation collected before it.
+- `whr`: a competitor key that does not compare equal to itself, such as `math.NaN()` in a `Dataset[float64]`, is rejected by `AddGame` with an error that wraps `ErrInvalidKey`, and nothing is recorded. It used to be appended to the players on every call and to get no node, so `Players()` listed it again and again and `Fit` panicked with an index out of range.
