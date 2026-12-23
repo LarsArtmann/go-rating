@@ -213,7 +213,7 @@
                 }
               }
               EOF
-              GOWORK=off GOFLAGS=-mod=mod GOPROXY=off go run ./functionbudget $files
+              (cd functionbudget && GOWORK=off GOFLAGS=-mod=mod GOPROXY=off go run . $files)
               [ $? -eq 0 ] || exit 1
             '';
           };
