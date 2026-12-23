@@ -8,23 +8,26 @@ import (
 	"testing"
 )
 
-// reductionCases are matches of three one-member teams, in finishing order
-// with the last two tied, at the reference sigma. reduced says whether the
-// quotients leave plQuotientLimit; agreement is the least number of
-// significant digits the reduced result owes the unreduced one, and 0 asks
-// for equality bit for bit.
+// reductionCases are matches of one-member teams at the reference sigma,
+// with their means in finishing order, the first team first. reduced says
+// whether the quotients leave plQuotientLimit; agreement is the least number
+// of significant digits the reduced result owes the unreduced one, and 0
+// asks for equality bit for bit. Every unreduced sum here is finite.
 var reductionCases = []struct {
 	name      string
 	means     []float64
+	ranks     []int // nil: the finishing order is the input order
 	reduced   bool
 	agreement int
 }{
-	{"quotients within the limit", []float64{7000, 25, 25}, false, 0},
-	{"quotients within the limit below zero", []float64{-7000, 25, 25}, false, 0},
-	{"a strong winner", []float64{9000, 25, 25}, true, 12},
-	{"a weak winner", []float64{-9000, 25, 25}, true, 12},
-	{"a strong winner about to overflow", []float64{9340, 25, 25}, true, 12},
-	{"a weak loser", []float64{25, 25, -9000}, true, 12},
+	{"two sides within the limit", []float64{7000, 25}, nil, false, 0},
+	{"two sides below zero within the limit", []float64{-7000, 25}, nil, false, 0},
+	{"a strong winner at 9000", []float64{9000, 25}, nil, true, 12},
+	{"a strong winner about to overflow", []float64{9340, 25}, nil, true, 12},
+	{"a weak loser", []float64{25, -9000}, nil, true, 12},
+	{"a weak winner", []float64{-9000, 25}, nil, true, 12},
+	{"three sides with a tie within the limit", []float64{7000, 25, 25}, []int{0, 1, 1}, false, 0},
+	{"three sides with a tie reduced", []float64{9800, 25, 25}, []int{0, 1, 1}, true, 12},
 }
 
 // TestPlackettLuce_ReducedSumsAgree proves that reducing every sum by its
@@ -43,7 +46,7 @@ func TestPlackettLuce_ReducedSumsAgree(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
-			sides := reductionSides(system, tc.means)
+			sides := reductionSides(system, tc.means, tc.ranks)
 			scale := plC(cfg, sides)
 			terms := plTermsOf(sides, scale)
 
@@ -70,16 +73,16 @@ func TestPlackettLuce_ReducedSumsAgree(t *testing.T) {
 	}
 }
 
-// reductionSides returns the sides of one-member teams of the means, in the
-// finishing order given, with the last two teams tied, as the model asks for
-// them: in ascending rank order, ties keeping the input order.
-func reductionSides(system *OpenSkill, means []float64) []side {
+// reductionSides returns the sides of one-member teams of the means, with the
+// ranks, as the model asks for them: in ascending rank order, ties keeping
+// the input order, which the order of the means already is.
+func reductionSides(system *OpenSkill, means []float64, ranks []int) []side {
 	teams := make([][]Skill, len(means))
 	for i, mean := range means {
 		teams[i] = []Skill{{Mu: mean, Sigma: system.sigma}}
 	}
 
-	return buildSides(teams, []int{0, 1, 1}, nil, system.tau)
+	return buildSides(teams, ranks, nil, system.tau)
 }
 
 // flattened returns the skill of every one-member side, in order.
