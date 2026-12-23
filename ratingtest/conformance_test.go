@@ -174,6 +174,26 @@ func newHomeAdvantage() homeAdvantage {
 	return homeAdvantage{rating.Pairwise[score](homeDraw{})}
 }
 
+// homeWin is a duel whose first side, the home side, gains two points for a
+// win where a win away from home gains one, so the mirror of a match is not
+// the mirrored result; homeAdvantage makes it a system.
+type homeWin struct{ onePoint }
+
+func (d homeWin) Duel(a, b score, outcome rating.Outcome) (score, score, error) {
+	switch outcome {
+	case rating.Win:
+		return score{a.value + 2}, b, nil
+	case rating.Loss:
+		return a, score{b.value + 1}, nil
+	}
+
+	return d.onePoint.Duel(a, b, outcome)
+}
+
+func newHomeWin() homeAdvantage {
+	return homeAdvantage{rating.Pairwise[score](homeWin{})}
+}
+
 // declining declines every prediction with rating.ErrUnsupported.
 type declining struct{ correct }
 
@@ -259,8 +279,10 @@ func TestAssert_SideAdvantage(t *testing.T) {
 	t.Parallel()
 
 	system := newHomeAdvantage()
-	// Declared, the tie symmetry checks are skipped and every other case passes.
+	// Declared, the tie symmetry checks and the mirror are skipped and every other case passes.
 	assertCases(t, failedCases(t, system, SideAdvantage()))
-	// Undeclared, exactly the two tie symmetry cases fail: win rewards and mirror are unaffected by the draw.
+	assertCases(t, failedCases(t, newHomeWin(), SideAdvantage()))
+	// Undeclared, the two tie symmetry cases fail for the draw and the mirror fails for the win: a draw leaves the mirror intact.
 	assertCases(t, failedCases(t, system), "three sides", "tie is symmetric")
+	assertCases(t, failedCases(t, newHomeWin()), "mirror")
 }
