@@ -34,7 +34,10 @@ const (
 // Glicko-2 system" (2012) and returns an error wrapping ErrNoConvergence if
 // the iteration exceeds maxVolatilityIterations without meeting the
 // convergence tolerance, or if it ends at a volatility that is not positive
-// and finite.
+// and finite. A volatility whose square meets the float64 limit, about
+// 1.3e154, overflows the objective of the step: the iteration then ends at
+// the prior volatility within float precision and reports no error, while
+// the rating and the deviation of the rating period still update.
 func newVolatility(sigma, phi, v, delta, tau float64) (float64, error) {
 	// Step 5.1: a = ln(sigma^2), written as 2 ln(sigma) so that it stays finite
 	// for every positive sigma: sigma^2 underflows to 0 below about 1e-162 and
