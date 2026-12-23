@@ -2,7 +2,7 @@
 
 > **Scope.** Written 2026-12-23 between 19:51 and 20:29 CET (`date`, run
 > twice) and finished about 20:55. It reports the manager run of this day,
-> from `081ee0e` at 02:22 to `326d84e` at 20:29 plus the edits of this
+> from `081ee0e` at 02:22 to `013a817` at 21:41 plus the edits of this
 > report, and it sums up the whole run that began on 2026-12-19, whose
 > finished work the closing report of 2026-12-22 and its update record. The
 > auto-commit daemon made 126 commits today and 348 since 2026-12-19; I
@@ -56,7 +56,12 @@
   `wsl_v5` (3) findings in four files of `openskill`.
 - **Sizes.** 172 Go files, 114 test files, 315 test, fuzz, example and
   benchmark functions before the last rewrite; no file over 300 lines.
-- **With this report in the tree.** DOCS_STAMP
+- **With this report in the tree, 21:41 to 21:42 on `013a817` plus the
+  edits of this report.** dprint 0; docs gates: annotate CLEAN with 354
+  struck items, freshness FRESH, cadence 15 live reports of 15 and
+  ARCHIVE-HEALTHY; `nix flake check --no-write-lock-file` exit 0;
+  BuildFlow exit 0 with its findings gate green (28 findings,
+  `art-dupl` and `govulncheck`) and the same two preflight warnings.
 
 ## Summary
 
