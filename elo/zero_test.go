@@ -24,8 +24,8 @@ type rejectingCall struct {
 // call on the system it is given, next to the answer it owes a system that no
 // constructor built.
 type answeringCall struct {
-	name   string
-	call   func(system *elo.Elo) any
+	name    string
+	call    func(system *elo.Elo) any
 	unbuilt any
 }
 
@@ -59,8 +59,8 @@ func rejectingCalls() []rejectingCall {
 func answeringCalls() []answeringCall {
 	return []answeringCall{
 		{
-			name:   "Newcomer",
-			call:   func(system *elo.Elo) any { return system.Newcomer() },
+			name:    "Newcomer",
+			call:    func(system *elo.Elo) any { return system.Newcomer() },
 			unbuilt: elo.Skill{},
 		},
 	}
