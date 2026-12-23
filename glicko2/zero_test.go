@@ -31,7 +31,8 @@ func TestNilPointer(t *testing.T) {
 	var system *glicko2.Glicko2
 
 	assertRejectsEveryMethod(t, system)
-	if got := system.Newcomer(); got != (glicko2.Skill{}) {
+
+	if got := system.Newcomer(); got != (glicko2.Skill{Rating: 0, Deviation: 0, Volatility: 0}) {
 		t.Fatalf("Newcomer on a nil pointer returned %v, want the zero skill", got)
 	}
 }

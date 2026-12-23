@@ -143,7 +143,7 @@ func (g *Glicko2) validate() error {
 // answers the zero skill, as the zero value does.
 func (g *Glicko2) Newcomer() Skill {
 	if g == nil {
-		return Skill{}
+		return Skill{Rating: 0, Deviation: 0, Volatility: 0}
 	}
 
 	return g.initial
