@@ -75,7 +75,6 @@ Nothing is released yet: no tag exists, so the module cannot be fetched from a p
 
 - `glicko.ErrMismatchedResult` and `glicko2.ErrMismatchedResult`. A rating period is a list of games, so it can no longer hold an outcome without an opponent.
 - `rating.ErrNonFiniteSkill`, replaced by `rating.ErrInvalidSkill`.
-
 - `internal/fit`: `Roster.Len` is removed; nothing called it.
 
 ### Fixed
