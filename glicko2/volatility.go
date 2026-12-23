@@ -36,9 +36,9 @@ const (
 // convergence tolerance, or if it ends at a volatility that is not positive
 // and finite.
 func newVolatility(sigma, phi, v, delta, tau float64) (float64, error) {
-	// Step 5.1: a = ln(sigma^2), written as 2 ln(sigma): sigma^2 underflows
-	// below about 1e-162 and overflows above about 1e154, where the logarithm
-	// stays finite.
+	// Step 5.1: a = ln(sigma^2), written as 2 ln(sigma) so that it stays finite
+	// for every positive sigma: sigma^2 underflows to 0 below about 1e-162 and
+	// overflows to infinity above about 1e154.
 	a := 2 * math.Log(sigma)
 	f := func(x float64) float64 {
 		return volatilityObjective(x, a, phi, v, delta, tau)
@@ -64,7 +64,7 @@ func newVolatility(sigma, phi, v, delta, tau float64) (float64, error) {
 func posterior(paperA float64) (float64, error) {
 	sigmaPrime := math.Exp(paperA / 2)
 	if !mathx.Finite(sigmaPrime) || sigmaPrime <= 0 {
-		return 0, errorcontext.Of(ErrNoConvergence, "the volatility is %v after the iteration, it must be positive and finite",
+		return 0, errorcontext.Of(ErrNoConvergence, "the iterated volatility is %v, it must be positive and finite",
 			sigmaPrime)
 	}
 
