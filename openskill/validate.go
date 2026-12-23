@@ -49,10 +49,10 @@ func (o *OpenSkill) configure(options []Option) error {
 	return o.validate()
 }
 
-// check rejects the zero value of a system: it has no model because no
-// constructor built it.
+// check rejects a system that no constructor built: the zero value, which has
+// no model, and a nil pointer, which every method treats as the zero value.
 func (o *OpenSkill) check() error {
-	if o.model == nil {
+	if o == nil || o.model == nil {
 		return errorcontext.Of(ErrInvalidOption, "the system is the zero value, build it with New or Default")
 	}
 
