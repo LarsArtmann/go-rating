@@ -1,0 +1,111 @@
+// This file fuzzes Rate: every seeded and generated match must rate, reject or
+// stay finite, and never panic.
+
+package elo_test
+
+import (
+	"math"
+	"testing"
+
+	"github.com/larsartmann/go-rating/elo"
+	"github.com/larsartmann/go-rating/rating"
+)
+
+// FuzzRate feeds arbitrary ratings and outcomes into Rate: every input must
+// yield either an error or two skills with finite ratings that, on finite
+// inputs, agree with the outcome, and never a panic.
+func FuzzRate(f *testing.F) {
+	system := elo.Default()
+
+	f.Add(1500.0, 1500.0, uint8(rating.Win))
+	f.Add(1500.0, 1500.0, uint8(rating.Loss))
+	f.Add(1500.0, 1500.0, uint8(rating.Draw))
+	f.Add(math.NaN(), 1500.0, uint8(rating.Win))
+	f.Add(1500.0, math.NaN(), uint8(rating.Loss))
+	f.Add(math.Inf(1), 1500.0, uint8(rating.Draw))
+	f.Add(math.Inf(-1), 1500.0, uint8(rating.Win))
+	f.Add(0.0, 1500.0, uint8(rating.Win))
+	f.Add(1500.0, -5.0, uint8(rating.Draw))
+	f.Add(1e300, -1e300, uint8(rating.Win))
+	f.Add(-1e300, 1e300, uint8(rating.Loss))
+
+	f.Fuzz(func(t *testing.T, a, b float64, outcome uint8) {
+		result := rating.Outcome(outcome)
+
+		var ranks []int
+
+		switch result {
+		case rating.Win: // side 0 won, so side 0 has the better rank
+			ranks = []int{0, 1}
+		case rating.Draw:
+			ranks = []int{0, 0}
+		case rating.Loss:
+			ranks = []int{1, 0}
+		default:
+			return // an unknown outcome has no result the posteriors could agree with
+		}
+
+		skills := []elo.Skill{{Rating: a}, {Rating: b}}
+
+		got, err := system.Rate(skills, rating.Match{Ranks: ranks})
+		if err != nil {
+			return // any rejection is acceptable
+		}
+
+		if len(got) != 2 {
+			t.Fatalf("Rate(%v, %v, %v) returned %d skills, want 2", a, b, result, len(got))
+		}
+
+		for side, posterior := range got {
+			if math.IsNaN(posterior.Rating) || math.IsInf(posterior.Rating, 0) {
+				t.Fatalf(
+					"Rate(%v, %v, %v) side %d is %v, want finite ratings",
+					a, b, result, side, posterior.Rating,
+				)
+			}
+		}
+
+		if math.IsNaN(a) || math.IsInf(a, 0) || math.IsNaN(b) || math.IsInf(b, 0) {
+			return // only finite inputs carry an ordering the posteriors must agree with
+		}
+
+		if result == rating.Draw {
+			if a == b && got[0].Rating != got[1].Rating {
+				t.Fatalf(
+					"Rate(%v, %v, %v) = %v, %v, want equal skills to stay equal on a draw",
+					a, b, result, got[0].Rating, got[1].Rating,
+				)
+			}
+
+			return
+		}
+
+		winner, loser := got[0].Rating, got[1].Rating
+		if result == rating.Loss {
+			winner, loser = got[1].Rating, got[0].Rating
+		}
+
+		if a == b {
+			if winner < loser {
+				t.Fatalf(
+					"Rate(%v, %v, %v) = %v, %v, want equal skills to move toward the outcome",
+					a, b, result, got[0].Rating, got[1].Rating,
+				)
+			}
+
+			return
+		}
+
+		winnerPrior, loserPrior := a, b
+		if result == rating.Loss {
+			winnerPrior, loserPrior = b, a
+		}
+
+		if winner < winnerPrior || loser > loserPrior {
+			t.Fatalf(
+				"Rate(%v, %v, %v) = %v, %v, want ratings to move toward the outcome",
+				a, b, result, got[0].Rating, got[1].Rating,
+			)
+		}
+	})
+}
