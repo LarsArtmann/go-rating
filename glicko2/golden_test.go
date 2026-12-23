@@ -148,31 +148,28 @@ func TestDuel_MatchesRatePeriod(t *testing.T) {
 	}
 }
 
-// TestIdle checks the idle-period rule: rating and volatility stay unchanged
-// and the deviation grows each period, capped at the newcomer deviation.
+// idleCase is one check of the idle rule: the system, the player, the number
+// of periods and the deviation expected within tolerance.
+type idleCase struct {
+	name      string
+	system    *Glicko2
+	player    Skill
+	periods   int
+	deviation float64
+	tolerance float64
+}
+
+// TestIdle checks the idle-period rule: rating and volatility stay unchanged,
+// the deviation grows each period in one step, and it is capped at the larger
+// of the player's own deviation and the newcomer's, so it is never lowered.
 func TestIdle(t *testing.T) {
 	t.Parallel()
 
-	system := exampleSystem(t)
-	grown := math.Sqrt(examplePlayer.Deviation*examplePlayer.Deviation +
-		(examplePlayer.Volatility*scaleFactor)*(examplePlayer.Volatility*scaleFactor))
-
-	cases := []struct {
-		name      string
-		player    Skill
-		periods   int
-		deviation float64
-		tolerance float64
-	}{
-		{"one period grows the deviation", examplePlayer, 1, grown, idleTolerance},
-		{"zero periods returns the player", examplePlayer, 0, examplePlayer.Deviation, 0},
-		{"ten periods cap a newcomer", system.Newcomer(), 10, system.Newcomer().Deviation, 0},
-	}
-	for _, tc := range cases {
+	for _, tc := range idleCases(t) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
-			got, err := system.Idle(tc.player, tc.periods)
+			got, err := tc.system.Idle(tc.player, tc.periods)
 			if err != nil {
 				t.Fatalf("Idle(%v, %d): %v", tc.player, tc.periods, err)
 			}
@@ -184,6 +181,32 @@ func TestIdle(t *testing.T) {
 
 			assertNear(t, "deviation", got.Deviation, tc.deviation, tc.tolerance)
 		})
+	}
+}
+
+// idleCases lists one period of the paper's player, grown on the Glicko scale,
+// the unchanged player, the cap for ten periods and for the most periods an
+// int holds, and the row of the review: with a newcomer deviation of 50, a
+// player whose deviation 300 is above it keeps it instead of being cut to 50.
+func idleCases(t *testing.T) []idleCase {
+	t.Helper()
+
+	example := exampleSystem(t)
+	narrow, err := New(Initial(1500, 50, 0.06))
+	if err != nil {
+		t.Fatalf("New(Initial(1500, 50, 0.06)): %v", err)
+	}
+
+	grown := math.Sqrt(examplePlayer.Deviation*examplePlayer.Deviation +
+		(examplePlayer.Volatility*scaleFactor)*(examplePlayer.Volatility*scaleFactor))
+	wide := Skill{Rating: 1500, Deviation: 300, Volatility: 0.06}
+
+	return []idleCase{
+		{"one period grows the deviation", example, examplePlayer, 1, grown, idleTolerance},
+		{"zero periods returns the player", example, examplePlayer, 0, examplePlayer.Deviation, 0},
+		{"ten periods cap a newcomer", example, example.Newcomer(), 10, example.Newcomer().Deviation, 0},
+		{"the most periods an int holds return the cap at once", example, example.Newcomer(), math.MaxInt, example.Newcomer().Deviation, 0},
+		{"a deviation above the newcomer's is kept", narrow, wide, 1, wide.Deviation, 0},
 	}
 }
 
