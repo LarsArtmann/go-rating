@@ -130,12 +130,19 @@ func keepCases(t *testing.T) []keepCase {
 	}
 }
 
+// keptSteps is how many deviations of a dense range keptPlayers adds to its
+// fixed ones.
+const keptSteps = 200
+
 // keptPlayers returns the players of the check: the deviations around the two
-// newcomer deviations and a range from 1 to 1000, dense enough to include the
-// ones whose round trip through the Glicko-2 scale falls an ulp short.
+// newcomer deviations and a dense range from 1 to 75, which includes the ones
+// whose round trip through the Glicko-2 scale falls an ulp short.
 func keptPlayers(volatility float64) []Skill {
-	deviations := []float64{1, 50, 200, 349, 350, 351, 400, 1000}
-	for step := range 200 {
+	fixed := []float64{1, 50, 200, 349, 350, 351, 400, 1000}
+
+	deviations := make([]float64, len(fixed), len(fixed)+keptSteps)
+	copy(deviations, fixed)
+	for step := range keptSteps {
 		deviations = append(deviations, 1+0.37*float64(step))
 	}
 

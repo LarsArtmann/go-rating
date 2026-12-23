@@ -192,11 +192,13 @@ func idleCases(t *testing.T) []idleCase {
 	t.Helper()
 
 	example := exampleSystem(t)
+
 	narrow, err := New(Initial(1500, 50, 0.06))
 	if err != nil {
 		t.Fatalf("New(Initial(1500, 50, 0.06)): %v", err)
 	}
 
+	comer := example.Newcomer()
 	grown := math.Sqrt(examplePlayer.Deviation*examplePlayer.Deviation +
 		(examplePlayer.Volatility*scaleFactor)*(examplePlayer.Volatility*scaleFactor))
 	wide := Skill{Rating: 1500, Deviation: 300, Volatility: 0.06}
@@ -204,8 +206,8 @@ func idleCases(t *testing.T) []idleCase {
 	return []idleCase{
 		{"one period grows the deviation", example, examplePlayer, 1, grown, idleTolerance},
 		{"zero periods returns the player", example, examplePlayer, 0, examplePlayer.Deviation, 0},
-		{"ten periods cap a newcomer", example, example.Newcomer(), 10, example.Newcomer().Deviation, 0},
-		{"the most periods an int holds return the cap at once", example, example.Newcomer(), math.MaxInt, example.Newcomer().Deviation, 0},
+		{"ten periods cap a newcomer", example, comer, 10, comer.Deviation, 0},
+		{"the most periods an int holds return the cap at once", example, comer, math.MaxInt, comer.Deviation, 0},
 		{"a deviation above the newcomer's is kept", narrow, wide, 1, wide.Deviation, 0},
 	}
 }
