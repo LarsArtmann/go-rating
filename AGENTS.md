@@ -24,6 +24,7 @@ buildflow baseline list              # show the accepted baseline
 
 go test ./... -race -count=1 -cover  # tests with the race detector and coverage
 go vet ./...                         # go vet
+go test ./... -run '^$' -bench . -benchtime 1x   # every benchmark once, without the tests
 go mod tidy -diff                    # must print nothing
 GOWORK=off go build ./...            # build without a workspace file
 golangci-lint run ./...              # lint directly
