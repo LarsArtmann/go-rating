@@ -147,8 +147,13 @@ func (e *Elo) validate() error {
 	return nil
 }
 
-// Newcomer returns the skill of a competitor with no history.
+// Newcomer returns the skill of a competitor with no history. A nil pointer
+// answers the zero skill, as the zero value does.
 func (e *Elo) Newcomer() Skill {
+	if e == nil {
+		return Skill{}
+	}
+
 	return Skill{Rating: e.initial}
 }
 
