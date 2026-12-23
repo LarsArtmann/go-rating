@@ -136,7 +136,7 @@ files would have been the honest check.
 
 - **Waiting for the owner (11 rows):** T03, T06, T07, T32, T34, T72, T105,
   T106, T112, T115, T122.
-- **Doable without the owner (13 rows):** T08, T19, T37, T41, T44, T49,
+- **Doable without the owner (21 rows):** T08, T19, T37, T41, T44, T49,
   T53, T66, T67, T71, T89, T93, T101, T113, T114, T116, T117, T118, T119,
   T120, T121.
 - **Not started beyond the rows:** the five themes of `ROADMAP.md`
@@ -220,39 +220,39 @@ files would have been the honest check.
 
 ## f) Next things, in execution order
 
-| # | Item | Impact | Effort | Kind | TODO |
-| -- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | --------------- | ---- |
-| 1 | Answer the three questions of section g, then rule on the name of `trueskill` and the BuildFlow baseline (T72) | High | 10m | Decision | T72 |
-| 2 | Push the 28 commits and read the first CI run: the test and lint jobs must stay green on the seven `bench_test.go` files (T115) | High | 10m | CI | T115 |
-| 3 | Run the name gate: grep the tree for the name of the seeding platform before the push, once the owner names it (T106) | High | 10m | Gate | T106 |
-| 4 | Cut `v0.1.0` through the release skill and check how pkg.go.dev renders the type alias `type Game = duel.Game[Skill]` (T07) | High | 1h | Release | T07 |
-| 5 | Register the project in the fleet inventory: `meta set --project go-rating` (T08) | Medium | 10m | Admin | T08 |
-| 6 | Rebuild the installed BuildFlow binary, which clears `env/binary-freshness`; let `system/io-history-ratchet` settle (T03) | Medium | 20m | Tooling | T03 |
-| 7 | Write the two rules of item 4 and 5 of section e into `AGENTS.md` (T116) | Medium | 10m | Documentation | T116 |
-| 8 | Check the cap of the Glicko-2 idle deviation against Glickman's text, make both systems follow it and pin it (T113) | Medium | 30m | Correctness | T113 |
-| 9 | Enforce the 30-line budget of production functions in the flake's line-budget check (T114) | Medium | 1h | Quality | T114 |
-| 10 | Read the other seven files the subagents wrote line by line, as `whr/bench_test.go` was read (none is open) | Medium | 30m | Review | T117 |
-| 11 | Decide the five look-alike `zero_test.go` files: one shared table or owned declarations (T117) | Medium | 1h | Quality | T117 |
-| 12 | Decide the `art-dupl` standard behind the 14 findings of BuildFlow: fix or baseline with a reason (T32) | Medium | 1h | Quality | T32 |
-| 13 | Find the flags of BuildFlow's `art-dupl` step so its findings can be compared with the direct runs (T49) | Low | 20m | Quality | T49 |
-| 14 | Re-measure both `art-dupl` tools on one commit and put the numbers into the deduplication rule of `AGENTS.md` (T53) | Low | 20m | Quality | T53 |
-| 15 | Look at the two test-file clones `glicko/glicko_test.go:157` and `openskill/openskill_test.go:158` (T37) | Low | 30m | Quality | T37 |
-| 16 | Fuzz targets for `elo`, `bradleyterry`, `plackettluce`, `davidson` and `whr` (T121) | Medium | 2h | Robustness | T121 |
-| 17 | `glicko2`: document or reject a volatility above about 709.78, which returns the prior unchanged (T120) | Low | 20m | Correctness | T120 |
-| 18 | `rating.Table.Restore`: document that a snapshot comes from `Record` or `RecordTeams` (T119) | Low | 10m | Documentation | T119 |
-| 19 | `trueskill`: print a plain `0` instead of `-0` for the draw margin under `DrawProbability(0)` (T118) | Low | 10m | Polish | T118 |
-| 20 | Update the `nixpkgs` input once it carries Go 1.27.5, then re-run `govulncheck` and the flake (T112) | Medium | 20m | Tooling | T112 |
-| 21 | Build the checks of the flake on the two other systems with a remote builder (T122) | Low | 1h | Tooling | T122 |
-| 22 | Annotate the archived report of 2026-12-07 22:40 and the older reports: strike every done row with its hash (T101) | Low | 2h | Documentation | T101 |
-| 23 | Write an index of `docs/status/` that says which reports are live (T71) | Low | 20m | Documentation | T71 |
-| 24 | Write the session-concurrency rule into `AGENTS.md` once the owner has chosen one (T34) | High | 10m | Documentation | T34 |
-| 25 | Build the 37 commits between `91c3834` and `8199728` to prove the daemon never committed a tree that does not build (T41) | Low | 1h | History | T41 |
-| 26 | Fix the `nix flake show` parse failure that makes BuildFlow skip the stale-hash check (T44) | Low | 30m | Tooling | T44 |
-| 27 | The inline health report with the Accuracy and Fitness scores (T66) | Low | 1h | Documentation | T66 |
-| 28 | File the upstream notes after a source-level check: five in other repositories (T67), the BuildFlow notes (T89), the `docs-gates` merge bug (T93) | Low | 2h | Upstream | T67 |
-| 29 | Delete or commit the catalogue program under `~/.cache/go-rating/error-migration/` as the owner rules (T105) | Low | 10m | Cleanup | T105 |
-| 30 | Follow-up entry in the backlog of the seeding platform: its in-house rating package still uses the simplified TrueSkill (T19) | Low | 20m | Other repo | T19 |
-| 31 | Take up `ROADMAP.md` theme by theme once the release is tagged: rating-rule presets and TrueSkill 2, draw margin and absolute weights, one shape for the result of a fit, one home for the dataset errors | Medium | days | Design | T72 |
+| #  | Item                                                                                                                                                                                                      | Impact | Effort | Kind          | TODO |
+| -- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | ------------- | ---- |
+| 1  | Answer the three questions of section g, then rule on the name of `trueskill` and the BuildFlow baseline (T72)                                                                                            | High   | 10m    | Decision      | T72  |
+| 2  | Push the 28 commits and read the first CI run: the test and lint jobs must stay green on the seven `bench_test.go` files (T115)                                                                           | High   | 10m    | CI            | T115 |
+| 3  | Run the name gate: grep the tree for the name of the seeding platform before the push, once the owner names it (T106)                                                                                     | High   | 10m    | Gate          | T106 |
+| 4  | Cut `v0.1.0` through the release skill and check how pkg.go.dev renders the type alias `type Game = duel.Game[Skill]` (T07)                                                                               | High   | 1h     | Release       | T07  |
+| 5  | Register the project in the fleet inventory: `meta set --project go-rating` (T08)                                                                                                                         | Medium | 10m    | Admin         | T08  |
+| 6  | Rebuild the installed BuildFlow binary, which clears `env/binary-freshness`; let `system/io-history-ratchet` settle (T03)                                                                                 | Medium | 20m    | Tooling       | T03  |
+| 7  | Write the two rules of item 4 and 5 of section e into `AGENTS.md` (T116)                                                                                                                                  | Medium | 10m    | Documentation | T116 |
+| 8  | Check the cap of the Glicko-2 idle deviation against Glickman's text, make both systems follow it and pin it (T113)                                                                                       | Medium | 30m    | Correctness   | T113 |
+| 9  | Enforce the 30-line budget of production functions in the flake's line-budget check (T114)                                                                                                                | Medium | 1h     | Quality       | T114 |
+| 10 | Read the other seven files the subagents wrote line by line, as `whr/bench_test.go` was read (none is open)                                                                                               | Medium | 30m    | Review        | T123 |
+| 11 | Decide the five look-alike `zero_test.go` files: one shared table or owned declarations (T117)                                                                                                            | Medium | 1h     | Quality       | T117 |
+| 12 | Decide the `art-dupl` standard behind the 14 findings of BuildFlow: fix or baseline with a reason (T32)                                                                                                   | Medium | 1h     | Quality       | T32  |
+| 13 | Find the flags of BuildFlow's `art-dupl` step so its findings can be compared with the direct runs (T49)                                                                                                  | Low    | 20m    | Quality       | T49  |
+| 14 | Re-measure both `art-dupl` tools on one commit and put the numbers into the deduplication rule of `AGENTS.md` (T53)                                                                                       | Low    | 20m    | Quality       | T53  |
+| 15 | Look at the two test-file clones `glicko/glicko_test.go:157` and `openskill/openskill_test.go:158` (T37)                                                                                                  | Low    | 30m    | Quality       | T37  |
+| 16 | Fuzz targets for `elo`, `bradleyterry`, `plackettluce`, `davidson` and `whr` (T121)                                                                                                                       | Medium | 2h     | Robustness    | T121 |
+| 17 | `glicko2`: document or reject a volatility above about 709.78, which returns the prior unchanged (T120)                                                                                                   | Low    | 20m    | Correctness   | T120 |
+| 18 | `rating.Table.Restore`: document that a snapshot comes from `Record` or `RecordTeams` (T119)                                                                                                              | Low    | 10m    | Documentation | T119 |
+| 19 | `trueskill`: print a plain `0` instead of `-0` for the draw margin under `DrawProbability(0)` (T118)                                                                                                      | Low    | 10m    | Polish        | T118 |
+| 20 | Update the `nixpkgs` input once it carries Go 1.27.5, then re-run `govulncheck` and the flake (T112)                                                                                                      | Medium | 20m    | Tooling       | T112 |
+| 21 | Build the checks of the flake on the two other systems with a remote builder (T122)                                                                                                                       | Low    | 1h     | Tooling       | T122 |
+| 22 | Annotate the archived report of 2026-12-07 22:40 and the older reports: strike every done row with its hash (T101)                                                                                        | Low    | 2h     | Documentation | T101 |
+| 23 | Write an index of `docs/status/` that says which reports are live (T71)                                                                                                                                   | Low    | 20m    | Documentation | T71  |
+| 24 | Write the session-concurrency rule into `AGENTS.md` once the owner has chosen one (T34)                                                                                                                   | High   | 10m    | Documentation | T34  |
+| 25 | Build the 37 commits between `91c3834` and `8199728` to prove the daemon never committed a tree that does not build (T41)                                                                                 | Low    | 1h     | History       | T41  |
+| 26 | Fix the `nix flake show` parse failure that makes BuildFlow skip the stale-hash check (T44)                                                                                                               | Low    | 30m    | Tooling       | T44  |
+| 27 | The inline health report with the Accuracy and Fitness scores (T66)                                                                                                                                       | Low    | 1h     | Documentation | T66  |
+| 28 | File the upstream notes after a source-level check: five in other repositories (T67), the BuildFlow notes (T89), the `docs-gates` merge bug (T93)                                                         | Low    | 2h     | Upstream      | T67  |
+| 29 | Delete or commit the catalogue program under `~/.cache/go-rating/error-migration/` as the owner rules (T105)                                                                                              | Low    | 10m    | Cleanup       | T105 |
+| 30 | Follow-up entry in the backlog of the seeding platform: its in-house rating package still uses the simplified TrueSkill (T19)                                                                             | Low    | 20m    | Other repo    | T19  |
+| 31 | Take up `ROADMAP.md` theme by theme once the release is tagged: rating-rule presets and TrueSkill 2, draw margin and absolute weights, one shape for the result of a fit, one home for the dataset errors | Medium | days   | Design        | T72  |
 
 ## g) Questions I cannot answer myself
 
