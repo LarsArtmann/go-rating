@@ -55,19 +55,27 @@ func NilOption(invalid error, position int) error {
 // Count(2, "side") is "2 sides". Give the noun in its singular form; a noun
 // whose plural is not the singular with an s appended goes through Plural.
 func Count(n int, noun string) string {
-	return Plural(n, noun, noun+"s")
+	return Plural(n, Noun{One: noun, Many: noun + "s"})
+}
+
+// Noun names one kind of thing in both of its forms: One is the singular and
+// Many the plural. The fields are named at every call site, so the two forms
+// cannot be swapped by position.
+type Noun struct {
+	One  string
+	Many string
 }
 
 // Plural names n things for a message whose plural is irregular, given in
-// both forms: Plural(1, "entry", "entries") is "1 entry" and
-// Plural(2, "entry", "entries") is "2 entries". A noun that takes an s goes
-// through Count.
-func Plural(n int, singular, plural string) string {
+// both forms: Plural(1, Noun{One: "entry", Many: "entries"}) is "1 entry" and
+// Plural(2, Noun{One: "entry", Many: "entries"}) is "2 entries". A noun that
+// takes an s goes through Count.
+func Plural(n int, noun Noun) string {
 	if n == 1 {
-		return strconv.Itoa(n) + " " + singular
+		return strconv.Itoa(n) + " " + noun.One
 	}
 
-	return strconv.Itoa(n) + " " + plural
+	return strconv.Itoa(n) + " " + noun.Many
 }
 
 // familyError returns err when err itself is the Error of go-error-family,
