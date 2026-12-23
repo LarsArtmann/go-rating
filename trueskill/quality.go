@@ -7,7 +7,6 @@ package trueskill
 import (
 	"math"
 
-	"github.com/larsartmann/go-rating/internal/duel"
 	"github.com/larsartmann/go-rating/internal/errorcontext"
 	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/rating"
@@ -27,6 +26,10 @@ const (
 	// performancePairs counts the two performances whose difference is scaled
 	// by beta.
 	performancePairs = 2.0
+	// noDeviation is the initial deviation of a system nobody built.
+	noDeviation = 0.0
+	// zeroExpose is the leaderboard value of a system without an initial deviation.
+	zeroExpose = 0.0
 )
 
 // *TrueSkill forecasts matches, so it satisfies both prediction contracts.
@@ -38,9 +41,11 @@ var (
 // Quality returns the quality of a match between the teams, with every member
 // at full participation: a value from 0 to 1 that is the probability of a draw
 // in the model, so a pairing of equals is near 1 and a hopeless one near 0.
-// Fewer than two teams, an empty team, a non-finite skill or a match the
-// arithmetic cannot evaluate give 0.
+// Fewer than two teams, an empty team, a non-finite skill, a match the
+// arithmetic cannot evaluate or a system that is nil or the zero value give 0.
 func (t *TrueSkill) Quality(teams [][]Skill) float64 {
+	t = t.orZero()
+
 	means, deviations, comparisons, ok := comparisonMatrix(teams)
 	if !ok {
 		return noQuality
@@ -143,20 +148,27 @@ func teamStarts(teams [][]Skill) []int {
 	return starts
 }
 
-// Expose returns the conservative leaderboard value of s, its mean minus as
-// many standard deviations as the initial mean is initial standard
-// deviations, so a newcomer's value is 0.
-func (t *TrueSkill) Expose(s Skill) float64 {
-	return s.Mu - (t.mu/t.sigma)*s.Sigma
+// Expose returns the conservative leaderboard value of skill, its mean minus
+// as many standard deviations as the initial mean is initial standard
+// deviations, so a newcomer's value is 0. A system that is nil or the zero
+// value has no initial deviation to scale by and answers 0.
+func (t *TrueSkill) Expose(skill Skill) float64 {
+	t = t.orZero()
+	if t.sigma == noDeviation {
+		return zeroExpose
+	}
+
+	return skill.Mu - (t.mu/t.sigma)*skill.Sigma
 }
 
 // ExpectedScore returns the expected score of two individual competitors: a
-// win scores 1 and a draw half a point, so the two values sum to 1. The zero
-// value of a system is rejected first, any other number of sides gives an
-// error wrapping rating.ErrUnsupported, and a non-finite skill one wrapping
+// win scores 1 and a draw half a point, so the two values sum to 1. A system
+// that is nil or the zero value is rejected first, any other number of sides
+// gives an error wrapping rating.ErrUnsupported, and a skill whose mean or
+// deviation is not finite or whose deviation is not positive one wrapping
 // rating.ErrInvalidSkill.
 func (t *TrueSkill) ExpectedScore(skills []Skill) ([]float64, error) {
-	if err := duel.CheckSystem(t, ErrInvalidOption); err != nil {
+	if err := t.check(); err != nil {
 		return nil, err
 	}
 
@@ -165,11 +177,8 @@ func (t *TrueSkill) ExpectedScore(skills []Skill) ([]float64, error) {
 			errorcontext.Count(leastTeams, "competitor"), errorcontext.Count(len(skills), "competitor"))
 	}
 
-	for i, s := range skills {
-		if !mathx.Finite(s.Mu) || !mathx.Finite(s.Sigma) {
-			return nil, errorcontext.Of(rating.ErrInvalidSkill,
-				"competitor %d has mean %v and deviation %v, they must be finite", i, s.Mu, s.Sigma)
-		}
+	if err := checkCompetitors(skills); err != nil {
+		return nil, err
 	}
 
 	a, b := skills[earlierIndex], skills[laterIndex]
@@ -200,13 +209,19 @@ func (t *TrueSkill) drawWithin(margin, spread float64) float64 {
 
 // WinProbability returns the probability that a beats b when a draw is
 // impossible: the distribution function of the difference of their expected
-// performances over its standard deviation.
+// performances over its standard deviation. A system that is nil or the zero
+// value has no performance noise.
 func (t *TrueSkill) WinProbability(a, b Skill) float64 {
+	t = t.orZero()
+
 	return mathx.NormalCDF((a.Mu - b.Mu) / t.performanceSpread(a, b))
 }
 
 // DrawProbability returns the probability that a and b draw, which depends
-// only on their uncertainties, not on their means.
+// only on their uncertainties, not on their means. A system that is nil or the
+// zero value assumes no draw and answers 0.
 func (t *TrueSkill) DrawProbability(a, b Skill) float64 {
+	t = t.orZero()
+
 	return t.drawWithin(t.drawMargin(), t.performanceSpread(a, b))
 }

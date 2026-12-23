@@ -1,6 +1,11 @@
 package trueskill
 
-import "math"
+import (
+	"math"
+
+	"github.com/larsartmann/go-rating/internal/errorcontext"
+	"github.com/larsartmann/go-rating/internal/mathx"
+)
 
 // maxPorts is the number of ports a node has. Three suffice: a skill has a
 // prior and a likelihood factor, a player performance a likelihood factor
@@ -218,26 +223,13 @@ func weightedSum(msgs []gaussian, coeffs []float64) gaussian {
 // precision div.pi / (1 - w) and tau (div.tau + sqrt(div.pi) * v) / (1 - w),
 // with v and w those of a decided match or, when tie is true, of a tie,
 // evaluated at the standardized difference and at margin times sqrt(div.pi).
-// It returns the change of the marginal, or the error of the W function.
+// It returns the change of the marginal, or an error wrapping ErrFloatingPoint
+// when the match cannot be standardized that way or the W function fails.
 func truncateUp(diff *node, margin float64, tie bool) (float64, error) {
 	div := diff.marginal.div(diff.ports[portTruncate])
 	sqrtPi := math.Sqrt(div.pi)
-	std := div.tau / sqrtPi
-	scaled := margin * sqrtPi
 
-	var (
-		v, w float64
-		err  error
-	)
-
-	if tie {
-		v = vDraw(std, scaled)
-		w, err = wDraw(std, scaled)
-	} else {
-		v = vWin(std, scaled)
-		w, err = wWin(std, scaled)
-	}
-
+	v, w, err := truncateFactors(div, sqrtPi, margin, tie)
 	if err != nil {
 		return 0, err
 	}
@@ -246,4 +238,35 @@ func truncateUp(diff *node, margin float64, tie bool) (float64, error) {
 	value := gaussian{pi: div.pi / denom, tau: (div.tau + sqrtPi*v) / denom}
 
 	return diff.updateValue(portTruncate, value), nil
+}
+
+// truncateFactors returns V and W of the match result for a performance
+// difference whose message is div, with sqrtPi the square root of its
+// precision, at draw margin margin: of a tie when tie is true and of a decided
+// match otherwise. A standardized difference or draw margin that is not finite
+// is an error wrapping ErrFloatingPoint that names the standard deviation of
+// the difference, and so is the error of the W function.
+func truncateFactors(div gaussian, sqrtPi, margin float64, tie bool) (float64, float64, error) {
+	std, scaled := div.tau/sqrtPi, margin*sqrtPi
+	if !mathx.Finite(std) {
+		return 0, 0, errorcontext.Of(ErrFloatingPoint,
+			"the standardized difference of the match is not finite for sigma %v", div.sigma())
+	}
+
+	if !mathx.Finite(scaled) {
+		return 0, 0, errorcontext.Of(ErrFloatingPoint,
+			"the draw margin of the match is not finite for sigma %v", div.sigma())
+	}
+
+	if tie {
+		v := vDraw(std, scaled)
+		w, err := wDraw(std, scaled)
+
+		return v, w, err
+	}
+
+	v := vWin(std, scaled)
+	w, err := wWin(std, scaled)
+
+	return v, w, err
 }

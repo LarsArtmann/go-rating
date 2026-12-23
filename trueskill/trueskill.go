@@ -6,7 +6,6 @@ package trueskill
 import (
 	errorfamily "github.com/larsartmann/go-error-family"
 
-	"github.com/larsartmann/go-rating/internal/duel"
 	"github.com/larsartmann/go-rating/internal/errorcontext"
 	"github.com/larsartmann/go-rating/rating"
 )
@@ -95,13 +94,14 @@ func DrawProbability(p float64) Option {
 }
 
 // ErrInvalidOption reports that a setting of the system or a skill deviation
-// is outside its valid range, that an option is nil, or that a method got the
-// zero value of a system.
+// is outside its valid range, that an option is nil, or that a method got a
+// system that is nil or the zero value.
 var ErrInvalidOption error = errorfamily.NewRejection("trueskill.invalid_option", "invalid option")
 
 // TrueSkill is Microsoft's TrueSkill rating system. A system comes from New
-// or Default; Rate, RateTeams and ExpectedScore reject the zero value with an
-// error wrapping ErrInvalidOption.
+// or Default. The zero value is no system, and a nil pointer reads as the zero
+// value: every method that can return an error rejects both with an error
+// wrapping ErrInvalidOption.
 type TrueSkill struct {
 	mu              float64
 	sigma           float64
@@ -147,26 +147,33 @@ func Default() *TrueSkill {
 	}
 }
 
-// Newcomer returns the skill of a competitor with no match history.
+// Newcomer returns the skill of a competitor with no match history: the zero
+// skill for a system that is nil or the zero value.
 func (t *TrueSkill) Newcomer() Skill {
+	t = t.orZero()
+
 	return Skill{Mu: t.mu, Sigma: t.sigma}
 }
 
 // Rate rates a match of individual competitors, one skill per side, and
 // returns the posterior skills in input order; see RateTeams. It is RateTeams
-// for one-member teams through rating.RateSingles. The zero value of a system
-// is rejected first.
+// for one-member teams through rating.RateSingles. A system that is nil or
+// the zero value is rejected first.
 func (t *TrueSkill) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
+	if err := t.check(); err != nil {
+		return nil, err
+	}
+
 	return rating.RateSingles(t, skills, m)
 }
 
 // RateTeams rates a match of teams and returns every member's posterior skill
 // with the teams and their members in input order. Nil ranks mean the input
-// order is the finishing order; nil weights mean everyone plays in full. The
-// zero value of a system is rejected first. Errors of the message schedule
-// are returned as they are.
+// order is the finishing order; nil weights mean everyone plays in full. A
+// system that is nil or the zero value is rejected first. Errors of the
+// message schedule are returned as they are.
 func (t *TrueSkill) RateTeams(teams [][]Skill, m rating.Match) ([][]Skill, error) {
-	if err := duel.CheckSystem(t, ErrInvalidOption); err != nil {
+	if err := t.check(); err != nil {
 		return nil, err
 	}
 

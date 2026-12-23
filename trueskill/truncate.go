@@ -11,7 +11,20 @@ import (
 
 // ErrFloatingPoint reports that the truncated Gaussian update underflowed the
 // standard normal distribution or left its valid range, so no reliable
-// variance update exists.
+// variance update exists. Every check accepts these inputs, and the Python
+// reference rejects them the same way:
+//   - a decided match of two sides far apart: with newcomers' deviations from
+//     about 500 points, for example 575, a standardized difference of 43.6,
+//     where the distribution function underflows to 0;
+//   - a tie of two sides far apart: with newcomers' deviations from about 510
+//     points, for example 520, where the interval of the draw underflows to a
+//     denominator of 0;
+//   - a sigma of about 1.3e154 or more, whose square overflows the precision
+//     of the match and leaves it without one;
+//   - both weights 0 in a decided match of single competitors, where the draw
+//     margin grows to 562 standardized;
+//   - every tie under New(DrawProbability(0)), whose draw margin is 0, so the
+//     interval of the draw is empty.
 var ErrFloatingPoint error = errorfamily.NewRejection(
 	"trueskill.floating_point",
 	"floating point underflow in the truncated Gaussian update",
@@ -56,8 +69,8 @@ func wWin(diff, margin float64) (float64, error) {
 
 // vDraw is V for a tie: the standardized mean shift of a performance
 // difference with standardized mean diff and draw margin margin, mirrored to
-// the loss side when diff is negative. When the distribution interval
-// underflows to a zero denominator the bound a is returned.
+// the loss side when diff is negative. Its denominator is never 0 in a result:
+// wDraw, which runs on the same interval, reports an error first then.
 func vDraw(diff, margin float64) float64 {
 	const (
 		// negativeSign mirrors the shift for a difference below zero.
@@ -70,11 +83,7 @@ func vDraw(diff, margin float64) float64 {
 	a := margin - abs
 	b := -margin - abs
 	denom := mathx.NormalCDF(a) - mathx.NormalCDF(b)
-
-	shift := a
-	if denom != 0 {
-		shift = (mathx.NormalPDF(b) - mathx.NormalPDF(a)) / denom
-	}
+	shift := (mathx.NormalPDF(b) - mathx.NormalPDF(a)) / denom
 
 	sign := positiveSign
 	if diff < 0 {

@@ -3,10 +3,30 @@
 package trueskill
 
 import (
+	"fmt"
+
+	"github.com/larsartmann/go-rating/internal/duel"
 	"github.com/larsartmann/go-rating/internal/errorcontext"
 	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/rating"
 )
+
+// check rejects a system that is nil or the zero value, which no constructor
+// built, wrapping ErrInvalidOption. Every method that can return an error
+// starts from it, and a nil pointer is treated as the zero value.
+func (t *TrueSkill) check() error {
+	return duel.CheckSystem(t.orZero(), ErrInvalidOption)
+}
+
+// orZero returns the system itself, or the zero value of a system when t is
+// nil, so that every method reads a nil pointer as the zero value.
+func (t *TrueSkill) orZero() *TrueSkill {
+	if t == nil {
+		return new(TrueSkill)
+	}
+
+	return t
+}
 
 // checkTeams validates the match shape, every prior skill and weight.
 func (t *TrueSkill) checkTeams(teams [][]Skill, m rating.Match) error {
@@ -35,21 +55,42 @@ func (t *TrueSkill) checkTeams(teams [][]Skill, m rating.Match) error {
 	return checkWeights(m.Weights)
 }
 
-// checkSkills checks every prior: a non-finite mean or deviation and a
-// non-positive deviation wrap rating.ErrInvalidSkill.
+// checkSkill rejects a skill whose mean or deviation is not finite and, after
+// that, a deviation that is not positive, naming the skill at place, for
+// example "member 0 of team 1"; both wrap rating.ErrInvalidSkill.
+func checkSkill(skill Skill, place string) error {
+	if !mathx.Finite(skill.Mu) || !mathx.Finite(skill.Sigma) {
+		return errorcontext.Of(rating.ErrInvalidSkill,
+			"%s has mean %v and deviation %v, they must be finite", place, skill.Mu, skill.Sigma)
+	}
+
+	if !(skill.Sigma > 0) {
+		return errorcontext.Of(rating.ErrInvalidSkill,
+			"%s has deviation %v, it must be finite and positive", place, skill.Sigma)
+	}
+
+	return nil
+}
+
+// checkSkills checks every prior of the teams through checkSkill.
 func checkSkills(teams [][]Skill) error {
 	for i, team := range teams {
 		for member, skill := range team {
-			if !mathx.Finite(skill.Mu) || !mathx.Finite(skill.Sigma) {
-				return errorcontext.Of(rating.ErrInvalidSkill,
-					"member %d of team %d has mean %v and deviation %v, they must be finite",
-					member, i, skill.Mu, skill.Sigma)
+			if err := checkSkill(skill, fmt.Sprintf("member %d of team %d", member, i)); err != nil {
+				return err
 			}
+		}
+	}
 
-			if !(skill.Sigma > 0) {
-				return errorcontext.Of(rating.ErrInvalidSkill,
-					"member %d of team %d has deviation %v, it must be finite and positive", member, i, skill.Sigma)
-			}
+	return nil
+}
+
+// checkCompetitors checks the competitors of an expected score through
+// checkSkill, as checkSkills checks the members of the teams.
+func checkCompetitors(skills []Skill) error {
+	for i, skill := range skills {
+		if err := checkSkill(skill, fmt.Sprintf("competitor %d", i)); err != nil {
+			return err
 		}
 	}
 
