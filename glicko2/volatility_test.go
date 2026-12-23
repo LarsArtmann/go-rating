@@ -121,6 +121,8 @@ func stepCases() []stepCase {
 // extremeCase is one call of newVolatility with the inputs of step 5 of the
 // paper, shaped like stepCase: a volatility near an edge of the float64
 // range, which the skill check accepts, and the player's phi, v and delta.
+// want is the posterior volatility the objective of the paper has as its root
+// for that sigma, 0 when the case checks only the bounds of the result.
 type extremeCase struct {
 	name  string
 	sigma float64
@@ -128,13 +130,21 @@ type extremeCase struct {
 	v     float64
 	delta float64
 	tau   float64
+	want  float64
 }
 
+// posteriorTolerance is how far, relative, the posterior volatility may miss
+// want: a = 2 ln(sigma) and e^(A/2) each round once, and the logarithm of a
+// sigma near an edge of the float64 range is near 783, where one unit of the
+// last place is a relative change of 6e-14.
+const posteriorTolerance = 1e-12
+
 // TestNewVolatility_ExtremeVolatility checks the posterior volatility of a
-// sigma near the edges of the float64 range: it is above 0 and finite, or the
-// call returns the clean error wrapping ErrNoConvergence. It used to be 0 or
-// infinity with no error, because a = ln(sigma^2) was minus or plus infinity
-// once sigma^2 underflowed or overflowed.
+// sigma near the edges of the float64 range: with no error it is above 0 and
+// not above sigma, and for a sigma whose square underflows it is sigma itself,
+// the root of an objective whose first term vanishes next to a. The result used
+// to be 0 or infinity with no error, because a = ln(sigma^2) was minus or plus
+// infinity once sigma^2 underflowed or overflowed.
 func TestNewVolatility_ExtremeVolatility(t *testing.T) {
 	t.Parallel()
 
@@ -143,17 +153,16 @@ func TestNewVolatility_ExtremeVolatility(t *testing.T) {
 			t.Parallel()
 
 			got, err := newVolatility(tc.sigma, tc.phi, tc.v, tc.delta, tc.tau)
-			switch {
-			case errors.Is(err, ErrNoConvergence):
-				if got != 0 {
-					t.Errorf("volatility = %v next to the error, want 0", got)
-				}
+			if err != nil {
+				t.Fatalf("newVolatility() error = %v, want nil for an accepted volatility", err)
+			}
 
-				return
-			case err != nil:
-				t.Fatalf("newVolatility() error = %v, want nil or one wrapping ErrNoConvergence", err)
-			case !(got > 0) || !isUsable(got):
-				t.Errorf("volatility = %v, want it above 0 and finite", got)
+			if !(got > 0) || !isUsable(got) || got > tc.sigma*(1+posteriorTolerance) {
+				t.Fatalf("volatility = %v, want it above 0, finite and not above sigma %v", got, tc.sigma)
+			}
+
+			if tc.want > 0 {
+				assertNear(t, "volatility", got, tc.want, posteriorTolerance*tc.want)
 			}
 		})
 	}
@@ -164,8 +173,8 @@ func TestNewVolatility_ExtremeVolatility(t *testing.T) {
 // branch of step 5.2.
 func extremeVolatilities() []extremeCase {
 	return []extremeCase{
-		{"a volatility of 1e-170, whose square underflows", 1e-170, 2, 1, 1, 0.5},
-		{"a volatility of 1e155, whose square overflows", 1e155, 2, 1, 1, 0.5},
+		{"a volatility of 1e-170, whose square underflows", 1e-170, 2, 1, 1, 0.5, 1e-170},
+		{"a volatility of 1e155, whose square overflows", 1e155, 2, 1, 1, 0.5, 0},
 	}
 }
 
