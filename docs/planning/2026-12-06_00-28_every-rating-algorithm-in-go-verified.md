@@ -580,3 +580,42 @@ The docs-health audit resolved every row of sections 5 and 7 in place. It cites 
 commits up to `ead555b`: the auto-commit daemon's commits after it are planned to be
 regrouped before the first push, which changes their hashes, so later work carries a
 date as its evidence instead.
+
+### 12.3 Execution, 2026-12-08 to 2026-12-23
+
+Appended on 2026-12-23. The plan itself is unchanged; this subsection was added
+after the fact. The finishing plan of 08:27 and the backlog plan of 2026-12-08
+(`fff226b`) carried the open items forward and hold their own logs. One dated
+bullet per stretch, with the evidence:
+
+- 2026-12-08 to 2026-12-11: the third run of the error rework (2026-12-09
+  16:37 to 21:46) built the message tables of the ten public packages,
+  `errcontract.AssertPaths` and the source scan, and changed ten message sites
+  (`6cff843`, last commit of the run `e13464e`). Evidence:
+  `docs/status/2026-12-11_01-15_coded-errors-message-tables-and-guards-status.md`.
+- 2026-12-15: the manager resume closed items of that report's section f (the
+  source-scan controls, `internal/errcontract` at 96.0%, the review of all
+  pinned messages, the overlay benchmark); the parallel session's wave shipped
+  the self-comparison naming (T79) and the zero-value checks (T80, T61) and
+  landed green at `bed0a46`; ADR 0004 followed (`30cb994`). Evidence:
+  `docs/status/2026-12-15_07-45_manager-resume-and-parallel-wave-status.md`.
+- 2026-12-19 to 2026-12-21: the closeout run from `c4cb315` made one rule for
+  a nil system (`rating.ErrNilSystem`, `646759a`), pinned the bound of
+  `openskill.ErrOverflow` (`9fc9507`), brought `glicko2` to 100.0% (`808907d`),
+  held the 30-line budget (`3fece0b`) and added the gitleaks allowlist
+  (`1cf3093`). Evidence: the body of
+  `docs/status/2026-12-22_15-26_data-model-and-code-quality-closeout-status.md`.
+- 2026-12-22: every gate green on the final tree (`2c31749`, `f27badd`): build,
+  vet, race, lint 0 issues, the flake, BuildFlow, the fuzz runs and the three
+  docs gates; `TODO_LIST.md` down to 33 rows and two reports archived. Evidence:
+  the same closeout report.
+- 2026-12-23: the two independent reviews closed 25 findings (core `232466e`,
+  `7e18b30`, `b1557c0`, `1624fe9`; algorithms `3fcbd66` to `d311909`,
+  `4e52d56`, `947da7f`, `a6e3738`, `2997a82`, `eecfe62`, `164d9fe`), the
+  BuildFlow triage went from 276 findings to 26, the owner pushed at `bea8823`
+  and the tree moved to `5e9771d`. Evidence: the section "Update of
+  2026-12-23" of the closeout report.
+
+What the plan left open and where it lives now: the first release (T06, T07,
+T08), the owner's decisions (T32, T34, T72, T106) and the smaller rows are
+`TODO_LIST.md` rows; the open questions of the library sit in `ROADMAP.md`.

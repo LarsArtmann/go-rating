@@ -392,3 +392,39 @@ The docs-health audit resolved every row of sections 5 and 6 in place on 2026-12
 an item is done, with its evidence, or routed to a row of `TODO_LIST.md`. It cites only
 commits up to `ead555b`, because the auto-commit daemon's commits after it are planned
 to be regrouped before the first push, which changes their hashes.
+
+## Closing: how the plan was executed
+
+Appended on 2026-12-23. The plan itself, its tables and its section 10 are
+unchanged; the run continued past the stretches that section 10 records, mostly
+under the backlog plan of 2026-12-08. One dated bullet per stretch, with the
+evidence:
+
+- 2026-12-08 to 2026-12-11: the backlog plan (`fff226b`) took over the open
+  items; the third error-rework run built the message tables, `AssertPaths`
+  and the source scan (`6cff843`, `e13464e`). Evidence:
+  `docs/status/2026-12-11_01-15_coded-errors-message-tables-and-guards-status.md`.
+- 2026-12-15: the manager resume closed section-f items (source-scan controls,
+  coverage 96.0%, the message review, the benchmark) while the parallel wave
+  shipped T79, T80 and T61 and landed green at `bed0a46`; ADR 0004 followed
+  (`30cb994`). Evidence:
+  `docs/status/2026-12-15_07-45_manager-resume-and-parallel-wave-status.md`.
+- 2026-12-19 to 2026-12-21: the closeout run from `c4cb315` added
+  `rating.ErrNilSystem` (`646759a`), the overflow bound (`9fc9507`),
+  `glicko2` at 100.0% (`808907d`), the 30-line repairs (`3fece0b`) and the
+  gitleaks allowlist (`1cf3093`).
+- 2026-12-22: all gates green on `2c31749` and `f27badd`, `TODO_LIST.md` at
+  33 rows, two reports archived. Evidence:
+  `docs/status/2026-12-22_15-26_data-model-and-code-quality-closeout-status.md`.
+- 2026-12-23: the two independent reviews closed 25 findings (core
+  `232466e`, `7e18b30`, `1624fe9`; algorithms `3fcbd66` to `d311909`,
+  `4e52d56`, `947da7f`, `2997a82`, `eecfe62`, `164d9fe`), the BuildFlow
+  triage went from 276 findings to 26, the owner pushed at `bea8823` and the
+  tree moved to `5e9771d`. Evidence: the section "Update of 2026-12-23" of
+  the closeout report.
+
+What the plan left open and where it lives now: the tag `v0.1.0` still waits
+for the owner's gate (T06, T07, T08), the BuildFlow and CI remainders are
+T03, T06, T111 and T112, the quality items are T11, T15, T58 and T60, and
+the owner's decisions are T32, T34, T72 and T106; the open questions of the
+library sit in `ROADMAP.md`.
