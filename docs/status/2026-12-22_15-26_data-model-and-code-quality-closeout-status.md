@@ -301,12 +301,16 @@ a function in `ratingtest/cases.go`):
   over 30 lines, 88 in tests, most of them table-driven; no file over 300
   lines; `art-dupl -t 5 .` detects 7 clone groups, each a declaration, a prologue or a benchmark file that a package owns by design
   benchmark file a package owns by design.
-- **CI.** The secret scan is green since the allowlist. The two latest push
-  runs (`51240883998`, `51321738340`) failed in the lint job on
-  intermediate commits of the fix wave, `golines` and `wsl_v5` in two test
-  files of `openskill` that the subagent repaired minutes later; nine of ten
-  jobs passed. The tree from `5e9771d` prints `0 issues.` here, so the next
-  push shows the lint job green.
+- **CI.** The secret scan is green since the allowlist. Run `51240883998`
+  (04:47) stopped on the test `TestSystems_Conform/Elo_home_advantage_50`
+  of `ratingtest`: the tree was red from 04:16 (`e2a97fa`, the home-side
+  rule of the pairwise replay) to 06:25 (`0ca87a9`, the skip of its mirror
+  case). Run `51321738340` (12:32) failed in the lint job on an
+  intermediate commit of the fix wave, `golines` and `wsl_v5` in four files
+  of `openskill` that the subagent repaired minutes later; nine of ten jobs
+  passed on both runs. Run `51379804917` (17:18) passed on `2ee0df5`.
+  Corrected on 2026-12-23 at 20:40: the first version of this bullet said
+  that both failed runs failed in the lint job.
 
 ### Done in this stretch
 
