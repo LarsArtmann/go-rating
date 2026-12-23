@@ -98,12 +98,17 @@ func Kappa(kappa float64) Option {
 // ErrInvalidOption is returned for a configuration value or skill a system cannot use, for a nil option, and by the zero value of a system.
 var ErrInvalidOption error = errorfamily.NewRejection("openskill.invalid_option", "invalid option")
 
-// ErrOverflow is returned when the update overflowed for these skills.
+// ErrOverflow is returned when the update overflowed for these skills. No
+// model reaches it on a mean alone, as far as 1e300 from the others, since
+// the Plackett-Luce model reduces each of its sums by the largest quotient
+// it holds; every model reaches it from a sigma of about 1.34e154 on, where
+// its square leaves the float64 range.
 var ErrOverflow error = errorfamily.NewRejection("openskill.overflow", "the update overflowed for these skills")
 
 // OpenSkill is a rating system using one of the Weng-Lin models. A system
 // comes from New or Default, and every method that can return an error
-// rejects the zero value with an error wrapping ErrInvalidOption.
+// rejects the zero value, and a nil pointer with it, with an error wrapping
+// ErrInvalidOption.
 type OpenSkill struct {
 	modelConfig
 
@@ -154,8 +159,15 @@ func Default() *OpenSkill {
 	return o
 }
 
-// Newcomer returns the skill of a competitor with no history.
-func (o *OpenSkill) Newcomer() Skill { return Skill{Mu: o.mu, Sigma: o.sigma} }
+// Newcomer returns the skill of a competitor with no history. A nil pointer
+// answers the zero skill, as the zero value does.
+func (o *OpenSkill) Newcomer() Skill {
+	if o == nil {
+		return Skill{Mu: 0, Sigma: 0}
+	}
+
+	return Skill{Mu: o.mu, Sigma: o.sigma}
+}
 
 // singles wraps every skill in its own one-member team.
 func singles(skills []Skill) [][]Skill {
@@ -169,12 +181,26 @@ func singles(skills []Skill) [][]Skill {
 
 // Rate returns the posterior skills after the sides finished the match m, each
 // side as a one-member team through rating.RateSingles. The zero value of a
-// system is rejected first.
+// system, and a nil pointer with it, is rejected first. Every side has one
+// member, so nil weights count every side as 1 and any other weights count
+// every side as 2, whatever their values; RateTeams says how weights are read.
 func (o *OpenSkill) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
+	if err := o.check(); err != nil {
+		return nil, err
+	}
+
 	return rating.RateSingles(o, skills, m)
 }
 
-// RateTeams returns the posterior skills after the teams finished the match m. The zero value of a system is rejected first.
+// RateTeams returns the posterior skills after the teams finished the match m.
+// The zero value of a system, and a nil pointer with it, is rejected first.
+//
+// The weights of m are relative to each other within a team, as the
+// reference implementation reads them, and not a share of the match: the
+// weights of every team are rescaled onto the range 1 to 2. A team of one
+// member therefore always counts 2, and a team whose weights are all equal
+// counts 1 for every member, whatever their values. Nil weights count every
+// member as 1, so a weight of 0 does not mean that the member did not play.
 func (o *OpenSkill) RateTeams(teams [][]Skill, m rating.Match) ([][]Skill, error) {
 	if err := o.checkMatch(teams, &m); err != nil {
 		return nil, err
