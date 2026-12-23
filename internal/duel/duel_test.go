@@ -106,18 +106,73 @@ func reject(ratings ...int) func(skill) error {
 	}
 }
 
-// TestCheckSystem checks that the zero value of a system is rejected with the
-// sentinel and that a built system is not.
+// TestCheckSystem checks that the zero value of a system and a nil pointer to
+// one are rejected with the sentinel and the same message, and that a built
+// system is not.
 func TestCheckSystem(t *testing.T) {
 	t.Parallel()
 
-	err := CheckSystem(&skill{}, errInvalid)
-	if !errors.Is(err, errInvalid) || !strings.Contains(err.Error(), "the system is the zero value") {
-		t.Errorf("CheckSystem of the zero value = %v, want the sentinel naming the zero value", err)
+	for _, tc := range []struct {
+		name   string
+		system *skill
+	}{
+		{"zero value", new(skill)},
+		{"nil pointer", nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			err := CheckSystem(tc.system, errInvalid)
+			if !errors.Is(err, errInvalid) || !strings.Contains(err.Error(), "the system is the zero value") {
+				t.Errorf("CheckSystem of the %s = %v, want the sentinel naming the zero value", tc.name, err)
+			}
+		})
 	}
 
 	if err := CheckSystem(&skill{1}, errInvalid); err != nil {
 		t.Errorf("CheckSystem of a built system = %v, want no error", err)
+	}
+}
+
+// TestIsNil checks that isNil tells every nilable value that is nil from any
+// value that holds something: a nil interface, pointer, map, slice, channel
+// and function are nil, while their filled counterparts and a struct are not.
+func TestIsNil(t *testing.T) {
+	t.Parallel()
+
+	var (
+		nilPointer  *skill
+		nilMap      map[int]skill
+		nilSlice    []skill
+		nilChannel  chan skill
+		nilFunction func()
+	)
+
+	for _, tc := range []struct {
+		name  string
+		value any
+		want  bool
+	}{
+		{"nil interface", nil, true},
+		{"nil pointer", nilPointer, true},
+		{"nil map", nilMap, true},
+		{"nil slice", nilSlice, true},
+		{"nil channel", nilChannel, true},
+		{"nil function", nilFunction, true},
+		{"pointer", new(skill), false},
+		{"map", map[int]skill{}, false},
+		{"slice", []skill{}, false},
+		{"channel", make(chan skill), false},
+		{"function", func() {}, false},
+		{"struct", skill{}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			if got := isNil(tc.value); got != tc.want {
+				t.Errorf("isNil of a %s = %v, want %v", tc.name, got, tc.want)
+			}
+		})
 	}
 }
 
