@@ -71,6 +71,7 @@ func sendDifferences(m *match) {
 func drawMargin(probability, size, beta float64) float64 {
 	upper := (probability + probabilityRange) / probabilityHalves
 	margin := mathx.NormalCDFInverse(upper) * math.Sqrt(size) * beta
+
 	if margin == 0 {
 		return 0
 	}
