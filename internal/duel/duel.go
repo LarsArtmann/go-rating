@@ -5,6 +5,8 @@
 package duel
 
 import (
+	"reflect"
+
 	"github.com/larsartmann/go-rating/internal/errorcontext"
 	"github.com/larsartmann/go-rating/rating"
 )
@@ -41,16 +43,33 @@ func Duel[S any](a, b S, outcome rating.Outcome, rate func(S, ...Game[S]) (S, er
 }
 
 // CheckSystem rejects the zero value of a system, whose settings no
-// constructor builds, wrapping invalid: a system comes from its New or its
-// Default.
+// constructor builds, and a nil pointer to one, which is read as the zero
+// value before any field is, wrapping invalid: a system comes from its New or
+// its Default.
 func CheckSystem[S comparable](system *S, invalid error) error {
 	var zero S
 
-	if *system == zero {
+	if isNil(system) || *system == zero {
 		return errorcontext.Of(invalid, "the system is the zero value, build it with New or Default")
 	}
 
 	return nil
+}
+
+// isNil reports whether value holds no system: a nil interface, or a nil
+// pointer, map, slice, channel or function stored in one, which no constructor
+// built and which panics in the first method that reads it.
+func isNil(value any) bool {
+	if value == nil {
+		return true
+	}
+
+	reflected := reflect.ValueOf(value)
+	kind := reflected.Kind()
+	nilable := kind == reflect.Chan || kind == reflect.Func || kind == reflect.Map ||
+		kind == reflect.Pointer || kind == reflect.Slice
+
+	return nilable && reflected.IsNil()
 }
 
 // CheckPeriod validates the player and every game of a rating period with
