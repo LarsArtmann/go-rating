@@ -34,7 +34,7 @@ func BenchmarkRateTeams_TwoTeamsOfTwo(b *testing.B) {
 	}
 
 	if len(last) != len(teams) || len(last[0]) != len(teams[0]) {
-		b.Fatalf("RateTeams returned %d teams of %d members, want %d teams of %d", len(last), len(last[0]), len(teams), len(teams[0]))
+		b.Fatalf("RateTeams returned the wrong shape: %v", last)
 	}
 }
 
