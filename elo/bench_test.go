@@ -35,8 +35,9 @@ func BenchmarkDuel(b *testing.B) {
 }
 
 // BenchmarkRate_ThreeSides measures Rate of three newcomers on a match whose
-// ranks name the winner last: the pairwise replay of a three-sided match as
-// one duel per ordered pair of sides in rank order.
+// ranks name side 1 of three the winner, side 2 second, and side 0 last: the
+// pairwise replay of a three-sided match as one duel per ordered pair of
+// sides in rank order.
 func BenchmarkRate_ThreeSides(b *testing.B) {
 	b.ReportAllocs()
 
