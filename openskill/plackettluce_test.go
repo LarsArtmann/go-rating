@@ -60,17 +60,26 @@ func TestPlackettLuce_ReducedSumsAgree(t *testing.T) {
 
 			got := flattened(plRate(cfg, sides, scale, terms))
 			want := flattened(plRate(cfg, sides, scale, plUnshifted(sides, terms.quotients)))
-			if tc.agreement == 0 {
-				if !slices.Equal(got, want) {
-					t.Errorf("got %v, want the unreduced result %v bit for bit", got, want)
-				}
 
-				return
-			}
-
-			withinSignificant(t, got, want, tc.agreement)
+			agree(t, tc.agreement, got, want)
 		})
 	}
+}
+
+// agree fails the test unless got equals want bit for bit when agreement is
+// 0, and otherwise within agreement significant digits.
+func agree(t *testing.T, agreement int, got, want []Skill) {
+	t.Helper()
+
+	if agreement == 0 {
+		if !slices.Equal(got, want) {
+			t.Errorf("got %v, want the unreduced result %v bit for bit", got, want)
+		}
+
+		return
+	}
+
+	withinSignificant(t, got, want, agreement)
 }
 
 // reductionSides returns the sides of one-member teams of the means, with the
