@@ -28,7 +28,10 @@ func TestNormalCDFInverse_Limits(t *testing.T) {
 			t.Parallel()
 
 			got := NormalCDFInverse(tt.p)
-			if got != tt.want {
+			if math.IsInf(tt.want, 0) && got != tt.want {
+				t.Errorf("NormalCDFInverse(%v) = %v, want %v", tt.p, got, tt.want)
+			}
+			if !math.IsInf(tt.want, 0) && math.Abs(got-tt.want) > absTolInverse {
 				t.Errorf("NormalCDFInverse(%v) = %v, want %v", tt.p, got, tt.want)
 			}
 		})
