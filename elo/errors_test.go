@@ -28,6 +28,7 @@ func TestMessages(t *testing.T) {
 func sentinels() []errcontract.Sentinel {
 	return []errcontract.Sentinel{
 		errcontract.Rejection("elo.invalid_option", elo.ErrInvalidOption),
+		errcontract.Rejection("elo.overflow", elo.ErrOverflow),
 	}
 }
 
@@ -114,6 +115,21 @@ func paths() []errcontract.Path {
 				return err
 			},
 			Message: "side 0: rating is NaN, it must be finite",
+		},
+		{
+			Name:     "overflow",
+			Sentinel: elo.ErrOverflow,
+			Trigger: func() error {
+				system, err := elo.New(elo.K(1e308))
+				if err != nil {
+					return err
+				}
+
+				_, _, err = system.Duel(elo.Skill{Rating: 1.7e308}, elo.Skill{Rating: math.MaxFloat64}, rating.Win)
+
+				return err
+			},
+			Message: "side 0 came out as rating +Inf, but a rating must be finite",
 		},
 	}
 }

@@ -180,6 +180,28 @@ func TestDuel_Rejects(t *testing.T) {
 	})
 }
 
+// TestDuel_Overflow checks that an update whose posterior rating is not
+// finite returns two zero skills and an error wrapping ErrOverflow, and that
+// an update that stays finite with the same K factor is returned unchanged.
+func TestDuel_Overflow(t *testing.T) {
+	t.Parallel()
+
+	system, err := New(K(1e308))
+	if err != nil {
+		t.Fatalf("New(K(1e308)) error: %v", err)
+	}
+
+	a, b, err := system.Duel(skill(1.7e308), skill(math.MaxFloat64), rating.Win)
+	if !errors.Is(err, ErrOverflow) || a != (Skill{}) || b != (Skill{}) {
+		t.Errorf("overflowing duel = %v, %v, %v; want two zero skills and an error wrapping ErrOverflow", a, b, err)
+	}
+
+	a, b, err = system.Duel(skill(1500), skill(1500), rating.Win)
+	if err != nil || a.Rating != 5e307 || b.Rating != -5e307 {
+		t.Errorf("win of two newcomers = %v, %v, %v; want 5e+307, -5e+307 and no error", a, b, err)
+	}
+}
+
 func TestRate(t *testing.T) {
 	t.Parallel()
 
