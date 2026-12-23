@@ -43,7 +43,7 @@ func FuzzFit(f *testing.F) {
 			return // any rejection, from invalid options to never first, is acceptable
 		}
 
-		t.Fatalf("success branch reached: skills %v", skills) // TEMPORARY probe
+		checkAbilities(t, first, second, third, tol, iterations, skills)
 	})
 }
 
