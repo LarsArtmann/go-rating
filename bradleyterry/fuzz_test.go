@@ -62,7 +62,7 @@ func checkAbilities(
 	for competitor, skill := range skills {
 		if math.IsNaN(skill.Ability) || math.IsInf(skill.Ability, 0) {
 			t.Fatalf(
-				"Fit(winner %v, loser %v, tolerance %v, iterations %d) gave competitor %v the ability %v, want finite abilities; skills: %v",
+				"Fit(winner %v, loser %v, tolerance %v, iterations %d) gave %v the ability %v, want finite; skills %v",
 				winner, loser, tolerance, iterations, competitor, skill.Ability, skills,
 			)
 		}
