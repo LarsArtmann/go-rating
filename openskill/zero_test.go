@@ -69,10 +69,26 @@ func answeringCalls() []answeringCall {
 	newcomer := openskill.Default().Newcomer()
 
 	return []answeringCall{
-		{"Newcomer", func(system *openskill.OpenSkill) any { return system.Newcomer() }, openskill.Skill{Mu: 0, Sigma: 0}},
-		{"Ordinal", func(system *openskill.OpenSkill) any { return system.Ordinal(newcomer) }, 0.0},
-		{"WinProbability", func(system *openskill.OpenSkill) any { return system.WinProbability(newcomer, newcomer) }, 0.0},
-		{"DrawProbability", func(system *openskill.OpenSkill) any { return system.DrawProbability(newcomer, newcomer) }, 0.0},
+		{
+			name:      "Newcomer",
+			call:      func(system *openskill.OpenSkill) any { return system.Newcomer() },
+			zeroValue: openskill.Skill{Mu: 0, Sigma: 0},
+		},
+		{
+			name:      "Ordinal",
+			call:      func(system *openskill.OpenSkill) any { return system.Ordinal(newcomer) },
+			zeroValue: 0.0,
+		},
+		{
+			name:      "WinProbability",
+			call:      func(system *openskill.OpenSkill) any { return system.WinProbability(newcomer, newcomer) },
+			zeroValue: 0.0,
+		},
+		{
+			name:      "DrawProbability",
+			call:      func(system *openskill.OpenSkill) any { return system.DrawProbability(newcomer, newcomer) },
+			zeroValue: 0.0,
+		},
 	}
 }
 

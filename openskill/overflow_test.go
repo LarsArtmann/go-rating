@@ -47,10 +47,22 @@ var realisticExtremes = []sidesCase{
 // vanished from a mean of about minus 9800 on. No posterior is pinned: the
 // contract is that every model rates them without an error.
 var hugeMeans = []sidesCase{
-	{"review input: a mean of 1e4 at a sigma of 8.33", []openskill.Skill{{Mu: 1e4, Sigma: 8.33}, {Mu: 25, Sigma: 25.0 / 3}}},
-	{"a mean of 1e300", []openskill.Skill{{Mu: 1e300, Sigma: 25.0 / 3}, {Mu: 25, Sigma: 25.0 / 3}}},
-	{"a mean of minus 1e300 that wins", []openskill.Skill{{Mu: -1e300, Sigma: 25.0 / 3}, {Mu: 25, Sigma: 25.0 / 3}}},
-	{"a mean of minus 1e4 that finishes last", []openskill.Skill{{Mu: 25, Sigma: 25.0 / 3}, {Mu: -1e4, Sigma: 25.0 / 3}}},
+	{
+		name:   "review input: a mean of 1e4 at a sigma of 8.33",
+		skills: []openskill.Skill{{Mu: 1e4, Sigma: 8.33}, {Mu: 25, Sigma: 25.0 / 3}},
+	},
+	{
+		name:   "a mean of 1e300",
+		skills: []openskill.Skill{{Mu: 1e300, Sigma: 25.0 / 3}, {Mu: 25, Sigma: 25.0 / 3}},
+	},
+	{
+		name:   "a mean of minus 1e300 that wins",
+		skills: []openskill.Skill{{Mu: -1e300, Sigma: 25.0 / 3}, {Mu: 25, Sigma: 25.0 / 3}},
+	},
+	{
+		name:   "a mean of minus 1e4 that finishes last",
+		skills: []openskill.Skill{{Mu: 25, Sigma: 25.0 / 3}, {Mu: -1e4, Sigma: 25.0 / 3}},
+	},
 }
 
 // sigmaLimit is the largest sigma whose square is still a float64: the square
