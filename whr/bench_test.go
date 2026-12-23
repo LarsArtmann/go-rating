@@ -72,7 +72,9 @@ func BenchmarkAddGame(b *testing.B) {
 // games between benchCompetitors competitors spread over benchDays days, with
 // whr.Iterations(10) so the run stays short.
 func BenchmarkFit_TenIterations(b *testing.B) {
-  	data := buildBenchDataset(b)
+	b.ReportAllocs()
+
+	data := buildBenchDataset(b)
 
 	var fitted *Ratings[int]
 
