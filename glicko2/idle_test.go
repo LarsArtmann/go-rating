@@ -142,11 +142,13 @@ func keptPlayers(volatility float64) []Skill {
 
 	deviations := make([]float64, len(fixed), len(fixed)+keptSteps)
 	copy(deviations, fixed)
+
 	for step := range keptSteps {
 		deviations = append(deviations, 1+0.37*float64(step))
 	}
 
 	players := make([]Skill, 0, len(deviations))
+
 	for _, deviation := range deviations {
 		players = append(players, Skill{Rating: 1500, Deviation: deviation, Volatility: volatility})
 	}
