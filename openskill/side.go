@@ -64,10 +64,10 @@ func posterior(cfg *modelConfig, skill Skill, teamSigmaSquared, omega, delta, we
 }
 
 // weightOf returns the contribution weight of member j; a side without
-// weights counts every member fully.
+// weights counts every member as weightFloor.
 func weightOf(s side, j int) float64 {
 	if s.weights == nil {
-		return 1
+		return weightFloor
 	}
 
 	return s.weights[j]
