@@ -60,7 +60,8 @@ func checkResult(
 
 	if nonFinite(result.Tie) || result.Tie <= 0 {
 		t.Fatalf(
-			"Fit(winner %v, loser %v, tolerance %v, iterations %d) gave the tie parameter %v, want positive and finite; result: %+v",
+			"Fit(winner %v, loser %v, tolerance %v, iterations %d) gave the tie parameter %v, " +
+				"want positive and finite; result: %+v",
 			winner, loser, tolerance, iterations, result.Tie, result,
 		)
 	}
@@ -68,7 +69,8 @@ func checkResult(
 	for competitor, skill := range result.Skills {
 		if nonFinite(skill.Ability) {
 			t.Fatalf(
-				"Fit(winner %v, loser %v, tolerance %v, iterations %d) gave competitor %v the ability %v, want finite; result: %+v",
+				"Fit(winner %v, loser %v, tolerance %v, iterations %d) gave competitor %v " +
+					"the ability %v, want finite; result: %+v",
 				winner, loser, tolerance, iterations, competitor, skill.Ability, result,
 			)
 		}
