@@ -9,6 +9,9 @@
 > nothing and pushed nothing: the auto-commit daemon committed every change.
 > 25 subagents ran on Z.ai in this stretch; 7 of their runs, on five agents,
 > died on the five-hour usage limit and were resumed on the same models.
+> It was resumed again on the evening of 2026-12-22 and on 2026-12-23 for two
+> independent reviews and their fixes; the last section of this report
+> covers that stretch.
 
 ## Verified at report time
 
@@ -55,13 +58,16 @@ for the last whitespace fix, the later commits hold documents only):
 
 ## Not verified here
 
-1. The six warning groups of BuildFlow are counted, not triaged (T03).
+1. The six warning groups of BuildFlow were counted, not triaged (T03). Triaged
+   in the update of 2026-12-23 below.
 2. The CI run that carries `.gitleaks.toml` was not seen: the last two runs
    I read (2026-12-22) were red on the secret scan for two full commit
    hashes in a report; the allowlist is committed since `1cf3093`, and the
-   next push shows whether CI is green.
+   next push shows whether CI is green. Seen green since: the runs of
+   2026-12-23 pass the secret scan.
 3. The README snippets were not compared with the example tests by a
-   program (T58); they were read.
+   program (T58); they were read. Pinned by
+   `TestReadmeSnippetsMatchExamples` since `39f38c1`.
 4. The flake was not checked on `aarch64-linux` and `aarch64-darwin` (T60).
 5. The preflight warnings of BuildFlow (a binary older than its repository,
    an I/O history ratchet, five failed `nix-build-verify` runs of earlier
@@ -254,3 +260,93 @@ independent reviews, benchmarks, the first release.
    for the search that `AGENTS.md` asks for before a push (T106), and your
    answer on the `trueskill` name (T06): who runs the search, and does the
    package keep its name?
+
+## Update of 2026-12-23
+
+> **Scope.** The run was resumed on the evening of 2026-12-22 and on
+> 2026-12-23 for the two independent reviews the summary above names. Each
+> review was read-only, done by a subagent on glm-5.4 that had to prove every
+> finding with a program before it reported it; every finding was then fixed
+> by one subagent per package group with one verification list. 14 subagents
+> ran in this stretch; 6 runs on 5 agents died on the five-hour usage limit
+> of the provider and were resumed on the same models, after the owner's
+> order to resume. I committed nothing and pushed nothing; the owner pushed
+> on 2026-12-23 at 08:05 (`bea8823`). The tree moved from `07b11ba` to
+> `5e9771d` and the commits after it.
+
+### Verified at the update
+
+All on the tree of 2026-12-23 (`5e9771d`, then documents and one split of
+a function in `ratingtest/cases.go`):
+
+- **Build, vet, tests, lint.** `go vet ./...` exits 0; `go test ./... -count=1
+  -race` prints 16 ok; `golangci-lint run ./... --timeout 30m` prints
+  `0 issues.`; `gofmt -l .` and `dprint check` print nothing.
+- **Coverage.** Through each package's own tests: `rating` 97.8%,
+  `ratingtest` 92.2%, `elo` 96.7%, `glicko` 95.7%, `glicko2` 100.0%,
+  `trueskill` 96.5%, `openskill` 97.0%, `bradleyterry` 99.0%,
+  `plackettluce` 98.9%, `davidson` 98.3%, `whr` 99.1%, four packages under
+  `internal/` at 100.0% and `internal/errcontract` at 96.0%. Across
+  packages (`-coverpkg=./...`) 97.5% of all statements.
+- **Flake.** `nix flake check --no-write-lock-file` exits 0.
+- **BuildFlow.** `buildflow` exits 0 at 16:20 CET: "passed with warnings",
+  the findings gate green, 26 findings below the error severity in two
+  owner-gated groups, `art-dupl` 12 (T32) and `govulncheck` (T112), and two
+  preflight warnings that come from the installed binary (T03).
+- **Errors, secrets, docs.** `erraudit lint ./... --max` exits 0,
+  `go mod tidy -diff` prints nothing, `gitleaks git . --redact` prints `no
+  leaks found`, `docs-gates annotate .` is CLEAN with 350 struck items,
+  `freshness --audit-all` FRESH and `cadence` HEALTHY.
+- **Budgets.** 1117 functions measured with `go/parser`: none in production
+  over 30 lines, 88 in tests, most of them table-driven; no file over 300
+  lines; `art-dupl -t 5 .` detects 6 clone groups, each a declaration or a
+  prologue a package owns by design.
+- **CI.** The secret scan is green since the allowlist. The two latest push
+  runs (`51240883998`, `51321738340`) failed in the lint job on
+  intermediate commits of the fix wave, `golines` and `wsl_v5` in two test
+  files of `openskill` that the subagent repaired minutes later; nine of ten
+  jobs passed. The tree from `5e9771d` prints `0 issues.` here, so the next
+  push shows the lint job green.
+
+### Done in this stretch
+
+| # | Item                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Where                                                                          |
+| - | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| 1 | **Core review, 12 findings, all closed.** `ratingtest`: a case that did not apply recorded nothing while `Collect` was used and the next case ran; the reporter held the caller's `t`; `inputs unchanged` rated one side; `Assert(t, nil)` panicked. Four new negative controls fail on the old code.                                                                                                                                                                                                                                                                                                                                                                                                     | `ratingtest/conformance.go`, `ratingtest/negative_controls_test.go`, `232466e` |
+| 2 | `rating`: `RateSingles` on a nil team system returned skills or panicked, now `ErrNilSystem` and `ErrResultCount` (`7e18b30`); a typed nil skill in `Erase` (`b1557c0`); a key that does not compare equal to itself is rejected by `Set`, `Record` and `RecordTeams` with the new `ErrInvalidKey` (`1624fe9`); `InputRanks` for a non-positive count answers nil; the plural "entries"; the `Match` JSON pins; the limit of a stale `Restore`.                                                                                                                                                                                                                                                           | `rating/`                                                                      |
+| 3 | **Algorithm review, 13 findings, all closed.** High: a NaN key panicked on record in `bradleyterry` and `davidson`, was accepted in `plackettluce`, and panicked in `whr.Fit` (`index out of range [-1]`). Every dataset now rejects it with its own `ErrInvalidKey` through the shared `fit.SelfEqual`.                                                                                                                                                                                                                                                                                                                                                                                                  | `3fcbd66`, `a5b04e4`, `715a8f7`, `d311909`                                     |
+| 4 | Medium: the home side of a pairwise replay was the better-ranked side, so `elo.Rate` with `HomeAdvantage` gave the bonus to the winner of every duel; it is now the side with the lower input index and `Rate` of two sides equals `Duel` (`4e52d56`). A nil pointer to a system of `elo`, `glicko`, `glicko2`, `trueskill` or `openskill` panicked; every method now treats it as the zero value (`947da7f`, `a6e3738`, `2997a82`). The weights of OpenSkill do not do what `Match.Weights` says: the documentation states the relative weights and a property test pins them (`2997a82`).                                                                                                               | `rating/pairwise.go`, `internal/duel/duel.go`, the five packages               |
+| 5 | Low: `glicko2.Idle` looped once per period, lowered a deviation above the newcomer's and the volatility iteration returned 0 or infinity for an extreme volatility (`eecfe62`); `trueskill.ExpectedScore` accepted a non-positive deviation, `Expose` answered NaN on the zero value, the cases behind `ErrFloatingPoint` were undocumented and a fallback of `vDraw` was dead (`a6e3738`); Plackett-Luce overflowed from a mean of about 9348 while the other four models stayed finite (`164d9fe`), with every pinned vector bit-identical; `elo.Duel` overflowed without an error, now `elo.ErrOverflow`; `Roster.Len`, the `won` field of `whr` and an unreachable return of `whr.At` were dead code. | `glicko2/`, `trueskill/`, `openskill/`, `elo/`, `whr/`, `internal/fit/`        |
+| 6 | **Tooling.** The BuildFlow triage is complete: the index rule is accepted in the baseline after every site was read, the swap hazard of `errorcontext.Plural` is removed through `errorcontext.Noun` instead of being accepted, `lotidy` and `jsonv1tov2` are left out of `go-auto-upgrade` through the selector, and the baseline holds eight rules with their reasons in `AGENTS.md`. BuildFlow went from 276 findings in six groups to 26 in two.                                                                                                                                                                                                                                                      | `.buildflow.yml`, `.buildflow-baseline.json`, `AGENTS.md`                      |
+| 7 | **Documents.** `CHANGELOG.md` counts 141 message rows and logs every change above; the glossary carries the changed definitions (Pairwise, Key, Idle, Weight, Zero value of a system, SideAdvantage, ErrFloatingPoint, ErrOverflow, three `ErrInvalidKey` rows); `FEATURES.md` was re-measured (coverage, budgets, BuildFlow, CI); ADR 0004 states the new overflow bound; `ROADMAP.md` records the open question of the OpenSkill weights; `TODO_LIST.md` removed T04 and T05 as done, rewrote T03 and added T113.                                                                                                                                                                                       | the root documents                                                             |
+
+### Decisions taken on the owner's behalf
+
+1. The home side of a pairwise replay is the side with the lower input
+   index, and the conformance suite skips its mirror case for a system that
+   declares a side advantage, with a negative control that fails when the
+   declaration is missing.
+2. A nil pointer to a system is the zero value: every method rejects it with
+   `ErrInvalidOption`, `Newcomer` answers the zero skill.
+3. A key that does not compare equal to itself is rejected by every dataset
+   and by `Table`, each with its package's `ErrInvalidKey`.
+4. `elo.ErrOverflow` mirrors the sentinel OpenSkill already had.
+5. `glicko2.Idle` caps at the larger of the player's own deviation and the
+   newcomer's; whether Glickman's text wants the constant 350 of `glicko` is
+   T113.
+6. OpenSkill keeps the relative weights of the reference implementation,
+   documented and pinned; absolute weights are the owner's decision
+   (`ROADMAP.md`, theme 2).
+7. The BuildFlow index rule is accepted in the baseline with its reason in
+   `AGENTS.md`.
+
+### Not verified here, or waiting for the owner
+
+1. The lint job of CI on the final tree: the last two runs saw intermediate
+   commits; the next push shows it.
+2. The first release (T06, T07): the name question and the tag need the
+   owner; the gate condition "no error or warning line" still meets two
+   preflight warnings of the installed BuildFlow binary (T03), `art-dupl`
+   (T32) and `govulncheck` (T112).
+3. The Glicko-2 deviation cap against the paper (T113), the OpenSkill
+   weights (roadmap), the 30-line gate for production functions (T114).
