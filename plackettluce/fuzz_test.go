@@ -30,6 +30,10 @@ func FuzzFit(f *testing.F) {
 			return // a rejected ranking, such as a NaN key or a repeated one, has no fit
 		}
 
+		if err := data.AddRanking([]float64{second, third, first}); err != nil {
+			return // the rotation is rejected only when the first one was not
+		}
+
 		skills, err := plackettluce.Fit(
 			data,
 			plackettluce.Tolerance(tol),
