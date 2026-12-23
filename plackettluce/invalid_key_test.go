@@ -73,8 +73,9 @@ func nanRankings() []invalidKey[float64] {
 			said: "the ranking has 1 competitor, it needs at least two",
 		},
 		{
-			name: "a repeated competitor before a NaN", order: []float64{1, 1, nan}, wanted: plackettluce.ErrInvalidRanking,
-			said: "competitor 1 appears twice in the ranking",
+			name: "a repeated competitor before a NaN", order: []float64{1, 1, nan},
+			wanted: plackettluce.ErrInvalidRanking,
+			said:   "competitor 1 appears twice in the ranking",
 		},
 	}
 }
