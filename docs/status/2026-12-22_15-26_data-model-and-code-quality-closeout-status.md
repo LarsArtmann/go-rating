@@ -300,7 +300,6 @@ a function in `ratingtest/cases.go`):
 - **Budgets.** 1117 functions measured with `go/parser`: none in production
   over 30 lines, 88 in tests, most of them table-driven; no file over 300
   lines; `art-dupl -t 5 .` detects 7 clone groups, each a declaration, a prologue or a benchmark file that a package owns by design
-  benchmark file a package owns by design.
 - **CI.** The secret scan is green since the allowlist. Run `51240883998`
   (04:47) stopped on the test `TestSystems_Conform/Elo_home_advantage_50`
   of `ratingtest`: the tree was red from 04:16 (`e2a97fa`, the home-side
