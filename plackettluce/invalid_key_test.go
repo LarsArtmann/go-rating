@@ -145,7 +145,8 @@ func assertStillRecords[K comparable](t *testing.T, data *plackettluce.Dataset[K
 		}
 	}
 
-	if rankings, competitors := data.Rankings(), data.Competitors(); rankings != 2 || !slices.Equal(competitors, well[:]) {
+	rankings, competitors := data.Rankings(), data.Competitors()
+	if rankings != 2 || !slices.Equal(competitors, well[:]) {
 		t.Errorf("Rankings(), Competitors() = %d, %v, want 2 and %v", rankings, competitors, well)
 	}
 
