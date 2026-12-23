@@ -1,6 +1,7 @@
 package plackettluce_test
 
 import (
+	"math"
 	"testing"
 
 	"github.com/larsartmann/go-rating/internal/errcontract"
@@ -27,6 +28,7 @@ func sentinels() []errcontract.Sentinel {
 	return []errcontract.Sentinel{
 		errcontract.Rejection("plackettluce.invalid_option", plackettluce.ErrInvalidOption),
 		errcontract.Rejection("plackettluce.invalid_ranking", plackettluce.ErrInvalidRanking),
+		errcontract.Rejection("plackettluce.invalid_key", plackettluce.ErrInvalidKey),
 		errcontract.Rejection("plackettluce.no_rankings", plackettluce.ErrNoRankings),
 		errcontract.Rejection("plackettluce.never_first", plackettluce.ErrNeverFirst),
 		errcontract.Rejection("plackettluce.missing_skill", plackettluce.ErrMissingSkill),
@@ -117,6 +119,15 @@ func paths() []errcontract.Path {
 				return plackettluce.NewDataset[string]().AddRanking([]string{"a", "a"})
 			},
 			Message: "competitor a appears twice in the ranking, but every competitor may appear once",
+		},
+		{
+			Name:     "competitor that does not compare equal to itself",
+			Sentinel: plackettluce.ErrInvalidKey,
+			Trigger: func() error {
+				return plackettluce.NewDataset[float64]().AddRanking([]float64{math.NaN(), math.NaN()})
+			},
+			Message: "competitor 1 of the ranking, NaN, does not compare equal to itself, " +
+				"so the dataset can never find it again",
 		},
 		{
 			Name:     "competitor never first",

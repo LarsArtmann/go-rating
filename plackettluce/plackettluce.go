@@ -28,6 +28,11 @@ var (
 		"plackettluce.invalid_ranking",
 		"a ranking needs at least two distinct competitors",
 	)
+	// ErrInvalidKey is returned when a competitor does not compare equal to itself, such as a NaN float.
+	ErrInvalidKey error = errorfamily.NewRejection(
+		"plackettluce.invalid_key",
+		"a competitor does not compare equal to itself",
+	)
 	// ErrNoRankings is returned when the dataset holds no rankings.
 	ErrNoRankings error = errorfamily.NewRejection("plackettluce.no_rankings", "the dataset holds no rankings")
 	// ErrNeverFirst is returned when no ranking places a competitor first.
@@ -67,7 +72,9 @@ func NewDataset[K comparable]() *Dataset[K] {
 
 // AddRanking records one ranking from best to worst, of all competitors or
 // only some. A ranking with fewer than two competitors or a repeated one is
-// rejected with an error wrapping ErrInvalidRanking and changes nothing.
+// rejected with an error wrapping ErrInvalidRanking and changes nothing. A
+// competitor that does not compare equal to itself, such as a NaN float, is
+// rejected with an error wrapping ErrInvalidKey and changes nothing too.
 func (d *Dataset[K]) AddRanking(order []K) error {
 	if err := checkRanking(order); err != nil {
 		return err
@@ -83,7 +90,10 @@ func (d *Dataset[K]) AddRanking(order []K) error {
 	return nil
 }
 
-// checkRanking rejects a ranking with fewer than two competitors or a repeated one.
+// checkRanking rejects a ranking with fewer than two competitors or a repeated
+// one, then a competitor that does not compare equal to itself, checked in
+// that order: a NaN never counts as repeated, because it does not compare
+// equal to itself either.
 func checkRanking[K comparable](order []K) error {
 	if len(order) < minRankingLength {
 		return errorcontext.Of(ErrInvalidRanking, "the ranking has %s, it needs at least two",
@@ -98,6 +108,27 @@ func checkRanking[K comparable](order []K) error {
 		}
 
 		seen[competitor] = true
+	}
+
+	if err := checkKeys(order); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+// checkKeys rejects a competitor of the ranking that does not compare equal
+// to itself, such as a NaN float, before the roster numbers it: the key never
+// finds its position again, so the roster would append it on every call. The
+// error names the competitor's place in the ranking, counted from one.
+func checkKeys[K comparable](order []K) error {
+	for i, competitor := range order {
+		if !fit.SelfEqual(competitor) {
+			return errorcontext.Of(ErrInvalidKey,
+				"competitor %d of the ranking, %v, does not compare equal to itself, "+
+					"so the dataset can never find it again",
+				i+1, competitor)
+		}
 	}
 
 	return nil
