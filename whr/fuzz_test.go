@@ -25,14 +25,14 @@ func FuzzFit(f *testing.F) {
 	f.Add(1<<62, 1.0, 2.0)
 	f.Add(0, math.Inf(1), math.Inf(-1))
 
-	f.Fuzz(func(t *testing.T, day int, w, l float64) {
+	f.Fuzz(func(t *testing.T, day int, winner, loser float64) {
 		data := whr.NewDataset[float64]()
 
-		if err := data.AddGame(day, w, l); err != nil {
+		if err := data.AddGame(day, winner, loser); err != nil {
 			return // any rejection, from a negative day to a NaN key, is acceptable
 		}
 
-		if err := data.AddGame(day, l, w); err != nil {
+		if err := data.AddGame(day, loser, winner); err != nil {
 			return // the reverse game is rejected only when the first one was not
 		}
 
@@ -41,24 +41,24 @@ func FuzzFit(f *testing.F) {
 			return // any rejection is acceptable
 		}
 
-		checkPlayers(t, day, w, l, ratings)
+		checkPlayers(t, day, winner, loser, ratings)
 	})
 }
 
 // checkPlayers asserts the skills the fit reports for the two competitors:
 // the played day through On, and the days around it through At where the fit
 // has a value.
-func checkPlayers(t *testing.T, day int, w, l float64, ratings *whr.Ratings[float64]) {
+func checkPlayers(t *testing.T, day int, winner, loser float64, ratings *whr.Ratings[float64]) {
 	t.Helper()
 
-	for _, player := range []float64{w, l} {
+	for _, player := range []float64{winner, loser} {
 		if skill, played := ratings.On(player, day); played {
-			checkSkill(t, day, w, l, player, "On", day, skill)
+			checkSkill(t, day, winner, loser, player, "On", day, skill)
 		}
 
 		for _, nearby := range []int{day - 1, day + 1} {
 			if skill, known := ratings.At(player, nearby); known {
-				checkSkill(t, day, w, l, player, "At", nearby, skill)
+				checkSkill(t, day, winner, loser, player, "At", nearby, skill)
 			}
 		}
 	}
@@ -68,14 +68,21 @@ func checkPlayers(t *testing.T, day int, w, l float64, ratings *whr.Ratings[floa
 // so the gamma behind the Elo rating stays positive and finite, and its
 // deviation is positive and finite. A violation names every input and the
 // offending value.
-func checkSkill(t *testing.T, day int, w, l, player float64, query string, queried int, skill whr.Skill) {
+func checkSkill(
+	t *testing.T,
+	day int,
+	winner, loser, player float64,
+	query string,
+	queried int,
+	skill whr.Skill,
+) {
 	t.Helper()
 
 	if nonFinite(skill.Rating) {
 		t.Fatalf(
 			"Fit of the games (%d, %v, %v) and (%d, %v, %v) gives %v on day %d through %s "+
 				"the rating %v, want finite",
-			day, w, l, day, l, w, player, queried, query, skill.Rating,
+			day, winner, loser, day, loser, winner, player, queried, query, skill.Rating,
 		)
 	}
 
@@ -83,7 +90,7 @@ func checkSkill(t *testing.T, day int, w, l, player float64, query string, queri
 		t.Fatalf(
 			"Fit of the games (%d, %v, %v) and (%d, %v, %v) gives %v on day %d through %s "+
 				"the deviation %v, want positive and finite",
-			day, w, l, day, l, w, player, queried, query, skill.Deviation,
+			day, winner, loser, day, loser, winner, player, queried, query, skill.Deviation,
 		)
 	}
 }
