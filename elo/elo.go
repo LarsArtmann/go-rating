@@ -151,7 +151,7 @@ func (e *Elo) validate() error {
 // answers the zero skill, as the zero value does.
 func (e *Elo) Newcomer() Skill {
 	if e == nil {
-		return Skill{}
+		return Skill{Rating: 0}
 	}
 
 	return Skill{Rating: e.initial}
