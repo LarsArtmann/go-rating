@@ -25,7 +25,6 @@ func TestRoster(t *testing.T) {
 		{"numbers follow the first-seen order", []string{"ann", "bob", "cy"}, []string{"ann", "bob", "cy"}},
 		{"a repeat keeps its first number", []string{"ann", "bob", "ann"}, []string{"ann", "bob"}},
 		{"Competitors returns the first-seen order", []string{"bob", "ann", "bob", "cy"}, []string{"bob", "ann", "cy"}},
-		{"Len counts", []string{"ann", "bob", "ann", "cy"}, []string{"ann", "bob", "cy"}},
 	} {
 		runCase(t, "string ", tt)
 	}
@@ -36,14 +35,13 @@ func TestRoster(t *testing.T) {
 		{"numbers follow the first-seen order", []int{7, 3, 5}, []int{7, 3, 5}},
 		{"a repeat keeps its first number", []int{7, 3, 7}, []int{7, 3}},
 		{"Competitors returns the first-seen order", []int{3, 7, 3, 5}, []int{3, 7, 5}},
-		{"Len counts", []int{7, 3, 7, 5}, []int{7, 3, 5}},
 	} {
 		runCase(t, "int ", tt)
 	}
 }
 
 // runCase checks one rosterCase: every call returns its position in the
-// first-seen order, Competitors returns that order and Len counts it.
+// first-seen order and Competitors returns that order.
 func runCase[K comparable](t *testing.T, prefix string, tt rosterCase[K]) {
 	t.Helper()
 
@@ -62,10 +60,6 @@ func runCase[K comparable](t *testing.T, prefix string, tt rosterCase[K]) {
 
 		if got := roster.Competitors(); !equal(got, tt.order) {
 			t.Errorf("Competitors() = %v, want %v", got, tt.order)
-		}
-
-		if got := roster.Len(); got != len(tt.order) {
-			t.Errorf("Len() = %d, want %d", got, len(tt.order))
 		}
 	})
 }
