@@ -111,7 +111,13 @@ func checkInputsUnchanged[S rating.Skill](r *reporter, system rating.System[S], 
 	}
 }
 
-func checkMirror[S rating.Skill](r *reporter, system rating.System[S], a, b S) {
+func checkMirror[S rating.Skill](r *reporter, system rating.System[S], a, b S, cfg config) {
+	if cfg.sideAdvantage {
+		r.skip("the mirror of a match moves the home side, so it does not apply to this system")
+
+		return
+	}
+
 	won := two(r, system, []S{a, b}, rating.Match{}, "a win")
 	if won == nil {
 		return

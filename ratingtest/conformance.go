@@ -43,7 +43,8 @@ func Collect(failures *[]string) Option {
 
 // SideAdvantage declares that the first side of a two-sided match has an
 // advantage, so that a tie between equal skills legitimately changes the two
-// sides differently; the suite then skips its tie symmetry checks.
+// sides differently and the mirror of a match is not the mirrored result; the
+// suite then skips its tie symmetry checks and the mirror.
 func SideAdvantage() Option {
 	return func(c *config) { c.sideAdvantage = true }
 }
@@ -117,7 +118,7 @@ func steps[S rating.Skill](system rating.System[S], cfg config) []namedCheck {
 		{name: "tie is symmetric", check: func(r *reporter) { checkTie(r, system, a, 2, cfg) }},
 		{name: "inputs unchanged", check: func(r *reporter) { checkInputsUnchanged(r, system, a, cfg.sides) }},
 		{name: "three sides", check: func(r *reporter) { checkTie(r, system, a, defaultSides, cfg) }},
-		{name: "mirror", check: func(r *reporter) { checkMirror(r, system, a, b) }},
+		{name: "mirror", check: func(r *reporter) { checkMirror(r, system, a, b, cfg) }},
 		{name: "invalid matches", check: func(r *reporter) { checkInvalidMatches(r, system, a, b) }},
 		{name: "predictor", check: func(r *reporter) { checkPredictor(r, system, a, cfg.sides) }},
 		{name: "win predictor", check: func(r *reporter) { checkWinPredictor(r, system, a) }},
