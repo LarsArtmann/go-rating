@@ -42,6 +42,10 @@ const (
 // zero value of a system.
 var ErrInvalidOption error = errorfamily.NewRejection("elo.invalid_option", "invalid option")
 
+// ErrOverflow is returned by Duel when the update overflowed for the given
+// skills: a posterior rating is not finite. Two zero skills come back with it.
+var ErrOverflow error = errorfamily.NewRejection("elo.overflow", "the update overflowed for the given skills")
+
 // Skill is one competitor's Elo rating.
 type Skill struct {
 	// Rating is the strength estimate on the Elo scale.
@@ -150,10 +154,12 @@ func (e *Elo) Newcomer() Skill {
 
 // Duel returns both skills after a played against b and finished with
 // outcome, seen from a's side, with a as the home side. The update is
-// zero-sum and the results are never rounded. The zero value of a system is
-// an error wrapping ErrInvalidOption, a skill whose rating is not finite one
-// wrapping rating.ErrInvalidSkill, and an outcome other than win, draw or
-// loss one wrapping rating.ErrUnsupported.
+// zero-sum and the results are never rounded. A posterior rating that is not
+// finite means the update overflowed: Duel then returns two zero skills and an
+// error wrapping ErrOverflow that names the side and its rating. The zero
+// value of a system is an error wrapping ErrInvalidOption, a skill whose
+// rating is not finite one wrapping rating.ErrInvalidSkill, and an outcome
+// other than win, draw or loss one wrapping rating.ErrUnsupported.
 func (e *Elo) Duel(a, b Skill, outcome rating.Outcome) (Skill, Skill, error) {
 	if err := e.check([]Skill{a, b}); err != nil {
 		return Skill{}, Skill{}, err
@@ -168,15 +174,21 @@ func (e *Elo) Duel(a, b Skill, outcome rating.Outcome) (Skill, Skill, error) {
 	a = Skill{Rating: a.Rating + e.k*(points-expected)}
 	b = Skill{Rating: b.Rating + e.k*((winPoints-points)-(winPoints-expected))}
 
+	if err := checkPosterior([]Skill{a, b}); err != nil {
+		return Skill{}, Skill{}, err
+	}
+
 	return a, b, nil
 }
 
 // Rate returns the posterior skills after the sides with the given prior
 // skills finished the match described by m: the match is replayed as one duel
 // per ordered pair of sides in rank order, so matches with any number of
-// sides are rated. The inputs are never modified and the results keep the
+// sides are rated; in every duel the side with the lower input index is the
+// home side. The inputs are never modified and the results keep the
 // input order. The zero value of a system and a skill with a rating that is
-// not finite are rejected first, the skill naming its side.
+// not finite are rejected first, the skill naming its side, and a duel whose
+// posterior rating is not finite is an error wrapping ErrOverflow.
 func (e *Elo) Rate(skills []Skill, m rating.Match) ([]Skill, error) {
 	return duel.RatePairwise(e, skills, m, e.check)
 }
@@ -231,6 +243,20 @@ func (e *Elo) check(skills []Skill) error {
 func checkSkill(skill Skill) error {
 	if !mathx.Finite(skill.Rating) {
 		return errorcontext.Of(rating.ErrInvalidSkill, "rating is %v, it must be finite", skill.Rating)
+	}
+
+	return nil
+}
+
+// checkPosterior rejects the skills the update produced when one of their
+// ratings is not finite: the update overflowed, so the error wraps ErrOverflow
+// and names the side and the rating it came out as.
+func checkPosterior(skills []Skill) error {
+	for side, skill := range skills {
+		if !mathx.Finite(skill.Rating) {
+			return errorcontext.Of(ErrOverflow, "side %d came out as rating %v, but a rating must be finite",
+				side, skill.Rating)
+		}
 	}
 
 	return nil
