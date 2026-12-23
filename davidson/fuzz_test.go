@@ -10,9 +10,9 @@ import (
 	"github.com/larsartmann/go-rating/davidson"
 )
 
-// FuzzFit feeds arbitrary competitors, tolerances and iteration limits into
-// Fit: every input must yield either an error or a result with a positive
-// finite tie parameter and finite abilities, and never a panic.
+// FuzzFit feeds arbitrary pairs, tolerances and iteration limits into Fit:
+// every input must yield either an error or a result with a positive finite
+// tie parameter and finite abilities, and never a panic.
 func FuzzFit(f *testing.F) {
 	f.Add(1.0, 2.0, 1e-10, uint8(100))
 	f.Add(2.0, 1.0, 1e-10, uint8(100))
@@ -21,46 +21,55 @@ func FuzzFit(f *testing.F) {
 	f.Add(math.NaN(), 1.0, 1e-10, uint8(100))
 	f.Add(1.0, math.NaN(), 1e-10, uint8(100))
 	f.Add(math.Inf(1), 1.0, 1e-10, uint8(100))
-	f.Add(math.Inf(-1), 1.0, 1e-10, uint8(100))
+	f.Add(1.0, math.Inf(-1), 1e-10, uint8(100))
 	f.Add(1e300, 1.0, 1e-10, uint8(100))
 
-	f.Fuzz(func(t *testing.T, w, l, tol float64, iterations uint8) {
+	f.Fuzz(func(t *testing.T, winner, loser, tolerance float64, iterations uint8) {
 		data := davidson.NewDataset[float64]()
 
-		if err := data.Add(w, l); err != nil {
-			return // any rejection on recording a game is acceptable
+		if err := data.Add(winner, loser); err != nil {
+			return // a rejected pair, such as a NaN key or a self comparison, has no fit
 		}
 
-		if err := data.AddTie(l, w); err != nil {
-			return // any rejection on recording a tie is acceptable
+		if err := data.AddTie(loser, winner); err != nil {
+			return // a rejected tie, such as a NaN key or a self comparison, has no fit
 		}
 
-		result, err := davidson.Fit(data, davidson.Tolerance(tol), davidson.MaxIterations(int(iterations)))
+		result, err := davidson.Fit(
+			data,
+			davidson.Tolerance(tolerance),
+			davidson.MaxIterations(int(iterations)),
+		)
 		if err != nil {
-			return // any rejection on fitting is acceptable
+			return // any rejection, from invalid options to no convergence, is acceptable
 		}
 
-		checkResult(t, w, l, tol, iterations, result)
+		checkResult(t, winner, loser, tolerance, iterations, result)
 	})
 }
 
 // checkResult asserts a fitted result: the tie parameter stays positive and
 // finite, and every ability stays finite.
-func checkResult(t *testing.T, w, l, tol float64, iterations uint8, result davidson.Result[float64]) {
+func checkResult(
+	t *testing.T,
+	winner, loser, tolerance float64,
+	iterations uint8,
+	result davidson.Result[float64],
+) {
 	t.Helper()
 
 	if nonFinite(result.Tie) || result.Tie <= 0 {
 		t.Fatalf(
-			"Fit(%v, %v, %v, %d) returned the result %+v with tie %v, want a positive finite tie parameter",
-			w, l, tol, iterations, result, result.Tie,
+			"Fit(winner %v, loser %v, tolerance %v, iterations %d) gave the tie parameter %v, want positive and finite; result: %+v",
+			winner, loser, tolerance, iterations, result.Tie, result,
 		)
 	}
 
 	for competitor, skill := range result.Skills {
 		if nonFinite(skill.Ability) {
 			t.Fatalf(
-				"Fit(%v, %v, %v, %d) returned the result %+v with ability %v for %v, want finite abilities",
-				w, l, tol, iterations, result, skill.Ability, competitor,
+				"Fit(winner %v, loser %v, tolerance %v, iterations %d) gave competitor %v the ability %v, want finite; result: %+v",
+				winner, loser, tolerance, iterations, competitor, skill.Ability, result,
 			)
 		}
 	}
