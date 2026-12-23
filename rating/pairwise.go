@@ -17,7 +17,9 @@ const fullParticipation = 1.0
 // Pairwise turns a two-sided Duel into a System for matches with any number of
 // sides: it replays the match as one duel per ordered pair of sides in rank
 // order, an earlier side wins against a lower-ranked side and equal ranks draw,
-// and each side's skill carries forward from one duel to the next. Every side
+// and each side's skill carries forward from one duel to the next. In every
+// duel the side with the lower input index is the first argument, so it is the
+// home side of a duel system with a home advantage. Every side
 // has one member and only full participation is supported. A duel that is nil
 // or a nil pointer is no system: Rate rejects it with an error wrapping
 // ErrNilSystem before it looks at the match, and Newcomer answers with the
@@ -99,25 +101,39 @@ func (p pairwise[S]) check(skills []S, m Match) error {
 
 // playAll runs one duel for every pair of sides in finishing order, earlier
 // against later, writing both posterior skills back before the next pair so a
-// side's skill carries forward from one duel to the next.
+// side's skill carries forward from one duel to the next. Each duel is asked
+// with the side of the lower input index first, the home side of a duel system
+// that knows one, and with the outcome seen from that side.
 func (p pairwise[S]) playAll(states []S, order, ranks []int) error {
 	for pos, earlier := range order {
 		for _, later := range order[pos+1:] {
-			outcome := Win
-			if ranks[earlier] == ranks[later] {
-				outcome = Draw
-			}
+			first, second := min(earlier, later), max(earlier, later)
+			outcome := outcomeOf(ranks[first], ranks[second])
 
-			a, b, err := p.duel.Duel(states[earlier], states[later], outcome)
+			a, b, err := p.duel.Duel(states[first], states[second], outcome)
 			if err != nil {
 				return errorcontext.In(err, "the duel between sides %d and %d", earlier, later)
 			}
 
-			states[earlier], states[later] = a, b
+			states[first], states[second] = a, b
 		}
 	}
 
 	return nil
+}
+
+// outcomeOf returns the result of the duel between the sides of rank firstRank
+// and secondRank, seen from the first side: a better rank wins, a worse rank
+// loses and equal ranks draw.
+func outcomeOf(firstRank, secondRank int) Outcome {
+	switch {
+	case firstRank < secondRank:
+		return Win
+	case firstRank > secondRank:
+		return Loss
+	default:
+		return Draw
+	}
 }
 
 // nilSystem reports whether system holds no system: a nil interface, or a nil
