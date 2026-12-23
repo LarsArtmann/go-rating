@@ -104,7 +104,8 @@ func TestIdle_NeverLowersDeviation(t *testing.T) {
 				}
 
 				if got.Deviation < player.Deviation {
-					t.Errorf("Idle(%v, 1) deviation = %v, want it not under %v", player, got.Deviation, player.Deviation)
+					t.Errorf("Idle(%v, 1) deviation = %v, want it not under the player's %v",
+						player, got.Deviation, player.Deviation)
 				}
 			}
 		})
@@ -134,7 +135,7 @@ func keepCases(t *testing.T) []keepCase {
 // ones whose round trip through the Glicko-2 scale falls an ulp short.
 func keptPlayers(volatility float64) []Skill {
 	deviations := []float64{1, 50, 200, 349, 350, 351, 400, 1000}
-	for step := 0; step < 200; step++ {
+	for step := range 200 {
 		deviations = append(deviations, 1+0.37*float64(step))
 	}
 

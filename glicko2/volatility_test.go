@@ -1,9 +1,12 @@
-// This file tests step 5.2 of the paper through initialB: the first value B
-// of the volatility iteration, from both of its branches.
+// This file tests step 5 of the paper: the first value B of the volatility
+// iteration through initialB, from both of its branches; the posterior
+// volatility of a sigma near the edges of the float64 range; and the guard of
+// step 5.5, posterior.
 
 package glicko2
 
 import (
+	"errors"
 	"math"
 	"testing"
 )
@@ -112,5 +115,105 @@ func stepCases() []stepCase {
 			tau:   3,
 			wantK: 2,
 		},
+	}
+}
+
+// extremeCase is one call of newVolatility with the inputs of step 5 of the
+// paper, shaped like stepCase: a volatility near an edge of the float64
+// range, which the skill check accepts, and the player's phi, v and delta.
+type extremeCase struct {
+	name  string
+	sigma float64
+	phi   float64
+	v     float64
+	delta float64
+	tau   float64
+}
+
+// TestNewVolatility_ExtremeVolatility checks the posterior volatility of a
+// sigma near the edges of the float64 range: it is above 0 and finite, or the
+// call returns the clean error wrapping ErrNoConvergence. It used to be 0 or
+// infinity with no error, because a = ln(sigma^2) was minus or plus infinity
+// once sigma^2 underflowed or overflowed.
+func TestNewVolatility_ExtremeVolatility(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range extremeVolatilities() {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			got, err := newVolatility(tc.sigma, tc.phi, tc.v, tc.delta, tc.tau)
+			switch {
+			case errors.Is(err, ErrNoConvergence):
+				if got != 0 {
+					t.Errorf("volatility = %v next to the error, want 0", got)
+				}
+
+				return
+			case err != nil:
+				t.Fatalf("newVolatility() error = %v, want nil or one wrapping ErrNoConvergence", err)
+			case !(got > 0) || !isUsable(got):
+				t.Errorf("volatility = %v, want it above 0 and finite", got)
+			}
+		})
+	}
+}
+
+// extremeVolatilities lists a volatility whose square underflows to 0 and one
+// whose square overflows to infinity, each with the inputs of the search
+// branch of step 5.2.
+func extremeVolatilities() []extremeCase {
+	return []extremeCase{
+		{"a volatility of 1e-170, whose square underflows", 1e-170, 2, 1, 1, 0.5},
+		{"a volatility of 1e155, whose square overflows", 1e155, 2, 1, 1, 0.5},
+	}
+}
+
+// posteriorCase is one A handed to posterior, step 5.5 of the paper: the
+// volatility expected within aTolerance, or 0 next to an error wrapping
+// ErrNoConvergence.
+type posteriorCase struct {
+	name      string
+	paperA    float64
+	want      float64
+	wantError error
+}
+
+// aTolerance is how far e^(A/2) may miss the sigma that 2 ln(sigma) came from:
+// the exponential of the logarithm differs from its argument by rounding.
+const aTolerance = 1e-15
+
+// TestPosterior checks the guard of step 5.5: the volatility of a usable A is
+// returned, and an A whose volatility is not above 0 and finite, one beyond
+// the range of the exponential or a NaN, is an error wrapping ErrNoConvergence.
+func TestPosterior(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range posteriorCases() {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			got, err := posterior(tc.paperA)
+			if !errors.Is(err, tc.wantError) {
+				t.Fatalf("posterior(%v) error = %v, want %v", tc.paperA, err, tc.wantError)
+			}
+
+			if err != nil {
+				return
+			}
+
+			assertNear(t, "volatility", got, tc.want, aTolerance)
+		})
+	}
+}
+
+// posteriorCases lists the A of Default's volatility, two whose volatility
+// leaves the range of the float64 values, and a NaN.
+func posteriorCases() []posteriorCase {
+	return []posteriorCase{
+		{"twice the logarithm of Default's volatility", 2 * math.Log(defaultVolatility), defaultVolatility, nil},
+		{"an A whose volatility overflows", 1500, 0, ErrNoConvergence},
+		{"an A whose volatility underflows", -2000, 0, ErrNoConvergence},
+		{"a NaN", math.NaN(), 0, ErrNoConvergence},
 	}
 }
