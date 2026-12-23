@@ -23,6 +23,13 @@ executed reference implementation.
 - OpenSkill scores and balance: the reference implementation's extra outputs for ranking and matchmaking.
 - Make OpenSkill's draw margin and pairing window options; today they are the
   reference's fixed constants.
+- Absolute weights in OpenSkill. `rating.Match.Weights` says how much of a
+  match a member played, and `trueskill` reads them that way; OpenSkill reads
+  the weights of a team relative to each other and rescales them onto 1 to 2,
+  as the reference implementation does, so a weight of 0 does not mean the
+  member did not play. Reading them as participation would part from the
+  reference and need reference values of our own. The relative reading is
+  documented and pinned by a property test since 2026-12-23.
 
 ### 3. Reach
 
