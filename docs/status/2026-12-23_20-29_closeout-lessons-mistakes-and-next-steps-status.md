@@ -129,8 +129,9 @@ files would have been the honest check.
    the cadence gate; the archived report of 22:40 carries 45 unstruck done
    rows (T101).
 9. **The files of the last subagents.** Gates and declarations read, one
-   file line by line; `BenchmarkAddGame` of `whr` toggled the timer on
-   every iteration of `b.Loop()` and is being rewritten.
+   file line by line. `BenchmarkAddGame` of `whr` toggled the timer on
+   every iteration of `b.Loop()`; it records a thousand games per
+   iteration since `a2b81c4`. The other seven files are T123.
 
 ## c) NOT STARTED
 

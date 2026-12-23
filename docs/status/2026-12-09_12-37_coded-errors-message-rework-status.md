@@ -244,7 +244,7 @@ second is a defect:
 ## f) Next things, in execution order
 
 1. Fix `familyError`: return false for anything that is not itself the `Error` of go-error-family, in a form no linter rewrites. `go test ./internal/errorcontext` green.
-2. Update the `// Output:` of `rating.Example_errors` to the new line.
+2. ~~Update the `// Output:` of `rating.Example_errors` to the new line.~~ done at `8007cda`: the example prints the coded line and its test run pins it.
 3. ~~Update the two substrings in `internal/duel/duel_test.go` and `internal/fit/fit_test.go`.~~ done — the substring checks of internal/duel/duel_test.go and internal/fit/fit_test.go follow the message tables; both packages are green with and without the race detector on 2026-12-22
 4. `go test ./... -count=1` and `go test ./... -race -count=1`: green, all sixteen packages.
 5. `openskill/validate.go`: `In` for `team %d member %d`; complete statements for `checkPosterior` and the empty team.
