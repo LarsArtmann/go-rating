@@ -6,7 +6,6 @@ One job: say which reports exist and which are live. A report is never rewritten
 
 | Report                                                                | What it owns                                               |
 | --------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `2026-12-07_22-42_go-rating-docs-health-audit-status.md`              | the docs-health audit and its harvest ledger               |
 | `2026-12-08_11-09_deduplication-run-status.md`                        | the judged deduplication of the algorithm packages         |
 | `2026-12-08_13-58_go-rating-planning-status.md`                       | the planning of the first release                          |
 | `2026-12-09_02-54_data-model-review-and-standings-fix-status.md`      | the data-model review and the standings fix                |
