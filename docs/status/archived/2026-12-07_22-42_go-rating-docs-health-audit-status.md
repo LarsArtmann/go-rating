@@ -1,5 +1,7 @@
 # go-rating: status of the docs-health audit
 
+> **Live remainder:** none open in the tree as of 2026-12-24: this audit's findings landed through the runs of the following days, its row 21 (the inline health report) was delivered in the session of 2026-12-24 and struck, and `docs-gates freshness . --audit-all` on 2026-12-24 replays 19 reports against the living lines with 0 unharvested. Archived 2026-12-24, when a sixteenth live report passed the cadence threshold.
+
 > **Scope.** Written 2026-12-07 22:42 CET. It covers this session only: the docs-health
 > audit of the repository, run from 2026-12-07 00:50 to 07:07 and again from 18:40 to
 > 22:50, the second part as a manager that dispatched Z.ai subagents with one file each.
