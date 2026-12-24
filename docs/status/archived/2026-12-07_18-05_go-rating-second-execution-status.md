@@ -1,5 +1,7 @@
 # go-rating: status of the second execution run
 
+> **Live remainder:** none open in the tree as of 2026-12-24: the executed work of the following days closed the done items, and `docs-gates freshness . --audit-all` on 2026-12-24 replays 19 reports against the living lines with 0 unharvested, so every still-open item of this report is bound to its row (`TODO_LIST.md` T03, T06, T07, T08, T19, T72; `ROADMAP.md`, the themes behind T72). Archived 2026-12-24, when a sixteenth live report passed the cadence threshold.
+
 > **Scope.** Written 2026-12-07 18:05 CET. It covers this session's run only: the manager
 > session that executed plan 2 (`docs/planning/2026-12-06_08-27_from-first-green-to-a-clean-public-v0.1.0.md`)
 > from 2026-12-06 08:27, when plan 2 was written, to 2026-12-07 18:05, plus what I noticed while
