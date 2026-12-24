@@ -31,14 +31,14 @@ One module. Its boundaries are packages, and two tests hold them.
 
 ### The layer table
 
-| Layer           | Packages                                                                                                  | May import           |
-| --------------- | --------------------------------------------------------------------------------------------------------- | -------------------- |
-| 0, helpers      | `internal/mathx`, `internal/errorcontext`                                                                 | nothing of the module |
-| 1, contract     | `rating`                                                                                                  | layer 0              |
-| 2, mechanisms   | `internal/duel`, `internal/fit`                                                                           | layers 0 and 1       |
-| 3, algorithms   | `bradleyterry`, `davidson`, `elo`, `glicko`, `glicko2`, `openskill`, `plackettluce`, `trueskill`, `whr` | layers 0 to 2        |
-| 4, suite        | `ratingtest`                                                                                              | layers 0 and 1       |
-| 5, test support | `internal/architecture`, `internal/errcontract`                                                           | layer 0              |
+| Layer           | Packages                                                                                                | May import            |
+| --------------- | ------------------------------------------------------------------------------------------------------- | --------------------- |
+| 0, helpers      | `internal/mathx`, `internal/errorcontext`                                                               | nothing of the module |
+| 1, contract     | `rating`                                                                                                | layer 0               |
+| 2, mechanisms   | `internal/duel`, `internal/fit`                                                                         | layers 0 and 1        |
+| 3, algorithms   | `bradleyterry`, `davidson`, `elo`, `glicko`, `glicko2`, `openskill`, `plackettluce`, `trueskill`, `whr` | layers 0 to 2         |
+| 4, suite        | `ratingtest`                                                                                            | layers 0 and 1        |
+| 5, test support | `internal/architecture`, `internal/errcontract`                                                         | layer 0               |
 
 No layer imports itself: the two helpers stay independent of each other, as the two mechanisms do, and no algorithm imports another. Nothing imports layer 4 or layer 5. The tree satisfies this table as it stands; the first draft of the table was looser, and `### Decided against` says where.
 
