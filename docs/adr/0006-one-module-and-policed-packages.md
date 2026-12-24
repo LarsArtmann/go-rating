@@ -6,7 +6,7 @@
 
 ## Context
 
-The go-modularize skill ran on 2026-12-23 and 2026-12-24 against commit `39dd9f4`. The module is one `go.mod` with sixteen packages: eleven public, the contract `rating`, the suite `ratingtest` and nine algorithms, and five helpers under `internal/`. It has 58 production files with 8,490 lines and 42 imports between its packages, every one of them from an algorithm down to the contract or a helper; no algorithm imports another. It builds, vets and tests green on its own from a clean `git archive` with `GOWORK=off`, in 5.4 s of wall time under the race detector.
+The go-modularize skill ran on 2026-12-23 and 2026-12-24 against commit `39dd9f4`. The module is one `go.mod` with sixteen packages: eleven public, the contract `rating`, the suite `ratingtest` and nine algorithms, and five packages under `internal/`. It has 58 production files with 8,490 lines and 42 imports between its packages, every one of them from an algorithm down to the contract or a helper; no algorithm imports another. It builds, vets and tests green on its own from a clean `git archive` with `GOWORK=off`, in 5.4 s of wall time under the race detector.
 
 The five gates of the skill ran on every place a second `go.mod` could go.
 
@@ -61,7 +61,7 @@ The verdict holds until one of these lands in a committed artifact:
 ### Decided against
 
 - Splitting `rating` into a contract, an adapter and a table package. The package exports 70 declarations in four clusters over one contract, `System[S]`; a consumer of the `Table` imports the contract in the same import block, and no policy pays for the cut. Its surface is pinned instead.
-- A public package for the shared helpers, which a split would have needed: it would turn five `internal/` packages into API.
+- A public package for the shared helpers, which a split would have needed: it would turn four `internal/` packages into API.
 - A size policy written by the session that proposes the cut. A policy authored in the same breath is self-ratifying, so the question goes to the owner.
 - Keeping the import guard where it was: an error-contract package should hold one concern.
 - A layer that may import itself, and the suite among the mechanisms. The first table allowed both, helpers to import helpers and `ratingtest` to be imported by a mechanism or by an algorithm. The review asked what stops `internal/duel` from importing `ratingtest`, and the answer was nothing; the tree needed no allowance inside a layer, so the table states none.
