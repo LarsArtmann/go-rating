@@ -30,13 +30,13 @@ One module. Its boundaries are packages, and two tests hold them.
 
 ### The layer table
 
-| Layer       | Packages                                                                                                  | May import          | Its own layer                              |
-| ----------- | --------------------------------------------------------------------------------------------------------- | ------------------- | ------------------------------------------ |
-| 0, helpers  | `internal/mathx`, `internal/errorcontext`                                                                 | nothing of the module | allowed                                  |
-| 1, contract | `rating`                                                                                                  | layer 0             | nothing else is on it                      |
-| 2, mechanisms | `internal/duel`, `internal/fit`, `ratingtest`                                                           | layers 0 and 1      | allowed                                    |
-| 3, algorithms | `bradleyterry`, `davidson`, `elo`, `glicko`, `glicko2`, `openskill`, `plackettluce`, `trueskill`, `whr` | layers 0 to 2       | forbidden: no algorithm imports another    |
-| test support | `internal/architecture`, `internal/errcontract`                                                          | layer 0 only        | nothing, and no production file imports it |
+| Layer         | Packages                                                                                                | May import            | Its own layer                              |
+| ------------- | ------------------------------------------------------------------------------------------------------- | --------------------- | ------------------------------------------ |
+| 0, helpers    | `internal/mathx`, `internal/errorcontext`                                                               | nothing of the module | allowed                                    |
+| 1, contract   | `rating`                                                                                                | layer 0               | nothing else is on it                      |
+| 2, mechanisms | `internal/duel`, `internal/fit`, `ratingtest`                                                           | layers 0 and 1        | allowed                                    |
+| 3, algorithms | `bradleyterry`, `davidson`, `elo`, `glicko`, `glicko2`, `openskill`, `plackettluce`, `trueskill`, `whr` | layers 0 to 2         | forbidden: no algorithm imports another    |
+| test support  | `internal/architecture`, `internal/errcontract`                                                         | layer 0 only          | nothing, and no production file imports it |
 
 ### What guards it
 
