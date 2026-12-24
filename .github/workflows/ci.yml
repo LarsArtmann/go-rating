@@ -66,6 +66,16 @@ jobs:
             target: FuzzRate
           - package: trueskill
             target: FuzzRate
+          - package: elo
+            target: FuzzRate
+          - package: bradleyterry
+            target: FuzzFit
+          - package: plackettluce
+            target: FuzzFit
+          - package: davidson
+            target: FuzzFit
+          - package: whr
+            target: FuzzFit
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
