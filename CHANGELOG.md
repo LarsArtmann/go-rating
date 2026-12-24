@@ -73,6 +73,23 @@ Nothing is released yet: no tag exists, so the module cannot be fetched from a p
 - `bradleyterry`, `plackettluce` and `davidson`: the message of a fit that did not converge says the change must end at or below the tolerance, which is the rule the iteration applies. It said below.
 - `whr`: the `won` flag of a game of the history, which nothing read, is gone, and `Ratings.At` answers a day after the last played one with the return that follows its loop instead of a second check before the loop and an unreachable return after it; no number changed.
 
+- TODO_LIST purge (2026-12-24): T37
+- TODO_LIST purge (2026-12-24): T41
+- TODO_LIST purge (2026-12-24): T44
+- TODO_LIST purge (2026-12-24): T66
+- TODO_LIST purge (2026-12-24): T116
+- TODO_LIST purge (2026-12-24): T117
+- TODO_LIST purge (2026-12-24): T49
+- TODO_LIST purge (2026-12-24): T53
+- TODO_LIST purge (2026-12-24): T71
+- TODO_LIST purge (2026-12-24): T113
+- TODO_LIST purge (2026-12-24): T114
+- TODO_LIST purge (2026-12-24): T118
+- TODO_LIST purge (2026-12-24): T119
+- TODO_LIST purge (2026-12-24): T120
+- TODO_LIST purge (2026-12-24): T121
+- TODO_LIST purge (2026-12-24): T123
+
 ### Removed
 
 - `glicko.ErrMismatchedResult` and `glicko2.ErrMismatchedResult`. A rating period is a list of games, so it can no longer hold an outcome without an opponent.
