@@ -53,7 +53,7 @@ func receiverName(recv *ast.FieldList) string {
 		return ""
 	}
 
-	var name ast.Expr = recv.List[0].Type
+	name := recv.List[0].Type
 
 	for {
 		switch current := name.(type) {

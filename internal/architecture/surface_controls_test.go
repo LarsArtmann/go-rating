@@ -97,10 +97,25 @@ var plantedDifferences = []struct {
 	message string
 }{
 	{name: "the same lines", got: []string{"a", "b"}, want: []string{"a", "b"}},
-	{name: "a line added", got: []string{"a", "b", "c"}, want: []string{"a", "b"}, message: "exports a line the oracle lacks: \"c\","},
-	{name: "a line removed", got: []string{"a"}, want: []string{"a", "b"}, message: "names a line the package lacks: \"b\""},
+	{
+		name:    "a line added",
+		got:     []string{"a", "b", "c"},
+		want:    []string{"a", "b"},
+		message: "exports a line the oracle lacks: \"c\",",
+	},
+	{
+		name:    "a line removed",
+		got:     []string{"a"},
+		want:    []string{"a", "b"},
+		message: "names a line the package lacks: \"b\"",
+	},
 	{name: "a signature changed", got: []string{"a x"}, want: []string{"a y"}, message: "lacks: \"a x\","},
-	{name: "the order changed", got: []string{"b", "a"}, want: []string{"a", "b"}, message: "the order changed at line 1"},
+	{
+		name:    "the order changed",
+		got:     []string{"b", "a"},
+		want:    []string{"a", "b"},
+		message: "the order changed at line 1",
+	},
 }
 
 // TestSurfaceDiffNamesTheChange requires the comparator to stay silent on
@@ -118,7 +133,13 @@ func TestSurfaceDiffNamesTheChange(t *testing.T) {
 			case tt.message == "" && len(got) != 0:
 				t.Errorf("surfaceDiff(%q, %q) = %q, want no difference", tt.got, tt.want, got)
 			case tt.message != "" && (len(got) != 1 || !strings.Contains(got[0], tt.message)):
-				t.Errorf("surfaceDiff(%q, %q) = %q, want one difference that contains %q", tt.got, tt.want, got, tt.message)
+				t.Errorf(
+					"surfaceDiff(%q, %q) = %q, want one difference that contains %q",
+					tt.got,
+					tt.want,
+					got,
+					tt.message,
+				)
 			}
 		})
 	}
