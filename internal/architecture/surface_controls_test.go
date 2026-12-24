@@ -63,7 +63,7 @@ var plantedSurface = []string{
 	"alias Any = z.System[Skill]",
 	"type Option func(*Skill) error",
 	"const Loss Outcome",
-	"const Draw Outcome",
+	"const Draw",
 	"var ErrBroken",
 	"interface Duel[S Skill]",
 	"embed Duel.z.Base[S]",
@@ -89,32 +89,43 @@ func TestSurfaceListsOnlyExportedDeclarations(t *testing.T) {
 	}
 }
 
-// plantedDifferences feeds known lists to the comparator.
+// plantedDifferences feeds known lists to the comparator: count is how many
+// differences it must report, and first a part of the first one.
 var plantedDifferences = []struct {
-	name    string
-	got     []string
-	want    []string
-	message string
+	name  string
+	got   []string
+	want  []string
+	count int
+	first string
 }{
 	{name: "the same lines", got: []string{"a", "b"}, want: []string{"a", "b"}},
 	{
-		name:    "a line added",
-		got:     []string{"a", "b", "c"},
-		want:    []string{"a", "b"},
-		message: "exports a line the oracle lacks: \"c\",",
+		name:  "a line added",
+		got:   []string{"a", "b", "c"},
+		want:  []string{"a", "b"},
+		count: 1,
+		first: "exports a line the oracle lacks: \"c\",",
 	},
 	{
-		name:    "a line removed",
-		got:     []string{"a"},
-		want:    []string{"a", "b"},
-		message: "names a line the package lacks: \"b\"",
+		name:  "a line removed",
+		got:   []string{"a"},
+		want:  []string{"a", "b"},
+		count: 1,
+		first: "names a line the package lacks: \"b\"",
 	},
-	{name: "a signature changed", got: []string{"a x"}, want: []string{"a y"}, message: "lacks: \"a x\","},
 	{
-		name:    "the order changed",
-		got:     []string{"b", "a"},
-		want:    []string{"a", "b"},
-		message: "the order changed at line 1",
+		name:  "a signature changed",
+		got:   []string{"a x"},
+		want:  []string{"a y"},
+		count: 2,
+		first: "lacks: \"a x\",",
+	},
+	{
+		name:  "the order changed",
+		got:   []string{"b", "a"},
+		want:  []string{"a", "b"},
+		count: 1,
+		first: "the order changed at line 1",
 	},
 }
 
@@ -130,16 +141,12 @@ func TestSurfaceDiffNamesTheChange(t *testing.T) {
 			got := surfaceDiff(tt.got, tt.want)
 
 			switch {
-			case tt.message == "" && len(got) != 0:
-				t.Errorf("surfaceDiff(%q, %q) = %q, want no difference", tt.got, tt.want, got)
-			case tt.message != "" && (len(got) != 1 || !strings.Contains(got[0], tt.message)):
+			case len(got) != tt.count:
+				t.Errorf("surfaceDiff(%q, %q) = %q, want %d difference(s)", tt.got, tt.want, got, tt.count)
+			case tt.first != "" && !strings.Contains(got[0], tt.first):
 				t.Errorf(
-					"surfaceDiff(%q, %q) = %q, want one difference that contains %q",
-					tt.got,
-					tt.want,
-					got,
-					tt.message,
-				)
+					"surfaceDiff(%q, %q) = %q, want the first difference to contain %q",
+					tt.got, tt.want, got, tt.first)
 			}
 		})
 	}
