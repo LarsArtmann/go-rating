@@ -4,16 +4,16 @@
 
 ## Time facts
 
-| Event | CET |
-| --- | --- |
-| Session start (the owner order after the 12-15 report) | 2026-12-23 21:46 |
-| First closeout written; its own landing breaks the cadence gate | 2026-12-24 04:50 |
+| Event                                                                                          | CET              |
+| ---------------------------------------------------------------------------------------------- | ---------------- |
+| Session start (the owner order after the 12-15 report)                                         | 2026-12-23 21:46 |
+| First closeout written; its own landing breaks the cadence gate                                | 2026-12-24 04:50 |
 | The annotator dies a second time on the rolling limit (stated reset "14:09:42", zone unstated) | 2026-12-24 04:35 |
-| The 20-29 closeout fully annotated (31 rows, 2 prose items, strict pass) | 2026-12-24 13:2x |
-| TODO purge: 16 rows out, 6 orphaned historical items re-annotated, FRESH | 2026-12-24 13:3x |
-| Final gate battery, all green at `e37e986` | 2026-12-24 14:5x |
-| The annotator resumed a third time, with its archaeology session intact | 2026-12-24 15:00 |
-| This report written | 2026-12-24 15:35 |
+| The 20-29 closeout fully annotated (31 rows, 2 prose items, strict pass)                       | 2026-12-24 13:2x |
+| TODO purge: 16 rows out, 6 orphaned historical items re-annotated, FRESH                       | 2026-12-24 13:3x |
+| Final gate battery, all green at `e37e986`                                                     | 2026-12-24 14:5x |
+| The annotator resumed a third time, with its archaeology session intact                        | 2026-12-24 15:00 |
+| This report written                                                                            | 2026-12-24 15:35 |
 
 ## a) FULLY DONE
 
@@ -38,9 +38,9 @@
 
 ## b) PARTIALLY DONE
 
-| Item | State | What remains | Blocker | Effort |
-| --- | --- | --- | --- | --- |
-| T101 | The annotator holds a 71-call session of git archaeology for the 45 rows of the archived migration report; it died twice on the rolling limit and was resumed at 15:00 | Its report, then the strict row check, dprint and a spot-check of its hashes | The Z.ai rolling window (now past) | S |
+| Item | State                                                                                                                                                                  | What remains                                                                 | Blocker                            | Effort |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------- | ------ |
+| T101 | The annotator holds a 71-call session of git archaeology for the 45 rows of the archived migration report; it died twice on the rolling limit and was resumed at 15:00 | Its report, then the strict row check, dprint and a spot-check of its hashes | The Z.ai rolling window (now past) | S      |
 
 ## c) NOT STARTED
 
@@ -75,32 +75,32 @@ Everything here waits on the owner or on the tag; none of it is started in this 
 
 ## f) Next things, in execution order (each binds to a living TODO row, so HARVEST needs no new rows beyond T125, which this session added)
 
-| # | Task | Impact | Effort | Category | Row |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Verify the resumed annotator's T101 output: strict check, dprint, spot-check three of its hashes | High | S | Documentation | T101 |
-| 2 | Run the name gate on the tree, then push, once the owner names the platform and rules on the name | High | S | Release | T106 |
-| 3 | Cut `v0.1.0` through the release skill; check the pkg.go.dev rendering of the `Game` type alias | High | M | Release | T07 |
-| 4 | Decide the glicko2 idle band before the tag: keep the extension or follow the uncapped paper | High | S | Correctness | T72 |
-| 5 | Rule on the `trueskill` package name before the repository is public | High | S | Release | T72 |
-| 6 | Take up the ROADMAP themes after the tag, theme by theme: presets, TrueSkill 2 and Elo-MMR, OpenSkill balance, the docs website | High | L | Feature | T72 |
-| 7 | Rebuild the installed BuildFlow binary and re-run the gate | Medium | S | Tooling | T03 |
-| 8 | Register the project in the fleet inventory | Medium | S | Tooling | T08 |
-| 9 | Rule the art-dupl standard behind the 14 findings: fix or baseline with reasons | Medium | S | Quality | T32 |
-| 10 | Write the session-concurrency rule the owner chooses into AGENTS.md | Medium | S | Process | T34 |
-| 11 | File the docs-purge marker false positive upstream after reading the scan's source | Medium | S | Bug | T125 |
-| 12 | File the docs-gates strike-merge defect upstream (the tool bug the strike form works around) | Medium | S | Bug | T93 |
-| 13 | Bump the flake's nixpkgs to Go 1.27.5 when unstable carries it, re-run govulncheck | Medium | S | Dependency | T112 |
-| 14 | Build the flake checks on the other two systems through a remote builder | Medium | M | Infrastructure | T122 |
-| 15 | Rule on the catalogue program under the cache: delete, commit or trash with its outputs | Low | S | Cleanup | T105 |
-| 16 | Enter the follow-up in the seeding platform's own backlog about its in-house rating package | Low | S | Documentation | T19 |
-| 17 | File the five upstream notes, each after a source-level check (go-error-family, go-cqrs-lite, cmdguard and two more) | Medium | M | Bug | T67 |
-| 18 | File the BuildFlow notes upstream: the 1.28 GB state DB and the rest of the list | Low | M | Bug | T89 |
-| 19 | Triage the BuildFlow timing regressions it printed today (io-surface, library-policy, nix-fmt): accept or investigate | Low | S | Tooling | new, bind to T03's next visit |
-| 20 | Close T125's sibling class: sweep the tree for marker tokens quoted in prose evidence | Low | S | Cleanup | T125 |
-| 21 | Re-run the health audit after the next doc wave and compare Accuracy and Fitness against 7.25 and 8.03 | Low | S | Documentation | new, fold into the batch checklist |
-| 22 | Verify the nine fuzz jobs stay green on the first pushed CI run (never yet executed on a runner) | High | S | Quality | T121's follow-up, fold into the push of row 2 |
-| 23 | Decide whether the module wants a size policy (the owner question the parallel session filed as T124) | Low | S | Architecture | T124 |
-| 24 | Keep the parallel-session discipline: name the one file a row touches in every prompt, per the AGENTS gotcha | Medium | S | Process | standing rule, no row |
+| #  | Task                                                                                                                            | Impact | Effort | Category       | Row                                           |
+| -- | ------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | -------------- | --------------------------------------------- |
+| 1  | Verify the resumed annotator's T101 output: strict check, dprint, spot-check three of its hashes                                | High   | S      | Documentation  | T101                                          |
+| 2  | Run the name gate on the tree, then push, once the owner names the platform and rules on the name                               | High   | S      | Release        | T106                                          |
+| 3  | Cut `v0.1.0` through the release skill; check the pkg.go.dev rendering of the `Game` type alias                                 | High   | M      | Release        | T07                                           |
+| 4  | Decide the glicko2 idle band before the tag: keep the extension or follow the uncapped paper                                    | High   | S      | Correctness    | T72                                           |
+| 5  | Rule on the `trueskill` package name before the repository is public                                                            | High   | S      | Release        | T72                                           |
+| 6  | Take up the ROADMAP themes after the tag, theme by theme: presets, TrueSkill 2 and Elo-MMR, OpenSkill balance, the docs website | High   | L      | Feature        | T72                                           |
+| 7  | Rebuild the installed BuildFlow binary and re-run the gate                                                                      | Medium | S      | Tooling        | T03                                           |
+| 8  | Register the project in the fleet inventory                                                                                     | Medium | S      | Tooling        | T08                                           |
+| 9  | Rule the art-dupl standard behind the 14 findings: fix or baseline with reasons                                                 | Medium | S      | Quality        | T32                                           |
+| 10 | Write the session-concurrency rule the owner chooses into AGENTS.md                                                             | Medium | S      | Process        | T34                                           |
+| 11 | File the docs-purge marker false positive upstream after reading the scan's source                                              | Medium | S      | Bug            | T125                                          |
+| 12 | File the docs-gates strike-merge defect upstream (the tool bug the strike form works around)                                    | Medium | S      | Bug            | T93                                           |
+| 13 | Bump the flake's nixpkgs to Go 1.27.5 when unstable carries it, re-run govulncheck                                              | Medium | S      | Dependency     | T112                                          |
+| 14 | Build the flake checks on the other two systems through a remote builder                                                        | Medium | M      | Infrastructure | T122                                          |
+| 15 | Rule on the catalogue program under the cache: delete, commit or trash with its outputs                                         | Low    | S      | Cleanup        | T105                                          |
+| 16 | Enter the follow-up in the seeding platform's own backlog about its in-house rating package                                     | Low    | S      | Documentation  | T19                                           |
+| 17 | File the five upstream notes, each after a source-level check (go-error-family, go-cqrs-lite, cmdguard and two more)            | Medium | M      | Bug            | T67                                           |
+| 18 | File the BuildFlow notes upstream: the 1.28 GB state DB and the rest of the list                                                | Low    | M      | Bug            | T89                                           |
+| 19 | Triage the BuildFlow timing regressions it printed today (io-surface, library-policy, nix-fmt): accept or investigate           | Low    | S      | Tooling        | new, bind to T03's next visit                 |
+| 20 | Close T125's sibling class: sweep the tree for marker tokens quoted in prose evidence                                           | Low    | S      | Cleanup        | T125                                          |
+| 21 | Re-run the health audit after the next doc wave and compare Accuracy and Fitness against 7.25 and 8.03                          | Low    | S      | Documentation  | new, fold into the batch checklist            |
+| 22 | Verify the nine fuzz jobs stay green on the first pushed CI run (never yet executed on a runner)                                | High   | S      | Quality        | T121's follow-up, fold into the push of row 2 |
+| 23 | Decide whether the module wants a size policy (the owner question the parallel session filed as T124)                           | Low    | S      | Architecture   | T124                                          |
+| 24 | Keep the parallel-session discipline: name the one file a row touches in every prompt, per the AGENTS gotcha                    | Medium | S      | Process        | standing rule, no row                         |
 
 ## g) Three questions I cannot answer myself
 

@@ -20,6 +20,7 @@ One job: say which reports exist and which are live. A report is never rewritten
 | `2026-12-22_15-26_data-model-and-code-quality-closeout-status.md`     | the closeout of the data-model and quality work            |
 | `2026-12-23_20-29_closeout-lessons-mistakes-and-next-steps-status.md` | the run closeout: lessons, mistakes and the next list      |
 | `2026-12-24_04-50-manager-closeout-fuzz-gates-status.md`              | the fuzz wave, the gates and the corrections of 12-23/24   |
+| `2026-12-24_15-35_closeout-doc-gates-health-and-lessons-status.md`    | the doc-gates closeout, the health audit and the lessons   |
 
 ## Archived (6)
 
