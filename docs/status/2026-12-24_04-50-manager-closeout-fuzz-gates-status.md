@@ -4,13 +4,13 @@
 
 ## Time facts
 
-| Event | CET |
-| --- | --- |
-| Stretch start (owner order after the 12-15 status report) | 2026-12-23 21:46 |
-| Z.ai five-hour limit, second run of the day: the ADR annotator and the Glickman search die | 2026-12-23 ~23:20 |
-| Daemon commits the whole stretch, tree clean | 2026-12-24 04:19 to 04:30 |
-| The resumed annotator dies again on the same rolling limit (reset stated "2026-12-24 14:09:42", zone unstated, Singapore reading 07:09 CET) | 2026-12-24 ~04:35 |
-| This report written | 2026-12-24 04:50 |
+| Event                                                                                                                                       | CET                       |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| Stretch start (owner order after the 12-15 status report)                                                                                   | 2026-12-23 21:46          |
+| Z.ai five-hour limit, second run of the day: the ADR annotator and the Glickman search die                                                  | 2026-12-23 ~23:20         |
+| Daemon commits the whole stretch, tree clean                                                                                                | 2026-12-24 04:19 to 04:30 |
+| The resumed annotator dies again on the same rolling limit (reset stated "2026-12-24 14:09:42", zone unstated, Singapore reading 07:09 CET) | 2026-12-24 ~04:35         |
+| This report written                                                                                                                         | 2026-12-24 04:50          |
 
 ## Verified at report time
 
@@ -37,10 +37,10 @@
 
 ## b) PARTIALLY DONE
 
-| Item | State | What remains |
-| --- | --- | --- |
+| Item | State                                                                                                                                                   | What remains                                                 |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | T101 | The annotator died twice on the rolling Z.ai limit (resets stated 09:06:34 and 14:09:42, zones unstated); the session is kept and the task is unchanged | Resume after the reset, then the strict row check and dprint |
-| T66 | The inline health report is printed with this stretch's final message, grounded in the docs-gates battery and the verified stale-claim list | None; the row closes with the report below |
+| T66  | The inline health report is printed with this stretch's final message, grounded in the docs-gates battery and the verified stale-claim list             | None; the row closes with the report below                   |
 
 ## c) NOT STARTED
 
