@@ -138,20 +138,22 @@ func typeLine(spec *ast.TypeSpec, name string) string {
 }
 
 // fieldLines lists the exported members of a struct or an interface: their
-// names with their type, and the embedded types.
+// names with their type, and the embedded exported types.
 func fieldLines(owner string, fields *ast.FieldList, kind string) []string {
 	var lines []string
 
 	for _, field := range fields.List {
 		if len(field.Names) == 0 {
-			lines = append(lines, "embed "+owner+"."+types.ExprString(field.Type))
+			if embedded, ok := embedName(field.Type); ok {
+				lines = append(lines, "embed "+owner+"."+embedded)
+			}
 
 			continue
 		}
 
 		for _, name := range field.Names {
 			if ast.IsExported(name.Name) {
-				lines = append(lines, kind+" "+owner+"."+name.Name+" "+memberType(field, kind))
+				lines = append(lines, kind+" "+owner+"."+name.Name+" "+memberType(field))
 			}
 		}
 	}
@@ -159,9 +161,31 @@ func fieldLines(owner string, fields *ast.FieldList, kind string) []string {
 	return lines
 }
 
+// embedName prints an embedded type when its name is exported.
+func embedName(target ast.Expr) (string, bool) {
+	var base ast.Expr = target
+
+	for {
+		switch current := base.(type) {
+		case *ast.StarExpr:
+			base = current.X
+		case *ast.IndexExpr:
+			base = current.X
+		case *ast.IndexListExpr:
+			base = current.X
+		case *ast.SelectorExpr:
+			return types.ExprString(target), ast.IsExported(current.Sel.Name)
+		case *ast.Ident:
+			return current.Name, ast.IsExported(current.Name)
+		default:
+			return "", false
+		}
+	}
+}
+
 // memberType prints the type of a field, with its tag when it has one, and
 // the full signature of an interface method.
-func memberType(field *ast.Field, kind string) string {
+func memberType(field *ast.Field) string {
 	if field.Tag != nil {
 		return types.ExprString(field.Type) + " " + field.Tag.Value
 	}
