@@ -39,7 +39,7 @@ func funcLines(decl *ast.FuncDecl) []string {
 		return nil
 	}
 
-	return []string{"method " + owner + "." + decl.Name.Name + signature(decl.Type)}
+	return []string{"method " + owner + "." + decl.Name.Name + " " + types.ExprString(decl.Type)}
 }
 
 // signature prints the signature of a function with its type parameters.
@@ -151,7 +151,7 @@ func fieldLines(owner string, fields *ast.FieldList, kind string) []string {
 
 		for _, name := range field.Names {
 			if ast.IsExported(name.Name) {
-				lines = append(lines, kind+" "+owner+"."+name.Name+" "+memberType(field))
+				lines = append(lines, kind+" "+owner+"."+name.Name+" "+memberType(field, kind))
 			}
 		}
 	}
@@ -159,8 +159,9 @@ func fieldLines(owner string, fields *ast.FieldList, kind string) []string {
 	return lines
 }
 
-// memberType prints the type of a field, with its tag when it has one.
-func memberType(field *ast.Field) string {
+// memberType prints the type of a field, with its tag when it has one, and
+// the full signature of an interface method.
+func memberType(field *ast.Field, kind string) string {
 	if field.Tag != nil {
 		return types.ExprString(field.Type) + " " + field.Tag.Value
 	}
@@ -169,14 +170,21 @@ func memberType(field *ast.Field) string {
 }
 
 // valueLines lists the exported names of a constant or variable declaration
-// with their type.
+// with their type when they state one.
 func valueLines(tok token.Token, spec *ast.ValueSpec) []string {
 	var lines []string
 
 	for _, name := range spec.Names {
-		if ast.IsExported(name.Name) {
-			lines = append(lines, tok.String()+" "+name.Name+" "+types.ExprString(spec.Type))
+		if !ast.IsExported(name.Name) {
+			continue
 		}
+
+		line := tok.String() + " " + name.Name
+		if spec.Type != nil {
+			line += " " + types.ExprString(spec.Type)
+		}
+
+		lines = append(lines, line)
 	}
 
 	return lines
