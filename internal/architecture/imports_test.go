@@ -28,6 +28,7 @@ type tree struct {
 	root     string
 	packages []string
 	edges    []edge
+	seen     map[string]bool
 }
 
 // TestEveryPackageDeclaresItsLayer requires the layer table and the tree to
@@ -159,8 +160,7 @@ func listedPackages() []string {
 // testdata left out, and returns the directories with production code and
 // every import of a package of the module.
 func scan(root string) (tree, error) {
-	scanned := tree{root: root}
-	seen := map[string]bool{}
+	scanned := tree{root: root, seen: map[string]bool{}}
 	set := token.NewFileSet()
 
 	err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, walkErr error) error {
@@ -173,23 +173,32 @@ func scan(root string) (tree, error) {
 			return nil
 		}
 
-		found, err := fileImports(set, root, path)
-		if err != nil {
-			return err
-		}
-
-		scanned.edges = append(scanned.edges, found.found...)
-
-		if !strings.HasSuffix(entry.Name(), "_test.go") && !seen[found.dir] {
-			seen[found.dir] = true
-			scanned.packages = append(scanned.packages, found.dir)
-		}
-
-		return nil
+		return scanned.add(set, root, path)
 	})
+
 	slices.Sort(scanned.packages)
 
 	return scanned, err
+}
+
+// add parses one Go file below root and records its imports and, for a
+// production file, its directory.
+func (scanned *tree) add(set *token.FileSet, root, path string) error {
+	found, err := fileImports(set, root, path)
+	if err != nil {
+		return err
+	}
+
+	scanned.edges = append(scanned.edges, found.found...)
+
+	if strings.HasSuffix(path, "_test.go") || scanned.seen[found.dir] {
+		return nil
+	}
+
+	scanned.seen[found.dir] = true
+	scanned.packages = append(scanned.packages, found.dir)
+
+	return nil
 }
 
 // skipDirectory decides whether a directory below root holds no Go file to
