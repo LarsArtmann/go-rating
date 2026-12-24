@@ -1125,7 +1125,7 @@
                 <td>T4</td>
                 <td>Living documents: the context a session needs, the feature list, the glossary, the changelog, the open question</td>
                 <td>4 Polish</td>
-                <td><code>AGENTS.md</code>, <code>FEATURES.md</code>, <code>CHANGELOG.md</code>, <code>ROADMAP.md</code>, <code>TODO_LIST.md</code>, <code>docs/DOMAIN_LANGUAGE.md</code></td>
+                <td><code>AGENTS.md</code>, <code>CONTRIBUTING.md</code>, <code>FEATURES.md</code>, <code>CHANGELOG.md</code>, <code>ROADMAP.md</code>, <code>TODO_LIST.md</code>, <code>docs/DOMAIN_LANGUAGE.md</code></td>
                 <td>T3</td>
                 <td><span class="badge badge-fixed">Done</span>, the daemon's commits up to <code>cf4ce5a</code></td>
               </tr>
@@ -1425,7 +1425,8 @@
           <h3>Mini-reflection: the estimate was two short</h3>
           <p>
             The proposal counted 68 declarations in <code>rating</code> and 289 in all, from
-            a parse that left the embedded interfaces out. The oracle counts 70 and 291, and
+            a probe that listed an embedded type only when it had no type arguments, so the
+            two embedded interfaces with type arguments were left out. The oracle counts 70 and 291, and
             its first run against the real tree found three defects of the reader, each
             closed with a control: a method line lacked the <code>func</code> keyword, a
             constant with no stated type printed an empty expression, and a private embedded
@@ -1520,6 +1521,8 @@
           <li><strong>A looser table than the tree needs.</strong> The first layer table allowed what nothing used. The stricter table is the better one, and it found an import that a filtered listing had hidden.</li>
           <li><strong>A reader proved only by its own output.</strong> The first run of the oracle against the real tree found three defects of the reader that the planted source had not covered; the planted source covers them now.</li>
           <li><strong>Files reformatted by another session.</strong> Two edits failed because the files had changed under them. Re-reading before every edit is the rule, and the daemon committing intermediate states is why each file was written whole.</li>
+          <li><strong>A red intermediate state.</strong> The six files of the oracle were written with empty oracles and committed at 06:37; the three surface tests failed until the filled oracle landed at 13:13, and the session was interrupted for most of that window. No push happened. A new test lands together with everything it needs to pass, and the oracle would have been generated first in a scratch copy.</li>
+          <li><strong>A cached red result.</strong> A BuildFlow run inside that window recorded the failing Nix test derivation, and every later run replayed that finding while the step's inputs were unchanged, although <code>nix flake check</code> passed directly. The step ran again with <code>--no-result-cache-for nix-flake-check</code> and passed; the switch stands in <code>AGENTS.md</code>.</li>
           <li><strong>A link to a file that did not exist.</strong> The proposal pointed at this plan before the plan was written, and the link check of BuildFlow said so until this file landed.</li>
         </ul>
 
