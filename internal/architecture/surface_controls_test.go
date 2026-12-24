@@ -9,8 +9,8 @@ import (
 )
 
 // plantedSource declares exported and private names side by side, with a
-// generic function, methods on a pointer receiver, a tag, an embedded type and
-// an alias.
+// generic type and a method on it, a generic alias, a generic function, methods
+// on a pointer receiver, a tag, embedded types and an alias.
 const plantedSource = `package p
 
 type hidden struct{ Field int }
@@ -53,6 +53,13 @@ func (s *Skill) Rate(keys []int, m Match) (Snapshot, error) { return nil, nil }
 
 func (s *Skill) hidden() {}
 
+type Pair[A comparable, B any] struct {
+	First  A
+	second B
+}
+
+func (p *Pair[A, B]) Second() B { var zero B; return zero }
+
 func hiddenFunc() {}
 `
 
@@ -73,6 +80,9 @@ var plantedSurface = []string{
 	"func Erase[S Skill](system z.System[S]) Any",
 	"method Skill.Score func() float64",
 	"method Skill.Rate func(keys []int, m Match) (Snapshot, error)",
+	"struct Pair[A comparable, B any]",
+	"field Pair.First A",
+	"method Pair.Second func() B",
 }
 
 // TestSurfaceListsOnlyExportedDeclarations parses the planted source and
