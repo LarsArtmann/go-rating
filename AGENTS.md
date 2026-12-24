@@ -106,7 +106,7 @@ nix run .#coverage                   # coverage
 - A report is ready for `docs/status/archived/` only when `go run /home/lars/.config/crush/skills/docs-health/assets/annotate.go check-rows --strict <file>` says complete; the default mode passes wholly unstruck tables by design, which read as complete on 2026-12-21 for seven reports of which two were archivable. Facts tables carry `<!-- check-rows:ledger -->` above the header.
 - Read `gh run list` after a push wave: CI was red on its secret scan for most of 2026-12-22 (two full commit hashes in a report) before anybody looked.
 - A probe never lives in the tree: probes run from `~/.cache/go-rating/`, where a module imports this one through a `replace` directive, and a file named `*probe*` in `git status` is trashed before the next dispatch (`internal/mathx/probe_test.go` was committed by the daemon as `b200658` on 2026-12-23 and removed as `31c1038`). A production file in a directory that no layer names also fails `TestEveryPackageDeclaresItsLayer` of `internal/architecture`.
-- The oracle of `internal/architecture` lists exported declarations only: a function as `func Name(params) results` with its parameter names, a method as `method Type.Name func(...)`, a struct field with its tag, a constant with its type when the declaration states one (`const Draw` of `rating` states none), and an embedded type only when its name is exported. A private helper costs no oracle line; a renamed parameter or a changed tag costs one. The package has no production statement, so `go test -cover` prints `no statements` for it.
+- The oracle of `internal/architecture` lists exported declarations only: a function as `func Name(params) results` with its parameter names, a method as `method Type.Name func(...)`, a struct field with its tag, a constant with its type when the declaration states one (`const Draw` of `rating` states none), and an embedded type only when its name is exported. A private helper costs no oracle line; a renamed parameter or a changed tag costs one. The package has no production statement, so `go test -cover` prints `[no statements]` for it.
 
 ## Documentation
 
@@ -123,3 +123,4 @@ Each document has one job. Put a fact in exactly one of them.
 | `docs/DOMAIN_LANGUAGE.md`        | The definition of every term the code uses                                                 |
 | `docs/adr/`                      | The architectural decisions, with their context and consequences                           |
 | `docs/status/`, `docs/planning/` | Dated snapshots. Never rewritten: a resolved item is struck in place with `done at <hash>` |
+| `docs/modularization/`          | The proposal and the execution plan of the go-modularize skill, dated snapshots of one run                      |
