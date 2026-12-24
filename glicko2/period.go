@@ -68,7 +68,10 @@ func (g *Glicko2) Idle(player Skill, periods int) (Skill, error) {
 
 // grown returns the player's skill after periods idle periods: the deviation
 // grown in one step by grownDeviation, then kept between the player's own
-// deviation and the larger of the player's own and the newcomer's.
+// deviation and the larger of the player's own and the newcomer's. Glickman's
+// step 6 grows the deviation without a cap, so the band is this package's
+// extension: an idle player never ends a period with less uncertainty than
+// it brought.
 func (g *Glicko2) grown(player Skill, periods int) Skill {
 	reached := grownDeviation(player, periods)
 	limit := math.Max(player.Deviation, g.initial.Deviation)
