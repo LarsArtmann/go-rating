@@ -32,17 +32,61 @@ var plantedImports = []struct {
 	{name: "test support imports a helper", edge: production("internal/errcontract", "internal/errorcontext")},
 	{name: "a test imports an algorithm", edge: inTest("rating", "elo")},
 	{name: "a test imports test support", edge: inTest("elo", "internal/errcontract")},
-	{name: "the contract imports an algorithm", edge: production("rating", "elo"), reason: "1 (contract) does not import 3 (algorithms)"},
-	{name: "the contract imports a mechanism", edge: production("rating", "internal/duel"), reason: "1 (contract) does not import 2 (mechanisms)"},
-	{name: "a helper imports a mechanism", edge: production("internal/mathx", "internal/fit"), reason: "0 (helpers) does not import 2 (mechanisms)"},
-	{name: "a helper imports an algorithm", edge: production("internal/duel", "openskill"), reason: "2 (mechanisms) does not import 3 (algorithms)"},
-	{name: "the suite imports an algorithm", edge: production("ratingtest", "trueskill"), reason: "2 (mechanisms) does not import 3 (algorithms)"},
-	{name: "an algorithm imports an algorithm", edge: production("elo", "glicko"), reason: "3 (algorithms) does not import 3 (algorithms)"},
-	{name: "production imports test support", edge: production("rating", "internal/errcontract"), reason: "test support"},
-	{name: "test support imports the contract", edge: production("internal/architecture", "rating"), reason: "helpers only"},
-	{name: "test support imports an algorithm", edge: production("internal/errcontract", "whr"), reason: "helpers only"},
-	{name: "an unlisted package imports a helper", edge: production("internal/new", "internal/mathx"), reason: "internal/new is in no layer"},
-	{name: "the contract imports an unlisted package", edge: production("rating", "internal/new"), reason: "internal/new is in no layer"},
+	{
+		name:   "the contract imports an algorithm",
+		edge:   production("rating", "elo"),
+		reason: "1 (contract) does not import 3 (algorithms)",
+	},
+	{
+		name:   "the contract imports a mechanism",
+		edge:   production("rating", "internal/duel"),
+		reason: "1 (contract) does not import 2 (mechanisms)",
+	},
+	{
+		name:   "a helper imports a mechanism",
+		edge:   production("internal/mathx", "internal/fit"),
+		reason: "0 (helpers) does not import 2 (mechanisms)",
+	},
+	{
+		name:   "a helper imports an algorithm",
+		edge:   production("internal/duel", "openskill"),
+		reason: "2 (mechanisms) does not import 3 (algorithms)",
+	},
+	{
+		name:   "the suite imports an algorithm",
+		edge:   production("ratingtest", "trueskill"),
+		reason: "2 (mechanisms) does not import 3 (algorithms)",
+	},
+	{
+		name:   "an algorithm imports an algorithm",
+		edge:   production("elo", "glicko"),
+		reason: "3 (algorithms) does not import 3 (algorithms)",
+	},
+	{
+		name:   "production imports test support",
+		edge:   production("rating", "internal/errcontract"),
+		reason: "test support",
+	},
+	{
+		name:   "test support imports the contract",
+		edge:   production("internal/architecture", "rating"),
+		reason: "helpers only",
+	},
+	{
+		name:   "test support imports an algorithm",
+		edge:   production("internal/errcontract", "whr"),
+		reason: "helpers only",
+	},
+	{
+		name:   "an unlisted package imports a helper",
+		edge:   production("internal/new", "internal/mathx"),
+		reason: "internal/new is in no layer",
+	},
+	{
+		name:   "the contract imports an unlisted package",
+		edge:   production("rating", "internal/new"),
+		reason: "internal/new is in no layer",
+	},
 }
 
 // TestLayerRulesCatchPlantedImports requires a violation for every forbidden

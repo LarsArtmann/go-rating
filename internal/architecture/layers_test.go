@@ -28,8 +28,18 @@ var layers = []layer{
 	{name: "contract", packages: []string{"rating"}},
 	{name: "mechanisms", siblings: true, packages: []string{"internal/duel", "internal/fit", "ratingtest"}},
 	{
-		name:     "algorithms",
-		packages: []string{"bradleyterry", "davidson", "elo", "glicko", "glicko2", "openskill", "plackettluce", "trueskill", "whr"},
+		name: "algorithms",
+		packages: []string{
+			"bradleyterry",
+			"davidson",
+			"elo",
+			"glicko",
+			"glicko2",
+			"openskill",
+			"plackettluce",
+			"trueskill",
+			"whr",
+		},
 	},
 }
 
