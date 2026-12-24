@@ -169,7 +169,7 @@ func embedName(target ast.Expr) (string, bool) {
 // exportedBase decides whether the type name at the heart of an embedded
 // type is exported.
 func exportedBase(target ast.Expr) bool {
-	var base ast.Expr = target
+	base := target
 
 	for {
 		switch current := base.(type) {
