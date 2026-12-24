@@ -2,7 +2,7 @@
 
 This file is the ubiquitous language of this library in the sense of Domain-Driven Design: one shared vocabulary that users, contributors, documentation, code comments and conversations all use with exactly one meaning. When a word is defined here, it is always meant as defined here and never as a looser synonym. A competitor's strength estimate is a `Skill`, its point estimate is a `Score`, and a description of how a match finished is a `Match`; other words are not used for those things.
 
-The file describes the intended model, and the code is the source of truth for what exists. Every definition below was taken from the Go declarations and their doc comments; nothing here is aspirational. Where the two drift apart, the code wins and this file is corrected in the same change. The definitions were re-verified 2026-12-07 against the exported declarations of the algorithm packages; the error terms and the row of the shared helpers were added on 2026-12-08.
+The file describes the intended model, and the code is the source of truth for what exists. Every definition below was taken from the Go declarations and their doc comments; nothing here is aspirational. Where the two drift apart, the code wins and this file is corrected in the same change. The definitions were re-verified 2026-12-07 against the exported declarations of the algorithm packages; the error terms and the row of the shared helpers were added on 2026-12-08; the structure terms were added on 2026-12-24.
 
 ## Product Vision
 
