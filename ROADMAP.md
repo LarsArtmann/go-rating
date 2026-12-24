@@ -139,6 +139,17 @@ The shape of a match, a game and a rejected value. The bounded work is in
   changed files, not the files (`chore: auto-commit 2 changed file(s)`), so
   `git log` cannot say what a commit carries. The owner of the daemon says
   whether it can name the files.
+- The size of the module and of its packages. The go-modularize skill ran on
+  2026-12-23 and 2026-12-24 (`docs/modularization/2026-12-24_PROPOSAL.html`,
+  `docs/adr/0006-one-module-and-policed-packages.md`) and found that no second
+  `go.mod` passes its gates: no consumer composes the contract, or one
+  algorithm, without the rest, and the helpers under `internal/` need the one
+  module. The module stays one, and the tests of `internal/architecture` pin
+  its 42 production imports and its 291 public declarations. The owner either
+  ratifies a size policy, a limit of packages per module or of public
+  declarations per package, or accepts on the record one module whose `rating`
+  package exports 70 declarations. A limit, once set, decides when the gates
+  run again (`TODO_LIST.md`, T124).
 
 ## Non-goals
 
