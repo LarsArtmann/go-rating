@@ -163,6 +163,12 @@ func fieldLines(owner string, fields *ast.FieldList, kind string) []string {
 
 // embedName prints an embedded type when its name is exported.
 func embedName(target ast.Expr) (string, bool) {
+	return types.ExprString(target), exportedBase(target)
+}
+
+// exportedBase decides whether the type name at the heart of an embedded
+// type is exported.
+func exportedBase(target ast.Expr) bool {
 	var base ast.Expr = target
 
 	for {
@@ -174,11 +180,11 @@ func embedName(target ast.Expr) (string, bool) {
 		case *ast.IndexListExpr:
 			base = current.X
 		case *ast.SelectorExpr:
-			return types.ExprString(target), ast.IsExported(current.Sel.Name)
+			return ast.IsExported(current.Sel.Name)
 		case *ast.Ident:
-			return current.Name, ast.IsExported(current.Name)
+			return ast.IsExported(current.Name)
 		default:
-			return "", false
+			return false
 		}
 	}
 }
