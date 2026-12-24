@@ -123,4 +123,4 @@ Each document has one job. Put a fact in exactly one of them.
 | `docs/DOMAIN_LANGUAGE.md`        | The definition of every term the code uses                                                 |
 | `docs/adr/`                      | The architectural decisions, with their context and consequences                           |
 | `docs/status/`, `docs/planning/` | Dated snapshots. Never rewritten: a resolved item is struck in place with `done at <hash>` |
-| `docs/modularization/`          | The proposal and the execution plan of the go-modularize skill, dated snapshots of one run                      |
+| `docs/modularization/`           | The proposal and the execution plan of the go-modularize skill, dated snapshots of one run |
