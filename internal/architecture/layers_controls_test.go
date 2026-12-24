@@ -32,6 +32,7 @@ var plantedImports = []struct {
 	{name: "the suite imports the contract", edge: production("ratingtest", "rating")},
 	{name: "the suite imports a helper", edge: production("ratingtest", "internal/mathx")},
 	{name: "a test imports an algorithm", edge: inTest("rating", "elo")},
+	{name: "test support imports a helper", edge: production("internal/errcontract", "internal/mathx")},
 	{name: "a test imports test support", edge: inTest("elo", "internal/errcontract")},
 	{name: "a test imports upward", edge: inTest("internal/mathx", "elo")},
 	{
@@ -103,11 +104,6 @@ var plantedImports = []struct {
 		name:   "production imports test support",
 		edge:   production("rating", "internal/errcontract"),
 		reason: "1 (contract) does not import 5 (test support)",
-	},
-	{
-		name:   "test support imports a helper",
-		edge:   production("internal/errcontract", "internal/mathx"),
-		reason: "5 (test support) does not import 0 (helpers)",
 	},
 	{
 		name:   "test support imports the contract",
