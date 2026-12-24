@@ -254,7 +254,6 @@ linters:
         - .WithMessage(
         - .WithMessagef(
         - .WithStack(
-        - .WithCause(
         - github.com/larsartmann/go-error-family
         - larsartmann/go-rating/internal/
         - larsartmann/go-rating/rating.
