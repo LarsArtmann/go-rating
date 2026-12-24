@@ -105,15 +105,15 @@ func testSupportRule(to string) (string, bool) {
 
 // layerRule allows an import of a lower layer, and of the same layer where the
 // table says so.
-func layerRule(from, to string) (string, bool) {
+func layerRule(from, imported string) (string, bool) {
 	source, known := layerOf(from)
 	if !known {
 		return from + " is in no layer", false
 	}
 
-	target, known := layerOf(to)
+	target, known := layerOf(imported)
 	if !known {
-		return to + " is in no layer", false
+		return imported + " is in no layer", false
 	}
 
 	if target < source || (target == source && layers[source].siblings) {
