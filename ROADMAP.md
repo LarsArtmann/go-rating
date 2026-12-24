@@ -81,6 +81,14 @@ The shape of a match, a game and a rejected value. The bounded work is in
   on 2026-12-07 for the pairwise adapter, `trueskill`, `openskill` and
   `ratingtest`. Before `v0.1.0` the owner has to decide whether they stay public
   or move to a package under `internal/`.
+- The idle band of `glicko2`. Glickman's Glicko-2 document grows the deviation
+  of an idle player without a cap (`phi* = sqrt(phi^2 + sigma^2)`, checked
+  against the document and its implementations on 2026-12-24), while this
+  package keeps the deviation between the player's own and the larger of the
+  player's own and the newcomer's, so an idle player never loses uncertainty.
+  The cap-at-350 of the original Glicko paper is matched exactly and pinned by
+  `glicko.TestDefault_Constant`. The owner decides whether `glicko2` keeps the
+  extension or follows the uncapped paper before the first tag.
 - The `art-dupl` standard. Three measures exist: the CLI at `-t 1` (13 groups on
   2026-12-08), the default of `-t 5` (3 groups) and BuildFlow's `art-dupl` step
   (10 findings, its flags unknown). The owner has to name the standard and say
