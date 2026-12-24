@@ -33,7 +33,7 @@ type layer struct {
 // The stack of helpers, contract, mechanisms and algorithms imports the layers
 // below it. The suite imports the helpers and the contract alone, so it stays
 // independent of every mechanism and of every algorithm, and nothing imports
-// it. The test support imports nothing of the module, and nothing imports it.
+// it. The test support imports the helpers alone, and nothing imports it.
 // No layer imports itself: the helpers stay independent of each other, as the
 // mechanisms do, and no algorithm imports another.
 var layers = []layer{
@@ -67,7 +67,7 @@ var layers = []layer{
 	{
 		name:     "test support",
 		packages: []string{"internal/architecture", "internal/errcontract"},
-		imports:  nil,
+		imports:  []int{helpers},
 	},
 }
 
