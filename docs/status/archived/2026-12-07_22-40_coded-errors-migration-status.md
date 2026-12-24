@@ -1,6 +1,6 @@
 # Status: coded errors through go-error-family, 2026-12-07 22:40
 
-> **Live remainder:** TODO_LIST.md T101, the striking of this report's done rows in place. None of its items is open in the tree at `a3cda6f` on 2026-12-23: the coded-errors work that the reports of 2026-12-09 record closed the items of sections b, c, d and f, and `68d39c9` closed the `wrapcheck` decision of row b4. Archived 2026-12-23, when a sixteenth live report would have passed the cadence threshold.
+> **Live remainder:** TODO_LIST.md T101, the striking of this report's done rows in place: done on 2026-12-24, all 72 rows struck with hashes or carrying a verdict, and `check-rows --strict` passes. Two items stayed open past the annotation: row f39, the weekly dependency check, now `TODO_LIST.md` T127, and row f29, whose redundant `.WithCause(` wrapcheck exclusion the session of 2026-12-24 removes after verifying zero findings without it. The annotation corrected the `wrapcheck` decision of row b4 to `298c262` with `ecd2d38`; this banner previously credited `68d39c9`, which only moved the `internal/` pattern. Archived 2026-12-23, when a sixteenth live report would have passed the cadence threshold.
 
 **Scope line.** This report describes the working tree of `go-rating` at HEAD `5952f94`
 (`git rev-parse --short HEAD`, run at 22:57 on 2026-12-07) plus the uncommitted changes
