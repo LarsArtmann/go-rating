@@ -38,6 +38,7 @@ var (
 
 type Duel[S Skill] interface {
 	z.Base[S]
+	base
 	Duel(a, b S, outcome Outcome) (S, S, error)
 	private()
 }
@@ -55,11 +56,11 @@ func (s *Skill) hidden() {}
 func hiddenFunc() {}
 `
 
-// plantedSurface is what the extractor must list for plantedSource.
+// plantedSurface is what the extractor must list for plantedSource: the
+// private names and the private embedded types stay out.
 var plantedSurface = []string{
 	"struct Skill",
 	"field Skill.Rating float64 `json:\"rating\"`",
-	"embed Skill.embedded",
 	"alias Any = z.System[Skill]",
 	"type Option func(*Skill) error",
 	"const Loss Outcome",
