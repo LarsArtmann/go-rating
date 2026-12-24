@@ -1140,8 +1140,8 @@
           <strong>The monolith is accepted on the record, and its package boundaries get what a
           module boundary would have enforced:</strong> two guards in a new test-support package,
           <code>internal/architecture</code>. A layer table makes every production import run
-          downward and replaces the one-rule guard that lives in
-          <code>internal/errcontract/imports_test.go</code> today. A public-surface oracle pins
+          downward and replaced the one-rule guard that lived in
+          <code>internal/errcontract/imports_test.go</code> until this run. A public-surface oracle pins
           the 291 symbols the eleven public packages export, signatures included. No import path
           changes and no consumer breaks.
         </p>
@@ -1499,7 +1499,7 @@
             <tbody>
               <tr><td><code>mathx</code>, <code>errorcontext</code></td><td><span class="badge badge-fixed">pass</span></td><td>none to make</td><td><span class="badge badge-fixed">pass</span> import nothing</td><td>5 and 8 symbols, internal</td><td><span class="badge badge-fixed">Keep</span></td></tr>
               <tr><td><code>rating</code></td><td><span class="badge badge-fixed">pass</span> <code>rating/rating.go:1</code> says it</td><td><span class="badge badge-critical">fail</span> a <code>table</code> package: every table consumer also imports the contract, and the gain is lines not compiled</td><td><span class="badge badge-fixed">pass</span> layer 0 only</td><td><span class="badge badge-high">70 symbols</span>, pinned by nothing</td><td><span class="badge badge-fixed">Keep, pin the surface</span></td></tr>
-              <tr><td><code>errcontract</code></td><td><span class="badge badge-critical">fail</span> it holds a second concern: the import guard (<code>internal/errcontract/imports_test.go:42</code>)</td><td>the guard moves to its own package</td><td><span class="badge badge-fixed">pass</span></td><td>16 symbols, internal</td><td><span class="badge badge-high">Move the guard</span></td></tr>
+              <tr><td><code>errcontract</code></td><td><span class="badge badge-critical">fail</span> it held a second concern until this run: the import guard of <code>internal/errcontract/imports_test.go</code></td><td>the guard moves to its own package</td><td><span class="badge badge-fixed">pass</span></td><td>16 symbols, internal</td><td><span class="badge badge-high">Move the guard</span></td></tr>
               <tr><td><code>duel</code>, <code>fit</code></td><td><span class="badge badge-fixed">pass</span> hold what one family shares</td><td>none</td><td><span class="badge badge-fixed">pass</span></td><td>11 and 22 symbols, internal</td><td><span class="badge badge-fixed">Keep</span></td></tr>
               <tr><td><code>ratingtest</code></td><td><span class="badge badge-fixed">pass</span></td><td>see C3</td><td><span class="badge badge-fixed">pass</span></td><td>6 symbols</td><td><span class="badge badge-fixed">Keep</span></td></tr>
               <tr><td>the nine algorithms</td><td><span class="badge badge-fixed">pass</span> one verb each</td><td>none: no algorithm imports another</td><td><span class="badge badge-fixed">pass</span> downward only</td><td>16 to 32 symbols each, pinned by nothing</td><td><span class="badge badge-fixed">Keep, pin the surface</span></td></tr>
@@ -1777,6 +1777,7 @@
             <tbody>
               <tr><td>Cited numbers</td><td>Recounted at <code>39dd9f4</code> by command: packages, files, lines, 42 edges, 746 commits, the closures 212, 207 and 31.</td></tr>
               <tr><td><strong>Corrected by the first run of the oracle:</strong> the symbol count</td><td>291, not 289. <code>rating</code> exports 70 declarations, not 68: its three embedded interfaces are part of its surface. The four clusters are the contract with 35, the errors with 13, the adapters with 4 and the table with 18. The counts above are the counts of the oracle.</td></tr>
+              <tr><td><strong>Corrected during the execution:</strong> the layer table</td><td>The table as built gives each layer the layers it may import and allows none inside a layer, and it puts the suite, <code>ratingtest</code>, in a layer of its own that imports the helpers and the contract alone. The table proposed in section 05 let helpers import helpers and put the suite among the mechanisms, so a mechanism or an algorithm could have imported it. The diagram shows the table as proposed; the decision record holds the table as built.</td></tr>
               <tr><td><strong>Corrected:</strong> every algorithm names the contract in its signatures</td><td>False for the four batch models: a consumer of <code>bradleyterry</code> imports no other package of the module. The C2 paragraph and the summary say what holds.</td></tr>
               <tr><td><strong>Corrected:</strong> the most-committed pair</td><td>Not <code>glicko2</code> with <code>trueskill</code>. <code>openskill</code> with <code>trueskill</code> and <code>internal/duel</code> with <code>internal/fit</code> share ten commits each, and the two helpers share no import: wave-driven co-change is no evidence of a seam.</td></tr>
               <tr><td><strong>Corrected:</strong> the widest fan-in</td><td><code>internal/errorcontext</code>, imported by thirteen packages; <code>rating</code> is imported by nine.</td></tr>
@@ -1802,7 +1803,10 @@
           the day of writing; <a href="2026-12-24_EXECUTION_PLAN.html">the execution plan</a>
           holds their outcome. The oracle, on its first run, counts 291 public symbols, 70 of
           them in <code>rating</code>, and the counts above are its counts. Everything the
-          proposal called proposed now exists in the tree.
+          proposal called proposed now exists in the tree, and one design was
+          tightened on the way: the layer table as built allows no import inside a
+          layer and gives the suite a layer of its own, so neither a mechanism nor
+          an algorithm can import it.
         </div>
 
         <footer class="footer">
