@@ -141,8 +141,7 @@ func unshared(left, right []string) []string {
 	return found
 }
 
-// listedPackages returns every package directory of the layer table and of
-// the test support, sorted.
+// listedPackages returns every package directory of the layer table, sorted.
 func listedPackages() []string {
 	var found []string
 
@@ -150,7 +149,6 @@ func listedPackages() []string {
 		found = append(found, current.packages...)
 	}
 
-	found = append(found, testSupport...)
 	slices.Sort(found)
 
 	return found
