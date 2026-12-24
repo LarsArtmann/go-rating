@@ -6,7 +6,6 @@ One job: say which reports exist and which are live. A report is never rewritten
 
 | Report                                                                | What it owns                                               |
 | --------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `2026-12-07_18-05_go-rating-second-execution-status.md`               | the second execution run and its open questions            |
 | `2026-12-07_22-42_go-rating-docs-health-audit-status.md`              | the docs-health audit and its harvest ledger               |
 | `2026-12-08_11-09_deduplication-run-status.md`                        | the judged deduplication of the algorithm packages         |
 | `2026-12-08_13-58_go-rating-planning-status.md`                       | the planning of the first release                          |
@@ -21,7 +20,8 @@ One job: say which reports exist and which are live. A report is never rewritten
 | `2026-12-15_08-28_data-model-manager-run-status.md`                   | the data-model work of the same day                        |
 | `2026-12-22_15-26_data-model-and-code-quality-closeout-status.md`     | the closeout of the data-model and quality work            |
 | `2026-12-23_20-29_closeout-lessons-mistakes-and-next-steps-status.md` | the run closeout: lessons, mistakes and the next list      |
+| `2026-12-24_04-50-manager-closeout-fuzz-gates-status.md`              | the fuzz wave, the gates and the corrections of 12-23/24   |
 
-## Archived (4)
+## Archived (5)
 
 `archived/` holds the closed snapshots, each with its live remainder, and `archived/MANIFEST.md` lists them. The corpus is judged by `docs-gates` (freshness, cadence, annotate); BuildFlow runs that battery.
