@@ -21,6 +21,6 @@ One job: say which reports exist and which are live. A report is never rewritten
 | `2026-12-23_20-29_closeout-lessons-mistakes-and-next-steps-status.md` | the run closeout: lessons, mistakes and the next list      |
 | `2026-12-24_04-50-manager-closeout-fuzz-gates-status.md`              | the fuzz wave, the gates and the corrections of 12-23/24   |
 
-## Archived (5)
+## Archived (6)
 
 `archived/` holds the closed snapshots, each with its live remainder, and `archived/MANIFEST.md` lists them. The corpus is judged by `docs-gates` (freshness, cadence, annotate); BuildFlow runs that battery.
