@@ -81,7 +81,7 @@ func violations(edges []edge) []string {
 }
 
 // forbidden decides whether the layers forbid one import, and says why.
-func forbidden(current edge) (reason string, allowed bool) {
+func forbidden(current edge) (string, bool) {
 	switch {
 	case current.test:
 		return "", true
@@ -95,7 +95,7 @@ func forbidden(current edge) (reason string, allowed bool) {
 }
 
 // testSupportRule allows a test-support package the helpers and nothing else.
-func testSupportRule(to string) (reason string, allowed bool) {
+func testSupportRule(to string) (string, bool) {
 	if number, known := layerOf(to); known && number == helpers {
 		return "", true
 	}
@@ -105,7 +105,7 @@ func testSupportRule(to string) (reason string, allowed bool) {
 
 // layerRule allows an import of a lower layer, and of the same layer where the
 // table says so.
-func layerRule(from, to string) (reason string, allowed bool) {
+func layerRule(from, to string) (string, bool) {
 	source, known := layerOf(from)
 	if !known {
 		return from + " is in no layer", false
