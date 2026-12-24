@@ -110,7 +110,7 @@ tight where it prints many.
 5. **Declare the package and pin its surface.** Add `myalgo` to the algorithms
    of the layer table in `internal/architecture/layers_test.go`, and give it an
    oracle: one line per exported declaration of the package, in declaration
-   order, in a `surface_oracle_*_test.go` file of that package. Two tests fail
+   order, in a `surface_oracle_*_test.go` file of `internal/architecture`. Two tests fail
    until both are done, `TestEveryPackageDeclaresItsLayer` and
    `TestPublicSurfaceMatchesOracle`, and the second quotes each line to paste.
    An algorithm imports the contract and the helpers under `internal/`, never
