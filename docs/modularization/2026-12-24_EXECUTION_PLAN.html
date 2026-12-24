@@ -1,0 +1,1627 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>go-rating: execution plan of the module boundaries</title>
+    <style>
+      /* =========================================================================
+         BAUHAUS DARK — Dashboard template
+         Design language: form follows function. Primary colors on graphite.
+         Zero external dependencies: system fonts, no CDN, no build step.
+         Token architecture: see references/bauhaus-tokens.md
+         ========================================================================= */
+
+      :root {
+        color-scheme: dark;
+
+        /* --- Primitive palette (Bauhaus Dark) --- */
+        --color-graphite: #0e0e10;
+        --color-graphite-2: #18181d;
+        --color-graphite-3: #16161a;
+        --color-bone: #f4f4f0;
+        --color-red: #ff6b6b;
+        --color-blue: #6eb5ff;
+        --color-yellow: #f4d35e;
+        --color-amber: #ffb347;
+        --color-hairline: rgba(244, 244, 240, 0.12);
+        --color-hairline-strong: rgba(244, 244, 240, 0.38);
+
+        /* --- Semantic layer (shared vocabulary with editorial template) --- */
+        --surface: var(--color-graphite);
+        --surface-raised: var(--color-graphite-2);
+        --surface-sunken: var(--color-graphite-3);
+        --text: var(--color-bone);
+        --text-muted: rgba(244, 244, 240, 0.72);
+        --text-faint: rgba(244, 244, 240, 0.52);
+        --border: var(--color-hairline);
+        --border-strong: var(--color-hairline-strong);
+        --accent: var(--color-amber);
+        --problem: var(--color-red);
+        --solution: var(--color-blue);
+        --warning: var(--color-yellow);
+
+        /* --- Ink for saturated fills, and the ink the yellow needs as text or
+           as a line on this ground. Every rule that fills with a status
+           colour sets its --on-* text colour in the same block. --- */
+        --warning-ink: var(--warning);
+        --on-problem: var(--surface);
+        --on-solution: var(--surface);
+        --on-warning: var(--surface);
+        --on-accent: var(--surface);
+        --on-text: var(--surface);
+
+        /* --- Code palette (same in both templates: both code grounds are dark) --- */
+        --code-keyword: #c79bf5;
+        --code-type: #67d7f2;
+        --code-string: #9ece6a;
+        --code-comment: rgba(244, 244, 240, 0.6);
+        --code-func: #82aaff;
+        --code-number: #ff9e64;
+        --code-generic: #f7768e;
+        --code-builtin: #7fe3c4;
+        --code-punct: rgba(244, 244, 240, 0.75);
+        --code-attr: #f4d35e;
+
+        /* --- Backward-compatible aliases (do not break consumer skills) --- */
+        --bg: var(--surface);
+        --bg-elevated: var(--surface-raised);
+        --bg-sunken: var(--surface-sunken);
+        --bg-card: var(--surface-raised);
+        --bg-code: var(--surface-sunken);
+        --ink: var(--text);
+        --ink-secondary: var(--text-muted);
+        --ink-muted: var(--text-faint);
+        --rose: var(--problem);
+        --rose-glow: color-mix(in srgb, var(--problem) 15%, transparent);
+        --emerald: var(--solution);
+        --emerald-glow: color-mix(in srgb, var(--solution) 15%, transparent);
+        --amber-glow: color-mix(in srgb, var(--warning) 15%, transparent);
+        --coral: var(--problem);
+        --coral-light: color-mix(in srgb, var(--problem) 15%, transparent);
+        --teal: var(--solution);
+        --teal-light: color-mix(in srgb, var(--solution) 15%, transparent);
+        --amber-light: color-mix(in srgb, var(--warning) 20%, transparent);
+        --amber: var(--warning);
+        --hairline: var(--border);
+
+        /* --- Shape --- */
+        --radius: 0px; /* Bauhaus default: sharp corners */
+        --radius-sm: 0px;
+
+        /* --- Type stacks (system only — zero external fonts) --- */
+        --font-heading:
+          ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --font-body:
+          ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --font-mono:
+          ui-monospace, "Cascadia Code", "Source Code Pro", "JetBrains Mono",
+          Menlo, Consolas, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+      /* Sticky-header offset for anchor jumps */
+      section[id],
+      [id] {
+        scroll-margin-top: 60px;
+      }
+
+      body {
+        background: var(--surface);
+        color: var(--text);
+        font-family: var(--font-body);
+        font-size: 0.9375rem;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      /* --- Accessibility: keyboard focus --- */
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      a:focus-visible {
+        outline-offset: -1px;
+      }
+      ::selection {
+        background: var(--accent);
+        color: var(--on-accent);
+      }
+
+      /* --- Full-bleed top bar --- */
+      .top-bar {
+        background: var(--text);
+        color: var(--on-text);
+        padding: 0.6rem 2rem;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      /* --- Layout: optional sticky sidebar TOC --- */
+      .layout {
+        display: flex;
+        gap: 2.5rem;
+        padding: 2rem;
+      }
+      .sidebar {
+        width: 220px;
+        flex-shrink: 0;
+        position: sticky;
+        top: 1rem;
+        align-self: flex-start;
+        height: calc(100vh - 2rem);
+        overflow-y: auto;
+        display: none;
+      }
+      .sidebar nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+      .sidebar .label {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--accent);
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 2px solid var(--border-strong);
+      }
+      .sidebar a {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        padding: 0.45rem 0.75rem;
+        border-left: 2px solid transparent;
+        transition: all 0.15s ease;
+        line-height: 1.4;
+        font-weight: 500;
+      }
+      /* scroll-target-group lets Chromium (140+) track the scrolled-to section;
+         .active is the state the enhancement script sets everywhere else. */
+      [data-nav] {
+        scroll-target-group: auto;
+      }
+      .sidebar a:is(:hover, :target-current, .active) {
+        color: var(--accent);
+        border-left-color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 8%, transparent);
+      }
+      .main {
+        flex: 1;
+        min-width: 0;
+      }
+
+      /* --- Headings --- */
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: var(--font-heading);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(1.8rem, 4vw, 2.6rem);
+        line-height: 1.1;
+        margin: 0 0 0.6rem;
+      }
+      h2 {
+        font-size: 1.4rem;
+        margin: 2.5rem 0 1rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 2px solid var(--border-strong);
+        display: flex;
+        align-items: baseline;
+        gap: 0.6rem;
+      }
+      h2 .num {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--accent);
+        font-weight: 700;
+        letter-spacing: 0.06em;
+      }
+      h3 {
+        font-size: 1.1rem;
+        margin: 0 0 0.4rem;
+        font-weight: 700;
+      }
+      h4 {
+        font-size: 0.98rem;
+        margin: 0 0 0.3rem;
+        font-weight: 700;
+      }
+      p {
+        margin: 0 0 1rem;
+      }
+
+      /* --- Prose defaults: links, lists, quotes and images in report content.
+         Navigation rules come later and win on source order. --- */
+      .main a {
+        color: var(--accent);
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.2em;
+      }
+      .main a:hover {
+        text-decoration-thickness: 2px;
+      }
+      /* Links inside code sit on the near-black code ground of both templates,
+         where the accent does not carry in the light variant. */
+      .main pre a {
+        color: var(--warning);
+      }
+      .main ul,
+      .main ol {
+        margin: 0 0 1rem 1.4rem;
+      }
+      .main li {
+        margin: 0.25rem 0;
+      }
+      .main li::marker {
+        color: var(--text-muted);
+      }
+      .main blockquote {
+        margin: 1rem 0;
+        padding: 0.6rem 1rem;
+        border-left: 3px solid var(--border-strong);
+        color: var(--text-muted);
+      }
+      .main hr {
+        border: 0;
+        border-top: 2px solid var(--border-strong);
+        margin: 2rem 0;
+      }
+      .main img,
+      .main svg,
+      .main video {
+        max-width: 100%;
+        height: auto;
+      }
+      /* Measure cap: a text line past about 70 characters is hard to track.
+         Tables and code keep the full column. */
+      .main p,
+      .main li,
+      .main dd,
+      .main blockquote,
+      .main .callout {
+        max-width: 70ch;
+      }
+
+      /* --- Hero --- */
+      .hero {
+        padding: 1.5rem 0 1.5rem;
+        margin-bottom: 1.5rem;
+        border-bottom: 2px solid var(--border-strong);
+      }
+      .hero-badge {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--on-accent);
+        background: var(--accent);
+        padding: 0.3rem 0.7rem;
+        margin-bottom: 0.9rem;
+      }
+      .hero-subtitle {
+        font-size: 1.05rem;
+        color: var(--text-muted);
+        max-width: 70ch;
+        margin: 0;
+      }
+
+      /* Bauhaus signature: geometric shape cluster (optional) */
+      .hero-shapes {
+        position: relative;
+        height: 80px;
+        margin-bottom: 1rem;
+      }
+      .hero-shapes .circle {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 56px;
+        height: 56px;
+        background: var(--problem);
+        border-radius: 50%;
+      }
+      .hero-shapes .square {
+        position: absolute;
+        top: 24px;
+        left: 72px;
+        width: 48px;
+        height: 48px;
+        background: var(--solution);
+      }
+      .hero-shapes .tri {
+        position: absolute;
+        top: 8px;
+        left: 140px;
+        width: 0;
+        height: 0;
+        border-left: 28px solid transparent;
+        border-right: 28px solid transparent;
+        border-bottom: 48px solid var(--warning);
+      }
+
+      /* --- General cards --- */
+      .card {
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+        padding: 1.1rem 1.3rem;
+        margin-bottom: 1rem;
+        border-left: 4px solid var(--border-strong);
+      }
+      .card-problem {
+        border-left-color: var(--problem);
+        background: color-mix(
+          in srgb,
+          var(--problem) 8%,
+          var(--surface-raised)
+        );
+      }
+      .card-solution {
+        border-left-color: var(--solution);
+        background: color-mix(
+          in srgb,
+          var(--solution) 8%,
+          var(--surface-raised)
+        );
+      }
+      .card-warning {
+        border-left-color: var(--warning-ink);
+        background: color-mix(
+          in srgb,
+          var(--warning) 8%,
+          var(--surface-raised)
+        );
+      }
+
+      /* --- Issue cards --- */
+      .issue {
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+        padding: 1.1rem 1.3rem;
+        margin-bottom: 1rem;
+        border-left: 4px solid var(--border-strong);
+      }
+      .issue-critical {
+        border-left-color: var(--problem);
+        background: color-mix(
+          in srgb,
+          var(--problem) 8%,
+          var(--surface-raised)
+        );
+      }
+      .issue-important {
+        border-left-color: var(--warning-ink);
+        background: color-mix(
+          in srgb,
+          var(--warning) 8%,
+          var(--surface-raised)
+        );
+      }
+      .issue-nice {
+        border-left-color: var(--solution);
+        background: color-mix(
+          in srgb,
+          var(--solution) 8%,
+          var(--surface-raised)
+        );
+      }
+      .issue h3 {
+        margin-bottom: 0.3rem;
+      }
+      .issue .where {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--text-faint);
+        margin: 0.2rem 0 0.6rem;
+      }
+      .issue p:last-child {
+        margin-bottom: 0;
+      }
+
+      /* --- Severity badges (used inside issue cards) --- */
+      .severity {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 0.2rem 0.55rem;
+        margin-bottom: 0.6rem;
+      }
+      .severity-critical {
+        background: var(--problem);
+        color: var(--on-problem);
+      }
+      .severity-important {
+        background: var(--warning);
+        color: var(--on-warning);
+      }
+      .severity-nice {
+        background: var(--solution);
+        color: var(--on-solution);
+      }
+
+      /* --- Inline badges (used in tables) --- */
+      .badge {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 0.18rem 0.5rem;
+        border: 1px solid var(--border-strong);
+        color: var(--text-muted);
+      }
+      .badge-critical {
+        color: var(--problem);
+        border-color: var(--problem);
+      }
+      .badge-high {
+        color: var(--warning-ink);
+        border-color: var(--warning-ink);
+      }
+      .badge-medium {
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+      .badge-low {
+        color: var(--text-muted);
+      }
+      .badge-fixed {
+        color: var(--solution);
+        border-color: var(--solution);
+      }
+
+      /* --- Callouts (used inside issues or standalone) --- */
+      .callout {
+        margin: 0.8rem 0 0;
+        padding: 0.7rem 0.9rem;
+        border-left: 3px solid var(--border-strong);
+        background: color-mix(in srgb, var(--text) 5%, transparent);
+        font-size: 0.9rem;
+      }
+      .callout strong {
+        display: inline-block;
+        margin-right: 0.4rem;
+      }
+      .callout-teal,
+      .callout-solution {
+        border-left-color: var(--solution);
+        background: color-mix(in srgb, var(--solution) 10%, transparent);
+      }
+      .callout-amber,
+      .callout-warning {
+        border-left-color: var(--warning-ink);
+        background: color-mix(in srgb, var(--warning) 10%, transparent);
+      }
+
+      /* --- Stat cards / scorecards (aliased vocabulary) --- */
+      .stat-grid,
+      .scorecard {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 0.75rem;
+        margin: 1rem 0 1.5rem;
+      }
+      .stat-card,
+      .score-card {
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+        padding: 1.1rem 1rem;
+        position: relative;
+      }
+      .stat-card::before,
+      .score-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--border-strong);
+      }
+      .stat-bad,
+      .score-bad {
+        /* default top bar already set */
+      }
+      .stat-bad::before,
+      .score-bad::before {
+        background: var(--problem);
+      }
+      .stat-good::before,
+      .score-good::before {
+        background: var(--solution);
+      }
+      .stat-warn::before,
+      .score-warn::before {
+        background: var(--warning);
+      }
+      .stat-value,
+      .score {
+        font-family: var(--font-heading);
+        font-size: 2rem;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.03em;
+        color: var(--text);
+      }
+      .stat-bad .stat-value,
+      .score-bad .score {
+        color: var(--problem);
+      }
+      .stat-good .stat-value,
+      .score-good .score {
+        color: var(--solution);
+      }
+      .stat-warn .stat-value,
+      .score-warn .score {
+        color: var(--warning);
+      }
+      .stat-label,
+      .score-card .label {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--text-faint);
+        margin-top: 0.5rem;
+      }
+
+      /* --- Strengths list --- */
+      .strengths {
+        display: grid;
+        gap: 0.5rem;
+        margin: 1rem 0 1.5rem;
+      }
+      .strength {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.8rem;
+        padding: 0.7rem 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .strength .check {
+        font-family: var(--font-mono);
+        font-weight: 700;
+        color: var(--solution);
+        font-size: 1.1rem;
+        line-height: 1.4;
+      }
+      .strength .text strong {
+        display: block;
+        margin-bottom: 0.15rem;
+      }
+      .strength .text span {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+
+      /* --- Tables --- */
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0 1.5rem;
+        font-size: 0.9rem;
+      }
+      th {
+        text-align: left;
+        padding: 0.6rem 0.9rem;
+        background: var(--surface-raised);
+        color: var(--text-faint);
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        border-bottom: 1px solid var(--border-strong);
+      }
+      td {
+        padding: 0.6rem 0.9rem;
+        border-bottom: 1px solid var(--border);
+      }
+      tr:hover td {
+        background: var(--surface-raised);
+      }
+
+      /* --- Before/After comparison --- */
+      .compare-header {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+        margin: 1rem 0 0.5rem;
+      }
+      .compare-before,
+      .compare-after {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        padding: 0.4rem 0.7rem;
+      }
+      .compare-before {
+        background: var(--problem);
+        color: var(--on-problem);
+      }
+      .compare-after {
+        background: var(--solution);
+        color: var(--on-solution);
+      }
+      .compare-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+      }
+      .compare-row pre {
+        margin: 0;
+      }
+
+      /* --- Code blocks + syntax highlighting --- */
+      pre {
+        background: var(--surface-sunken);
+        border: 1px solid var(--border);
+        padding: 1rem 1.2rem;
+        margin: 1rem 0;
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        line-height: 1.65;
+        overflow-x: auto;
+      }
+      code {
+        font-family: var(--font-mono);
+      }
+      p code,
+      li code,
+      td code {
+        font-size: 0.88em;
+        background: var(--surface-sunken);
+        padding: 0.1rem 0.35rem;
+      }
+      .tok-keyword {
+        color: var(--code-keyword);
+      } /* func, type, struct, if, return */
+      .tok-type {
+        color: var(--code-type);
+      } /* int, string, bool, error */
+      .tok-string {
+        color: var(--code-string);
+      } /* "quoted strings" */
+      .tok-comment {
+        color: var(--code-comment);
+        font-style: italic;
+      }
+      .tok-func {
+        color: var(--code-func);
+      } /* function names */
+      .tok-number {
+        color: var(--code-number);
+      } /* 42, 3.14 */
+      .tok-generic {
+        color: var(--code-generic);
+      } /* T, ID in generics */
+      .tok-builtin {
+        color: var(--code-builtin);
+      } /* make, len, append */
+      .tok-punct {
+        color: var(--code-punct);
+      } /* { } ( ) ; = : */
+      .tok-attr {
+        color: var(--code-attr);
+      } /* Nix attribute names */
+
+      /* --- Dependency tree / ASCII diagrams --- */
+      .dep-tree {
+        background: var(--surface-sunken);
+        border: 1px solid var(--border);
+        padding: 1rem 1.2rem;
+        margin: 1rem 0;
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        line-height: 1.7;
+        white-space: pre;
+        overflow-x: auto;
+      }
+      .dep-tree .root {
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .dep-tree .ok {
+        color: var(--solution);
+      }
+      .dep-tree .unwanted {
+        color: var(--problem);
+      }
+
+      /* --- Inline node-and-arrow diagrams --- */
+      .diagram {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 1rem;
+        margin: 1rem 0;
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+      }
+      .node {
+        display: inline-block;
+        padding: 0.35rem 0.7rem;
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        font-weight: 600;
+        background: var(--surface-sunken);
+        border: 1px solid var(--border-strong);
+      }
+      .node-core {
+        background: var(--accent);
+        color: var(--on-accent);
+        border-color: var(--accent);
+      }
+      .node-problem {
+        background: var(--problem);
+        color: var(--on-problem);
+        border-color: var(--problem);
+      }
+      .node-good {
+        background: var(--solution);
+        color: var(--on-solution);
+        border-color: var(--solution);
+      }
+      .arrow {
+        color: var(--text-faint);
+        font-family: var(--font-mono);
+      }
+
+      /* --- Grids (responsive) --- */
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        margin: 1rem 0;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin: 1rem 0;
+      }
+
+      /* --- Inline TOC (alternative to sidebar) --- */
+      .toc {
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--accent);
+        padding: 1rem 1.3rem;
+        margin: 1rem 0 1.5rem;
+      }
+      .toc-title {
+        font-size: 1rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+      }
+      .toc ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .toc li {
+        margin: 0.25rem 0;
+      }
+      .toc a {
+        color: var(--text-muted);
+        text-decoration: none;
+        font-size: 0.9rem;
+      }
+      .toc a:hover {
+        color: var(--accent);
+      }
+
+      /* --- Migration / numbered steps --- */
+      .migration-step {
+        display: grid;
+        grid-template-columns: 48px 1fr;
+        gap: 1rem;
+        margin: 1rem 0;
+        padding: 1rem;
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--accent);
+      }
+      .migration-num {
+        font-family: var(--font-mono);
+        font-weight: 800;
+        font-size: 1.5rem;
+        color: var(--accent);
+        line-height: 1;
+      }
+      .migration-content :is(h3, h4) {
+        margin-bottom: 0.2rem;
+      }
+      .migration-content p {
+        margin-bottom: 0;
+        color: var(--text-muted);
+        font-size: 0.92rem;
+      }
+
+      /* --- Footer --- */
+      .footer {
+        margin-top: 2rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border);
+        font-size: 0.8rem;
+        color: var(--text-faint);
+        font-family: var(--font-mono);
+      }
+
+      /* --- Responsive (screen only: print keeps the base layout) --- */
+      @media screen and (min-width: 1024px) {
+        .sidebar {
+          display: block;
+        }
+      }
+      @media screen and (max-width: 768px) {
+        .layout {
+          flex-direction: column;
+          padding: 1rem;
+        }
+        .top-bar {
+          padding: 0.6rem 1rem;
+          flex-wrap: wrap;
+          gap: 0.3rem;
+        }
+        .grid-2,
+        .grid-3 {
+          grid-template-columns: 1fr;
+        }
+        .compare-header,
+        .compare-row {
+          grid-template-columns: 1fr;
+        }
+        .stat-grid,
+        .scorecard {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .migration-step {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* --- Print: both variants print as one light report without chrome.
+         Fills are not printed, so every inverted element flips via --on-*. --- */
+      @media print {
+        :root {
+          color-scheme: light;
+          --surface: #ffffff;
+          --surface-raised: #ffffff;
+          --surface-sunken: #f4f4f0;
+          --text: #111111;
+          --text-muted: #333333;
+          --text-faint: #555555;
+          --border: #cccccc;
+          --border-strong: #111111;
+          --accent: #c11f2c;
+          --problem: #c11f2c;
+          --solution: #1d3557;
+          --warning: #8a5a00;
+          --warning-ink: #8a5a00;
+          /* Fills are dropped below, so each fill ink becomes a text colour on
+             white. */
+          --on-problem: var(--problem);
+          --on-solution: var(--solution);
+          --on-warning: var(--warning-ink);
+          --on-accent: var(--accent);
+          --on-text: var(--text);
+          --code-keyword: var(--text);
+          --code-type: var(--text);
+          --code-string: var(--text);
+          --code-comment: #555555;
+          --code-func: var(--text);
+          --code-number: var(--text);
+          --code-generic: var(--text);
+          --code-builtin: var(--text);
+          --code-punct: #333333;
+          --code-attr: var(--text);
+        }
+        .top-bar,
+        .sidebar,
+        .hero-shapes {
+          display: none !important;
+        }
+        /* A reader may force background graphics; dropping the fills here keeps
+           every --on-* ink readable either way. */
+        .hero-badge,
+        .severity,
+        .severity-critical,
+        .severity-important,
+        .severity-nice,
+        .badge-critical,
+        .badge-high,
+        .badge-fixed,
+        .tag.amber,
+        .tag.teal,
+        .node-core,
+        .node-problem,
+        .node-good,
+        .compare-before,
+        .compare-after,
+        .score-good,
+        .score-warn,
+        .score-bad,
+        .stat-good,
+        .stat-warn,
+        .stat-bad,
+        th,
+        pre {
+          background: transparent;
+        }
+        .layout {
+          display: block;
+          padding: 0;
+        }
+        .main a {
+          color: var(--text);
+        }
+        .main a[href^="http"]::after {
+          content: " (" attr(href) ")";
+          font-size: 0.85em;
+          color: var(--text-muted);
+          overflow-wrap: anywhere;
+        }
+        pre,
+        .dep-tree {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+        }
+        .table-wrap {
+          overflow: visible;
+        }
+        .badge,
+        .severity,
+        .tag,
+        .node,
+        .compare-before,
+        .compare-after,
+        .hero-badge {
+          border: 1px solid var(--text);
+        }
+        .card,
+        .issue,
+        .callout,
+        .stat-card,
+        .score-card,
+        .migration-step,
+        .strength,
+        tr,
+        pre {
+          break-inside: avoid;
+        }
+        h1,
+        h2,
+        h3,
+        h4 {
+          break-after: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Full-bleed top bar (optional — remove for quieter reports). A <header>
+         here is the page's banner landmark, so its text sits inside a landmark. -->
+    <header class="top-bar">
+      <span>GO MODULARIZATION</span>
+      <span>2026-12-24</span>
+      <span>go-rating &middot; execution plan</span>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" data-nav>
+        <nav aria-label="Sections">
+          <div class="label">Contents</div>
+          <a href="#plan">Task list</a>
+          <a href="#tier2">T1 &middot; Layer guard</a>
+          <a href="#tier1">T2 &middot; Surface oracle</a>
+          <a href="#tier4">T3, T4 &middot; Record and documents</a>
+          <a href="#verification">Verification</a>
+          <a href="#reflection">Final reflection</a>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <div class="hero">
+          <div class="hero-badge">Go Modularization &middot; Execution Plan</div>
+          <h1>Execution plan: two guards, one record</h1>
+          <p class="hero-subtitle">
+            The tasks of <a href="2026-12-24_PROPOSAL.html">the proposal</a>, as they ran on
+            2026-12-24. No module is added and no import path moves: the work adds two guards
+            to the packages and writes the verdict down. Every task is done, and the tree
+            builds, vets, tests and lints after each one.
+          </p>
+        </div>
+
+        <h2 id="plan" tabindex="-1"><span class="num" aria-hidden="true">00</span>Task list</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Task</th>
+                <th scope="col">Tier</th>
+                <th scope="col">Files</th>
+                <th scope="col">Depends on</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>T1</td>
+                <td>Layer guard: <code>internal/architecture</code> with the layer table and its controls; the one-rule import guard leaves <code>internal/errcontract</code></td>
+                <td>2 Untangle</td>
+                <td><code>doc.go</code>, <code>layers_test.go</code>, <code>imports_test.go</code>, <code>layers_controls_test.go</code>; <code>internal/errcontract/imports_test.go</code> removed</td>
+                <td>nothing</td>
+                <td><span class="badge badge-fixed">Done</span> <code>1df3d2f</code>, the table rebuilt in <code>0d7116f</code>, the old guard removed in <code>3137718</code></td>
+              </tr>
+              <tr>
+                <td>T2</td>
+                <td>Surface oracle: every exported declaration of the eleven public packages, with its signature</td>
+                <td>1 Domain</td>
+                <td><code>surface_test.go</code>, <code>surface_read_test.go</code>, <code>surface_controls_test.go</code> and three oracle files</td>
+                <td>T1</td>
+                <td><span class="badge badge-fixed">Done</span> <code>f675568</code>, the oracle filled in <code>367787a</code></td>
+              </tr>
+              <tr>
+                <td>T3</td>
+                <td>Decision record ADR 0006: the gate verdicts, the layer table as built, the triggers</td>
+                <td>4 Polish</td>
+                <td><code>docs/adr/0006-one-module-and-policed-packages.md</code></td>
+                <td>T1, T2</td>
+                <td><span class="badge badge-fixed">Done</span> <code>76b80a7</code>, revised with the rebuilt table</td>
+              </tr>
+              <tr>
+                <td>T4</td>
+                <td>Living documents: the context a session needs, the feature list, the glossary, the changelog, the open question</td>
+                <td>4 Polish</td>
+                <td><code>AGENTS.md</code>, <code>FEATURES.md</code>, <code>CHANGELOG.md</code>, <code>ROADMAP.md</code>, <code>TODO_LIST.md</code>, <code>docs/DOMAIN_LANGUAGE.md</code></td>
+                <td>T3</td>
+                <td><span class="badge badge-fixed">Done</span>, the daemon's commits up to <code>cf4ce5a</code></td>
+              </tr>
+              <tr>
+                <td>T5</td>
+                <td>The verification battery, once the daemon had committed every file</td>
+                <td>3 Infrastructure</td>
+                <td>no file</td>
+                <td>T1 to T4</td>
+                <td><span class="badge badge-fixed">Done</span>, see the table of section 04</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Git: the session branched nothing and committed nothing. The repository's rule is
+          that the auto-commit daemon commits the working tree and that a session never
+          commits or pushes, so the skill's feature branch and its commits are replaced by
+          that mechanism; the hashes above are the daemon's, and its history is the revert
+          path. The proposal was amended twice while the tasks ran: the oracle's count
+          replaced the estimate, and the rebuilt layer table is recorded in its self-review.
+        </p>
+
+        <h2 id="tier2" tabindex="-1"><span class="num" aria-hidden="true">01</span>T1 &middot; Layer guard</h2>
+        <div class="card card-solution">
+          <h3>Change</h3>
+          <p>
+            A new package, <code>internal/architecture</code>, with tests only; its one
+            production file carries the package comment. <code>layers_test.go</code> holds
+            the table: six layers, and for each the layers it may import. The helpers
+            (<code>internal/mathx</code>, <code>internal/errorcontext</code>) import nothing
+            of the module; the contract (<code>rating</code>) imports the helpers; the
+            mechanisms (<code>internal/duel</code>, <code>internal/fit</code>) the helpers
+            and the contract; the nine algorithms those three; the suite
+            (<code>ratingtest</code>) the helpers and the contract alone; the test support
+            (<code>internal/architecture</code>, <code>internal/errcontract</code>) the
+            helpers alone.
+          </p>
+          <svg xmlns="http://www.w3.org/2000/svg" width="1629" height="1228" viewBox="0 0 1629 1228" role="img" aria-labelledby="diagram-layers-built-title diagram-layers-built-desc">
+          <title id="diagram-layers-built-title">The layer table as built</title>
+          <desc id="diagram-layers-built-desc">Six groups: the nine algorithms may import the mechanisms, the contract and the helpers; the mechanisms the contract and the helpers; the suite the contract and the helpers; the test support the helpers; the contract the helpers; the helpers nothing of the module.</desc>
+          <svg width="1629" height="1228" viewBox="-9 -9 1629 1228">
+          <g>
+          <g >
+          <rect x="415" y="12" width="556" height="398" stroke="currentColor" fill="none" stroke-width="2" />
+          </g>
+          <text x="693" y="45" fill="currentColor" text-anchor="middle" font-size="28">3: algorithms, and none imports another</text>
+          </g>
+          <g>
+          <g >
+          <rect x="12" y="490" width="641" height="166" stroke="currentColor" fill="none" stroke-width="2" />
+          </g>
+          <text x="332.5" y="523" fill="currentColor" text-anchor="middle" font-size="28">2: mechanisms, what the systems and the fits share</text>
+          </g>
+          <g>
+          <g >
+          <rect x="971" y="490" width="587" height="166" stroke="currentColor" fill="none" stroke-width="2" />
+          </g>
+          <text x="1264.5" y="523" fill="currentColor" text-anchor="middle" font-size="28">4: the suite, the helpers and the contract alone</text>
+          </g>
+          <g>
+          <g >
+          <rect x="819" y="736" width="503" height="166" stroke="currentColor" fill="none" stroke-width="2" />
+          </g>
+          <text x="1070.5" y="769" fill="currentColor" text-anchor="middle" font-size="28">5: test support, only test files import it</text>
+          </g>
+          <g>
+          <g >
+          <rect x="586" y="736" width="213" height="166" stroke="currentColor" fill="none" stroke-width="2" />
+          </g>
+          <text x="692.5" y="769" fill="currentColor" text-anchor="middle" font-size="28">1: the contract</text>
+          </g>
+          <g>
+          <g >
+          <rect x="805" y="1032" width="471" height="166" stroke="currentColor" fill="none" stroke-width="2" />
+          </g>
+          <text x="1040.5" y="1065" fill="currentColor" text-anchor="middle" font-size="28">0: helpers, nothing of the module</text>
+          </g>
+          <g>
+          <g >
+          <rect x="475" y="72" width="135" height="66" stroke="currentColor" fill="none" stroke-width="2" />
+          </g>
+          <text x="542.5" y="110.5" fill="currentColor" font-weight="bold" text-anchor="middle" font-size="16">bradleyterry</text>
+          </g>
+          <g>
+          <g >
+          <rect x="650" y="72" width="110" height="66" stroke="currentColor" fill="none" stroke-width="2" />
+          </g>
+          <text x="705" y="110.5" fill="currentColor" font-weight="bold" text-anchor="middle" font-size="16">davidson</text>
+          </g>
+          <g>
+          <g >
+          <rect x="800" y="72" width="111" height="66" stroke="currentColor" fill="none" stroke-width="2" />
+          </g>
+          <text x="855.5" y="110.5" fill="currentColor" font-weight="bold" text-anchor="middle" font-size="16">elo</text>
+          </g>
+          <g>
+          <g >
+          <rect x="475" y="178" width="135" height="66" stroke="currentColor" fill="none" stroke-width="2" />
+          </g>
+          <text x="542.5" y="216.5" fill="currentColor" font-weight="bold" text-anchor="middle" font-size="16">glicko</text>
+          </g>
+          <g>
+          <g >
+          <rect x="650" y="178" width="110" height="66" stroke="currentColor" fill="none" stroke-width="2" />
+          </g>
+          <text x="705" y="216.5" fill="currentColor" font-weight="bold" text-anchor="middle" font-size="16">glicko2</text>
+          </g>
+          <g>
+          <g >
+          <rect x="800" y="178" width="111" height="66" stroke="currentColor" fill="none" stroke-width="2" />
+          </g>
+          <text x="855.5" y="216.5" fill="currentColor" font-weight="bold" text-anchor="middle" font-size="16">openskill</text>
+          </g>
+          <g>
+          <g >
+          <rect x="475" y="284" width="135" height="66" stroke="currentColor" fill="none" stroke-width="2" />
+          </g>
+          <text x="542.5" y="322.5" fill="currentColor" font-weight="bold" text-anchor="middle" font-size="16">plackettluce</text>
+          </g>
+          <g>
+          <g >
+          <rect x="650" y="284" width="110" height="66" stroke="currentColor" fill="none" stroke-width="2" />
+          </g>
+          <text x="705" y="322.5" fill="currentColor" font-weight="bold" text-anchor="middle" font-size="16">trueskill</text>
+          </g>
+          <g>
+          <g >
+          <rect x="800" y="284" width="111" height="66" stroke="currentColor" fill="none" stroke-width="2" />
+          </g>
+          <text x="855.5" y="322.5" fill="currentColor" font-weight="bold" text-anchor="middle" font-size="16">whr</text>
+          </g>
+          <g>
+          <g >
+          <rect x="191" y="540" width="139" height="66" stroke="currentColor" fill="none" stroke-width="2" />
+          </g>
+          <text x="260.5" y="578.5" fill="currentColor" font-weight="bold" text-anchor="middle" font-size="16">internal/duel</text>
+          </g>
+          <g>
+          <g >
+          <rect x="350" y="540" width="123" height="66" stroke="currentColor" fill="none" stroke-width="2" />
+          </g>
+          <text x="411.5" y="578.5" fill="currentColor" font-weight="bold" text-anchor="middle" font-size="16">internal/fit</text>
+          </g>
+          <g>
+          <g >
+          <rect x="1207" y="540" width="115" height="66" stroke="currentColor" fill="none" stroke-width="2" />
+          </g>
+          <text x="1264.5" y="578.5" fill="currentColor" font-weight="bold" text-anchor="middle" font-size="16">ratingtest</text>
+          </g>
+          <g>
+          <g >
+          <rect x="869" y="786" width="195" height="66" stroke="currentColor" fill="none" stroke-width="2" />
+          </g>
+          <text x="966.5" y="824.5" fill="currentColor" font-weight="bold" text-anchor="middle" font-size="16">internal/architecture</text>
+          </g>
+          <g>
+          <g >
+          <rect x="1084" y="786" width="188" height="66" stroke="currentColor" fill="none" stroke-width="2" />
+          </g>
+          <text x="1178" y="824.5" fill="currentColor" font-weight="bold" text-anchor="middle" font-size="16">internal/errcontract</text>
+          </g>
+          <g>
+          <g >
+          <rect x="649" y="786" width="88" height="66" stroke="currentColor" fill="none" stroke-width="2" />
+          </g>
+          <text x="693" y="824.5" fill="currentColor" font-weight="bold" text-anchor="middle" font-size="16">rating</text>
+          </g>
+          <g>
+          <g >
+          <rect x="855" y="1082" width="153" height="66" stroke="currentColor" fill="none" stroke-width="2" />
+          </g>
+          <text x="931.5" y="1120.5" fill="currentColor" font-weight="bold" text-anchor="middle" font-size="16">internal/mathx</text>
+          </g>
+          <g>
+          <g >
+          <rect x="1028" y="1082" width="198" height="66" stroke="currentColor" fill="none" stroke-width="2" />
+          </g>
+          <text x="1127" y="1120.5" fill="currentColor" font-weight="bold" text-anchor="middle" font-size="16">internal/errorcontext</text>
+          </g>
+          <g>
+          <marker id="mk-d2-3703608897-3488378134" markerWidth="10" markerHeight="12" refX="7" refY="6" viewBox="0 0 10 12" orient="auto" markerUnits="userSpaceOnUse"> <polygon points="0,0 10,6 0,12" fill="currentColor" stroke-width="2" /> </marker>
+          <path d="M 554 412 L 554 486" stroke="currentColor" fill="none" stroke-width="2" marker-end="url(#mk-d2-3703608897-3488378134)" mask="url(#d2-3703608897)" />
+          </g>
+          <g>
+          <path d="M 693 412 L 693 732" stroke="currentColor" fill="none" stroke-width="2" marker-end="url(#mk-d2-3703608897-3488378134)" mask="url(#d2-3703608897)" />
+          </g>
+          <g>
+          <path d="M 832 412 L 832 440 S 832 450 842 450 L 1588.166016 450 S 1598.166016 450 1598.166016 460 L 1598.166016 982 S 1598.166016 992 1588.166016 992 L 1207.75 992 S 1197.75 992 1197.75 1002 L 1197.75 1028" stroke="currentColor" fill="none" stroke-width="2" marker-end="url(#mk-d2-3703608897-3488378134)" mask="url(#d2-3703608897)" />
+          </g>
+          <g>
+          <path d="M 639.75 658 L 639.75 732" stroke="currentColor" fill="none" stroke-width="2" marker-end="url(#mk-d2-3703608897-3488378134)" mask="url(#d2-3703608897)" />
+          </g>
+          <g>
+          <path d="M 225.666 658 L 225.666 982 S 225.666 992 235.666 992 L 873.75 992 S 883.75 992 883.75 1002 L 883.75 1028" stroke="currentColor" fill="none" stroke-width="2" marker-end="url(#mk-d2-3703608897-3488378134)" mask="url(#d2-3703608897)" />
+          </g>
+          <g>
+          <path d="M 1166.833008 658 L 1166.833008 686 S 1166.833008 696 1156.833008 696 L 756.25 696 S 746.25 696 746.25 706 L 746.25 732" stroke="currentColor" fill="none" stroke-width="2" marker-end="url(#mk-d2-3703608897-3488378134)" mask="url(#d2-3703608897)" />
+          </g>
+          <g>
+          <path d="M 1362.5 658 L 1362.5 932 S 1362.5 942 1352.5 942 L 1129.25 942 S 1119.25 942 1119.25 952 L 1119.25 1028" stroke="currentColor" fill="none" stroke-width="2" marker-end="url(#mk-d2-3703608897-3488378134)" mask="url(#d2-3703608897)" />
+          </g>
+          <g>
+          <path d="M 1040.75 904 L 1040.75 1028" stroke="currentColor" fill="none" stroke-width="2" marker-end="url(#mk-d2-3703608897-3488378134)" mask="url(#d2-3703608897)" />
+          </g>
+          <g>
+          <path d="M 693 904 L 693 932 S 693 942 703 942 L 952.25 942 S 962.25 942 962.25 952 L 962.25 1028" stroke="currentColor" fill="none" stroke-width="2" marker-end="url(#mk-d2-3703608897-3488378134)" mask="url(#d2-3703608897)" />
+          </g>
+          <mask id="d2-3703608897" maskUnits="userSpaceOnUse" x="-9" y="-9" width="1629" height="1228">
+          <rect x="-9" y="-9" width="1629" height="1228" fill="white">
+          </rect>
+          </mask>
+          </svg>
+          </svg>
+          <p>
+            One rule reads the table: an import in a production file is allowed when the
+            imported package's layer is among the layers the importing package's layer may
+            import, and no other import is. A test file may import anything. No layer is
+            allowed itself, so the helpers stay independent of each other, the mechanisms
+            too, and no algorithm imports another. Nothing imports the suite or the test
+            support. <code>TestImportsRunDownward</code> scans every Go file and applies the
+            rule; <code>TestEveryPackageDeclaresItsLayer</code> requires the table and the
+            tree to name the same directories, so a new package declares its layer in its
+            change and a removed one leaves the table.
+          </p>
+          <p>
+            <code>internal/errcontract/imports_test.go</code> is removed: its rule, that a
+            helper never imports an algorithm, is one line of the table, and an
+            error-contract package should hold one concern.
+          </p>
+          <h3>Controls</h3>
+          <p>
+            <code>TestLayerRulesCatchPlantedImports</code> feeds 29 imports to the rule, 12
+            allowed and 17 forbidden, one per direction of the table.
+            <code>TestTableRunsDownward</code> and <code>TestNothingImportsTheSuiteOrTheSupport</code>
+            pin the two facts of the table that its reading relies on. A planted tree proves
+            that the scan reads test files and skips a hidden directory, vendor and testdata.
+            On a scratch copy of the repository five plants each failed the guard by file and
+            reason: an upward import, a helper importing a helper, an algorithm importing an
+            algorithm, a mechanism importing the suite, and a directory in no layer.
+          </p>
+          <h3>Mini-reflection: the table was rebuilt</h3>
+          <p>
+            The first table had four layers and allowed a layer to import itself; the suite
+            sat among the mechanisms. The review asked what stops <code>internal/duel</code>
+            from importing <code>ratingtest</code>, and the answer was nothing, nor an
+            algorithm. The table was rebuilt as it stands, and the stricter rule at once
+            reported a real import that a listing of the edges had dropped through a filter,
+            <code>internal/errcontract</code> importing <code>internal/errorcontext</code>;
+            that import is the allowance of the test support.
+          </p>
+        </div>
+
+        <h2 id="tier1" tabindex="-1"><span class="num" aria-hidden="true">02</span>T2 &middot; Surface oracle</h2>
+        <div class="card card-solution">
+          <h3>Change</h3>
+          <p>
+            <code>surface_test.go</code> parses the production files of each public package
+            and lists every exported declaration as one line: a function with its type
+            parameters and its signature, parameter names included; a method as
+            <code>method Type.Name func(...)</code>; a struct with its exported fields and
+            their tags; an interface with its methods and its exported embedded types; a
+            constant with its type when the declaration states one; an alias with its equals
+            sign. Unexported names and unexported embedded types stay out.
+          </p>
+          <p>
+            The oracle stands in three files by family, in declaration order:
+            <code>surface_oracle_contract_test.go</code> (<code>rating</code> 70,
+            <code>ratingtest</code> 6), <code>surface_oracle_online_test.go</code>
+            (<code>elo</code> 16, <code>glicko</code> 19, <code>glicko2</code> 21,
+            <code>trueskill</code> 24, <code>openskill</code> 32) and
+            <code>surface_oracle_batch_test.go</code> (<code>bradleyterry</code> 23,
+            <code>plackettluce</code> 23, <code>davidson</code> 28, <code>whr</code> 29):
+            291 lines. <code>TestPublicSurfaceMatchesOracle</code> fails on an added, a
+            removed or a reordered line and quotes the line to paste;
+            <code>TestOracleListsEveryPublicPackage</code> derives the public packages from
+            the layer table, so a new public package cannot be added without an oracle.
+          </p>
+          <h3>Controls</h3>
+          <p>
+            <code>TestSurfaceListsOnlyExportedDeclarations</code> parses a planted source
+            with exported and private declarations side by side, a generic type with
+            a method, a generic alias, a generic function, an embedded interface from
+            another package and a private embedded type, and requires exactly the 17
+            exported lines. <code>TestSurfaceDiffNamesTheChange</code>
+            feeds five pairs of lists to the comparator: equal lists give no difference, an
+            added line, a removed line and a reordered line give one each, and a changed
+            signature gives two. On a scratch copy a planted method and a planted function
+            each failed the oracle by line.
+          </p>
+          <h3>What the oracle showed on its first reading</h3>
+          <ul>
+            <li><code>rating</code> exports 70 declarations in four clusters: the contract with 35 (its three embedded interfaces counted), the errors with 13, the adapters with 4 and the table with 18.</li>
+            <li>Five public signatures reach into <code>internal/</code>: <code>glicko.Game</code> and <code>glicko2.Game</code> are aliases of <code>duel.Game[Skill]</code>, and the <code>Option</code> of the three batch models with a fit is <code>func(*fit.Settings) error</code>. The release check T07 reads how pkg.go.dev renders the alias.</li>
+            <li>No line of the list is a declaration that should be private. Whether <code>rating.InputRanks</code> and <code>rating.RankOrder</code> stay public is the open question of the roadmap; the oracle pins them.</li>
+          </ul>
+          <h3>Mini-reflection: the estimate was two short</h3>
+          <p>
+            The proposal counted 68 declarations in <code>rating</code> and 289 in all, from
+            a parse that left the embedded interfaces out. The oracle counts 70 and 291, and
+            its first run against the real tree found three defects of the reader, each
+            closed with a control: a method line lacked the <code>func</code> keyword, a
+            constant with no stated type printed an empty expression, and a private embedded
+            type of <code>openskill</code> was listed.
+          </p>
+        </div>
+
+        <h2 id="tier4" tabindex="-1"><span class="num" aria-hidden="true">03</span>T3 and T4 &middot; The record and the documents</h2>
+        <div class="card">
+          <h3>T3 &middot; ADR 0006</h3>
+          <p>
+            <strong>Change:</strong> a decision record in the form of the five before it:
+            the context with the three gate verdicts, six decisions, the layer table as
+            built, what guards it, the four triggers that reopen the gates, what was decided
+            against (among them the looser first table), and the consequences for a caller,
+            for a session, and the question that stays with the owner.
+          </p>
+          <p><strong>Verified:</strong> every path and test the record names exists; <code>docs-gates run</code> is green.</p>
+        </div>
+        <div class="card">
+          <h3>T4 &middot; Living documents</h3>
+          <ul>
+            <li><code>AGENTS.md</code>: the layer table in the architecture section, two rules a session must keep (a new package declares its layer; a changed declaration changes its oracle line in the same change), two gotchas (a probe file in the tree fails the layer guard; what an oracle line is), and the row of <code>docs/modularization/</code>.</li>
+            <li><code>FEATURES.md</code>: a row per guard with its controls, the sixth decision record, the review itself, and a sentence on the package that has no production statement.</li>
+            <li><code>CHANGELOG.md</code>: the record, the two guards and the review under Added; the removed test file under Removed.</li>
+            <li><code>ROADMAP.md</code>: the size of the module and of its packages as an open question of the owner.</li>
+            <li><code>TODO_LIST.md</code>: T124, the owner's answer to that question; no other row waits for it.</li>
+            <li><code>docs/DOMAIN_LANGUAGE.md</code>: seven structure terms, among them <em>layer</em>, <em>layer table</em>, <em>downward</em>, <em>surface</em> and <em>surface oracle</em>, and the row of the negative control extended to the two guards.</li>
+            <li><code>docs/modularization/2026-12-24_PROPOSAL.html</code>: amended after the execution, with the oracle's count and the rebuilt table in its self-review.</li>
+          </ul>
+          <p><strong>Verified:</strong> <code>dprint check</code> on every changed file, <code>docs-gates run</code> with its ten gates green, and a read of every changed paragraph against the tree.</p>
+        </div>
+
+        <h2 id="verification" tabindex="-1"><span class="num" aria-hidden="true">04</span>Verification</h2>
+        <p>
+          Every command ran from the repository root on 2026-12-24, after the daemon had
+          committed the last file of the tasks.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th scope="col">Check</th><th scope="col">Command</th><th scope="col">Result</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Tests with the race detector</td><td><code>go test ./... -race -count=1</code></td><td><span class="badge badge-fixed">pass</span> 17 packages, none failed</td></tr>
+              <tr><td>Tests without a workspace</td><td><code>GOWORK=off go test ./... -count=1</code></td><td><span class="badge badge-fixed">pass</span> 17 packages</td></tr>
+              <tr><td>Build, vet, tidy</td><td><code>GOWORK=off go build ./...</code>, <code>go vet ./...</code>, <code>go mod tidy -diff</code></td><td><span class="badge badge-fixed">pass</span> clean, no diff</td></tr>
+              <tr><td>Lint</td><td><code>golangci-lint run ./... --timeout 30m</code></td><td><span class="badge badge-fixed">pass</span> <code>0 issues.</code></td></tr>
+              <tr><td>Error audit</td><td><code>erraudit lint ./... --max</code></td><td><span class="badge badge-fixed">pass</span> exit 0</td></tr>
+              <tr><td>Documentation gates</td><td><code>docs-gates run</code></td><td><span class="badge badge-fixed">pass</span> all ten gates green</td></tr>
+              <tr><td>Nix checks</td><td><code>nix flake check --no-write-lock-file</code></td><td><span class="badge badge-fixed">pass</span> format, line budget, function budget, build, test, race, vet and lint</td></tr>
+              <tr><td>BuildFlow gate</td><td><code>buildflow</code></td><td><span class="badge badge-fixed">pass</span> exit 0, findings gate green</td></tr>
+              <tr><td>Secret scan</td><td><code>gitleaks git . --redact</code></td><td><span class="badge badge-fixed">pass</span> <code>no leaks found</code></td></tr>
+              <tr><td>Clones</td><td><code>art-dupl -t 5 .</code></td><td><span class="badge badge-fixed">pass</span> 7 clone groups, as on 2026-12-23</td></tr>
+              <tr><td>Module graph</td><td><code>go mod graph</code>, <code>go.mod</code></td><td><span class="badge badge-fixed">pass</span> one requirement, no <code>replace</code>, no <code>go.work</code></td></tr>
+              <tr><td>Guards on a scratch copy</td><td>five planted imports, two planted declarations</td><td><span class="badge badge-fixed">pass</span> each failed by file and line</td></tr>
+              <tr><td>Budgets of the package</td><td><code>wc -l</code>, <code>go/parser</code></td><td><span class="badge badge-fixed">pass</span> 10 files, 1,504 lines, the largest 255; no function over 30 lines</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="reflection" tabindex="-1"><span class="num" aria-hidden="true">05</span>Final reflection</h2>
+        <p>The fourteen questions of the skill, answered for the final state.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th scope="col">Question</th><th scope="col">Answer</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1 &middot; Structure</td><td>One module, one package per algorithm, the contract, the suite and five helpers under <code>internal/</code>. A newcomer reads the six lines of the layer table and the diagram above; nothing else orders the packages.</td></tr>
+              <tr><td>2 &middot; Unix principles</td><td>Each package does one thing: the contract states it, an algorithm computes it, a helper shares one mechanism. The mechanism is separated from the policy: no algorithm needs another to compile, and <code>go list -deps</code> of <code>elo</code> holds five packages of the module.</td></tr>
+              <tr><td>3 &middot; Dependencies</td><td><code>go mod graph</code> has one edge, to go-error-family. Inside the module the 42 production imports all follow the layer table, which a test enforces; a cycle would not compile, and an upward import fails the guard.</td></tr>
+              <tr><td>4 &middot; Independence</td><td>One module, so the proof is the whole tree: the Nix sandbox builds, vets, tests, races and lints the tracked files alone, and a clean <code>git archive</code> of <code>39dd9f4</code> built and tested with <code>GOWORK=off</code> (the proposal, section 02). What a consumer feels is the compile-time independence of each algorithm.</td></tr>
+              <tr><td>5 &middot; Robustness</td><td>The structure is a test now, not a habit: an import that breaks the table or a declaration that changes the surface fails a named test. The record names the four events that reopen the gates. The one thing that could rot is a table loosened to silence a failure; the rule that no layer imports itself is written beside it.</td></tr>
+              <tr><td>6 &middot; Naming</td><td>Package names are the names of the algorithms and of their roles: <code>rating</code>, <code>ratingtest</code>, <code>architecture</code>, <code>errcontract</code>. The layer names say what a layer is for: helpers, contract, mechanisms, algorithms, suite, test support.</td></tr>
+              <tr><td>7 &middot; Granularity and depth</td><td><code>rating</code> is the one wide package, 70 declarations over one contract. Gate 2 says no cut pays today: no consumer composes the table alone and no policy needs the seam, so its surface is pinned instead and the size question goes to the owner (T124). The batch models stay apart because each owns its dataset type. No other package is over 1,600 lines.</td></tr>
+              <tr><td>8 &middot; Error types</td><td>Every sentinel is declared in the package that raises it and reached through <code>errors.Is</code> through every wrap, as ADR 0004 decides and the contract tests pin. There is no module boundary to cross.</td></tr>
+              <tr><td>9 &middot; <code>internal/</code> hygiene</td><td>The five helpers are internal in the sense of Go, and no file outside the module imports them. Only test files import the test support, which the guard enforces. Five public signatures name a type of <code>internal/</code> through an alias or a function type, a known cost that T07 reads at the first tag.</td></tr>
+              <tr><td>10 &middot; Documentation</td><td>Changed: <code>AGENTS.md</code>, <code>FEATURES.md</code>, <code>CHANGELOG.md</code>, <code>ROADMAP.md</code>, <code>TODO_LIST.md</code>, <code>docs/DOMAIN_LANGUAGE.md</code>, the sixth decision record and this directory. Unchanged on purpose: <code>README.md</code>, because no path moved, <code>flake.nix</code> and the CI workflow, because every check already runs over the whole module.</td></tr>
+              <tr><td>11 &middot; CI and CD</td><td>One module leaves nothing to parallelize: the jobs stay as they are and the suite takes seconds. The test boundary is cleaner than before, since the test support is now a layer nothing in production imports.</td></tr>
+              <tr><td>12 &middot; Types</td><td>The shared types stay in the contract and the helpers; the guards declare no production type, so no split brain was introduced. Each algorithm keeps its own skill type, as ADR 0001 decides.</td></tr>
+              <tr><td>13 &middot; Replace and workspace</td><td>There is no <code>replace</code> and no <code>go.work</code>; the file ignores both. A consumer of the published module will see one dependency.</td></tr>
+              <tr><td>14 &middot; Deprecation</td><td>Nothing on a public path was retired, so no stub and no migration path is needed. One test file was removed, and its rule is one line of the table.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 tabindex="-1">What went wrong, and what it taught</h3>
+        <ul>
+          <li><strong>A count from a filtered probe.</strong> The proposal said 289 symbols; the oracle says 291. A number that a gate repeats should come from the gate itself, and the proposal now carries the oracle's count.</li>
+          <li><strong>A looser table than the tree needs.</strong> The first layer table allowed what nothing used. The stricter table is the better one, and it found an import that a filtered listing had hidden.</li>
+          <li><strong>A reader proved only by its own output.</strong> The first run of the oracle against the real tree found three defects of the reader that the planted source had not covered; the planted source covers them now.</li>
+          <li><strong>Files reformatted by another session.</strong> Two edits failed because the files had changed under them. Re-reading before every edit is the rule, and the daemon committing intermediate states is why each file was written whole.</li>
+          <li><strong>A link to a file that did not exist.</strong> The proposal pointed at this plan before the plan was written, and the link check of BuildFlow said so until this file landed.</li>
+        </ul>
+
+        <footer class="footer">
+          Written 2026-12-24 &middot; the tasks ran against the tree of that day, measured from commit 39dd9f4
+        </footer>
+      </main>
+    </div>
+
+    <!-- Progressive enhancement; safe to drop under a strict CSP, the anchor links
+         work without it. Mirrors the scrollspy state (Chromium tracks the section
+         natively via scroll-target-group) to aria-current, and makes overflowing
+         code, tables and diagrams keyboard-focusable with an accessible name. -->
+    <script>
+      (function () {
+        var nav = document.querySelector("[data-nav]");
+        if (nav) {
+          var links = Array.prototype.slice.call(
+            nav.querySelectorAll('a[href^="#"]'),
+          );
+          var setCurrent = function (link) {
+            links.forEach(function (l) {
+              var active = l === link;
+              l.classList.toggle("active", active);
+              if (active) {
+                l.setAttribute("aria-current", "true");
+              } else {
+                l.removeAttribute("aria-current");
+              }
+            });
+          };
+          if (window.CSS && CSS.supports("scroll-target-group: auto")) {
+            /* The native state settles one frame after scrollend fires, hence
+               the second frame. */
+            var sync = function () {
+              window.requestAnimationFrame(function () {
+                window.requestAnimationFrame(function () {
+                  setCurrent(nav.querySelector("a:target-current"));
+                });
+              });
+            };
+            if (document.readyState === "complete") {
+              sync();
+            } else {
+              window.addEventListener("load", sync, { once: true });
+            }
+            document.addEventListener("scrollend", sync);
+          } else if ("IntersectionObserver" in window) {
+            var targets = links
+              .map(function (link) {
+                return [
+                  document.getElementById(link.getAttribute("href").slice(1)),
+                  link,
+                ];
+              })
+              .filter(function (pair) {
+                return pair[0];
+              });
+            var update = function () {
+              var current = null;
+              var midline = window.innerHeight / 2;
+              targets.forEach(function (pair) {
+                if (pair[0].getBoundingClientRect().top <= midline) {
+                  current = pair[1];
+                }
+              });
+              setCurrent(current);
+            };
+            var observer = new IntersectionObserver(update, {
+              rootMargin: "-50% 0px -50% 0px",
+              threshold: 0,
+            });
+            targets.forEach(function (pair) {
+              observer.observe(pair[0]);
+            });
+            window.addEventListener("resize", update);
+            update();
+          }
+        }
+        var scrollers = document.querySelectorAll("pre, .table-wrap, .dep-tree");
+        var labelScrollers = function () {
+          Array.prototype.forEach.call(scrollers, function (el) {
+            var scrolls = el.scrollWidth > el.clientWidth + 1;
+            if (!scrolls || el.hasAttribute("tabindex")) {
+              return;
+            }
+            el.tabIndex = 0;
+            el.setAttribute("role", "region");
+            var named =
+              el.getAttribute("aria-label") || el.getAttribute("aria-labelledby");
+            if (!named) {
+              var kind = el.tagName === "PRE"
+                ? "Code block"
+                : el.classList.contains("dep-tree")
+                  ? "Diagram"
+                  : "Table";
+              el.setAttribute("aria-label", kind);
+            }
+          });
+        };
+        labelScrollers();
+        window.addEventListener("resize", labelScrollers);
+      })();
+    </script>
+  </body>
+</html>
