@@ -1142,14 +1142,14 @@
           <code>internal/architecture</code>. A layer table makes every production import run
           downward and replaces the one-rule guard that lives in
           <code>internal/errcontract/imports_test.go</code> today. A public-surface oracle pins
-          the 289 symbols the eleven public packages export, signatures included. No import path
+          the 291 symbols the eleven public packages export, signatures included. No import path
           changes and no consumer breaks.
         </p>
         <p>
           <strong>One question goes to the owner.</strong> The dissolve symmetry of the skill
           asks whether the container violates a committed size policy, and none is committed.
           The module shows one of the two god-module signs (sixteen packages), and the
-          <code>rating</code> package shows two of the three god-package signs (68 public symbols
+          <code>rating</code> package shows two of the three god-package signs (70 public symbols
           in four clusters). ADR 0006 records the verdict and the triggers to re-run the gates;
           the owner ratifies a size policy or accepts the monolith as it is.
         </p>
@@ -1206,7 +1206,7 @@
             <tbody>
               <tr><td><code>internal/mathx</code></td><td>helper: the normal distribution, the finite check</td><td>2 / 60</td><td>none</td><td>none</td><td>none</td></tr>
               <tr><td><code>internal/errorcontext</code></td><td>helper: what is wrong and where</td><td>1 / 118</td><td>none</td><td>none</td><td>none</td></tr>
-              <tr><td><code>rating</code></td><td>the contract, its adapters and the <code>Table</code></td><td>9 / 1,123</td><td>68</td><td><code>internal/errorcontext</code>, <code>internal/mathx</code></td><td><code>internal/errcontract</code>, <code>elo</code>, <code>trueskill</code></td></tr>
+              <tr><td><code>rating</code></td><td>the contract, its adapters and the <code>Table</code></td><td>9 / 1,123</td><td>70</td><td><code>internal/errorcontext</code>, <code>internal/mathx</code></td><td><code>internal/errcontract</code>, <code>elo</code>, <code>trueskill</code></td></tr>
               <tr><td><code>internal/errcontract</code></td><td>test support: the error contract</td><td>2 / 252</td><td>none</td><td><code>internal/errorcontext</code></td><td>none</td></tr>
               <tr><td><code>internal/duel</code></td><td>mechanism of the online systems</td><td>1 / 182</td><td>none</td><td><code>internal/errorcontext</code>, <code>rating</code></td><td>none</td></tr>
               <tr><td><code>internal/fit</code></td><td>mechanism of the batch fits</td><td>2 / 223</td><td>none</td><td><code>internal/errorcontext</code>, <code>internal/mathx</code>, <code>rating</code></td><td>none</td></tr>
@@ -1220,7 +1220,7 @@
               <tr><td><code>plackettluce</code></td><td>batch model</td><td>2 / 343</td><td>23</td><td>the same three</td><td><code>internal/errcontract</code></td></tr>
               <tr><td><code>davidson</code></td><td>batch model</td><td>3 / 595</td><td>28</td><td>the same three</td><td><code>internal/errcontract</code></td></tr>
               <tr><td><code>whr</code></td><td>batch model</td><td>4 / 756</td><td>29</td><td><code>internal/errorcontext</code>, <code>internal/fit</code>, <code>internal/mathx</code>, <code>rating</code></td><td><code>internal/errcontract</code></td></tr>
-              <tr><td><strong>Total</strong></td><td>11 public, 5 under <code>internal/</code></td><td>58 / 8,490</td><td>289</td><td>42 directed edges</td><td>118 test files, 17,796 lines</td></tr>
+              <tr><td><strong>Total</strong></td><td>11 public, 5 under <code>internal/</code></td><td>58 / 8,490</td><td>291</td><td>42 directed edges</td><td>118 test files, 17,796 lines</td></tr>
             </tbody>
           </table>
         </div>
@@ -1423,7 +1423,7 @@
                 <td><span class="badge badge-fixed">pass</span> defines the contract</td>
                 <td><span class="badge badge-critical">fail</span> no consumer composes it without an algorithm; no policy</td>
                 <td><span class="badge badge-critical">fail</span> as a cut: it imports the helpers under the <code>internal/</code> of the root</td>
-                <td><span class="badge badge-high">open</span> 68 symbols, pinned by nothing</td>
+                <td><span class="badge badge-high">open</span> 70 symbols, pinned by nothing</td>
                 <td><span class="badge badge-critical">fail</span> until the helpers move</td>
                 <td><span class="badge badge-critical">Dissolve</span></td>
               </tr>
@@ -1498,7 +1498,7 @@
             </thead>
             <tbody>
               <tr><td><code>mathx</code>, <code>errorcontext</code></td><td><span class="badge badge-fixed">pass</span></td><td>none to make</td><td><span class="badge badge-fixed">pass</span> import nothing</td><td>5 and 8 symbols, internal</td><td><span class="badge badge-fixed">Keep</span></td></tr>
-              <tr><td><code>rating</code></td><td><span class="badge badge-fixed">pass</span> <code>rating/rating.go:1</code> says it</td><td><span class="badge badge-critical">fail</span> a <code>table</code> package: every table consumer also imports the contract, and the gain is lines not compiled</td><td><span class="badge badge-fixed">pass</span> layer 0 only</td><td><span class="badge badge-high">68 symbols</span>, pinned by nothing</td><td><span class="badge badge-fixed">Keep, pin the surface</span></td></tr>
+              <tr><td><code>rating</code></td><td><span class="badge badge-fixed">pass</span> <code>rating/rating.go:1</code> says it</td><td><span class="badge badge-critical">fail</span> a <code>table</code> package: every table consumer also imports the contract, and the gain is lines not compiled</td><td><span class="badge badge-fixed">pass</span> layer 0 only</td><td><span class="badge badge-high">70 symbols</span>, pinned by nothing</td><td><span class="badge badge-fixed">Keep, pin the surface</span></td></tr>
               <tr><td><code>errcontract</code></td><td><span class="badge badge-critical">fail</span> it holds a second concern: the import guard (<code>internal/errcontract/imports_test.go:42</code>)</td><td>the guard moves to its own package</td><td><span class="badge badge-fixed">pass</span></td><td>16 symbols, internal</td><td><span class="badge badge-high">Move the guard</span></td></tr>
               <tr><td><code>duel</code>, <code>fit</code></td><td><span class="badge badge-fixed">pass</span> hold what one family shares</td><td>none</td><td><span class="badge badge-fixed">pass</span></td><td>11 and 22 symbols, internal</td><td><span class="badge badge-fixed">Keep</span></td></tr>
               <tr><td><code>ratingtest</code></td><td><span class="badge badge-fixed">pass</span></td><td>see C3</td><td><span class="badge badge-fixed">pass</span></td><td>6 symbols</td><td><span class="badge badge-fixed">Keep</span></td></tr>
@@ -1526,7 +1526,7 @@
             </thead>
             <tbody>
               <tr><td>The module</td><td><span class="badge badge-high">yes</span> 16 packages, rule of thumb 14</td><td>n/a for a module</td><td><span class="badge badge-fixed">no</span> no algorithm drags in another (42 edges, all downward)</td><td>FM#11, one sign of two: <strong>accepted on the record</strong>, owner question</td></tr>
-              <tr><td><code>rating</code></td><td><span class="badge badge-fixed">no</span> 9 files</td><td><span class="badge badge-high">yes</span> 68 symbols</td><td><span class="badge badge-high">yes</span> contract 33, errors 13, adapters 4, table 18</td><td>FM#11 at package scale: <strong>pinned</strong>, owner question</td></tr>
+              <tr><td><code>rating</code></td><td><span class="badge badge-fixed">no</span> 9 files</td><td><span class="badge badge-high">yes</span> 70 symbols</td><td><span class="badge badge-high">yes</span> contract 35, errors 13, adapters 4, table 18</td><td>FM#11 at package scale: <strong>pinned</strong>, owner question</td></tr>
               <tr><td><code>trueskill</code></td><td><span class="badge badge-fixed">no</span> 9 files</td><td><span class="badge badge-fixed">no</span> 24 symbols</td><td><span class="badge badge-fixed">no</span> one algorithm</td><td>none</td></tr>
               <tr><td><code>openskill</code></td><td><span class="badge badge-fixed">no</span> 11 files</td><td><span class="badge badge-high">yes</span> 32 symbols</td><td><span class="badge badge-fixed">no</span> one system with its five models</td><td>FM#11, one sign of three: <strong>none</strong></td></tr>
               <tr><td>the other thirteen</td><td><span class="badge badge-fixed">no</span></td><td><span class="badge badge-fixed">no</span></td><td><span class="badge badge-fixed">no</span></td><td>none</td></tr>
@@ -1544,7 +1544,7 @@
         </p>
         <div class="callout callout-warning">
           <strong>Owner question.</strong> Ratify a size policy for the module (packages per
-          module, public symbols per package) or accept the monolith and a 68-symbol contract
+          module, public symbols per package) or accept the monolith and a 70-symbol contract
           package on the record. A policy written in the same session that proposes a cut is
           self-ratifying, so it is asked, never assumed.
         </div>
@@ -1562,13 +1562,13 @@
           <div>
             <ul>
               <li>One import rule, in a test of the error-contract package: no package under <code>internal/</code> imports an algorithm. Nothing fails when <code>rating</code> imports <code>elo</code>, when a helper imports the contract, or when one algorithm imports another.</li>
-              <li>The 289 public symbols of eleven packages are listed by no test; the README examples and the JSON tag tests check parts of the surface only.</li>
+              <li>The 291 public symbols of eleven packages are listed by no test; the README examples and the JSON tag tests check parts of the surface only.</li>
             </ul>
           </div>
           <div>
             <ul>
               <li>A layer table covers all 16 packages and all 42 edges; an upward import, an algorithm importing an algorithm, or a production file importing test support fails.</li>
-              <li>A public-surface oracle lists the 289 symbols with their signatures; an added, removed or reordered line fails.</li>
+              <li>A public-surface oracle lists the 291 symbols with their signatures; an added, removed or reordered line fails.</li>
               <li>Both guards carry negative controls, as the existing guards do.</li>
             </ul>
           </div>
@@ -1623,7 +1623,7 @@
           exported declaration as one line: its kind (function, type, struct, interface, alias,
           constant, variable, field, method, interface method, embedded interface), its name,
           and its signature or type. An exported field carries its tag, a method carries its
-          full signature with the parameter names. The 289 lines stand in three test files, in
+          full signature with the parameter names. The 291 lines stand in three test files, in
           declaration order, and the test fails on an added, removed or reordered line until the
           oracle is updated in the same change. Aliases can still drift semantically, so the
           oracle is a tripwire beside the behavioural tests, not a replacement for them.
@@ -1685,7 +1685,7 @@
           thereafter for the whole library. Independent semver per algorithm is rejected with
           gate 2: it adds a release staircase and a <code>go.mod</code> per algorithm, and no
           consumer asked for it. The surface oracle is what makes the first tag reviewable:
-          the 289 lines are the whole public API on three pages.
+          the 291 lines are the whole public API on three pages.
         </p>
 
         <h2 id="breaking" tabindex="-1"><span class="num" aria-hidden="true">11</span>Breaking change analysis</h2>
@@ -1713,7 +1713,7 @@
           <div class="migration-num" aria-hidden="true">2</div>
           <div class="migration-content">
             <h3>Surface oracle</h3>
-            <p>Add the surface test, its controls and the 289 oracle lines; read the list once for symbols that should not be public.</p>
+            <p>Add the surface test, its controls and the 291 oracle lines; read the list once for symbols that should not be public.</p>
           </div>
         </div>
         <div class="migration-step">
@@ -1766,7 +1766,7 @@
         <h2 id="review" tabindex="-1"><span class="num" aria-hidden="true">15</span>Self-review</h2>
         <p>
           The proposal was reviewed against its own evidence before a line was written, with
-          the questions of the skill. Three statements were wrong and are corrected above; the
+          the questions of the skill. Four statements were wrong and are corrected above; the
           rest held.
         </p>
         <div class="table-wrap">
@@ -1775,7 +1775,8 @@
               <tr><th scope="col">Check</th><th scope="col">Result</th></tr>
             </thead>
             <tbody>
-              <tr><td>Cited numbers</td><td>Recounted at <code>39dd9f4</code> by command: packages, files, lines, 42 edges, 746 commits, the closures 212, 207 and 31. The 289 symbols come from a parse of the tree and are confirmed when the oracle first runs.</td></tr>
+              <tr><td>Cited numbers</td><td>Recounted at <code>39dd9f4</code> by command: packages, files, lines, 42 edges, 746 commits, the closures 212, 207 and 31.</td></tr>
+              <tr><td><strong>Corrected by the first run of the oracle:</strong> the symbol count</td><td>291, not 289. <code>rating</code> exports 70 declarations, not 68: its three embedded interfaces are part of its surface. The four clusters are the contract with 35, the errors with 13, the adapters with 4 and the table with 18. The counts above are the counts of the oracle.</td></tr>
               <tr><td><strong>Corrected:</strong> every algorithm names the contract in its signatures</td><td>False for the four batch models: a consumer of <code>bradleyterry</code> imports no other package of the module. The C2 paragraph and the summary say what holds.</td></tr>
               <tr><td><strong>Corrected:</strong> the most-committed pair</td><td>Not <code>glicko2</code> with <code>trueskill</code>. <code>openskill</code> with <code>trueskill</code> and <code>internal/duel</code> with <code>internal/fit</code> share ten commits each, and the two helpers share no import: wave-driven co-change is no evidence of a seam.</td></tr>
               <tr><td><strong>Corrected:</strong> the widest fan-in</td><td><code>internal/errorcontext</code>, imported by thirteen packages; <code>rating</code> is imported by nine.</td></tr>
@@ -1796,9 +1797,16 @@
             </tbody>
           </table>
         </div>
+        <div class="callout callout-solution">
+          <strong>Amendment of 2026-12-24, after the execution.</strong> The four tasks ran on
+          the day of writing; <a href="2026-12-24_EXECUTION_PLAN.html">the execution plan</a>
+          holds their outcome. The oracle, on its first run, counts 291 public symbols, 70 of
+          them in <code>rating</code>, and the counts above are its counts. Everything the
+          proposal called proposed now exists in the tree.
+        </div>
 
         <footer class="footer">
-          Written 2026-12-23 to 2026-12-24 &middot; measured at commit 39dd9f4 of 2026-12-23 23:21 CET
+          Written 2026-12-23 to 2026-12-24 and amended after the execution &middot; measured at commit 39dd9f4 of 2026-12-23 23:21 CET
         </footer>
       </main>
     </div>
