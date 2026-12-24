@@ -45,6 +45,9 @@ Nothing is released yet: no tag exists, so the module cannot be fetched from a p
 - `bradleyterry`, `davidson` and `plackettluce`: `ErrInvalidKey`, the rejection of a competitor key that does not compare equal to itself, such as a NaN float in a `Dataset[float64]`: `Add`, `AddTie` and `AddRanking` return an error that wraps it before anything is recorded, because no dataset can find such a key again. The self-comparison, or a too short or repeated ranking, is checked first, then the winner, the loser, the first and the second competitor of a tie, then each competitor of a ranking in order, counted from one.
 - `elo`: `ErrOverflow`, the rejection of an update that overflowed for the given skills: `Duel` returns it, with two zero skills, when a posterior rating is not finite, as `openskill` returns its `ErrOverflow`.
 - `internal/fit`: `SelfEqual`, the shared check behind it: a key that does not compare equal to itself, such as a NaN float or a struct holding one, never finds its entry in a map.
+- The sixth decision record, `docs/adr/0006-one-module-and-policed-packages.md`: the module stays one `go.mod`, because no second module passes the five gates of the go-modularize skill, and two tests hold the boundaries of its packages.
+- `internal/architecture`: the boundary tests. `TestImportsRunDownward` makes every production import run downward through four layers, `TestEveryPackageDeclaresItsLayer` fails for a directory with production code that no layer names, and `TestPublicSurfaceMatchesOracle` compares every exported declaration of the eleven public packages, 291 lines in three oracle files, with the tree; each rule has a planted control, and the package takes the place of the one import rule of `internal/errcontract/imports_test.go`.
+- The module-boundary review of the go-modularize skill: `docs/modularization/2026-12-24_PROPOSAL.html` and `docs/modularization/2026-12-24_EXECUTION_PLAN.html`.
 
 ### Changed
 
