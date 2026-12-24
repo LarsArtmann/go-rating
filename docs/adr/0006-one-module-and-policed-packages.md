@@ -23,26 +23,31 @@ The same gates, run on the packages, found two things to do. The import guard li
 One module. Its boundaries are packages, and two tests hold them.
 
 1. **No second `go.mod`.** The repository stays one module with no workspace and no `replace`. A new package is the answer to a new concern, as ADR 0001 decides for the skill types.
-2. **Every production import runs downward.** The layer table below is declared once, in a test, and an import that breaks it fails that test.
-3. **Test support stays out of production.** `internal/architecture` and `internal/errcontract` are imported by `_test.go` files only and import nothing of the module but the helpers.
-4. **Every package declares its layer.** A directory with production Go files that the table does not name fails the test, and so does a listed package that no longer exists.
-5. **The public surface is an oracle.** The test lists every exported declaration of every public package, one line per declaration with its signature, and compares the list with an oracle of 291 lines in three files. An added, removed or reordered line fails the test until the oracle changes in the same change.
+2. **Every production import is one the layer table allows.** The table below is declared once, in a test. Each layer names the layers it may import, every allowance runs to a lower layer, and an import the table does not allow fails the test. A test file may import anything, because Go compiles it into its test binary alone.
+3. **The suite stays independent.** `ratingtest` imports the helpers and the contract alone, so it never depends on a mechanism or on an algorithm, and no production file imports it.
+4. **Test support stays out of production.** `internal/architecture` and `internal/errcontract` are imported by `_test.go` files only, and they import the helpers alone.
+5. **Every package declares its layer.** A directory with production Go files that the table does not name fails the test, and so does a listed package that no longer exists.
+6. **The public surface is an oracle.** The test lists every exported declaration of every public package, one line per declaration with its signature, and compares the list with an oracle of 291 lines in three files. An added, removed or reordered line fails the test until the oracle changes in the same change.
 
 ### The layer table
 
-| Layer         | Packages                                                                                                | May import            | Its own layer                              |
-| ------------- | ------------------------------------------------------------------------------------------------------- | --------------------- | ------------------------------------------ |
-| 0, helpers    | `internal/mathx`, `internal/errorcontext`                                                               | nothing of the module | allowed                                    |
-| 1, contract   | `rating`                                                                                                | layer 0               | nothing else is on it                      |
-| 2, mechanisms | `internal/duel`, `internal/fit`, `ratingtest`                                                           | layers 0 and 1        | allowed                                    |
-| 3, algorithms | `bradleyterry`, `davidson`, `elo`, `glicko`, `glicko2`, `openskill`, `plackettluce`, `trueskill`, `whr` | layers 0 to 2         | forbidden: no algorithm imports another    |
-| test support  | `internal/architecture`, `internal/errcontract`                                                         | layer 0 only          | nothing, and no production file imports it |
+| Layer           | Packages                                                                                                  | May import           |
+| --------------- | --------------------------------------------------------------------------------------------------------- | -------------------- |
+| 0, helpers      | `internal/mathx`, `internal/errorcontext`                                                                 | nothing of the module |
+| 1, contract     | `rating`                                                                                                  | layer 0              |
+| 2, mechanisms   | `internal/duel`, `internal/fit`                                                                           | layers 0 and 1       |
+| 3, algorithms   | `bradleyterry`, `davidson`, `elo`, `glicko`, `glicko2`, `openskill`, `plackettluce`, `trueskill`, `whr` | layers 0 to 2        |
+| 4, suite        | `ratingtest`                                                                                              | layers 0 and 1       |
+| 5, test support | `internal/architecture`, `internal/errcontract`                                                           | layer 0              |
+
+No layer imports itself: the two helpers stay independent of each other, as the two mechanisms do, and no algorithm imports another. Nothing imports layer 4 or layer 5. The tree satisfies this table as it stands; the first draft of the table was looser, and `### Decided against` says where.
 
 ### What guards it
 
-- `TestImportsRunDownward` and `TestEveryPackageDeclaresItsLayer` in `internal/architecture/layers_test.go` and `internal/architecture/imports_test.go`: the table, the three rules, and the parity between the table and the tree.
+- `TestImportsRunDownward` and `TestEveryPackageDeclaresItsLayer` in `internal/architecture/layers_test.go` and `internal/architecture/imports_test.go`: the rule of the table, and the parity between the table and the tree.
+- `TestTableRunsDownward` and `TestNothingImportsTheSuiteOrTheSupport` in `internal/architecture/layers_controls_test.go`: the two facts of the table that its reading relies on, that every allowance names a lower layer and that no layer is allowed the suite or the test support.
 - `TestPublicSurfaceMatchesOracle` and `TestOracleListsEveryPublicPackage` in `internal/architecture/surface_test.go`, with the oracle in `surface_oracle_contract_test.go`, `surface_oracle_online_test.go` and `surface_oracle_batch_test.go` of the same package.
-- One control per rule, in `layers_controls_test.go`, `imports_test.go` and `surface_controls_test.go`: planted imports for every forbidden direction and every allowed one, a planted tree for the scan, a planted source for the reader of declarations, and planted differences for the comparator. On a scratch copy of the tree, a planted upward import, a planted algorithm-to-algorithm import and a planted unlisted package each failed the guard by name; a planted method and a planted function each failed the oracle.
+- One control per rule, in `layers_controls_test.go`, `imports_test.go` and `surface_controls_test.go`: 29 planted imports, 12 the table allows and 17 it forbids, a planted tree for the scan, a planted source for the reader of declarations, and planted differences for the comparator. On a scratch copy of the tree, five plants each failed the guard by file and reason: an upward import, a helper importing a helper, an algorithm importing an algorithm, a mechanism importing the suite and an unlisted directory. A planted method and a planted function each failed the oracle.
 
 ### When the gates run again
 
@@ -59,6 +64,7 @@ The verdict holds until one of these lands in a committed artifact:
 - A public package for the shared helpers, which a split would have needed: it would turn five `internal/` packages into API.
 - A size policy written by the session that proposes the cut. A policy authored in the same breath is self-ratifying, so the question goes to the owner.
 - Keeping the import guard where it was: an error-contract package should hold one concern.
+- A layer that may import itself, and the suite among the mechanisms. The first table allowed both, helpers to import helpers and `ratingtest` to be imported by a mechanism or by an algorithm. The review asked what stops `internal/duel` from importing `ratingtest`, and the answer was nothing; the tree needed no allowance inside a layer, so the table states none.
 
 ## Consequences
 
@@ -66,13 +72,13 @@ What a caller must change: nothing. No import path moves and no exported declara
 
 What a session must change:
 
-- A new package declares its layer in `layers` or in `testSupport` of `internal/architecture/layers_test.go`, in the same change.
+- A new package declares its layer in `layers` of `internal/architecture/layers_test.go`, in the same change. A new allowance between two layers is a line of the same table, and the tree needed none inside a layer, so a new one is a decision to record here.
 - A new exported declaration, a removed one, a changed signature, a renamed parameter or a reordered constant fails `TestPublicSurfaceMatchesOracle`. The failure names the line and prints what to paste into the oracle; the oracle changes in the same change as the declaration, never later.
-- Production code never imports `internal/architecture` or `internal/errcontract`.
+- Production code never imports `internal/architecture`, `internal/errcontract` or `ratingtest`.
 
 Gained:
 
-- The 42 production imports are a rule, not a habit: an upward import, an algorithm importing an algorithm, or a helper importing an algorithm fails a test.
+- The 42 production imports are a rule, not a habit: an upward import, an import inside a layer, an algorithm importing an algorithm, or production code importing the suite or the test support fails a test.
 - The whole public API of the library stands on three pages, so the review before `v0.1.0` reads a list instead of the tree.
 - The next run of the five gates starts from this record instead of from the tree.
 
