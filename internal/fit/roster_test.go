@@ -64,9 +64,6 @@ func runCase[K comparable](t *testing.T, prefix string, tt rosterCase[K]) {
 	})
 }
 
-// position returns where competitor sits in order, or -1 when it is missing.
-func position[K comparable](order []K, competitor K) int { return slices.Index(order, competitor) }
-
 // equal reports whether the two slices hold the same competitors in the same order.
 func equal[K comparable](got, want []K) bool {
 	if len(got) != len(want) {
