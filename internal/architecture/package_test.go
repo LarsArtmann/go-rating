@@ -30,7 +30,7 @@ func TestProductionFilesNamesOnlyProductionCode(t *testing.T) {
 	t.Parallel()
 
 	root := t.TempDir()
-	entries := map[string]string{
+	plantDirectory(t, root, map[string]string{
 		"doc.go":      "package architecture\n",
 		"a_test.go":   "package architecture\n",
 		"x.go":        "package architecture\n",
@@ -38,8 +38,21 @@ func TestProductionFilesNamesOnlyProductionCode(t *testing.T) {
 		"sub/y.go":    "package sub\n",
 		"x_test.txt":  "not Go\n",
 		"doc_test.md": "not Go\n",
+	})
+
+	found, err := productionFiles(root)
+	if err != nil {
+		t.Fatalf("reading %s: %v", root, err)
 	}
-	want := []string{"x.go"}
+
+	if want := []string{"x.go"}; !slices.Equal(found, want) {
+		t.Errorf("productionFiles(%s) = %v, want %v", root, found, want)
+	}
+}
+
+// plantDirectory writes files below root, creating the directories they name.
+func plantDirectory(t *testing.T, root string, entries map[string]string) {
+	t.Helper()
 
 	for path, content := range entries {
 		full := filepath.Join(root, path)
@@ -51,15 +64,6 @@ func TestProductionFilesNamesOnlyProductionCode(t *testing.T) {
 		if err := os.WriteFile(full, []byte(content), 0o600); err != nil {
 			t.Fatalf("writing %s: %v", path, err)
 		}
-	}
-
-	found, err := productionFiles(root)
-	if err != nil {
-		t.Fatalf("reading %s: %v", root, err)
-	}
-
-	if !slices.Equal(found, want) {
-		t.Errorf("productionFiles(%s) = %v, want %v", root, found, want)
 	}
 }
 
