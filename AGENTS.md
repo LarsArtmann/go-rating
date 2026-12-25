@@ -6,7 +6,7 @@
 
 - **Go version:** 1.27
 - Standard library first. The one dependency is the first-party `github.com/larsartmann/go-error-family`, for coded errors. A module under `github.com/LarsArtmann/*` is allowed when it carries a concrete need of this library; anything else needs a decision record (`docs/adr/0004`). Tests use the standard `testing` package only.
-- Files stay under 300 lines and functions under 30 lines.
+- Files stay under 300 lines, and functions in production code stay under 30 lines; a test's table may run longer, and the flake's `function-budget` check reads production files only.
 - Inputs are never mutated, results are never rounded and every update is deterministic.
 - Doc comments start with the identifier they describe.
 

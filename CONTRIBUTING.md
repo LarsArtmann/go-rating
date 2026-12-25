@@ -44,7 +44,8 @@ GOWORK=off go build ./...          # Build must not rely on a Go workspace
 
 ## Hard Rules
 
-- Files under 300 lines, functions under 30 lines.
+- Files under 300 lines, functions under 30 lines in production code; a test's
+  table may run longer.
 - No panics, no `init` functions, no package-level mutable state.
 - Every exported identifier has a doc comment that starts with its name.
 - Inputs are never mutated; results are never rounded.
