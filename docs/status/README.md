@@ -18,10 +18,9 @@ One job: say which reports exist and which are live. A report is never rewritten
 | `2026-12-15_07-45_manager-resume-and-parallel-wave-status.md`         | the resumed manager run beside the parallel session's wave |
 | `2026-12-15_08-28_data-model-manager-run-status.md`                   | the data-model work of the same day                        |
 | `2026-12-22_15-26_data-model-and-code-quality-closeout-status.md`     | the closeout of the data-model and quality work            |
-| `2026-12-23_20-29_closeout-lessons-mistakes-and-next-steps-status.md` | the run closeout: lessons, mistakes and the next list      |
 | `2026-12-24_04-50-manager-closeout-fuzz-gates-status.md`              | the fuzz wave, the gates and the corrections of 12-23/24   |
 | `2026-12-24_15-35_closeout-doc-gates-health-and-lessons-status.md`    | the doc-gates closeout, the health audit and the lessons   |
 
-## Archived (6)
+## Archived (7)
 
 `archived/` holds the closed snapshots, each with its live remainder, and `archived/MANIFEST.md` lists them. The corpus is judged by `docs-gates` (freshness, cadence, annotate); BuildFlow runs that battery.
