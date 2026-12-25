@@ -36,6 +36,8 @@ re-run the named command before working on a row.
 | ID | Task | Status | Impact | Effort | Evidence |
 | -- | ---- | ------ | ------ | ------ | -------- |
 
+| T128 | The owner decides whether an automatic push waits for a green tree, or whether a session must: the pusher carried the red tree of 2026-12-24 to GitHub three times, at 07:37, 07:42 and 08:19 UTC, the CI job `Test + Vet + Build + Lint` failed on each, and the push at 17:14 UTC was green (T128) | `BLOCKED` | Medium | 10m | `gh run list --limit 12` and `gh run view 51544164684 --log-failed` on 2026-12-25; `docs/reviews/2026-12-25_06-40_brutal-self-review.html`; no session of this tree changes the pusher |
+
 ## Low impact
 
 | ID   | Task                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Status    | Impact | Effort | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |

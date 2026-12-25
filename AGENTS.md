@@ -62,6 +62,7 @@ nix run .#coverage                   # coverage
 - A new sentinel is listed in the `errors_test.go` of its package. `TestEverySentinelDeclarationKeepsTheContract` in `internal/errcontract` fails until it is, and it also requires the code to be the package name, a dot and a lower snake case condition.
 - A new package declares its layer in `layers` of `internal/architecture/layers_test.go` in the same change, and a new allowance between two layers is a line of the same table: `TestEveryPackageDeclaresItsLayer` fails for a directory with production code that no layer names, and `TestImportsRunDownward` fails for an import the table does not allow.
 - A change to an exported declaration of a public package changes its oracle line in the same change. `TestPublicSurfaceMatchesOracle` in `internal/architecture` compares every exported declaration, with its signature, with the oracle in `surface_oracle_contract_test.go`, `surface_oracle_online_test.go` and `surface_oracle_batch_test.go`, and its failure quotes the line to paste.
+- A sentence of a guide that names the test which fails for a change is written from a run of that change in a scratch copy, never from reading the code.
 - Every exported skill, game, match and result type carries lower-case `json` tags named after its fields, and a test pins them (`whr/json_test.go`, `davidson/json_test.go`, `rating/json_test.go`).
 - No panics, no `init`, no package-level mutable state, no goroutines.
 - `//nolint` only with a written reason.
@@ -112,15 +113,16 @@ nix run .#coverage                   # coverage
 
 Each document has one job. Put a fact in exactly one of them.
 
-| Document                         | Owns                                                                                       |
-| -------------------------------- | ------------------------------------------------------------------------------------------ |
-| `README.md`                      | What this is, why it exists, how to start                                                  |
-| `AGENTS.md`                      | The context a session needs and cannot discover from the code                              |
-| `FEATURES.md`                    | What exists and its honest status                                                          |
-| `TODO_LIST.md`                   | Open, bounded work. A finished item is removed and logged in `CHANGELOG.md`                |
-| `ROADMAP.md`                     | Long-term direction and raw ideas                                                          |
-| `CHANGELOG.md`                   | What changed in each version                                                               |
-| `docs/DOMAIN_LANGUAGE.md`        | The definition of every term the code uses                                                 |
-| `docs/adr/`                      | The architectural decisions, with their context and consequences                           |
-| `docs/status/`, `docs/planning/` | Dated snapshots. Never rewritten: a resolved item is struck in place with `done at <hash>` |
-| `docs/modularization/`           | The proposal and the execution plan of the go-modularize skill, dated snapshots of one run |
+| Document                         | Owns                                                                                                                                           |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `README.md`                      | What this is, why it exists, how to start                                                                                                      |
+| `AGENTS.md`                      | The context a session needs and cannot discover from the code                                                                                  |
+| `FEATURES.md`                    | What exists and its honest status                                                                                                              |
+| `TODO_LIST.md`                   | Open, bounded work. A finished item is removed and logged in `CHANGELOG.md`                                                                    |
+| `ROADMAP.md`                     | Long-term direction and raw ideas                                                                                                              |
+| `CHANGELOG.md`                   | What changed in each version                                                                                                                   |
+| `docs/DOMAIN_LANGUAGE.md`        | The definition of every term the code uses                                                                                                     |
+| `docs/adr/`                      | The architectural decisions, with their context and consequences                                                                               |
+| `docs/status/`, `docs/planning/` | Dated snapshots. Never rewritten: a resolved item is struck in place with `done at <hash>`                                                     |
+| `docs/modularization/`           | The proposal and the execution plan of the go-modularize skill, dated snapshots of one run                                                     |
+| `docs/reviews/`                  | The dated reports of the review skills, such as the data model review and the brutal self-review: snapshots, amended only through a dated note |
