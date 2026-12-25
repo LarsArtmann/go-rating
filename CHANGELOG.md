@@ -93,6 +93,8 @@ Nothing is released yet: no tag exists, so the module cannot be fetched from a p
 - TODO_LIST purge (2026-12-24): T121
 - TODO_LIST purge (2026-12-24): T123
 
+- TODO_LIST purge (2026-12-25): T115 — done: the first CI run after `2ee0df5` was the push of `701921b` at 2026-12-23 19:52 UTC, success, and the runs of `013a817` and `5ba7c59` passed too; read from `gh run list --limit 12` on 2026-12-25
+
 ### Removed
 
 - `glicko.ErrMismatchedResult` and `glicko2.ErrMismatchedResult`. A rating period is a list of games, so it can no longer hold an outcome without an opponent.
