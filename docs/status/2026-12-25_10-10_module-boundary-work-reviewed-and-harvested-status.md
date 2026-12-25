@@ -4,18 +4,18 @@
 
 ## Time facts
 
-| Event                                                                                 | CET                          |
-| ------------------------------------------------------------------------------------- | ---------------------------- |
-| The go-modularize run: proposal, ADR 0006, execution plan                             | 2026-12-23 to 2026-12-24     |
-| The layer guard lands (`39dd9f4`)                                                     | 2026-12-24                   |
-| Three pushes of a red tree; CI red until the push at 17:14 UTC                        | 2026-12-24, 08:37 to 18:14   |
-| The self-review session: the stale BuildFlow result healed                            | 2026-12-25, 05:28            |
-| The self-review report written                                                        | 2026-12-25, 06:40            |
-| The review's last battery green at `e60e94d`                                          | 2026-12-25, 07:14            |
-| This report requested; first sitting                                                  | 2026-12-25, 09:29            |
-| The first sitting cut by the length of the session                                    | 2026-12-25, about 09:41      |
-| Second sitting: two rows purged, three rows added, one report archived                | 2026-12-25, 09:42 to 10:05   |
-| This report written                                                                   | 2026-12-25, 10:10            |
+| Event                                                                  | CET                        |
+| ---------------------------------------------------------------------- | -------------------------- |
+| The go-modularize run: proposal, ADR 0006, execution plan              | 2026-12-23 to 2026-12-24   |
+| The layer guard lands (`39dd9f4`)                                      | 2026-12-24                 |
+| Three pushes of a red tree; CI red until the push at 17:14 UTC         | 2026-12-24, 08:37 to 18:14 |
+| The self-review session: the stale BuildFlow result healed             | 2026-12-25, 05:28          |
+| The self-review report written                                         | 2026-12-25, 06:40          |
+| The review's last battery green at `e60e94d`                           | 2026-12-25, 07:14          |
+| This report requested; first sitting                                   | 2026-12-25, 09:29          |
+| The first sitting cut by the length of the session                     | 2026-12-25, about 09:41    |
+| Second sitting: two rows purged, three rows added, one report archived | 2026-12-25, 09:42 to 10:05 |
+| This report written                                                    | 2026-12-25, 10:10          |
 
 ## a) FULLY DONE
 
@@ -36,13 +36,13 @@
 
 ## b) PARTIALLY DONE
 
-| Item           | State                                                                                                  | What remains                                                                                | Blocker     | Effort |
-| -------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- | ----------- | ------ |
-| T101           | The report of 2026-12-07 22-40 is complete: 72 strikes and the strict check passes                     | The reports of 2026-12-09 12:37 and 15:56 carry items that the freshness gate counts as harvested by words | none        | M      |
-| The corpus     | 14 live reports older than this one, and none of them passes `check-rows --strict`                     | Annotate each as its items resolve, then archive it                                         | none        | L      |
-| CI on the wave | 23 commits waited for the pusher at 09:35, among them the oracle test and the gate on production code   | The push, and a read of its run (T130)                                                     | the pusher  | S      |
-| F8             | The review says the import guard reports a file and an import, without a line                           | Decide whether a line number is wanted; nothing is built                                    | none        | S      |
-| This report    | Written in two sittings                                                                               | The battery after landing, which this file cannot cite                                     | none        | S      |
+| Item           | State                                                                                                 | What remains                                                                                               | Blocker    | Effort |
+| -------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ---------- | ------ |
+| T101           | The report of 2026-12-07 22-40 is complete: 72 strikes and the strict check passes                    | The reports of 2026-12-09 12:37 and 15:56 carry items that the freshness gate counts as harvested by words | none       | M      |
+| The corpus     | 14 live reports older than this one, and none of them passes `check-rows --strict`                    | Annotate each as its items resolve, then archive it                                                        | none       | L      |
+| CI on the wave | 23 commits waited for the pusher at 09:35, among them the oracle test and the gate on production code | The push, and a read of its run (T130)                                                                     | the pusher | S      |
+| F8             | The review says the import guard reports a file and an import, without a line                         | Decide whether a line number is wanted; nothing is built                                                   | none       | S      |
+| This report    | Written in two sittings                                                                               | The battery after landing, which this file cannot cite                                                     | none       | S      |
 
 ## c) NOT STARTED
 
@@ -75,50 +75,50 @@ Everything here waits on the owner or on an external event, and nothing of it wa
 
 ## f) Next things, in execution order (each binds to a living row or a living line)
 
-| #   | Task                                                                                                                                          | Impact | Effort | Category       | Row                         |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | -------------- | --------------------------- |
-| 1   | Decide whether an automatic push waits for a green tree before the pusher runs (T128)                                                         | High   | S      | Process        | T128                        |
-| 2   | Read the CI run of the push that carries the commits after `9c3be97`, among them the oracle test and the gate on production code (T130)        | High   | S      | Quality        | T130                        |
-| 3   | Answer the module size question: ratify a size policy, a limit of packages per module or of public declarations per package, or accept one module on the record (T124) | Medium | S | Architecture | T124 |
-| 4   | Rule on the `trueskill` name, then run the name gate before the first tag (T06)                                                               | High   | S      | Release        | T06                         |
-| 5   | Answer the open questions behind T72: the BuildFlow baseline, parallel sessions, the public `InputRanks` and `RankOrder` (T72)                 | High   | S      | Process        | T72                         |
-| 6   | Write the session-concurrency rule into `AGENTS.md` once the owner has chosen one (T34)                                                       | Medium | S      | Process        | T34                         |
-| 7   | Run the seeding-name grep at push time, once the owner names the platform (T106)                                                              | Medium | S      | Release        | T106                        |
-| 8   | Cut `v0.1.0` through the release skill and check how pkg.go.dev renders the `Game` alias (T07)                                                | High   | M      | Release        | T07                         |
-| 9   | Rule the `art-dupl` standard behind the 14 findings: fix them or baseline them with reasons (T32)                                             | Medium | S      | Quality        | T32                         |
-| 10  | Rebuild the installed BuildFlow binary and clear the two preflight warnings (T03)                                                              | Medium | S      | Tooling        | T03                         |
-| 11  | Take Go 1.27.5 into the flake once `nixos-unstable` carries it, then re-run `govulncheck` (T112)                                              | Medium | S      | Dependency     | T112                        |
-| 12  | Build the checks of the flake on the two other systems through a remote builder (T122)                                                        | Medium | M      | Infrastructure | T122                        |
-| 13  | Register the project in the fleet inventory with `meta set --project go-rating` (T08)                                                         | Medium | S      | Tooling        | T08                         |
-| 14  | Take the BuildFlow notes upstream after a source-level check: the state DB, the `--format` line, the result cache (T89)                       | Low    | M      | Tooling        | T89                         |
-| 15  | File the second docs-purge gap upstream: the pre-flight never judges the removal of the row (T129)                                            | Low    | S      | Bug            | T129                        |
-| 16  | File the docs-purge false positive upstream: a strike marker quoted in prose (T125)                                                           | Low    | S      | Bug            | T125                        |
-| 17  | File the docs-gates strike-merge defect upstream (T93)                                                                                        | Low    | S      | Bug            | T93                         |
-| 18  | Write the five notes in other repositories, each after a source-level check (T67)                                                              | Low    | M      | Documentation  | T67                         |
-| 19  | Annotate the reports of 2026-12-09 12:37 and 15:56 in place; the report of 2026-12-07 is complete (T101)                                       | Low    | M      | Documentation  | T101                        |
-| 20  | Before 2026-12-29, annotate and archive the oldest live report (T131)                                                                         | Medium | M      | Documentation  | T131                        |
-| 21  | Re-run the health audit after this doc wave and compare the scores with 7.25 and 8.03 (T126)                                                  | Medium | S      | Documentation  | T126                        |
-| 22  | Rule on the catalogue program under the cache: delete it, commit it, or trash it with its outputs (T105)                                      | Low    | S      | Cleanup        | T105                        |
-| 23  | Enter the follow-up in the backlog of the seeding platform about its in-house rating package (T19)                                            | Low    | S      | Documentation  | T19                         |
-| 24  | Decide the idle band of `glicko2` before the tag: keep the extension or follow the uncapped paper                                             | High   | S      | Correctness    | `ROADMAP.md`, Open questions |
-| 25  | Build the rating-rule presets (FIDE, USCF, five-thirty-eight) on top of `elo`, after the tag                                                  | Medium | L      | Feature        | `ROADMAP.md`, theme 1        |
-| 26  | Research TrueSkill 2, the published successor of TrueSkill                                                                                     | Medium | L      | Feature        | `ROADMAP.md`, theme 1        |
-| 27  | Research Elo-MMR, a rating system built for massive multiplayer competitions                                                                   | Medium | L      | Feature        | `ROADMAP.md`, theme 1        |
-| 28  | Build the Glicko-2 rating-period batching helper that groups games by period                                                                   | Medium | M      | Feature        | `ROADMAP.md`, theme 1        |
-| 29  | Build the N-sided TrueSkill prediction, an expected score for more than two sides                                                              | Medium | M      | Feature        | `ROADMAP.md`, theme 1        |
-| 30  | Build OpenSkill's scores and balance, the extra outputs for ranking and matchmaking                                                            | Medium | L      | Feature        | `ROADMAP.md`, theme 2        |
-| 31  | Make OpenSkill's draw margin and pairing window options                                                                                        | Medium | M      | Feature        | `ROADMAP.md`, theme 2        |
-| 32  | Rule the absolute weights question of OpenSkill: participation or the relative reading of the reference                                        | Medium | M      | Feature        | `ROADMAP.md`, theme 2        |
-| 33  | Build the documentation website, a pkg.go.dev companion with the verification story per algorithm                                              | Medium | L      | Documentation  | `ROADMAP.md`, theme 3        |
-| 34  | Write the what, why and fix templates and the structured context for the codes of the library                                                  | Low    | M      | Documentation  | `ROADMAP.md`, theme 4        |
-| 35  | Close the consumer that imports only `elo`: 210 linked packages instead of 63, through go-error-family                                        | Low    | M      | Quality        | `ROADMAP.md`, theme 4        |
-| 36  | Write one rule for rejected input: every value is rejected at the call that receives it                                                        | Medium | L      | Quality        | `ROADMAP.md`, theme 5        |
-| 37  | Give the result of a fit one shape                                                                                                             | Medium | M      | Refactor       | `ROADMAP.md`, theme 5        |
-| 38  | Give the errors the four datasets share one home                                                                                               | Medium | M      | Refactor       | `ROADMAP.md`, theme 5        |
-| 39  | Decide the public data model before `v0.1.0`: the games of a rating period as pairs, the errors of `Add` and `AddTie`, one sentinel for an unusable skill | High | S | Architecture | `ROADMAP.md`, Open questions |
-| 40  | Say whether the daemon can name the files it commits, and whether the history cleanup is still wanted                                         | Low    | S      | Process        | `ROADMAP.md`, Open questions |
-| 41  | Rule the confabulated-summary question: an injected summary is checked against the repository before a session acts on it                      | Low    | S      | Process        | `ROADMAP.md`, Open questions |
-| 42  | If the oracle is dropped at `v0.1.0`: delete its six files and update ADR 0006, FEATURES and CONTRIBUTING in one batch                           | Low    | S      | Cleanup        | follows row 3 (T124)         |
+| #  | Task                                                                                                                                                                   | Impact | Effort | Category       | Row                          |
+| -- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | -------------- | ---------------------------- |
+| 1  | Decide whether an automatic push waits for a green tree before the pusher runs (T128)                                                                                  | High   | S      | Process        | T128                         |
+| 2  | Read the CI run of the push that carries the commits after `9c3be97`, among them the oracle test and the gate on production code (T130)                                | High   | S      | Quality        | T130                         |
+| 3  | Answer the module size question: ratify a size policy, a limit of packages per module or of public declarations per package, or accept one module on the record (T124) | Medium | S      | Architecture   | T124                         |
+| 4  | Rule on the `trueskill` name, then run the name gate before the first tag (T06)                                                                                        | High   | S      | Release        | T06                          |
+| 5  | Answer the open questions behind T72: the BuildFlow baseline, parallel sessions, the public `InputRanks` and `RankOrder` (T72)                                         | High   | S      | Process        | T72                          |
+| 6  | Write the session-concurrency rule into `AGENTS.md` once the owner has chosen one (T34)                                                                                | Medium | S      | Process        | T34                          |
+| 7  | Run the seeding-name grep at push time, once the owner names the platform (T106)                                                                                       | Medium | S      | Release        | T106                         |
+| 8  | Cut `v0.1.0` through the release skill and check how pkg.go.dev renders the `Game` alias (T07)                                                                         | High   | M      | Release        | T07                          |
+| 9  | Rule the `art-dupl` standard behind the 14 findings: fix them or baseline them with reasons (T32)                                                                      | Medium | S      | Quality        | T32                          |
+| 10 | Rebuild the installed BuildFlow binary and clear the two preflight warnings (T03)                                                                                      | Medium | S      | Tooling        | T03                          |
+| 11 | Take Go 1.27.5 into the flake once `nixos-unstable` carries it, then re-run `govulncheck` (T112)                                                                       | Medium | S      | Dependency     | T112                         |
+| 12 | Build the checks of the flake on the two other systems through a remote builder (T122)                                                                                 | Medium | M      | Infrastructure | T122                         |
+| 13 | Register the project in the fleet inventory with `meta set --project go-rating` (T08)                                                                                  | Medium | S      | Tooling        | T08                          |
+| 14 | Take the BuildFlow notes upstream after a source-level check: the state DB, the `--format` line, the result cache (T89)                                                | Low    | M      | Tooling        | T89                          |
+| 15 | File the second docs-purge gap upstream: the pre-flight never judges the removal of the row (T129)                                                                     | Low    | S      | Bug            | T129                         |
+| 16 | File the docs-purge false positive upstream: a strike marker quoted in prose (T125)                                                                                    | Low    | S      | Bug            | T125                         |
+| 17 | File the docs-gates strike-merge defect upstream (T93)                                                                                                                 | Low    | S      | Bug            | T93                          |
+| 18 | Write the five notes in other repositories, each after a source-level check (T67)                                                                                      | Low    | M      | Documentation  | T67                          |
+| 19 | Annotate the reports of 2026-12-09 12:37 and 15:56 in place; the report of 2026-12-07 is complete (T101)                                                               | Low    | M      | Documentation  | T101                         |
+| 20 | Before 2026-12-29, annotate and archive the oldest live report (T131)                                                                                                  | Medium | M      | Documentation  | T131                         |
+| 21 | Re-run the health audit after this doc wave and compare the scores with 7.25 and 8.03 (T126)                                                                           | Medium | S      | Documentation  | T126                         |
+| 22 | Rule on the catalogue program under the cache: delete it, commit it, or trash it with its outputs (T105)                                                               | Low    | S      | Cleanup        | T105                         |
+| 23 | Enter the follow-up in the backlog of the seeding platform about its in-house rating package (T19)                                                                     | Low    | S      | Documentation  | T19                          |
+| 24 | Decide the idle band of `glicko2` before the tag: keep the extension or follow the uncapped paper                                                                      | High   | S      | Correctness    | `ROADMAP.md`, Open questions |
+| 25 | Build the rating-rule presets (FIDE, USCF, five-thirty-eight) on top of `elo`, after the tag                                                                           | Medium | L      | Feature        | `ROADMAP.md`, theme 1        |
+| 26 | Research TrueSkill 2, the published successor of TrueSkill                                                                                                             | Medium | L      | Feature        | `ROADMAP.md`, theme 1        |
+| 27 | Research Elo-MMR, a rating system built for massive multiplayer competitions                                                                                           | Medium | L      | Feature        | `ROADMAP.md`, theme 1        |
+| 28 | Build the Glicko-2 rating-period batching helper that groups games by period                                                                                           | Medium | M      | Feature        | `ROADMAP.md`, theme 1        |
+| 29 | Build the N-sided TrueSkill prediction, an expected score for more than two sides                                                                                      | Medium | M      | Feature        | `ROADMAP.md`, theme 1        |
+| 30 | Build OpenSkill's scores and balance, the extra outputs for ranking and matchmaking                                                                                    | Medium | L      | Feature        | `ROADMAP.md`, theme 2        |
+| 31 | Make OpenSkill's draw margin and pairing window options                                                                                                                | Medium | M      | Feature        | `ROADMAP.md`, theme 2        |
+| 32 | Rule the absolute weights question of OpenSkill: participation or the relative reading of the reference                                                                | Medium | M      | Feature        | `ROADMAP.md`, theme 2        |
+| 33 | Build the documentation website, a pkg.go.dev companion with the verification story per algorithm                                                                      | Medium | L      | Documentation  | `ROADMAP.md`, theme 3        |
+| 34 | Write the what, why and fix templates and the structured context for the codes of the library                                                                          | Low    | M      | Documentation  | `ROADMAP.md`, theme 4        |
+| 35 | Close the consumer that imports only `elo`: 210 linked packages instead of 63, through go-error-family                                                                 | Low    | M      | Quality        | `ROADMAP.md`, theme 4        |
+| 36 | Write one rule for rejected input: every value is rejected at the call that receives it                                                                                | Medium | L      | Quality        | `ROADMAP.md`, theme 5        |
+| 37 | Give the result of a fit one shape                                                                                                                                     | Medium | M      | Refactor       | `ROADMAP.md`, theme 5        |
+| 38 | Give the errors the four datasets share one home                                                                                                                       | Medium | M      | Refactor       | `ROADMAP.md`, theme 5        |
+| 39 | Decide the public data model before `v0.1.0`: the games of a rating period as pairs, the errors of `Add` and `AddTie`, one sentinel for an unusable skill              | High   | S      | Architecture   | `ROADMAP.md`, Open questions |
+| 40 | Say whether the daemon can name the files it commits, and whether the history cleanup is still wanted                                                                  | Low    | S      | Process        | `ROADMAP.md`, Open questions |
+| 41 | Rule the confabulated-summary question: an injected summary is checked against the repository before a session acts on it                                              | Low    | S      | Process        | `ROADMAP.md`, Open questions |
+| 42 | If the oracle is dropped at `v0.1.0`: delete its six files and update ADR 0006, FEATURES and CONTRIBUTING in one batch                                                 | Low    | S      | Cleanup        | follows row 3 (T124)         |
 
 ## g) Three questions I cannot answer myself
 
