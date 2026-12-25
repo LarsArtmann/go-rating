@@ -6,7 +6,7 @@
 
 ## Context
 
-The go-modularize skill ran on 2026-12-23 and 2026-12-24 against commit `39dd9f4`. The module is one `go.mod` with sixteen packages: eleven public, the contract `rating`, the suite `ratingtest` and nine algorithms, and five packages under `internal/`. It has 58 production files with 8,490 lines and 42 imports between its packages, every one of them from an algorithm down to the contract or a helper; no algorithm imports another. It builds, vets and tests green on its own from a clean `git archive` with `GOWORK=off`, in 5.4 s of wall time under the race detector.
+The go-modularize skill ran on 2026-12-23 and 2026-12-24 against commit `39dd9f4`. The module is one `go.mod` with sixteen packages: eleven public, the contract `rating`, the suite `ratingtest` and nine algorithms, and five packages under `internal/`. It has 58 production files with 8,490 lines and 42 imports between its packages: 32 from the nine algorithms down to the contract or a helper, and 10 from the contract, the suite and the packages under `internal/` to a helper or the contract; no algorithm imports another. It builds, vets and tests green on its own from a clean `git archive` with `GOWORK=off`, in 5.4 s of wall time under the race detector.
 
 The five gates of the skill ran on every place a second `go.mod` could go.
 
@@ -79,7 +79,7 @@ What a session must change:
 
 Gained:
 
-- The 42 production imports are a rule, not a habit: an upward import, an import inside a layer, an algorithm importing an algorithm, or production code importing the suite or the test support fails a test.
+- The 42 imports between the packages are a rule, not a habit: an upward import, an import inside a layer, an algorithm importing an algorithm, or production code importing the suite or the test support fails a test.
 - The whole public API of the library stands on three pages, so the review before `v0.1.0` reads a list instead of the tree.
 - The next run of the five gates starts from this record instead of from the tree.
 
