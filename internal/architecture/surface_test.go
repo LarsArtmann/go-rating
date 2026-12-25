@@ -53,7 +53,8 @@ func TestOracleListsEveryPublicPackage(t *testing.T) {
 
 	for _, dir := range unshared(public, oraclePackages()) {
 		if slices.Contains(public, dir) {
-			t.Errorf("%s is a public package that no oracle names: add its lines to a surface_oracle_*_test.go of this package", dir)
+			t.Errorf("%s is a public package that no oracle names: "+
+				"add its lines to a surface_oracle_*_test.go of this package", dir)
 
 			continue
 		}
