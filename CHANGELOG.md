@@ -97,6 +97,9 @@ Nothing is released yet: no tag exists, so the module cannot be fetched from a p
 
 - TODO_LIST purge (2026-12-25): T127 — closed: the weekly check was on all along; `.github/dependabot.yml` has carried the weekly schedules for `gomod` and `github-actions` since `7cfefd6`, and `gh run list --workflow "Dependabot Updates"` shows the runs `51467747163` and `51467747038` of 2026-12-23 and `49936024193` and `49936024189` of 2026-12-16, all successful; read on 2026-12-25
 
+- TODO_LIST purge (2026-12-25): T08 — closed: the project is known to `meta` since `.config/metadata.yaml` landed at `8b33516` on 2026-12-10; `meta get --project go-rating` answers with the record on 2026-12-25, its tags none and its importance unranked
+- TODO_LIST purge (2026-12-25): T130 — closed: both pushes of 2026-12-25 were read; run `51761592710` at 09:17 UTC failed in the fuzz job of `glicko2` alone, which row T132 now holds, while its test, lint and secret-scan jobs were green; run `51795810990` at 13:56 UTC passed whole; read from `gh run list --limit 4` and `gh run view` on 2026-12-25
+
 ### Removed
 
 - `glicko.ErrMismatchedResult` and `glicko2.ErrMismatchedResult`. A rating period is a list of games, so it can no longer hold an outcome without an opponent.
