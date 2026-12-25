@@ -558,6 +558,7 @@ flowchart TD
 - The name gate was not run before this plan's commit and push: no session holds the name
   (O9), and the owner ordered the push. Everything else in the push was already on GitHub
   through the pusher.
+- Corrected on 2026-12-25 at 16:51 CET, before any task ran: T122 leaves through X4, not through D1, whose list names it by mistake; and in the last row of the tier table of section 4 the ninth build is the one shape of a fit's result, not the consumer closure, which is the note of X3.
 
 ## 13. Execution log
 
