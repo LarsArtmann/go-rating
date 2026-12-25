@@ -30,7 +30,8 @@ func TestPublicSurfaceMatchesOracle(t *testing.T) {
 
 			want, named := oracleOf(dir)
 			if !named {
-				t.Errorf("%s: no oracle names this package; add its lines to a surface_oracle_*_test.go of this package:", dir)
+				t.Errorf("%s: no oracle names this package; "+
+					"add its lines to a surface_oracle_*_test.go of this package:", dir)
 			}
 
 			for _, difference := range surfaceDiff(got, want) {
