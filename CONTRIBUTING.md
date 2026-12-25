@@ -108,13 +108,14 @@ tight where it prints many.
    when the rank correlation between the final scores and the true strength is
    below `want`, 0.8 in the registry.
 5. **Declare the package and pin its surface.** Add `myalgo` to the algorithms
-   of the layer table in `internal/architecture/layers_test.go`, and give it an
-   oracle: one line per exported declaration of the package, in declaration
-   order, in a `surface_oracle_*_test.go` file of `internal/architecture`. Two tests fail
-   until both are done, `TestEveryPackageDeclaresItsLayer` and
-   `TestPublicSurfaceMatchesOracle`, and the second quotes each line to paste.
-   An algorithm imports the contract and the helpers under `internal/`, never
-   another algorithm and never `ratingtest`.
+   of the layer table in `internal/architecture/layers_test.go`:
+   `TestEveryPackageDeclaresItsLayer` fails until the table names the package.
+   Then give it an oracle: one line per exported declaration of the package, in
+   declaration order, in a `surface_oracle_*_test.go` file of
+   `internal/architecture`. `TestPublicSurfaceMatchesOracle` fails until the
+   oracle matches, and it quotes each line to paste. An algorithm imports the
+   contract and the helpers under `internal/`, never another algorithm and
+   never `ratingtest`.
 
 A system that cannot pass `ratingtest.Assert` is not merged, no matter how
 good its math is on the happy path.

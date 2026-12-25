@@ -1,4 +1,4 @@
-# Features
+an algorithm importing an algorithm, a mechanism importing the suite and an unlisted directory. `TestPackageHoldsNoProductionCode` keeps the package of the guards free of production code, with a planted directory as its control. |# Features
 
 > Honest inventory of what this project does, by status. Every row was written from the code, not from the plans, and names the file or the test that proves its status. Updated as features ship, change or break.
 
