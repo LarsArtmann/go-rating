@@ -14,37 +14,50 @@ import (
 // TestPublicSurfaceMatchesOracle lists every exported declaration of each
 // public package and requires the oracle to name the same lines in the same
 // order, so the surface of the library changes only when the oracle changes
-// with it.
+// with it. A public package that no oracle names fails here with every line
+// to paste.
 func TestPublicSurfaceMatchesOracle(t *testing.T) {
 	t.Parallel()
 
-	for _, group := range []map[string][]string{contractSurface, onlineSurface, batchSurface} {
-		for dir, want := range group {
-			t.Run(dir, func(t *testing.T) {
-				t.Parallel()
+	for _, dir := range publicPackages() {
+		t.Run(dir, func(t *testing.T) {
+			t.Parallel()
 
-				got, err := surface(filepath.Join("..", "..", dir))
-				if err != nil {
-					t.Fatalf("reading the surface of %s: %v", dir, err)
-				}
+			got, err := surface(filepath.Join("..", "..", dir))
+			if err != nil {
+				t.Fatalf("reading the surface of %s: %v", dir, err)
+			}
 
-				for _, difference := range surfaceDiff(got, want) {
-					t.Errorf("%s: %s", dir, difference)
-				}
+			want, named := oracleOf(dir)
+			if !named {
+				t.Errorf("%s: no oracle names this package; add its lines to a surface_oracle_*_test.go of this package:", dir)
+			}
 
-				t.Logf("%s: %d public symbols", dir, len(got))
-			})
-		}
+			for _, difference := range surfaceDiff(got, want) {
+				t.Errorf("%s: %s", dir, difference)
+			}
+
+			t.Logf("%s: %d public symbols", dir, len(got))
+		})
 	}
 }
 
 // TestOracleListsEveryPublicPackage requires every package outside internal/
-// to have an oracle, so a new public package cannot be added without one.
+// to have an oracle and every oracle to name such a package, so a new public
+// package cannot be added without an oracle and a removed one leaves none.
 func TestOracleListsEveryPublicPackage(t *testing.T) {
 	t.Parallel()
 
-	if got := publicPackages(); !slices.Equal(got, oraclePackages()) {
-		t.Errorf("the public packages are %v, the oracle lists %v", got, oraclePackages())
+	public := publicPackages()
+
+	for _, dir := range unshared(public, oraclePackages()) {
+		if slices.Contains(public, dir) {
+			t.Errorf("%s is a public package that no oracle names: add its lines to a surface_oracle_*_test.go of this package", dir)
+
+			continue
+		}
+
+		t.Errorf("%s has an oracle and is no public package: remove its oracle", dir)
 	}
 }
 
@@ -132,11 +145,29 @@ func publicPackages() []string {
 	return found
 }
 
+// oracles returns the three groups of the oracle: the contract with the
+// suite, the online systems and the batch models.
+func oracles() []map[string][]string {
+	return []map[string][]string{contractSurface, onlineSurface, batchSurface}
+}
+
+// oracleOf returns the lines of the oracle that names a package directory,
+// and whether one does.
+func oracleOf(dir string) ([]string, bool) {
+	for _, group := range oracles() {
+		if lines, named := group[dir]; named {
+			return lines, true
+		}
+	}
+
+	return nil, false
+}
+
 // oraclePackages returns the packages that have an oracle.
 func oraclePackages() []string {
 	var found []string
 
-	for _, group := range []map[string][]string{contractSurface, onlineSurface, batchSurface} {
+	for _, group := range oracles() {
 		for dir := range group {
 			found = append(found, dir)
 		}
