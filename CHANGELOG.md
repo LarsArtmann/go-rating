@@ -95,6 +95,8 @@ Nothing is released yet: no tag exists, so the module cannot be fetched from a p
 
 - TODO_LIST purge (2026-12-25): T115 — done: the first CI run after `2ee0df5` was the push of `701921b` at 2026-12-23 19:52 UTC, success, and the runs of `013a817` and `5ba7c59` passed too; read from `gh run list --limit 12` on 2026-12-25
 
+- TODO_LIST purge (2026-12-25): T127 — closed: the weekly check was on all along; `.github/dependabot.yml` has carried the weekly schedules for `gomod` and `github-actions` since `7cfefd6`, and `gh run list --workflow "Dependabot Updates"` shows the runs `51467747163` and `51467747038` of 2026-12-23 and `49936024193` and `49936024189` of 2026-12-16, all successful; read on 2026-12-25
+
 ### Removed
 
 - `glicko.ErrMismatchedResult` and `glicko2.ErrMismatchedResult`. A rating period is a list of games, so it can no longer hold an outcome without an opponent.
