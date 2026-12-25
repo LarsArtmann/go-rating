@@ -20,23 +20,27 @@ Verdict: all seventeen groups accepted, zero harmful. The groups fall into four 
 ## Brutal self-review of this session
 
 **What did I forget?**
+
 - I did not open the source of seven judged sites; I trusted the report's verbatim snippets (named in (b)). The snippet is what the tool read, so the risk is small, but the skill's re-verify discipline says read the source, and I skipped that for the boring sites while reading the interesting ones.
 - I pinned the new detected-group count (365) into AGENTS.md without establishing why it grew 57 percent in ten days. If an art-dupl release changed detection, the acceptance record's baseline shifted silently between the 2026-12-15 and 2026-12-25 rows, and cross-date comparisons of that column are now apples to oranges until the cause is known.
 - I noticed the tool's own note on the run (`--suggest-generics takes precedence over --type-aware ... Drop --type-aware unless this is intentional`) and did nothing about the fact that AGENTS.md's documented command carries both flags. That is a small split brain between the documented command and the tool's advice, and I let it stand.
 - I did not run `gh run list` after the daemon committed `78c3376`, despite the repo gotcha that CI red must be read against the tree after push waves.
 
 **What is stupid that we do anyway?**
+
 - The acceptance ledger is prose with dated counts in AGENTS.md. It records the verdict but enforces nothing: if a future change pushes the printed groups from 17 to 19, nothing goes red; the next auditor must rediscover that the number moved. The deduplicate-code skill names the better form (a committed gate that fails unless the count matches), and this repo has the machinery habit for it.
 - The NaN-key self-equality check exists twice because of the layer table, and the lazy positions map likewise. The duplication is forced and documented in place, but the price of the layer table is recorded only as code comments and one bullet, not as an ADR line a future reader would find when wondering why the layer table forbids the obvious cleanup.
 - Every audit at threshold 1 costs 16 s wall and 519 MB of allocations, and nothing records that expectation, so the next session may mistake a healthy audit for a hang.
 
 **What could I have done better?**
+
 - Read all seventeen sites from source before writing the verdict (S, half an hour).
 - Capture `art-dupl --version` (or equivalent) beside every dated count in AGENTS.md, so count drift is attributable.
 - Re-run `buildflow -s art-dupl --format finding` to re-verify the 14-findings arithmetic today instead of inheriting the 2026-12-23 comparison as truth.
 - Reported the flag conflict in the moment instead of letting it ride to this report.
 
 **What could I still improve?**
+
 - Turn the prose acceptance into a mechanical gate (see (f) item 3).
 - When a documented command contradicts a tool's own runtime advice, resolve or annotate the contradiction in the same session that notices it.
 
@@ -50,31 +54,31 @@ Verdict: all seventeen groups accepted, zero harmful. The groups fall into four 
 
 ## a) FULLY DONE
 
-| # | Item | Evidence |
-|---|------|----------|
-| 1 | All 17 printed clone groups judged, verdict zero harmful, four acceptance classes named | Fresh t1 run (plain and HTML), source reads listed in the scope line |
-| 2 | Both documented measures re-run and their counts confirmed on today's tree | `art-dupl -t 5 .` = 7 groups; t1 = 365 detected, 17 shown, both exit 0 |
-| 3 | AGENTS.md duplication bullet refreshed: dates moved to 2026-12-25, 233/15 detect replaced by 365/17, acceptance classes sharpened, BuildFlow comparison kept at its honest 2026-12-23 date | Committed by the daemon as `78c3376` (AGENTS.md, 2 lines changed) |
-| 4 | Gates after the edit: formatting and full test suite green | `dprint check` exit 0; `go test ./... -count=1` exit 0 |
-| 5 | Groups 5 to 8 recovered from the truncated terminal output instead of being judged blind | Python extraction over `.crush/shell-output/output-4139769433.log`, all 17 group headers and 37 occurrence locations listed |
+| # | Item                                                                                                                                                                                       | Evidence                                                                                                                    |
+| - | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| 1 | All 17 printed clone groups judged, verdict zero harmful, four acceptance classes named                                                                                                    | Fresh t1 run (plain and HTML), source reads listed in the scope line                                                        |
+| 2 | Both documented measures re-run and their counts confirmed on today's tree                                                                                                                 | `art-dupl -t 5 .` = 7 groups; t1 = 365 detected, 17 shown, both exit 0                                                      |
+| 3 | AGENTS.md duplication bullet refreshed: dates moved to 2026-12-25, 233/15 detect replaced by 365/17, acceptance classes sharpened, BuildFlow comparison kept at its honest 2026-12-23 date | Committed by the daemon as `78c3376` (AGENTS.md, 2 lines changed)                                                           |
+| 4 | Gates after the edit: formatting and full test suite green                                                                                                                                 | `dprint check` exit 0; `go test ./... -count=1` exit 0                                                                      |
+| 5 | Groups 5 to 8 recovered from the truncated terminal output instead of being judged blind                                                                                                   | Python extraction over `.crush/shell-output/output-4139769433.log`, all 17 group headers and 37 occurrence locations listed |
 
 ## b) PARTIALLY DONE
 
-| # | Item | What works | What remains | Effort |
-|---|------|-----------|--------------|--------|
-| 1 | Source verification of the 17 verdicts | 10 of 17 groups read from source files with line numbers (groups 2, 3, 4, 5, 6, 7, 8, 11 fully; 1, 12, 15 at one site each) | Seven sites judged from the report's verbatim snippets: the glicko, glicko2 and trueskill `New` bodies of group 1, the glicko and whr `Skill` blocks of group 9, the three files of group 10 (except `whr/update.go`, which was read), `rating/table.go:85` and `:245`, both `period.go` files, `openskill/common.go`, `trueskill/trueskill.go:35` and `:43`, `rating/rating.go:93` | S |
-| 2 | Detected-group count reconciliation | New count measured and pinned (365 detected, 17 shown, 2026-12-25) | Cause of the 233 to 365 growth unknown: tree changed (many daemon commits since 12-15) and/or art-dupl changed; no version was captured on either date | M |
-| 3 | BuildFlow cross-check of the acceptance record | CLI side of the arithmetic re-verified today (7 groups at `-t 5`) | BuildFlow side (14 findings) not re-run today; the bullet keeps the 2026-12-23 comparison date | S |
+| # | Item                                           | What works                                                                                                                  | What remains                                                                                                                                                                                                                                                                                                                                                                        | Effort |
+| - | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1 | Source verification of the 17 verdicts         | 10 of 17 groups read from source files with line numbers (groups 2, 3, 4, 5, 6, 7, 8, 11 fully; 1, 12, 15 at one site each) | Seven sites judged from the report's verbatim snippets: the glicko, glicko2 and trueskill `New` bodies of group 1, the glicko and whr `Skill` blocks of group 9, the three files of group 10 (except `whr/update.go`, which was read), `rating/table.go:85` and `:245`, both `period.go` files, `openskill/common.go`, `trueskill/trueskill.go:35` and `:43`, `rating/rating.go:93` | S      |
+| 2 | Detected-group count reconciliation            | New count measured and pinned (365 detected, 17 shown, 2026-12-25)                                                          | Cause of the 233 to 365 growth unknown: tree changed (many daemon commits since 12-15) and/or art-dupl changed; no version was captured on either date                                                                                                                                                                                                                              | M      |
+| 3 | BuildFlow cross-check of the acceptance record | CLI side of the arithmetic re-verified today (7 groups at `-t 5`)                                                           | BuildFlow side (14 findings) not re-run today; the bullet keeps the 2026-12-23 comparison date                                                                                                                                                                                                                                                                                      | S      |
 
 ## c) NOT STARTED
 
-| # | Item | Why not started |
-|---|------|-----------------|
-| 1 | Mechanical acceptance gate (assert the 7-group / 17-shown counts) | Needs an owner decision on where the gate lives (a Go test shelling out to art-dupl, or a BuildFlow step) |
-| 2 | HARVEST of section (f) into `TODO_LIST.md` / `ROADMAP.md` | Explicitly deferred: the instruction was to write this report and wait; `TODO_LIST.md` is also mid-edit by another session right now |
-| 3 | HTML brutal-self-review report at `docs/reviews/` | The skill's default artifact; skipped because the instruction named one markdown file in `docs/status/` for this session's output |
-| 4 | Resolution of the `--type-aware` flag question | Owner decision; see question 1 in (g) |
-| 5 | `infertypeargs` cleanup in `rating/table_*_test.go` | Pre-existing gopls infos in files this session did not touch; out of scope per the session's task |
+| # | Item                                                              | Why not started                                                                                                                      |
+| - | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 1 | Mechanical acceptance gate (assert the 7-group / 17-shown counts) | Needs an owner decision on where the gate lives (a Go test shelling out to art-dupl, or a BuildFlow step)                            |
+| 2 | HARVEST of section (f) into `TODO_LIST.md` / `ROADMAP.md`         | Explicitly deferred: the instruction was to write this report and wait; `TODO_LIST.md` is also mid-edit by another session right now |
+| 3 | HTML brutal-self-review report at `docs/reviews/`                 | The skill's default artifact; skipped because the instruction named one markdown file in `docs/status/` for this session's output    |
+| 4 | Resolution of the `--type-aware` flag question                    | Owner decision; see question 1 in (g)                                                                                                |
+| 5 | `infertypeargs` cleanup in `rating/table_*_test.go`               | Pre-existing gopls infos in files this session did not touch; out of scope per the session's task                                    |
 
 ## d) TOTALLY FUCKED UP
 
@@ -96,30 +100,30 @@ Nothing in this session's scope is broken: no red tests, no broken gate introduc
 
 <!-- check-rows:ledger -->
 
-| # | Task | Impact | Effort | Category |
-|---|------|--------|--------|----------|
-| 1 | Establish whether the 233 to 365 detected-group growth came from tree changes or an art-dupl change; record the tool version beside every dated count in AGENTS.md | High | M | Quality |
-| 2 | Open the seven snippet-judged clone sites from source and confirm or revise their verdicts (glicko, glicko2, trueskill `New`; glicko and whr `Skill` blocks; `imports_test.go:137`, `readme_test.go:183`; `rating/table.go:85` and `:245`; both `period.go`; `openskill/common.go`; `trueskill/trueskill.go:35,43`; `rating/rating.go:93`) | Medium | S | Quality |
-| 3 | Pin the acceptance as a gate: fail when `art-dupl -t 5` no longer detects exactly 7 groups and/or the t1 printed count leaves 17 | High | M | Quality |
-| 4 | Run the full `buildflow` gate on this tree and triage what the docs-gates battery says about this report's open items | High | S | Quality |
-| 5 | Harvest section (f) into `TODO_LIST.md` and `ROADMAP.md` with docs-health HARVEST routing (after the other session's `TODO_LIST.md` edit lands) | High | M | Documentation |
-| 6 | After harvest, strike this report's rows per docs-health so the freshness gate reads CLEAN | High | S | Documentation |
-| 7 | Decide the `--type-aware` flag: drop it from the documented command or record one sentence on why it stays against the tool's precedence note | Low | S | Documentation |
-| 8 | Re-run `buildflow -s art-dupl --format finding` to re-verify the 14-findings arithmetic on today's tree | Medium | S | Quality |
-| 9 | Read `gh run list --limit 3` for the daemon commits (`78c3376`, this report) so CI red is not unseen | Medium | S | Quality |
-| 10 | Fix the 14 `infertypeargs` findings (unnecessary type arguments) in `rating/table_*_test.go` | Low | S | Cleanup |
-| 11 | Archive stale `docs/status/` reports per the cadence gate (15 live, 21 days oldest); the 2026-12-08 and 2026-12-10 reports are nearest the window | Medium | M | Documentation |
-| 12 | Add one sentence to AGENTS.md naming the plain vs HTML suppression bookkeeping difference (305+43 = 348) | Low | S | Documentation |
-| 13 | Record the t1 audit cost expectation (16 s wall, 519 MB allocations on this tree) beside the documented command | Low | S | Documentation |
-| 14 | Note in AGENTS.md that `--suggest-generics` erases types from the hash, so structurally identical clones on different types match; one sentence prevents re-derivation | Low | S | Documentation |
-| 15 | Extend ADR 0005 or 0006 with the two layer-forced copies (`SelfEqual` vs `findsItself`, lazy positions map) so the layer table's price is a recorded decision | Low | S | Documentation |
-| 16 | Pre-write the third-dataset rule: when a future dataset package appears, its Add tail is the third clone site and moves to `internal/fit` instead of a new acceptance row | Low | S | Documentation |
-| 17 | Verify the `TODO_LIST.md` rows T49 and T53 (cited in the AGENTS.md bullet for the 2026-12-23 BuildFlow comparison) still resolve; update the citation if they closed | Low | S | Documentation |
-| 18 | Reconcile the CLI and BuildFlow test-inclusion views (CLI hides `*_test.go` clones, BuildFlow's 14 findings include them) in one AGENTS.md sentence | Low | S | Documentation |
-| 19 | Produce the HTML brutal-self-review at `docs/reviews/` if the separate artifact is wanted (skipped this session on the single-file instruction) | Low | M | Documentation |
-| 20 | When a new algorithm package lands, update the acceptance bullet's counts in the same change; the `New` prologue and `Skill` struct groups grow by design | Medium | S | Documentation |
-| 21 | Revisit groups 3 and 4 (the `Add` tail and accessors) only if `internal/fit` grows a recording API; today extraction costs five parameters for five lines | Low | S | Quality |
-| 22 | Consider an `--include-tests` art-dupl pass to see the test-file clone picture the CLI default hides, and note the delta beside the documented command | Low | S | Quality |
+| #  | Task                                                                                                                                                                                                                                                                                                                                       | Impact | Effort | Category      |
+| -- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ | ------ | ------------- |
+| 1  | Establish whether the 233 to 365 detected-group growth came from tree changes or an art-dupl change; record the tool version beside every dated count in AGENTS.md                                                                                                                                                                         | High   | M      | Quality       |
+| 2  | Open the seven snippet-judged clone sites from source and confirm or revise their verdicts (glicko, glicko2, trueskill `New`; glicko and whr `Skill` blocks; `imports_test.go:137`, `readme_test.go:183`; `rating/table.go:85` and `:245`; both `period.go`; `openskill/common.go`; `trueskill/trueskill.go:35,43`; `rating/rating.go:93`) | Medium | S      | Quality       |
+| 3  | Pin the acceptance as a gate: fail when `art-dupl -t 5` no longer detects exactly 7 groups and/or the t1 printed count leaves 17                                                                                                                                                                                                           | High   | M      | Quality       |
+| 4  | Run the full `buildflow` gate on this tree and triage what the docs-gates battery says about this report's open items                                                                                                                                                                                                                      | High   | S      | Quality       |
+| 5  | Harvest section (f) into `TODO_LIST.md` and `ROADMAP.md` with docs-health HARVEST routing (after the other session's `TODO_LIST.md` edit lands)                                                                                                                                                                                            | High   | M      | Documentation |
+| 6  | After harvest, strike this report's rows per docs-health so the freshness gate reads CLEAN                                                                                                                                                                                                                                                 | High   | S      | Documentation |
+| 7  | Decide the `--type-aware` flag: drop it from the documented command or record one sentence on why it stays against the tool's precedence note                                                                                                                                                                                              | Low    | S      | Documentation |
+| 8  | Re-run `buildflow -s art-dupl --format finding` to re-verify the 14-findings arithmetic on today's tree                                                                                                                                                                                                                                    | Medium | S      | Quality       |
+| 9  | Read `gh run list --limit 3` for the daemon commits (`78c3376`, this report) so CI red is not unseen                                                                                                                                                                                                                                       | Medium | S      | Quality       |
+| 10 | Fix the 14 `infertypeargs` findings (unnecessary type arguments) in `rating/table_*_test.go`                                                                                                                                                                                                                                               | Low    | S      | Cleanup       |
+| 11 | Archive stale `docs/status/` reports per the cadence gate (15 live, 21 days oldest); the 2026-12-08 and 2026-12-10 reports are nearest the window                                                                                                                                                                                          | Medium | M      | Documentation |
+| 12 | Add one sentence to AGENTS.md naming the plain vs HTML suppression bookkeeping difference (305+43 = 348)                                                                                                                                                                                                                                   | Low    | S      | Documentation |
+| 13 | Record the t1 audit cost expectation (16 s wall, 519 MB allocations on this tree) beside the documented command                                                                                                                                                                                                                            | Low    | S      | Documentation |
+| 14 | Note in AGENTS.md that `--suggest-generics` erases types from the hash, so structurally identical clones on different types match; one sentence prevents re-derivation                                                                                                                                                                     | Low    | S      | Documentation |
+| 15 | Extend ADR 0005 or 0006 with the two layer-forced copies (`SelfEqual` vs `findsItself`, lazy positions map) so the layer table's price is a recorded decision                                                                                                                                                                              | Low    | S      | Documentation |
+| 16 | Pre-write the third-dataset rule: when a future dataset package appears, its Add tail is the third clone site and moves to `internal/fit` instead of a new acceptance row                                                                                                                                                                  | Low    | S      | Documentation |
+| 17 | Verify the `TODO_LIST.md` rows T49 and T53 (cited in the AGENTS.md bullet for the 2026-12-23 BuildFlow comparison) still resolve; update the citation if they closed                                                                                                                                                                       | Low    | S      | Documentation |
+| 18 | Reconcile the CLI and BuildFlow test-inclusion views (CLI hides `*_test.go` clones, BuildFlow's 14 findings include them) in one AGENTS.md sentence                                                                                                                                                                                        | Low    | S      | Documentation |
+| 19 | Produce the HTML brutal-self-review at `docs/reviews/` if the separate artifact is wanted (skipped this session on the single-file instruction)                                                                                                                                                                                            | Low    | M      | Documentation |
+| 20 | When a new algorithm package lands, update the acceptance bullet's counts in the same change; the `New` prologue and `Skill` struct groups grow by design                                                                                                                                                                                  | Medium | S      | Documentation |
+| 21 | Revisit groups 3 and 4 (the `Add` tail and accessors) only if `internal/fit` grows a recording API; today extraction costs five parameters for five lines                                                                                                                                                                                  | Low    | S      | Quality       |
+| 22 | Consider an `--include-tests` art-dupl pass to see the test-file clone picture the CLI default hides, and note the delta beside the documented command                                                                                                                                                                                     | Low    | S      | Quality       |
 
 ## g) Questions for you
 
