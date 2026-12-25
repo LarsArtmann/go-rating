@@ -46,8 +46,9 @@ No layer imports itself: the two helpers stay independent of each other, as the 
 
 - `TestImportsRunDownward` and `TestEveryPackageDeclaresItsLayer` in `internal/architecture/layers_test.go` and `internal/architecture/imports_test.go`: the rule of the table, and the parity between the table and the tree.
 - `TestTableRunsDownward` and `TestNothingImportsTheSuiteOrTheSupport` in `internal/architecture/layers_controls_test.go`: the two facts of the table that its reading relies on, that every allowance names a lower layer and that no layer is allowed the suite or the test support.
-- `TestPublicSurfaceMatchesOracle` and `TestOracleListsEveryPublicPackage` in `internal/architecture/surface_test.go`, with the oracle in `surface_oracle_contract_test.go`, `surface_oracle_online_test.go` and `surface_oracle_batch_test.go` of the same package.
+- `TestPublicSurfaceMatchesOracle` and `TestOracleListsEveryPublicPackage` in `internal/architecture/surface_test.go`, with the oracle in `surface_oracle_contract_test.go`, `surface_oracle_online_test.go` and `surface_oracle_batch_test.go` of the same package. Since 2026-12-25 the first walks the public packages of the layer table, so a public package that no oracle names fails with every line to paste.
 - One control per rule, in `layers_controls_test.go`, `imports_test.go` and `surface_controls_test.go`: 29 planted imports, 12 the table allows and 17 it forbids, a planted tree for the scan, a planted source for the reader of declarations, and planted differences for the comparator. On a scratch copy of the tree, five plants each failed the guard by file and reason: an upward import, a helper importing a helper, an algorithm importing an algorithm, a mechanism importing the suite and an unlisted directory. A planted method and a planted function each failed the oracle.
+- `TestPackageHoldsNoProductionCode` in `internal/architecture/package_test.go`, added on 2026-12-25: the package of the guards holds no production code, which its package comment claims. Its control plants a directory with one production file among six other entries.
 
 ### When the gates run again
 
