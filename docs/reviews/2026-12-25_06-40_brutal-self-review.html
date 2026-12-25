@@ -1,0 +1,2021 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <title>go-rating: brutal self-review of the module-boundary work, 2026-12-25</title>
+    <style>
+      /* =========================================================================
+         BAUHAUS LIGHT — Editorial template
+         Design language: form follows function. Primary colors on warm paper.
+         Zero external dependencies: system fonts, no CDN, no build step.
+         Token architecture: see references/bauhaus-tokens.md
+         ========================================================================= */
+
+      :root {
+        color-scheme: light;
+
+        /* --- Primitive palette (Bauhaus Light) --- */
+        --color-paper: #f4f4f0;
+        --color-paper-2: #ffffff;
+        --color-paper-3: #e8e8e2;
+        --color-ink: #111111;
+        --color-red: #c11f2c;
+        --color-blue: #1d3557;
+        --color-yellow: #f4d35e;
+        --color-hairline: rgba(17, 17, 17, 0.14);
+        --color-hairline-strong: rgba(17, 17, 17, 0.5);
+
+        /* --- Semantic layer (shared vocabulary with dark template) --- */
+        --surface: var(--color-paper);
+        --surface-raised: var(--color-paper-2);
+        --surface-sunken: var(--color-paper-3);
+        --text: var(--color-ink);
+        --text-muted: rgba(17, 17, 17, 0.72);
+        --text-faint: rgba(17, 17, 17, 0.62);
+        --border: var(--color-hairline);
+        --border-strong: var(--color-hairline-strong);
+        --accent: var(--color-red);
+        --problem: var(--color-red);
+        --solution: var(--color-blue);
+        --warning: var(--color-yellow);
+
+        /* --- Ink for saturated fills, and the ink the yellow needs as text or
+           as a line on paper. Every rule that fills with a status colour sets
+           its --on-* text colour in the same block. --- */
+        --warning-ink: #8a5a00;
+        --on-problem: var(--surface);
+        --on-solution: var(--surface);
+        --on-warning: var(--text);
+        --on-accent: var(--surface);
+        --on-text: var(--surface);
+
+        /* --- Code palette (same in both templates: both code grounds are dark) --- */
+        --code-keyword: #c79bf5;
+        --code-type: #67d7f2;
+        --code-string: #9ece6a;
+        --code-comment: rgba(244, 244, 240, 0.6);
+        --code-func: #82aaff;
+        --code-number: #ff9e64;
+        --code-generic: #f7768e;
+        --code-builtin: #7fe3c4;
+        --code-punct: rgba(244, 244, 240, 0.75);
+        --code-attr: #f4d35e;
+
+        /* --- Backward-compatible aliases (do not break consumer skills) --- */
+        --bg: var(--surface);
+        --bg-elevated: var(--surface-raised);
+        --bg-sunken: var(--surface-sunken);
+        --bg-card: var(--surface-raised);
+        --bg-code: var(--surface-sunken);
+        --ink: var(--text);
+        --ink-secondary: var(--text-muted);
+        --ink-muted: var(--text-faint);
+        --rose: var(--problem);
+        --rose-glow: color-mix(in srgb, var(--problem) 15%, transparent);
+        --emerald: var(--solution);
+        --emerald-glow: color-mix(in srgb, var(--solution) 15%, transparent);
+        --amber: var(--warning);
+        --amber-glow: color-mix(in srgb, var(--warning) 15%, transparent);
+        --amber-light: color-mix(in srgb, var(--warning) 22%, transparent);
+        --coral: var(--problem);
+        --coral-light: color-mix(in srgb, var(--problem) 12%, transparent);
+        --teal: var(--solution);
+        --teal-light: color-mix(in srgb, var(--solution) 12%, transparent);
+        --hairline: var(--border);
+
+        /* --- Shape --- */
+        --radius: 0px;
+        --radius-sm: 0px;
+
+        /* --- Type stacks (system only — zero external fonts) --- */
+        --font-heading:
+          ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --font-body:
+          ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --font-mono:
+          ui-monospace, "Cascadia Code", "Source Code Pro", "JetBrains Mono",
+          Menlo, Consolas, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+      section[id],
+      [id] {
+        scroll-margin-top: 60px;
+      }
+
+      body {
+        background: var(--surface);
+        color: var(--text);
+        font-family: var(--font-body);
+        font-size: 1rem;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      /* --- Accessibility: keyboard focus --- */
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      a:focus-visible {
+        outline-offset: -1px;
+      }
+      ::selection {
+        background: var(--accent);
+        color: var(--on-accent);
+      }
+
+      /* --- Full-bleed top bar --- */
+      .top-bar {
+        background: var(--text);
+        color: var(--on-text);
+        padding: 0.6rem 2rem;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      /* --- Layout: optional sticky sidebar TOC --- */
+      .layout {
+        display: flex;
+        gap: 2.5rem;
+        padding: 2rem;
+      }
+      .sidebar {
+        width: 220px;
+        flex-shrink: 0;
+        position: sticky;
+        top: 1rem;
+        align-self: flex-start;
+        height: calc(100vh - 2rem);
+        overflow-y: auto;
+        display: none;
+      }
+      .sidebar nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+      .sidebar .label {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--accent);
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 2px solid var(--text);
+      }
+      .sidebar a {
+        font-size: 0.86rem;
+        color: var(--text);
+        text-decoration: none;
+        padding: 0.5rem 0.75rem;
+        border-left: 4px solid transparent;
+        font-weight: 600;
+        transition: all 0.15s ease;
+        line-height: 1.4;
+      }
+      /* scroll-target-group lets Chromium (140+) track the scrolled-to section;
+         .active is the state the enhancement script sets everywhere else. */
+      [data-nav] {
+        scroll-target-group: auto;
+      }
+      .sidebar a:is(:hover, :target-current, .active) {
+        border-left-color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 8%, transparent);
+        color: var(--accent);
+      }
+      .main {
+        flex: 1;
+        min-width: 0;
+      }
+
+      /* --- Headings --- */
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: var(--font-heading);
+        font-weight: 900;
+        letter-spacing: -0.02em;
+        color: var(--text);
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(1.9rem, 4.5vw, 2.8rem);
+        line-height: 1.05;
+        margin: 0 0 0.6rem;
+      }
+      h2 {
+        font-size: 1.5rem;
+        margin: 2.5rem 0 1rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 3px solid var(--text);
+        display: flex;
+        align-items: baseline;
+        gap: 0.7rem;
+      }
+      h2 .num {
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        color: var(--accent);
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+      h3 {
+        font-size: 1.15rem;
+        margin: 0 0 0.4rem;
+        font-weight: 700;
+      }
+      h4 {
+        font-size: 1rem;
+        margin: 0 0 0.3rem;
+        font-weight: 700;
+      }
+      p {
+        margin: 0 0 1rem;
+      }
+
+      /* --- Prose defaults: links, lists, quotes and images in report content.
+         Navigation rules come later and win on source order. --- */
+      .main a {
+        color: var(--accent);
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.2em;
+      }
+      .main a:hover {
+        text-decoration-thickness: 2px;
+      }
+      /* Links inside code sit on the near-black code ground of both templates,
+         where the accent does not carry in the light variant. */
+      .main pre a {
+        color: var(--warning);
+      }
+      .main ul,
+      .main ol {
+        margin: 0 0 1rem 1.4rem;
+      }
+      .main li {
+        margin: 0.25rem 0;
+      }
+      .main li::marker {
+        color: var(--text-muted);
+      }
+      .main blockquote {
+        margin: 1rem 0;
+        padding: 0.6rem 1rem;
+        border-left: 3px solid var(--border-strong);
+        color: var(--text-muted);
+      }
+      .main hr {
+        border: 0;
+        border-top: 2px solid var(--border-strong);
+        margin: 2rem 0;
+      }
+      .main img,
+      .main svg,
+      .main video {
+        max-width: 100%;
+        height: auto;
+      }
+      /* Measure cap: a text line past about 70 characters is hard to track.
+         Tables and code keep the full column. */
+      .main p,
+      .main li,
+      .main dd,
+      .main blockquote,
+      .main .callout {
+        max-width: 70ch;
+      }
+
+      /* --- Hero --- */
+      .hero {
+        padding: 1.5rem 0 2rem;
+        margin-bottom: 1.5rem;
+        border-bottom: 3px solid var(--text);
+      }
+      .eyebrow {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: var(--accent);
+        margin-bottom: 0.9rem;
+      }
+      .subtitle {
+        font-size: 1.1rem;
+        color: var(--text-muted);
+        max-width: 70ch;
+        margin: 0 0 1rem;
+      }
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .tag {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        padding: 0.25rem 0.6rem;
+        background: var(--surface-sunken);
+        color: var(--text);
+        border: 1px solid var(--border-strong);
+      }
+      .tag.amber {
+        background: var(--warning);
+        border-color: var(--warning);
+        color: var(--on-warning);
+      }
+      .tag.teal {
+        background: var(--solution);
+        border-color: var(--solution);
+        color: var(--on-solution);
+      }
+
+      /* Bauhaus signature: geometric shape cluster (optional) */
+      .hero-shapes {
+        position: relative;
+        height: 90px;
+        margin-bottom: 1.2rem;
+      }
+      .hero-shapes .circle {
+        position: absolute;
+        top: 0;
+        right: 180px;
+        width: 64px;
+        height: 64px;
+        background: var(--problem);
+        border-radius: 50%;
+      }
+      .hero-shapes .square {
+        position: absolute;
+        top: 26px;
+        right: 90px;
+        width: 56px;
+        height: 56px;
+        background: var(--solution);
+      }
+      .hero-shapes .tri {
+        position: absolute;
+        top: 8px;
+        right: 0;
+        width: 0;
+        height: 0;
+        border-left: 32px solid transparent;
+        border-right: 32px solid transparent;
+        border-bottom: 56px solid var(--warning);
+      }
+      .hero-shapes .bar {
+        position: absolute;
+        bottom: 0;
+        right: 230px;
+        width: 100px;
+        height: 14px;
+        background: var(--text);
+      }
+
+      /* --- Scorecard / stat cards --- */
+      .scorecard,
+      .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 0;
+        margin: 1.5rem 0 2rem;
+        border: 3px solid var(--text);
+      }
+      .score-card,
+      .stat-card {
+        padding: 1.3rem 1rem;
+        text-align: center;
+        border-right: 3px solid var(--text);
+        background: var(--surface-raised);
+      }
+      .score-card:last-child,
+      .stat-card:last-child {
+        border-right: none;
+      }
+
+      .score,
+      .stat-value {
+        font-family: var(--font-heading);
+        font-size: 2.6rem;
+        font-weight: 900;
+        line-height: 1;
+        letter-spacing: -0.04em;
+      }
+      .score-card .label,
+      .stat-label {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        margin-top: 0.5rem;
+      }
+      /* Semantic state classes — no nth-child decoration, no !important */
+      .score-good,
+      .stat-good {
+        background: var(--solution);
+        color: var(--on-solution);
+      }
+      .score-warn,
+      .stat-warn {
+        background: var(--warning);
+        color: var(--on-warning);
+      }
+      .score-bad,
+      .stat-bad {
+        background: var(--problem);
+        color: var(--on-problem);
+      }
+
+      /* --- General cards --- */
+      .card {
+        background: var(--surface-raised);
+        border: 2px solid var(--text);
+        padding: 1.2rem 1.4rem;
+        margin-bottom: 1rem;
+        border-left: 8px solid var(--border-strong);
+      }
+      .card-problem {
+        border-left-color: var(--problem);
+      }
+      .card-solution {
+        border-left-color: var(--solution);
+      }
+      .card-warning {
+        border-left-color: var(--warning-ink);
+      }
+
+      /* --- Issue cards --- */
+      .issue {
+        background: var(--surface-raised);
+        border: 2px solid var(--text);
+        padding: 1.2rem 1.4rem;
+        margin-bottom: 1rem;
+        border-left: 8px solid var(--border-strong);
+      }
+      .issue-critical {
+        border-left-color: var(--problem);
+      }
+      .issue-important {
+        border-left-color: var(--warning-ink);
+      }
+      .issue-nice {
+        border-left-color: var(--solution);
+      }
+      .issue h3 {
+        margin-bottom: 0.3rem;
+      }
+      .issue .where {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--text-faint);
+        margin: 0.2rem 0 0.6rem;
+      }
+      .issue p:last-child {
+        margin-bottom: 0;
+      }
+
+      /* --- Severity badges --- */
+      .severity {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 0.22rem 0.6rem;
+        margin-bottom: 0.6rem;
+      }
+      .severity-critical {
+        background: var(--problem);
+        color: var(--on-problem);
+      }
+      .severity-important {
+        background: var(--warning);
+        color: var(--on-warning);
+      }
+      .severity-nice {
+        background: var(--solution);
+        color: var(--on-solution);
+      }
+
+      /* --- Inline badges --- */
+      .badge {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 0.2rem 0.55rem;
+        border: 1px solid var(--text);
+        color: var(--text);
+      }
+      .badge-critical {
+        background: var(--problem);
+        color: var(--on-problem);
+      }
+      .badge-high {
+        background: var(--warning);
+        color: var(--on-warning);
+      }
+      .badge-medium {
+        background: var(--surface-sunken);
+      }
+      .badge-low {
+        background: var(--surface-raised);
+        color: var(--text-muted);
+      }
+      .badge-fixed {
+        background: var(--solution);
+        color: var(--on-solution);
+      }
+
+      /* --- Callouts --- */
+      .callout {
+        margin: 0.8rem 0 0;
+        padding: 0.8rem 1rem;
+        border: 1px solid var(--border-strong);
+        border-left: 4px solid var(--border-strong);
+        background: var(--surface-sunken);
+        font-size: 0.92rem;
+      }
+      .callout strong {
+        display: inline-block;
+        margin-right: 0.4rem;
+      }
+      .callout-teal,
+      .callout-solution {
+        border-left-color: var(--solution);
+        background: color-mix(
+          in srgb,
+          var(--solution) 10%,
+          var(--surface-raised)
+        );
+      }
+      .callout-amber,
+      .callout-warning {
+        border-left-color: var(--warning-ink);
+        background: color-mix(
+          in srgb,
+          var(--warning) 18%,
+          var(--surface-raised)
+        );
+      }
+
+      /* --- Strengths --- */
+      .strengths {
+        display: grid;
+        gap: 0.5rem;
+        margin: 1rem 0 1.5rem;
+      }
+      .strength {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.9rem;
+        padding: 0.75rem 0;
+        border-bottom: 2px solid var(--border);
+      }
+      .strength .check {
+        font-family: var(--font-mono);
+        font-weight: 900;
+        color: var(--solution);
+        font-size: 1.3rem;
+        line-height: 1.3;
+      }
+      .strength .text strong {
+        display: block;
+        margin-bottom: 0.15rem;
+      }
+      .strength .text span {
+        color: var(--text-muted);
+        font-size: 0.92rem;
+      }
+
+      /* --- Tables --- */
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0 1.5rem;
+        font-size: 0.92rem;
+        border: 2px solid var(--text);
+      }
+      th {
+        text-align: left;
+        padding: 0.6rem 0.9rem;
+        background: var(--text);
+        color: var(--on-text);
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        border-right: 1px solid var(--border-strong);
+      }
+      th:last-child {
+        border-right: none;
+      }
+      td {
+        padding: 0.6rem 0.9rem;
+        border-top: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+      }
+      td:last-child {
+        border-right: none;
+      }
+      tr:nth-child(even) td {
+        background: var(--surface-sunken);
+      }
+      table.compare td.yes {
+        color: var(--solution);
+        font-weight: 700;
+      }
+      table.compare td.no {
+        color: var(--problem);
+        font-weight: 700;
+      }
+
+      /* --- Code blocks + syntax highlighting --- */
+      pre {
+        background: var(--text);
+        color: var(--on-text);
+        padding: 1rem 1.2rem;
+        margin: 1rem 0;
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        line-height: 1.65;
+        overflow-x: auto;
+        border: 2px solid var(--text);
+      }
+      code {
+        font-family: var(--font-mono);
+      }
+      p code,
+      li code,
+      td code {
+        font-size: 0.88em;
+        background: var(--surface-sunken);
+        padding: 0.1rem 0.35rem;
+      }
+      .tok-keyword {
+        color: var(--code-keyword);
+      }
+      .tok-type {
+        color: var(--code-type);
+      }
+      .tok-string {
+        color: var(--code-string);
+      }
+      .tok-comment {
+        color: var(--code-comment);
+        font-style: italic;
+      }
+      .tok-func {
+        color: var(--code-func);
+      }
+      .tok-number {
+        color: var(--code-number);
+      }
+      .tok-generic {
+        color: var(--code-generic);
+      }
+      .tok-builtin {
+        color: var(--code-builtin);
+      }
+      .tok-punct {
+        color: var(--code-punct);
+      }
+      .tok-attr {
+        color: var(--code-attr);
+      }
+
+      /* --- Dependency tree / ASCII diagrams --- */
+      .dep-tree {
+        background: var(--surface-sunken);
+        border: 2px solid var(--text);
+        padding: 1rem 1.2rem;
+        margin: 1rem 0;
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        line-height: 1.7;
+        white-space: pre;
+        overflow-x: auto;
+      }
+      .dep-tree .root {
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .dep-tree .ok {
+        color: var(--solution);
+      }
+      .dep-tree .unwanted {
+        color: var(--problem);
+      }
+
+      /* --- Inline node-and-arrow diagrams --- */
+      .diagram {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 1rem;
+        margin: 1rem 0;
+        background: var(--surface-raised);
+        border: 2px solid var(--text);
+      }
+      .node {
+        display: inline-block;
+        padding: 0.4rem 0.75rem;
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        font-weight: 700;
+        background: var(--surface-sunken);
+        border: 1px solid var(--text);
+      }
+      .node-core {
+        background: var(--accent);
+        color: var(--on-accent);
+      }
+      .node-problem {
+        background: var(--problem);
+        color: var(--on-problem);
+      }
+      .node-good {
+        background: var(--solution);
+        color: var(--on-solution);
+      }
+      .arrow {
+        color: var(--text-faint);
+        font-family: var(--font-mono);
+      }
+
+      /* --- Grids --- */
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        margin: 1rem 0;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin: 1rem 0;
+      }
+
+      /* --- Inline TOC --- */
+      .toc {
+        background: var(--surface-raised);
+        border: 2px solid var(--text);
+        border-left: 6px solid var(--accent);
+        padding: 1rem 1.3rem;
+        margin: 1rem 0 1.5rem;
+      }
+      .toc-title {
+        font-size: 1rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+      }
+      .toc ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .toc li {
+        margin: 0.25rem 0;
+      }
+      .toc a {
+        color: var(--text);
+        text-decoration: none;
+        font-size: 0.92rem;
+        font-weight: 600;
+      }
+      .toc a:hover {
+        color: var(--accent);
+      }
+
+      /* --- Migration / numbered steps --- */
+      .migration-step {
+        display: grid;
+        grid-template-columns: 56px 1fr;
+        gap: 1rem;
+        margin: 1rem 0;
+        padding: 1.1rem;
+        background: var(--surface-raised);
+        border: 2px solid var(--text);
+        border-left: 6px solid var(--accent);
+      }
+      .migration-num {
+        font-family: var(--font-mono);
+        font-weight: 900;
+        font-size: 1.8rem;
+        color: var(--accent);
+        line-height: 1;
+      }
+      .migration-content :is(h3, h4) {
+        margin-bottom: 0.2rem;
+      }
+      .migration-content p {
+        margin-bottom: 0;
+        color: var(--text-muted);
+        font-size: 0.94rem;
+      }
+
+      /* --- Before/After comparison --- */
+      .compare-header {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+        margin: 1rem 0 0.5rem;
+      }
+      .compare-before,
+      .compare-after {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        padding: 0.4rem 0.7rem;
+      }
+      .compare-before {
+        background: var(--problem);
+        color: var(--on-problem);
+      }
+      .compare-after {
+        background: var(--solution);
+        color: var(--on-solution);
+      }
+      .compare-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+      }
+      .compare-row pre {
+        margin: 0;
+      }
+
+      /* --- Footer --- */
+      .footer {
+        margin-top: 2rem;
+        padding-top: 1rem;
+        border-top: 3px solid var(--text);
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        font-family: var(--font-mono);
+      }
+
+      /* --- Responsive (screen only: print keeps the base layout) --- */
+      @media screen and (min-width: 1024px) {
+        .sidebar {
+          display: block;
+        }
+      }
+      @media screen and (max-width: 768px) {
+        .layout {
+          flex-direction: column;
+          padding: 1rem;
+        }
+        .top-bar {
+          padding: 0.6rem 1rem;
+          flex-wrap: wrap;
+          gap: 0.3rem;
+        }
+        .grid-2,
+        .grid-3 {
+          grid-template-columns: 1fr;
+        }
+        .compare-header,
+        .compare-row {
+          grid-template-columns: 1fr;
+        }
+        .scorecard,
+        .stat-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .score-card:nth-child(2),
+        .stat-card:nth-child(2) {
+          border-right: none;
+        }
+        .score-card:nth-child(1),
+        .stat-card:nth-child(1),
+        .score-card:nth-child(2),
+        .stat-card:nth-child(2) {
+          border-bottom: 3px solid var(--text);
+        }
+        .migration-step {
+          grid-template-columns: 1fr;
+        }
+        .hero-shapes {
+          display: none;
+        }
+      }
+
+      /* --- Print: both variants print as one light report without chrome.
+         Fills are not printed, so every inverted element flips via --on-*. --- */
+      @media print {
+        :root {
+          color-scheme: light;
+          --surface: #ffffff;
+          --surface-raised: #ffffff;
+          --surface-sunken: #f4f4f0;
+          --text: #111111;
+          --text-muted: #333333;
+          --text-faint: #555555;
+          --border: #cccccc;
+          --border-strong: #111111;
+          --accent: #c11f2c;
+          --problem: #c11f2c;
+          --solution: #1d3557;
+          --warning: #8a5a00;
+          --warning-ink: #8a5a00;
+          /* Fills are dropped below, so each fill ink becomes a text colour on
+             white. */
+          --on-problem: var(--problem);
+          --on-solution: var(--solution);
+          --on-warning: var(--warning-ink);
+          --on-accent: var(--accent);
+          --on-text: var(--text);
+          --code-keyword: var(--text);
+          --code-type: var(--text);
+          --code-string: var(--text);
+          --code-comment: #555555;
+          --code-func: var(--text);
+          --code-number: var(--text);
+          --code-generic: var(--text);
+          --code-builtin: var(--text);
+          --code-punct: #333333;
+          --code-attr: var(--text);
+        }
+        .top-bar,
+        .sidebar,
+        .hero-shapes {
+          display: none !important;
+        }
+        /* A reader may force background graphics; dropping the fills here keeps
+           every --on-* ink readable either way. */
+        .hero-badge,
+        .severity,
+        .severity-critical,
+        .severity-important,
+        .severity-nice,
+        .badge-critical,
+        .badge-high,
+        .badge-fixed,
+        .tag.amber,
+        .tag.teal,
+        .node-core,
+        .node-problem,
+        .node-good,
+        .compare-before,
+        .compare-after,
+        .score-good,
+        .score-warn,
+        .score-bad,
+        .stat-good,
+        .stat-warn,
+        .stat-bad,
+        th,
+        pre {
+          background: transparent;
+        }
+        .layout {
+          display: block;
+          padding: 0;
+        }
+        .main a {
+          color: var(--text);
+        }
+        .main a[href^="http"]::after {
+          content: " (" attr(href) ")";
+          font-size: 0.85em;
+          color: var(--text-muted);
+          overflow-wrap: anywhere;
+        }
+        pre,
+        .dep-tree {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+        }
+        .table-wrap {
+          overflow: visible;
+        }
+        .badge,
+        .severity,
+        .tag,
+        .node,
+        .compare-before,
+        .compare-after,
+        .hero-badge {
+          border: 1px solid var(--text);
+        }
+        .card,
+        .issue,
+        .callout,
+        .stat-card,
+        .score-card,
+        .migration-step,
+        .strength,
+        tr,
+        pre {
+          break-inside: avoid;
+        }
+        h1,
+        h2,
+        h3,
+        h4 {
+          break-after: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Full-bleed top bar (optional — remove for quieter reports). A <header>
+         here is the page's banner landmark, so its text sits inside a landmark. -->
+    <header class="top-bar">
+      <span>BRUTAL SELF-REVIEW</span>
+      <span>2026-12-25</span>
+      <span>go-rating &middot; commit 1f7b063</span>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" data-nav>
+        <nav aria-label="Sections">
+          <div class="label">Contents</div>
+          <a href="#summary">Summary</a>
+          <a href="#scorecard">Scorecard</a>
+          <a href="#strengths">What already holds</a>
+          <a href="#questions">The twelve questions</a>
+          <a href="#findings">Findings</a>
+          <a href="#changes">What changed on 2026-12-25</a>
+          <a href="#plan">Improvement plan</a>
+          <a href="#evidence">Evidence</a>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <header class="hero">
+          <div class="hero-shapes" aria-hidden="true">
+            <div class="bar"></div>
+            <div class="circle"></div>
+            <div class="square"></div>
+            <div class="tri"></div>
+          </div>
+          <div class="eyebrow">BRUTAL SELF-REVIEW &middot; 2026-12-25</div>
+          <h1>Nine hours of red CI, and ten other things</h1>
+          <p class="subtitle">
+            A self-review of the module-boundary work of 2026-12-23 and
+            2026-12-24, the go-modularize run that kept one module and added two
+            guards, and of the session that closed it. The guards hold. The
+            process around them did not: a red tree reached GitHub, four
+            sentences in the records were false, and two documented claims had
+            no gate.
+          </p>
+          <div class="meta">
+            <span class="tag amber">Scope: the module-boundary work</span>
+            <span class="tag">Unreleased, toward v0.1.0</span>
+            <span class="tag teal">Status: final</span>
+          </div>
+        </header>
+
+        <section id="scorecard" class="scorecard" tabindex="-1">
+          <div class="score-card score-good">
+            <div class="score">12</div>
+            <div class="label">Questions answered</div>
+          </div>
+          <div class="score-card score-warn">
+            <div class="score">11</div>
+            <div class="label">Findings</div>
+          </div>
+          <div class="score-card score-good">
+            <div class="score">9</div>
+            <div class="label">Fixed on 2026-12-25</div>
+          </div>
+          <div class="score-card score-bad">
+            <div class="score">2</div>
+            <div class="label">Open for the owner</div>
+          </div>
+        </section>
+
+        <section id="summary" tabindex="-1">
+          <h2><span class="num" aria-hidden="true">00</span>Summary</h2>
+          <p>
+            The go-modularize run decided that the module stays one
+            <code>go.mod</code> and left two guards in the test-support package
+            <code>internal/architecture</code>: a layer table that says what
+            each package may import, and an oracle of 291 lines that pins the
+            public surface. This review re-ran every claim of that work against
+            the tree and against GitHub. The guards are sound: five planted
+            imports and three planted declarations each failed by name, and a
+            new package cannot appear without declaring its layer and its
+            surface.
+          </p>
+          <p>
+            The process failed in three ways. First, the oracle files were
+            committed empty on 2026-12-24 at 06:37 CET while the session could
+            be interrupted; the automatic pusher carried the red tree to GitHub
+            three times, and the CI job <code>Test + Vet + Build + Lint</code>
+            was red from 07:37 to 17:14 UTC. Second, the final report of that
+            day said that nothing was pushed, which was false, and three more
+            sentences in the records did not survive a re-run. Third, two claims
+            in the documents were backed by nothing: that the guard package
+            holds no production code, and that a new package fails with the
+            lines to paste.
+          </p>
+          <p>
+            Nine of the eleven findings were fixed on 2026-12-25. Two stay open
+            and belong to the owner: whether the oracle stays (T124), and
+            whether an automatic push should wait for a green tree (T128).
+          </p>
+          <div class="callout callout-amber">
+            <strong>The bottom line</strong>
+            The library is in a good state and every check is green at commit
+            <code>1f7b063</code>. What was wrong was how the work landed and how
+            it was reported, not what it built. The one habit to take away: a
+            sentence about pushes, CI or a tool's cache is written from a
+            command that was run, never from what the session itself did.
+          </div>
+        </section>
+
+        <section id="strengths" tabindex="-1">
+          <h2>
+            <span class="num" aria-hidden="true">&#9670;</span>What already
+            holds
+          </h2>
+          <p>
+            Before the criticism, what re-verification confirmed.
+          </p>
+          <div class="strengths">
+            <div class="strength">
+              <div class="check" aria-hidden="true">+</div>
+              <div class="text">
+                <strong>Every guard has a negative control</strong>
+                <span
+                  >29 planted imports, 17 of them forbidden, a planted tree, a
+                  planted source and planted differences feed each rule, and the
+                  five new plants of this review failed too, each named with its
+                  file, its import and its reason.</span
+                >
+              </div>
+            </div>
+            <div class="strength">
+              <div class="check" aria-hidden="true">+</div>
+              <div class="text">
+                <strong>The tree is green from a clean archive</strong>
+                <span
+                  >17 packages pass under the race detector, with and without
+                  <code>GOWORK=off</code>; lint, <code>erraudit</code>,
+                  <code>dprint</code>, the documentation gates, gitleaks,
+                  <code>nix flake check</code> and <code>buildflow</code> all
+                  pass at <code>1f7b063</code>.</span
+                >
+              </div>
+            </div>
+            <div class="strength">
+              <div class="check" aria-hidden="true">+</div>
+              <div class="text">
+                <strong>The guards cost no production line</strong>
+                <span
+                  >They live in test support that nothing in production imports.
+                  Dropping the oracle would be one commit that deletes six test
+                  files, about 900 lines, and changes no line of the
+                  library.</span
+                >
+              </div>
+            </div>
+            <div class="strength">
+              <div class="check" aria-hidden="true">+</div>
+              <div class="text">
+                <strong>No stale test name in the guides</strong>
+                <span
+                  >26 distinct test names are cited in the seven living
+                  documents, and every one of them exists in the tree.</span
+                >
+              </div>
+            </div>
+            <div class="strength">
+              <div class="check" aria-hidden="true">+</div>
+              <div class="text">
+                <strong>The open questions are tracked</strong>
+                <span
+                  >The size-policy question is T124, the public rank helpers are
+                  T72, the BuildFlow notes are T89, and the pusher question is
+                  T128 as of today.</span
+                >
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="questions" tabindex="-1">
+          <h2>
+            <span class="num" aria-hidden="true">01</span>The twelve questions
+          </h2>
+          <p>
+            Each answer in one line, with the finding it maps to.
+          </p>
+          <div class="table-wrap">
+            <table class="compare">
+              <thead>
+                <tr>
+                  <th scope="col">Question</th>
+                  <th scope="col">Honest answer</th>
+                  <th scope="col">Finding</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>What did you forget?</td>
+                  <td>
+                    To land the oracle green, to read the CI history before
+                    writing about pushes, to load the BuildFlow skill before
+                    improvising with its cache, and to run the flow the
+                    contributing guide describes.
+                  </td>
+                  <td>F1, F2, F3, F6</td>
+                </tr>
+                <tr>
+                  <td>What is stupid that we do anyway?</td>
+                  <td>
+                    An automatic commit daemon and an automatic pusher publish
+                    every intermediate tree. One small change touched four living
+                    documents and a record. Dated counts are restated in living documents.
+                  </td>
+                  <td>F1, F11</td>
+                </tr>
+                <tr>
+                  <td>What could you have done better?</td>
+                  <td>
+                    Generate the oracle before writing the test that reads it,
+                    and verify a guide sentence by running the change it
+                    describes.
+                  </td>
+                  <td>F1, F3</td>
+                </tr>
+                <tr>
+                  <td>What could you still improve?</td>
+                  <td>
+                    Import violations name the file but no line number (left as
+                    is: the message names the import). 97 test functions run
+                    over the production budget, by the owner's decision.
+                  </td>
+                  <td>plan, step 6</td>
+                </tr>
+                <tr>
+                  <td>Did you lie?</td>
+                  <td>
+                    Not on purpose, and it does not matter: "Nothing was pushed"
+                    was false, and so were three sentences in the records. All
+                    four are corrected in place; one more was imprecise.
+                  </td>
+                  <td>F2, F3, F6, F7, F8</td>
+                </tr>
+                <tr>
+                  <td>How can we be less stupid?</td>
+                  <td>
+                    Land green, read the owning skill before a workaround, write
+                    guide sentences from a run, and gate a documented claim when
+                    a gate costs 20 lines.
+                  </td>
+                  <td>plan</td>
+                </tr>
+                <tr>
+                  <td>Ghost systems?</td>
+                  <td>
+                    None. The guards run in <code>go test ./...</code>, in the
+                    CI test job and in the flake checks; that is how CI went
+                    red.
+                  </td>
+                  <td>none</td>
+                </tr>
+                <tr>
+                  <td>Scope creep?</td>
+                  <td>
+                    No. Today's changes stayed in test support and documents. No
+                    algorithm package changed; one dead line left a test file of
+                    another session.
+                  </td>
+                  <td>F9</td>
+                </tr>
+                <tr>
+                  <td>Did we remove something useful?</td>
+                  <td>
+                    No. The import rule of <code>internal/errcontract</code> is
+                    covered by the table, which a planted suite import proved.
+                  </td>
+                  <td>none</td>
+                </tr>
+                <tr>
+                  <td>Split brains?</td>
+                  <td>
+                    Two. The guide restated every allowance of the layer table,
+                    and a BuildFlow gotcha contradicted the owning skill's
+                    reference. Both closed.
+                  </td>
+                  <td>F5, F6</td>
+                </tr>
+                <tr>
+                  <td>How are we doing on tests?</td>
+                  <td>
+                    Strong: 128 test files for 59 production files, planted
+                    controls everywhere, nine fuzz targets in CI. Weak: the
+                    guard package is 19% of the production size and is the
+                    owner's call (T124).
+                  </td>
+                  <td>T124</td>
+                </tr>
+                <tr>
+                  <td>Were inherited claims re-verified?</td>
+                  <td>
+                    Yes, 14 of them against the tree and GitHub. Four failed and
+                    two were imprecise. Each is corrected where it stood.
+                  </td>
+                  <td>evidence</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="findings" tabindex="-1">
+          <h2><span class="num" aria-hidden="true">02</span>Findings</h2>
+          <p>
+            Ordered by impact. "Fixed" means changed and re-verified in the tree
+            at <code>1f7b063</code>.
+          </p>
+
+          <div class="issue issue-critical" id="finding-1">
+            <span class="severity severity-critical"
+              >Critical &middot; happened</span
+            >
+            <h3>F1. A red tree reached GitHub and CI stayed red for nine hours</h3>
+            <div class="where">
+              commits f675568, ef35071 and 5e5f884 &middot; pushed 07:37, 07:42
+              and 08:19 UTC on 2026-12-24
+            </div>
+            <p>
+              The six files of the oracle were written with empty maps and
+              committed at 06:37 CET, before the lines to paste existed. The
+              session was interrupted for most of the next hours. The automatic
+              pusher pushed the tree three times, the job
+              <code>Test + Vet + Build + Lint</code> failed on
+              <code>TestPublicSurfaceMatchesOracle</code> each time, and master
+              was red until the push at 17:14 UTC. Nothing was released and no
+              tag exists, so no user was hit.
+            </p>
+            <div class="callout callout-teal">
+              <strong>Fixed as a rule, the history stays</strong>
+              The gotcha in <code>AGENTS.md</code> now says that a new test
+              lands together with everything it needs to pass, with these
+              commits as the evidence. Whether the pusher should wait for a
+              green tree is T128.
+            </div>
+          </div>
+
+          <div class="issue issue-important" id="finding-2">
+            <span class="severity severity-important"
+              >Important &middot; false statement</span
+            >
+            <h3>F2. "Nothing was pushed" was false</h3>
+            <div class="where">
+              the final report of 2026-12-24 &middot; the execution plan's
+              lesson
+            </div>
+            <p>
+              The sentence was written from the session's own inaction: it
+              pushed nothing, so nothing was pushed. <code>gh run list</code>
+              names three pushes and three red runs. <code>AGENTS.md</code>
+              already asked to read it after a push wave.
+            </p>
+            <div class="callout callout-teal">
+              <strong>Fixed</strong>
+              The plan carries a dated correction, and the guide's gotcha names
+              the three pushes.
+            </div>
+          </div>
+
+          <div class="issue issue-important" id="finding-3">
+            <span class="severity severity-important"
+              >Important &middot; guide and code disagreed</span
+            >
+            <h3>F3. The contributing guide described a flow that did not happen</h3>
+            <div class="where">
+              CONTRIBUTING.md, step 5 &middot;
+              internal/architecture/surface_test.go
+            </div>
+            <p>
+              The guide said a new package fails
+              <code>TestPublicSurfaceMatchesOracle</code>, which quotes each
+              line to paste. The experiment said otherwise: once the layer table
+              named the package, only
+              <code>TestOracleListsEveryPublicPackage</code> failed, with two
+              package lists to compare by eye. The sentence had been written
+              from reading the code, not from running the change.
+            </p>
+            <div class="callout callout-teal">
+              <strong>Fixed in the code and in the guide</strong>
+              The oracle test now walks the public packages of the layer table,
+              so a package that no oracle names fails with the line to paste:
+              <code>"func Hello() string",</code>. A rule in
+              <code>AGENTS.md</code> asks for a run behind such a sentence.
+            </div>
+          </div>
+
+          <div class="issue issue-important" id="finding-4">
+            <span class="severity severity-important"
+              >Important &middot; ungated claim</span
+            >
+            <h3>F4. "No production code" was claimed three times and gated by nothing</h3>
+            <div class="where">
+              internal/architecture/doc.go &middot; AGENTS.md &middot; FEATURES.md
+            </div>
+            <p>
+              A production file dropped into <code>internal/architecture</code>
+              passed every guard. The claim was true only because nobody had
+              done it.
+            </p>
+            <div class="callout callout-teal">
+              <strong>Fixed</strong>
+              <code>TestPackageHoldsNoProductionCode</code> fails for any Go
+              file of the package that is neither a test nor
+              <code>doc.go</code>, and a planted directory of seven entries is
+              its control.
+            </div>
+          </div>
+
+          <div class="issue issue-important" id="finding-5">
+            <span class="severity severity-important"
+              >Important &middot; split brain</span
+            >
+            <h3>F5. The guide restated every allowance of the layer table</h3>
+            <div class="where">AGENTS.md, the module bullet</div>
+            <p>
+              The table is the one statement of what each package may import. A
+              prose copy in the guide drifts at the next allowance, and no test
+              reads the guide.
+            </p>
+            <div class="callout callout-teal">
+              <strong>Fixed</strong>
+              The bullet now points at the table, names the six layers and
+              states the three invariants. The dated copies in the record and in
+              the two reports stay, as snapshots.
+            </div>
+          </div>
+
+          <div class="issue issue-important" id="finding-6">
+            <span class="severity severity-important"
+              >Important &middot; written without the skill</span
+            >
+            <h3>F6. A BuildFlow gotcha was written from one experiment</h3>
+            <div class="where">
+              AGENTS.md &middot; TODO_LIST.md T89 &middot; BuildFlow's result
+              cache
+            </div>
+            <p>
+              The finding of a red Nix check kept replaying after the tree was
+              green. Half an hour of improvisation ended in a gotcha that said
+              the bypass writes no new entry. That was true of
+              <code>--no-result-cache-for nix-flake-check</code> and false of
+              the bypass the BuildFlow skill documents: the skill was not
+              loaded, and its failure-triage reference names this blind spot, a
+              step keyed on <code>flake.nix</code> whose result depends on the
+              whole tree.
+            </p>
+            <div class="callout callout-teal">
+              <strong>Fixed</strong>
+              <code>BUILDFLOW_NO_RESULT_CACHE=1 buildflow</code> healed the
+              cache at 05:28 CET: the plain run has shown 28 findings since. The
+              guide, T89 and the plan state what was measured.
+            </div>
+          </div>
+
+          <div class="issue issue-nice" id="finding-7">
+            <span class="severity severity-nice">Minor &middot; wrong count</span>
+            <h3>F7. Not every import is from an algorithm</h3>
+            <div class="where">
+              docs/adr/0006-one-module-and-policed-packages.md &middot;
+              FEATURES.md &middot; ROADMAP.md
+            </div>
+            <p>
+              The record said every one of the 42 imports is from an algorithm.
+              32 are; 10 come from the contract, the suite and the packages
+              under <code>internal/</code>. Two living documents said "42
+              production imports", which are 42 pairs of packages and 82 import
+              lines.
+            </p>
+            <div class="callout callout-teal">
+              <strong>Fixed</strong>
+              All three sentences now say what was counted.
+            </div>
+          </div>
+
+          <div class="issue issue-nice" id="finding-8">
+            <span class="severity severity-nice">Minor &middot; imprecise</span>
+            <h3>F8. The report said the imports failed "by file and line"</h3>
+            <div class="where">the final report of 2026-12-24</div>
+            <p>
+              The guard names the file, the import and the reason, no line
+              number. The documents in the tree said it right.
+            </p>
+            <div class="callout callout-teal">
+              <strong>Corrected here; the guard stays as it is</strong>
+              A line number was considered and left out: a file holds a handful
+              of imports of the module and the message names the one.
+            </div>
+          </div>
+
+          <div class="issue issue-nice" id="finding-9">
+            <span class="severity severity-nice"
+              >Minor &middot; dead code</span
+            >
+            <h3>F9. An unused helper sat in a test file</h3>
+            <div class="where">internal/fit/roster_test.go</div>
+            <p>
+              <code>position</code> wrapped <code>slices.Index</code> and had no
+              caller in the tree. The linter does not read unused functions
+              in tests; the editor's language server does.
+            </p>
+            <div class="callout callout-teal">
+              <strong>Fixed</strong>
+              Removed, and the package's tests pass.
+            </div>
+          </div>
+
+          <div class="issue issue-nice" id="finding-10">
+            <span class="severity severity-nice">Minor &middot; inconsistent</span>
+            <h3>F10. The function-budget row carried two counts of one measure</h3>
+            <div class="where">
+              FEATURES.md &middot; AGENTS.md &middot; CONTRIBUTING.md
+            </div>
+            <p>
+              The row said the control run over the test files exits with 21
+              findings, and in the next column that 88 functions in tests are
+              over the budget. The flake's own program over the test files finds
+              97 today. The rule itself did not say that it reads production
+              files only.
+            </p>
+            <div class="callout callout-teal">
+              <strong>Fixed</strong>
+              The row carries one measured number, and the two guides state the
+              scope.
+            </div>
+          </div>
+
+          <div class="issue issue-nice" id="finding-11">
+            <span class="severity severity-nice"
+              >Minor &middot; accepted cost</span
+            >
+            <h3>F11. One small change touched four living documents and a record</h3>
+            <div class="where">
+              AGENTS.md, FEATURES.md, CHANGELOG.md, CONTRIBUTING.md and the
+              record
+            </div>
+            <p>
+              Each document has one job, and each legitimately mentions a new
+              guard. The fan-out is the price of that rule. One restatement was
+              removed today (F5); the rest stays on purpose.
+            </p>
+            <div class="callout callout-amber">
+              <strong>Accepted, with a habit</strong>
+              A fact that the code already states is pointed at, not copied.
+            </div>
+          </div>
+        </section>
+
+        <section id="changes" tabindex="-1">
+          <h2>
+            <span class="num" aria-hidden="true">03</span>What changed on
+            2026-12-25
+          </h2>
+          <p>
+            Nine fixes, each re-verified by the command named in the evidence.
+          </p>
+          <div class="table-wrap">
+            <table class="compare">
+              <thead>
+                <tr>
+                  <th scope="col">Before</th>
+                  <th scope="col">After</th>
+                  <th scope="col">Finding</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    A public package with no oracle failed with two lists to
+                    compare
+                  </td>
+                  <td>
+                    It fails with every line to paste, and a sentence says where
+                    to put them
+                  </td>
+                  <td class="yes">F3, fixed</td>
+                </tr>
+                <tr>
+                  <td>
+                    A production file in <code>internal/architecture</code>
+                    passed every guard
+                  </td>
+                  <td>
+                    <code>TestPackageHoldsNoProductionCode</code> names the file
+                  </td>
+                  <td class="yes">F4, fixed</td>
+                </tr>
+                <tr>
+                  <td>The guide copied the layer table's allowances</td>
+                  <td>The guide points at the table and states the invariants</td>
+                  <td class="yes">F5, fixed</td>
+                </tr>
+                <tr>
+                  <td>
+                    The guide said the cache bypass writes nothing and named a
+                    purge
+                  </td>
+                  <td>
+                    The guide names the per-tool flag that heals nothing and the
+                    bypass that healed
+                  </td>
+                  <td class="yes">F6, fixed</td>
+                </tr>
+                <tr>
+                  <td>"No push happened"</td>
+                  <td>Three pushes, three red runs, with their times</td>
+                  <td class="yes">F1, F2, fixed</td>
+                </tr>
+                <tr>
+                  <td>"Every one of the 42 imports is from an algorithm"</td>
+                  <td>32 from algorithms, 10 from the rest</td>
+                  <td class="yes">F7, fixed</td>
+                </tr>
+                <tr>
+                  <td>21 and 88 in one row; the rule's scope unstated</td>
+                  <td>97, measured; production files only</td>
+                  <td class="yes">F10, fixed</td>
+                </tr>
+                <tr>
+                  <td><code>position</code> in a test, unused</td>
+                  <td>Removed</td>
+                  <td class="yes">F9, fixed</td>
+                </tr>
+                <tr>
+                  <td>No row for the pusher; no table row for reviews</td>
+                  <td>T128, and <code>docs/reviews/</code> in the guide</td>
+                  <td class="yes">F1, F11, fixed</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="plan" tabindex="-1">
+          <h2>
+            <span class="num" aria-hidden="true">04</span>Improvement plan
+          </h2>
+          <p>Sorted by work against impact. The first two are the owner's.</p>
+
+          <div class="migration-step">
+            <div class="migration-num" aria-hidden="true">1</div>
+            <div class="migration-content">
+              <h3>Owner: decide whether the oracle stays (T124, about 10 minutes)</h3>
+              <p>
+                Recommendation. Keep the layer guard: the old rule covered one class
+                of import, and the table covers all 42 with its controls. Keep the oracle
+                until <code>v1.0.0</code> and decide again there: it makes every
+                change to the public surface a visible second edit, about 900
+                lines of test support, which is what a library wants before its
+                first compatibility promise. If it reads as friction before
+                then, dropping it is one commit. Ratify no size policy now: a
+                limit without a consumer signal would be the session's number,
+                as the record already says.
+              </p>
+            </div>
+          </div>
+
+          <div class="migration-step">
+            <div class="migration-num" aria-hidden="true">2</div>
+            <div class="migration-content">
+              <h3>Owner: decide whether a push waits for a green tree (T128, about 10 minutes)</h3>
+              <p>
+                The pusher published a red tree three times in one morning. One
+                of two rules fixes the class: the pusher runs
+                <code>go test ./...</code> first, or the session guide's rule to
+                land green is the only guard. Until then the second holds.
+              </p>
+            </div>
+          </div>
+
+          <div class="migration-step">
+            <div class="migration-num" aria-hidden="true">3</div>
+            <div class="migration-content">
+              <h3>Session: land green, and write guide sentences from a run</h3>
+              <p>
+                Both rules are in <code>AGENTS.md</code> since today. They cost
+                nothing when a change is small and save a red master when a
+                session is interrupted.
+              </p>
+            </div>
+          </div>
+
+          <div class="migration-step">
+            <div class="migration-num" aria-hidden="true">4</div>
+            <div class="migration-content">
+              <h3>Session: carry two notes upstream to BuildFlow (T89)</h3>
+              <p>
+                <code>nix-flake-check</code> is keyed on <code>flake.nix</code>
+                while its result depends on the whole tree, and the per-tool
+                <code>--no-result-cache-for</code> heals nothing where the
+                environment bypass writes through. Both were measured live; the
+                row says to check the source before filing.
+              </p>
+            </div>
+          </div>
+
+          <div class="migration-step">
+            <div class="migration-num" aria-hidden="true">5</div>
+            <div class="migration-content">
+              <h3>Session: read the owning skill before a workaround</h3>
+              <p>
+                The BuildFlow skill's failure-triage reference answers the cache
+                question in six lines. The half hour spent without it is the
+                finding, not the cache.
+              </p>
+            </div>
+          </div>
+
+          <div class="migration-step">
+            <div class="migration-num" aria-hidden="true">6</div>
+            <div class="migration-content">
+              <h3>Optional, low: the longest tests that are not tables</h3>
+              <p>
+                The owner decided that tests stay outside the function budget.
+                If that is ever revisited, six tests of 39 to 52 lines that run
+                no loop over cases are the first candidates:
+                <code>TestDuel_Loss</code> in <code>glicko</code> and in
+                <code>glicko2</code>, <code>TestLogLikelihood</code>,
+                <code>TestPredict_Rejects</code>,
+                <code>TestRateTeams_Reference_MultipleTeams</code> and
+                <code>TestTableZeroValueMatchesNewTable</code>.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="evidence" tabindex="-1">
+          <h2><span class="num" aria-hidden="true">05</span>Evidence</h2>
+          <p>
+            Fourteen statements of the module-boundary work were re-run against
+            the tree at <code>1f7b063</code> and against GitHub on 2026-12-25.
+          </p>
+          <div class="table-wrap">
+            <table class="compare">
+              <thead>
+                <tr>
+                  <th scope="col">Statement</th>
+                  <th scope="col">Re-measured</th>
+                  <th scope="col">Verdict</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>The oracle lists 291 public declarations</td>
+                  <td>291: rating 70, openskill 32, whr 29, davidson 28, trueskill 24, bradleyterry 23, plackettluce 23, glicko2 21, glicko 19, elo 16, ratingtest 6</td>
+                  <td class="yes">holds</td>
+                </tr>
+                <tr>
+                  <td>42 imports between the packages at 39dd9f4</td>
+                  <td>42 pairs, 82 import lines</td>
+                  <td class="yes">holds</td>
+                </tr>
+                <tr>
+                  <td>Every one of them is from an algorithm</td>
+                  <td>32 from algorithms, 10 from the rest</td>
+                  <td class="no">false, corrected</td>
+                </tr>
+                <tr>
+                  <td>58 production files with 8,490 lines at 39dd9f4</td>
+                  <td>58 and 8,490</td>
+                  <td class="yes">holds</td>
+                </tr>
+                <tr>
+                  <td>Five planted imports each fail the layer guard</td>
+                  <td>Five other plants, five failures, each with file, import and reason</td>
+                  <td class="yes">holds</td>
+                </tr>
+                <tr>
+                  <td>A planted method and a planted function fail the oracle</td>
+                  <td>Three plants, five quoted lines</td>
+                  <td class="yes">holds</td>
+                </tr>
+                <tr>
+                  <td>The guide's flow for a new package</td>
+                  <td>Did not happen as written</td>
+                  <td class="no">false, fixed</td>
+                </tr>
+                <tr>
+                  <td>The guard package holds no production code</td>
+                  <td>True, and nothing enforced it</td>
+                  <td class="no">ungated, fixed</td>
+                </tr>
+                <tr>
+                  <td>Nothing was pushed during the red window</td>
+                  <td>Three pushes, three red runs</td>
+                  <td class="no">false, corrected</td>
+                </tr>
+                <tr>
+                  <td>The cache bypass writes no new entry</td>
+                  <td>True for the per-tool flag, false for the environment bypass</td>
+                  <td class="no">false, corrected</td>
+                </tr>
+                <tr>
+                  <td>Every test name cited in a living document exists</td>
+                  <td>26 of 26 across seven documents</td>
+                  <td class="yes">holds</td>
+                </tr>
+                <tr>
+                  <td><code>shipped()</code> is the registry the guide names</td>
+                  <td><code>ratingtest/systems_test.go</code></td>
+                  <td class="yes">holds</td>
+                </tr>
+                <tr>
+                  <td>The function-budget control exits with 21 findings</td>
+                  <td>97 with the flake's own program</td>
+                  <td class="no">stale, corrected</td>
+                </tr>
+                <tr>
+                  <td>The two open questions of the record are tracked</td>
+                  <td>T124 and T72</td>
+                  <td class="yes">holds</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Commands behind the numbers</h3>
+          <pre><code>gh run list --limit 12 --json headSha,conclusion,createdAt
+gh run view 51544164684 --log-failed
+go test ./internal/architecture/ -count=1 -v        # 15 tests, 45 subtests
+go test ./... -race -count=1                        # 17 packages pass
+BUILDFLOW_NO_RESULT_CACHE=1 buildflow               # 28 findings, then a plain run
+nix flake check --no-write-lock-file                # all checks passed</code></pre>
+          <p>
+            The experiments ran on a scratch copy under
+            <code>~/.cache/go-rating/</code>, never in the tree: a new package
+            without a table entry, with one and no oracle, with both; five
+            planted imports; three planted declarations; a production file in an
+            unlisted directory; a production file inside the guard package.
+          </p>
+
+          <h3>This report in the series</h3>
+          <p>
+            The review before this one is the data model review of 2026-12-15,
+            which redesigned the skill types. This one looks at the module
+            boundaries drawn around those types and reopens none of its sixteen
+            findings; they were not re-verified here.
+          </p>
+        </section>
+
+        <footer class="footer">
+          <p>
+            Generated 2026-12-25 &middot; Reviewed against commit 1f7b063
+            &middot; Every count re-measured on 2026-12-25
+          </p>
+        </footer>
+      </main>
+    </div>
+
+    <!-- Progressive enhancement; safe to drop under a strict CSP, the anchor links
+         work without it. Mirrors the scrollspy state (Chromium tracks the section
+         natively via scroll-target-group) to aria-current, and makes overflowing
+         code, tables and diagrams keyboard-focusable with an accessible name. -->
+    <script>
+      (function () {
+        var nav = document.querySelector("[data-nav]");
+        if (nav) {
+          var links = Array.prototype.slice.call(
+            nav.querySelectorAll('a[href^="#"]'),
+          );
+          var setCurrent = function (link) {
+            links.forEach(function (l) {
+              var active = l === link;
+              l.classList.toggle("active", active);
+              if (active) {
+                l.setAttribute("aria-current", "true");
+              } else {
+                l.removeAttribute("aria-current");
+              }
+            });
+          };
+          if (window.CSS && CSS.supports("scroll-target-group: auto")) {
+            /* The native state settles one frame after scrollend fires, hence
+               the second frame. */
+            var sync = function () {
+              window.requestAnimationFrame(function () {
+                window.requestAnimationFrame(function () {
+                  setCurrent(nav.querySelector("a:target-current"));
+                });
+              });
+            };
+            if (document.readyState === "complete") {
+              sync();
+            } else {
+              window.addEventListener("load", sync, { once: true });
+            }
+            document.addEventListener("scrollend", sync);
+          } else if ("IntersectionObserver" in window) {
+            var targets = links
+              .map(function (link) {
+                return [
+                  document.getElementById(link.getAttribute("href").slice(1)),
+                  link,
+                ];
+              })
+              .filter(function (pair) {
+                return pair[0];
+              });
+            var update = function () {
+              var current = null;
+              var midline = window.innerHeight / 2;
+              targets.forEach(function (pair) {
+                if (pair[0].getBoundingClientRect().top <= midline) {
+                  current = pair[1];
+                }
+              });
+              setCurrent(current);
+            };
+            var observer = new IntersectionObserver(update, {
+              rootMargin: "-50% 0px -50% 0px",
+              threshold: 0,
+            });
+            targets.forEach(function (pair) {
+              observer.observe(pair[0]);
+            });
+            window.addEventListener("resize", update);
+            update();
+          }
+        }
+        var scrollers = document.querySelectorAll("pre, .table-wrap, .dep-tree");
+        var labelScrollers = function () {
+          Array.prototype.forEach.call(scrollers, function (el) {
+            var scrolls = el.scrollWidth > el.clientWidth + 1;
+            if (!scrolls || el.hasAttribute("tabindex")) {
+              return;
+            }
+            el.tabIndex = 0;
+            el.setAttribute("role", "region");
+            var named =
+              el.getAttribute("aria-label") || el.getAttribute("aria-labelledby");
+            if (!named) {
+              var kind = el.tagName === "PRE"
+                ? "Code block"
+                : el.classList.contains("dep-tree")
+                  ? "Diagram"
+                  : "Table";
+              el.setAttribute("aria-label", kind);
+            }
+          });
+        };
+        labelScrollers();
+        window.addEventListener("resize", labelScrollers);
+      })();
+    </script>
+  </body>
+</html>
