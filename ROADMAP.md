@@ -145,7 +145,7 @@ The shape of a match, a game and a rejected value. The bounded work is in
   `go.mod` passes its gates: no consumer composes the contract, or one
   algorithm, without the rest, and the helpers under `internal/` need the one
   module. The module stays one, and the tests of `internal/architecture` pin
-  its 42 production imports and its 291 public declarations. The owner either
+  its 42 imports between packages in production code and its 291 public declarations. The owner either
   ratifies a size policy, a limit of packages per module or of public
   declarations per package, or accepts on the record one module whose `rating`
   package exports 70 declarations. A limit, once set, decides when the gates
