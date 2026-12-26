@@ -70,17 +70,35 @@ The shape of a match, a game and a rejected value. The bounded work is in
   permits only Xbox Live games or non-commercial projects to use TrueSkill(TM)."
   The owner has to confirm whether a public library may carry the name, or
   whether the package needs a rename before the repository is pushed.
+  Update 2026-12-26, decided: the owner delegated the rulings of this list to the
+  session ("just do what you think is right, v0.1.0"); each stands unless the owner
+  overrules it.
+  Update 2026-12-26: kept. The package carries the name of the algorithm it
+  implements, and its package comment says that TrueSkill is a trademark of
+  Microsoft Corporation and that this is an independent implementation of the
+  published algorithm. A rename after `v0.1.0` is a breaking change and would
+  get its own plan.
 - Does "no error or warning line" for the BuildFlow gate accept a reasoned baseline (`buildflow baseline add <tool:rule>`) for rule families the project declines on principle, such as `stdlib2lo` in a module that does not want `samber/lo`? Until the owner rules, a finding counts as open until it disappears through code and configuration.
+  Update 2026-12-26: yes. A committed baseline with its reason written in
+  `AGENTS.md` satisfies "no error or warning line" for a rule family the
+  project declines on principle and for the clone groups it judged harmless.
+  A red gate is never baselined.
 - Parallel sessions in one repository. On 2026-12-07 at least four `crush`
   sessions edited this repository at the same time, while the auto-commit daemon
   committed every intermediate state (`docs/status/2026-12-08_11-09_deduplication-run-status.md`,
   d6). The owner has to say whether that is wanted and, if not, which rule
   applies: one session per repository, a per-package claim in `AGENTS.md`, or a
   lock file.
+  Update 2026-12-26: a claim per package, one session per document, and the
+  modification times of the files are read before a task starts. A session
+  names the files of a task in every prompt it gives.
 - `rating.InputRanks` and `rating.RankOrder` in the public API. They were added
   on 2026-12-07 for the pairwise adapter, `trueskill`, `openskill` and
   `ratingtest`. Before `v0.1.0` the owner has to decide whether they stay public
   or move to a package under `internal/`.
+  Update 2026-12-26: they move to a package under `internal/` before `v0.1.0`.
+  Four callers inside the module use them and no user needs them, so they are
+  not part of the contract of the first release.
 - The idle band of `glicko2`. Glickman's Glicko-2 document grows the deviation
   of an idle player without a cap (`phi* = sqrt(phi^2 + sigma^2)`, checked
   against the document and its implementations on 2026-12-24), while this
@@ -89,10 +107,17 @@ The shape of a match, a game and a rejected value. The bounded work is in
   The cap-at-350 of the original Glicko paper is matched exactly and pinned by
   `glicko.TestDefault_Constant`. The owner decides whether `glicko2` keeps the
   extension or follows the uncapped paper before the first tag.
+  Update 2026-12-26: kept. An idle player never ends a rating period with
+  less uncertainty than it brought, so the band stays and the glossary states
+  it.
 - The `art-dupl` standard. Three measures exist: the CLI at `-t 1` (13 groups on
   2026-12-08), the default of `-t 5` (3 groups) and BuildFlow's `art-dupl` step
   (10 findings, its flags unknown). The owner has to name the standard and say
   whether the accepted groups are pinned in a committed baseline.
+  Update 2026-12-26: `art-dupl -t 5 .` is the quick measure, the `art-dupl`
+  step of BuildFlow is the gate, and the clone groups judged harmless are
+  accepted in `.buildflow-baseline.json`, with the command, the threshold and
+  the count in `AGENTS.md`.
 - The public data model before `v0.1.0`. May `glicko.RatePeriod` and
   `glicko2.RatePeriod` take the games of a rating period as pairs
   (`RatePeriod(player, games ...Game)`), may `Add` and `AddTie` of
@@ -108,6 +133,9 @@ The shape of a match, a game and a rejected value. The bounded work is in
   `AddTie` return an error wrapping `ErrSelfComparison` and record nothing
   (`d20e625`); all three are recorded in ADR 0005, and the owner confirms or
   reverts before `v0.1.0`.
+  Update 2026-12-26: confirmed. The code of 2026-12-26 is the contract of
+  `v0.1.0`: all three changes stand and nothing else moves without a user who
+  asks for it.
 - A system that was never built. `trueskill.TrueSkill{}` rates and returns
   numbers, and `openskill.OpenSkill{}` holds a nil model. Reject the zero
   value of the five online systems with the package's `ErrInvalidOption`, or
@@ -124,11 +152,17 @@ The shape of a match, a game and a rejected value. The bounded work is in
   keeps it there until the message tables replace it and says it is trashed then, and a
   cache directory is lost with the cache. The owner says whether it is trashed, kept
   or committed (`TODO_LIST.md`, T105).
+  Update 2026-12-26: kept where it is until the owner trashes it; no session
+  deletes a directory it did not create.
 - The seeding-name grep at push time. `AGENTS.md:63` asks for a search of the tree for
   the name of the seeding platform before every commit and before the push, and this
   repository never names the platform, so a session has nothing to search for until
   the owner names the platform to it. The owner also says who runs the search
   (`TODO_LIST.md`, T106).
+  Update 2026-12-26: the platform is named in a command the owner runs, or in
+  a hook outside the repository; no file of the repository may hold the name.
+  Until one of the two exists, a session states before every push that the
+  gate did not run.
 - A confabulated summary. On 2026-12-15 a session received an injected
   conversation summary that described a half-finished refactor which never
   existed in any branch (`docs/status/archived/2026-12-15_03-54_float64-refactor-verdict-status.md`,
@@ -140,6 +174,9 @@ The shape of a match, a game and a rejected value. The bounded work is in
   `git log` cannot say what a commit carries. The owner of the daemon says
   whether it can name the files.
   The history cleanup planned before the first push, grouped commits with real messages, never ran: the pushes began on 2026-12-16 with the daemon's commits, and whether a grouped history is still wanted is the owner's call (`docs/status/2026-12-08_13-58_go-rating-planning-status.md`, section f, item 44).
+  Update 2026-12-26: the history stays as it is. The squash planned before the
+  first push is closed, and no force push is made. The messages of the daemon
+  remain the daemon owner's to answer.
 
 - The size of the module and of its packages. The go-modularize skill ran on
   2026-12-23 and 2026-12-24 (`docs/modularization/2026-12-24_PROPOSAL.html`,
@@ -152,6 +189,9 @@ The shape of a match, a game and a rejected value. The bounded work is in
   declarations per package, or accepts on the record one module whose `rating`
   package exports 70 declarations. A limit, once set, decides when the gates
   run again (`TODO_LIST.md`, T124).
+  Update 2026-12-26: one module. The layer guard stays, the six files of the
+  public-surface oracle stay until `v0.1.0` is tagged, and no size policy is
+  ratified now.
 
 ## Non-goals
 
