@@ -17,22 +17,21 @@ opponent (`glicko2/period.go` lines 27 to 29; `glicko` restates it at `glicko/pe
 
 Callers today: `Duel` wires `RatePeriod` as its rate function (`glicko2/glicko2.go` line 162)
 and `duel.Duel` calls it once per side (`internal/duel/duel.go` lines 29 to 43), so `Duel` and
-`Rate` rate one match, never a period; the direct callers rate one player, the worked example
+`Rate` rate one match, never a period; the direct callers rate one player: the worked example
 (`glicko2/example_test.go` lines 12 to 26), the README (`README.md` lines 130 to 137) and the
 golden test (`glicko2/golden_test.go` line 107). To rate a period of many players a caller
 keeps every prior `Skill`, builds each player's `Game` list from the priors, calls `RatePeriod`
-once per player and routes the players without games to `Idle(player, 1)`
-(`glicko2/period.go` line 84). A posterior fed inside the period breaks the quoted contract:
-the simultaneous update becomes a chain of one-game periods whose results depend on the order
-picked.
+once per player and routes players without games to `Idle(player, 1)` (`glicko2/period.go`
+line 84). A posterior fed inside the period breaks the quoted contract: the simultaneous
+update becomes a chain of one-game periods whose results depend on the order picked.
 
 ## The need
 
 An application that stores games per rating period needs one call per period: it hands over
 its roster of prior skills and the games the period produced, and gets one posterior `Skill`
-per player back, players without games included. Today it writes those four steps in its own
-code, and each is a place where a posterior can slip in where a prior belongs, a player can be
-forgotten on a quiet day, or two players end up rated against different snapshots of the roster.
+per player back, players without games included. Today it writes those four steps by hand, and
+each can slip a posterior in where a prior belongs, forget a player on a quiet day, or rate
+two players against different snapshots of the roster.
 
 ## The proposal
 
@@ -107,7 +106,7 @@ a fact of the signature, and a bulk form can follow when an application asks.
   and matches `Duel`'s two one-game periods; a key missing from priors is rated from the
   newcomer; priors keys without games idle; the rejections of `TestRatePeriod_Rejects`
   (`glicko2/period_test.go` lines 23 to 40) restated on the keyed shape, plus self-game, NaN
-  key and first-error-in-input-order.
+  key and input order.
 - A property case: for a generated period, `RatePeriods` equals, per player, a hand-built
   `RatePeriod` call on the priors and `Idle` for the keys without games, inputs unchanged.
 - The golden values unchanged: one batched case over the paper's example priors reproduces the
@@ -126,7 +125,7 @@ the `ErrSelfGame` sentinel and its rows in `glicko2/errors_test.go` (`TestSentin
 `internal/architecture/surface_oracle_online_test.go` lines 46 to 68; a glossary row for the
 keyed `Period game` in `docs/DOMAIN_LANGUAGE.md`; the json tags of `PeriodGame` pinned by a
 test (`AGENTS.md` line 66). No layer row changes: `glicko2` already sits in the algorithms
-layer (`internal/architecture/layers_test.go` lines 52 to 65). The FEATURES row of `glicko2`
+layer (`internal/architecture/layers_test.go` lines 52 to 65); the FEATURES row of `glicko2`
 (`FEATURES.md` line 49) and the CHANGELOG follow when it lands.
 
 ## Open questions for the owner
@@ -139,9 +138,8 @@ layer (`internal/architecture/layers_test.go` lines 52 to 65). The FEATURES row 
 
 ## Sources
 
-- `AGENTS.md`, `docs/DOMAIN_LANGUAGE.md`, `ROADMAP.md` (line 18), read 2026-12-26.
+- `AGENTS.md`, `docs/DOMAIN_LANGUAGE.md`, `ROADMAP.md` (line 18), `README.md` lines 126 to 137, `FEATURES.md` line 49, read 2026-12-26.
 - `docs/planning/2026-12-25_16-31_from-a-green-tree-to-a-tagged-v0.1.0.md`, task T1 at line 200, read 2026-12-26.
 - `glicko2/period.go`, `glicko2/glicko2.go`, `glicko2/rate_test.go`, `glicko2/example_test.go`, `glicko2/period_test.go`, `glicko2/golden_test.go`, `glicko2/glicko2_test.go`, `glicko2/errors_test.go`, read 2026-12-26.
 - `glicko/period.go`, `rating/table.go`, `rating/errors.go`, `internal/duel/duel.go`, `internal/architecture/layers_test.go`, `internal/architecture/surface_oracle_online_test.go`, read 2026-12-26.
-- `README.md` lines 126 to 137, `FEATURES.md` line 49, read 2026-12-26.
 - Mark Glickman, "Example of the Glicko-2 system" (2012), http://www.glicko.net/glicko/glicko2.pdf, fetched 2026-12-26; the local copy sits under `~/.cache/go-rating/glicko2-batching-note/` and is never committed.
