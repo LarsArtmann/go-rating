@@ -1,4 +1,4 @@
-package rating
+package ranks
 
 import (
 	"math"
