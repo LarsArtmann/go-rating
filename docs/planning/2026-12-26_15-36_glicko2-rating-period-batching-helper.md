@@ -115,6 +115,7 @@ a fact of the signature, and a bulk form can follow when an application asks.
 - A fuzz target `FuzzRatePeriods` beside `FuzzRatePeriod` (`glicko2/glicko2_test.go` line 208):
   NaN and extreme skills, self-games and duplicate pairs end in an error or finite results,
   never a panic.
+
 ## What it changes and what it costs
 
 New `glicko2/batch.go` (the type, the function, the grouping, the checks; functions under 30
