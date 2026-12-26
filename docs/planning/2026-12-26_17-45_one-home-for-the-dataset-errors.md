@@ -53,6 +53,7 @@ Eight meanings span two or more packages: the empty dataset (`no_games` in three
 `no_rankings` in the fourth), `Convergence`, the `Self-comparison` (plus `plackettluce`'s
 repeated-competitor rejection inside `ErrInvalidRanking`), the invalid `Key`, the invalid option,
 the missing skill, the missing finite estimate and the disconnected graph (`Connected`).
+
 ## What a caller sees today
 
 `errors.Is` matches by code and family and walks no chain (`docs/adr/0004`, rule 5), so a sentinel
@@ -62,7 +63,8 @@ treats one condition the same way names every sentinel of that condition, packag
 ```go
 // emptyDataset reports whether either fit rejected its dataset for
 // holding nothing; the same condition is four sentinels in four packages.
-func emptyDataset(err error) bool {	return errors.Is(err, bradleyterry.ErrNoGames) ||
+func emptyDataset(err error) bool {
+	return errors.Is(err, bradleyterry.ErrNoGames) ||
 		errors.Is(err, davidson.ErrNoGames) ||
 		errors.Is(err, whr.ErrNoGames) ||
 		errors.Is(err, plackettluce.ErrNoRankings)
@@ -113,13 +115,13 @@ the owner to rule on, since the roadmap bullet stays open until the owner closes
 2. The duplication is accepted twice: ADR 0005 decision 12 accepts the sentinel block of a package
    "because ADR 0004 wants a code to name its package", and its cost section states the batch
    packages do not share one sentinel for a self-comparison and "ADR 0004 decides per-package
-codes, so this is accepted" (lines 32 and 67 of the record).
+   codes, so this is accepted" (lines 32 and 67 of the record).
 3. The meanings are not perfectly aligned, and one sentinel per condition would flatten real
-differences: `ErrNoFiniteEstimate` means "never wins or never loses" in `bradleyterry` and
+   differences: `ErrNoFiniteEstimate` means "never wins or never loses" in `bradleyterry` and
    `davidson` and "never loses a ranking" in `plackettluce`, which also has `ErrNeverFirst`; `whr`
    has `ErrNegativeDay` and no graph, `plackettluce` no `ErrDisconnected`.
 4. The fits already share the machinery without sharing the sentinels: `Configure`,
-`NoConvergence` and `InOrder` take the sentinel as an argument (`internal/fit/fit.go`, lines 57,
+   `NoConvergence` and `InOrder` take the sentinel as an argument (`internal/fit/fit.go`, lines 57,
    93 and 147). That seam is the one home the code rule allows: one home for the iteration, each
    package owning its code.
 
@@ -141,6 +143,7 @@ Whichever option the owner picks:
   stays reached by at least one pinned path (`internal/errcontract/paths.go`, lines 58 to 68).
 - No panic: a sentinel is a package-level value built once, and `errorcontext.Of` rebuilds the
   message without mutating the cause (`AGENTS.md`, line 68).
+
 ## Tests it needs
 
 - Under (a), no new test: the guards exist and hold the guarantee section. If the owner aligns the
