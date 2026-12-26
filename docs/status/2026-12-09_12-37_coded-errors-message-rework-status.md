@@ -43,6 +43,9 @@
 >   that never loses, a Davidson dataset that is not connected.
 > - A negative `openskill.Model` passed to `openskill.New`: I read that it
 >   indexes an array out of range and panics; I did not execute it.
+>   Read on 2026-12-26: it cannot happen. `Model` is `uint8`, a negative
+>   value converts to 255, and `New` rejects every value above the maximum
+>   since `b882a6c`.
 > - Which linter made the other session change `familyError` (section d, d3).
 
 ## What this session was asked, and what it did
@@ -227,6 +230,10 @@ second is a defect:
   a negative `openskill.Model` in `New`. Whether they become coded errors or
   documented panics is question g2.
 
+  Update 2026-12-26: a negative `openskill.Model` cannot exist, because
+  `Model` is `uint8` and `New` rejects every value above the maximum since
+  `b882a6c`.
+
 ## e) WHAT WE SHOULD IMPROVE
 
 | #       | Improve                                                                                                                                                                                                                                                                                                                                                                                                                                       | Why                                                                                              |
@@ -238,7 +245,7 @@ second is a defect:
 | ~~e5~~  | ~~One package at a time, with its tests, its example and the catalogue line, verified before the next~~ **Won't implement — the rework this item sequences is finished (message tables of 2026-12-11 and the guards with them); the lesson stands recorded in this section for the next sweep.**                                                                                                                                              | ~~the sweep left seven packages half-verified~~                                                  |
 | e6      | A rule for parallel sessions: run the tests of a package before committing an edit to a file another session is changing, and never replace a comparison in a guard without reading its test (T34 asks for the rule) **→ routed to TODO_LIST Low impact section, the "Write the session-concurrency rule into `AGENTS.md` once the owner has chosen one" row (T34; the parallel-sessions question is still open in ROADMAP, Open questions)** | d3 happened because two sessions edited one file within half an hour without a rule              |
 | ~~e7~~  | ~~`withMessage` copies the context map, the exit code and the HTTP status of an error that never carries them. Measure; if it costs, skip the copies of what is empty~~ done at `ac5c866`                                                                                                                                                                                                                                                     | ~~a rejection path allocates one error per call; the ADR quotes the old numbers (c9)~~           |
-| ~~e8~~      | ~~`openskill.New` must reject a model below `PlackettLuce` with `rating.ErrUnsupported`, not panic~~ **NOT-DO — read as a panic, but it cannot happen. `Model` is `uint8` (`openskill/openskill.go:16`), a negative value converts to 255, and `New` rejects every value above `ThurstoneMostellerPartial` since `b882a6c`, so nothing is left to reject.** | ~~the library promises no panic on bad input; the fix is one comparison~~ |
+| ~~e8~~  | ~~`openskill.New` must reject a model below `PlackettLuce` with `rating.ErrUnsupported`, not panic~~ **NOT-DO — read as a panic, but it cannot happen. `Model` is `uint8` (`openskill/openskill.go:16`), a negative value converts to 255, and `New` rejects every value above `ThurstoneMostellerPartial` since `b882a6c`, so nothing is left to reject.**                                                                                   | ~~the library promises no panic on bad input; the fix is one comparison~~                        |
 | e9      | Take the catalogue into the repository as a test or a documented command, or trash it when the rework is done **→ routed to TODO_LIST Low impact section, the "Delete or commit the catalogue program, or trash it with its outputs, as the owner rules" row (T105; the catalogue stands in the cache directory and the owner rules its fate)**                                                                                               | a review tool in a cache directory is lost with the cache                                        |
 | ~~e10~~ | ~~The build cache of this module was slow on 2026-12-08 evening: one package's race test took 6 minutes 49 seconds of wall time. `AGENTS.md` names the remedy, a private `GOCACHE`, when the shared cache is full~~ done — the remedy stands in AGENTS.md (a private GOCACHE when the shared cache is full, never go clean -cache); nothing further to implement                                                                              | ~~verification took minutes per step and invited skipping it (first bullet of "What I forgot")~~ |
 | e11     | Notes for go-error-family (T67): its root package imports `net/http`, `database/sql`, `log/slog` and `encoding/json`; its `Error()` prints the prefix of its cause again; `WrapOnce` is documented against the chain **→ routed to TODO_LIST Low impact section, the "Five notes in other repositories, each filed after a source-level check" row (T67; the go-error-family wrap note of this item is one of its five)**                     | the consumer closure and the repeated prefix are costs of this library paid in every consumer    |
