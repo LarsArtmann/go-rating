@@ -88,6 +88,7 @@ itself (`Game[K]{Opponent K, Outcome}`) loses: it changes the exported alias and
 before the v0.1.0 data model ruling (O3 of the plan of record). A multi-period input with
 carry-forward inside the helper loses for now: explicit priors make the simultaneity contract
 a fact of the signature, and a bulk form can follow when an application asks.
+
 ## What it must guarantee
 
 - Every game is rated against the end-of-period priors: each `Game` list is built from the
@@ -99,6 +100,7 @@ a fact of the signature, and a bulk form can follow when an application asks.
   first step of any player runs; on any error the result is nil and no input is mutated.
 - Deterministic order: the first rejected game is reported in input order and the result
   values never depend on map iteration, so the same inputs produce the same map.
+
 ## Tests it needs
 
 - Table cases in a new `glicko2/batch_test.go`: one game between two keys returns both sides
