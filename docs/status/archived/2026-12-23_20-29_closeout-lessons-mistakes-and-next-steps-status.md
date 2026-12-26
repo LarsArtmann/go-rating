@@ -1,6 +1,9 @@
 # go-rating: what the manager run forgot, did badly and leaves open, status of 2026-12-23
 
-> **Live remainder:** none open in the tree as of 2026-12-25: every table row is struck or carries its verdict and `check-rows --strict` says complete, so each still-open item is bound to its row (`TODO_LIST.md` T03, T06, T07, T08, T19, T32, T34, T67, T72, T89, T93; `ROADMAP.md`, the themes behind T72). Archived 2026-12-25, when the report of the same day would have been the sixteenth live report.
+> **Live remainder:** none open in the tree as of 2026-12-25: every table row is struck or carries its verdict and `check-rows --strict` says complete, so each still-open item is bound to its row (`TODO_LIST.md` T03, T06, T07, T19, T32, T34, T67, T72, T89, T93; `ROADMAP.md`, the themes behind T72).
+> Update 2026-12-27: T32, T34, T72, T105, T112 and T122 are closed and every
+> row routed to them is struck with its ruling; the open items are bound to
+> `TODO_LIST.md` T03, T06, T07, T19, T67, T89, T93 and to `ROADMAP.md`. Archived 2026-12-25, when the report of the same day would have been the sixteenth live report.
 
 > **Scope.** Written 2026-12-23 between 19:51 and 20:29 CET (`date`, run
 > twice) and finished about 21:55. It reports the manager run of this day,

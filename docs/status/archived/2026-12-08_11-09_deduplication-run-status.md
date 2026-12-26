@@ -9,6 +9,9 @@
 > messages of the auto-commit daemon. The other 39 rows carry a verdict with
 > its evidence and `check-rows --strict` says complete. Archived 2026-12-26,
 > when the cadence gate counted 16 live reports.
+> Update 2026-12-27: rows 3, 4, 6 and 19 are struck with the rulings of
+> 2026-12-26 under Open questions in `ROADMAP.md`; two items stay routed, row
+> 43 to `TODO_LIST.md` T89 and row 25 to `ROADMAP.md`.
 
 > **Scope.** Written 2026-12-08 11:09 CET. It covers this session's run only: the
 > deduplication that followed the pasted `art-dupl --sort total-tokens -t 1
