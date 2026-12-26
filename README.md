@@ -193,7 +193,7 @@ An erased system is only a `System`: a `Duel`, a `TeamSystem` or a predictor is 
 
 ### Errors
 
-Every error the package returns carries a code and a family, so a caller can classify it without parsing the message. `errors.Is` finds the sentinel, and `errorfamily.Code` and `errorfamily.Classify` read the code and the family back:
+Every error the library returns is a coded error of go-error-family with a code of `<package>.<condition>`, such as `rating.rank_count`, and a family, so a caller can classify it without parsing the message. Its message states what was found and what is required, with no cause wrapped below it. `errors.Is` matches a sentinel by code and family, and `errorfamily.Code` and `errorfamily.Classify` read them back:
 
 ```go
 import (
