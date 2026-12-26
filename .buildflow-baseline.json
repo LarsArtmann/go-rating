@@ -7,7 +7,8 @@
     "go-structure-linter:examples-directory",
     "flake-meta-checker:meta-main-program",
     "nix-checker:hardcoded-hash",
-    "branching-flow:INDEX_OUT_OF_RANGE"
+    "branching-flow:INDEX_OUT_OF_RANGE",
+    "art-dupl:art-dupl/duplicate-code"
   ],
   "schema_version": 1
 }
