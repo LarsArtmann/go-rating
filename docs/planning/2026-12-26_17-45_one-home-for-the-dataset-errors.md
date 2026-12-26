@@ -2,20 +2,11 @@
 
 Status: design note, the request for its own plan (not started)
 
-Written 2026-12-26 against theme 5 of `ROADMAP.md` (lines 61 to 63) and task T4 of
-`docs/planning/2026-12-25_16-31_from-a-green-tree-to-a-tagged-v0.1.0.md` (line 203, rows T4.1 to
-T4.3 at lines 420 to 422); the terms follow `docs/DOMAIN_LANGUAGE.md`.
+Written 2026-12-26 against theme 5 of `ROADMAP.md` (lines 61 to 63) and task T4 of `docs/planning/2026-12-25_16-31_from-a-green-tree-to-a-tagged-v0.1.0.md` (line 203, rows T4.1 to T4.3 at lines 420 to 422); the terms follow `docs/DOMAIN_LANGUAGE.md`.
 
 ## The inventory
 
-The four batch-model packages declare 29 sentinels, every one a `Rejection`: eight each in
-`bradleyterry`, `plackettluce` and `davidson`, five in `whr`. Each is declared as
-`var ErrX error = errorfamily.NewRejection("<package>.<condition>", "<what is wrong>")`. The
-`Message` column is the generic message; the caller reads the call site's `Error context`, which
-replaces it (`docs/adr/0004`, rule 3). The `Shared` column marks the three the roadmap names and
-every sentinel two or more packages share in meaning. Four sites pass the sentinel on bare, with
-nothing to add (`docs/adr/0004`, rule 4): the `ErrNoGames`, `ErrNoRankings` and `ErrDisconnected`
-returns; every other listed site wraps with `errorcontext.Of`.
+The four batch-model packages declare 29 sentinels, every one a `Rejection`: eight each in `bradleyterry`, `plackettluce` and `davidson`, five in `whr`. Each is declared as `var ErrX error = errorfamily.NewRejection("<package>.<condition>", "<what is wrong>")`. The `Message` column is the generic message; the caller reads the call site's `Error context`, which replaces it (`docs/adr/0004`, rule 3). The `Shared` column marks the three the roadmap names and every sentinel two or more packages share in meaning. Four sites pass the sentinel on bare, with nothing to add (`docs/adr/0004`, rule 4): the `ErrNoGames`, `ErrNoRankings` and `ErrDisconnected` returns; every other listed site wraps with `errorcontext.Of`.
 
 | Shared       | Package      | Sentinel            | Code                              | Family    | Message                                                            | Declared at                     | Wrapped by                                                                     | Same meaning in                        |
 | ------------ | ------------ | ------------------- | --------------------------------- | --------- | ------------------------------------------------------------------ | ------------------------------- | ------------------------------------------------------------------------------ | -------------------------------------- |
@@ -49,20 +40,15 @@ returns; every other listed site wraps with `errorcontext.Of`.
 | none         | plackettluce | ErrNeverFirst       | `plackettluce.never_first`        | Rejection | a competitor is never ranked first, so its ability has no estimate | plackettluce/plackettluce.go:39 | plackettluce/fit.go:122 (Fit, LogLikelihood)                                   | none                                   |
 | none         | plackettluce | ErrInvalidRanking   | `plackettluce.invalid_ranking`    | Rejection | a ranking needs at least two distinct competitors                  | plackettluce/plackettluce.go:27 | plackettluce/plackettluce.go:99, plackettluce/plackettluce.go:106 (AddRanking) | none                                   |
 
-Eight meanings span two or more packages: the empty dataset (`no_games` in three packages,
-`no_rankings` in the fourth), `Convergence`, the `Self-comparison` (plus `plackettluce`'s
-repeated-competitor rejection inside `ErrInvalidRanking`), the invalid `Key`, the invalid option,
-the missing skill, the missing finite estimate and the disconnected graph (`Connected`).
+Eight meanings span two or more packages: the empty dataset (`no_games` in three packages, `no_rankings` in the fourth), `Convergence`, the `Self-comparison` (plus the repeated-competitor rejection inside `plackettluce.ErrInvalidRanking`), the invalid `Key`, the invalid option, the missing skill, the missing finite estimate and the disconnected graph (`Connected`).
 
 ## What a caller sees today
 
-`errors.Is` matches by code and family and walks no chain (`docs/adr/0004`, rule 5), so a sentinel
-of one package never matches the error of another. A program that fits two of the four datasets and
-treats one condition the same way names every sentinel of that condition, package by package:
+`errors.Is` matches by code and family and walks no chain (`docs/adr/0004`, rule 5), so a sentinel of one package never matches the error of another. A program that fits two of the four datasets and treats one condition the same way names every sentinel of that condition, package by package:
 
 ```go
 // emptyDataset reports whether either fit rejected its dataset for
-// holding nothing; the same condition is four sentinels in four packages.
+// holding nothing; one condition, four sentinels in four packages.
 func emptyDataset(err error) bool {
 	return errors.Is(err, bradleyterry.ErrNoGames) ||
 		errors.Is(err, davidson.ErrNoGames) ||
@@ -73,88 +59,37 @@ func emptyDataset(err error) bool {
 
 ## The options
 
-**(a) Keep one sentinel per package.** Nothing moves. The shared machinery stays sentinel-free by
-taking the sentinel as an argument: `fit.Configure(options, ErrInvalidOption)`
-(`bradleyterry/fit.go:34`), `settings.NoConvergence(ErrNoConvergence)` (`bradleyterry/fit.go:52`),
-`fit.InOrder(competitors, skills, ErrMissingSkill)` (`bradleyterry/fit.go:87`). Codes: unchanged,
-every `errors.Is` a caller wrote keeps matching. Contract checks, layer table and glossary:
-unchanged. Cost to the user: the `errors.Is` list of the example, one per package and condition.
+**(a) Keep one sentinel per package.** Nothing moves. The shared machinery stays sentinel-free by taking the sentinel as an argument: `fit.Configure(options, ErrInvalidOption)` (`bradleyterry/fit.go:34`), `settings.NoConvergence(ErrNoConvergence)` (`bradleyterry/fit.go:52`), `fit.InOrder(competitors, skills, ErrMissingSkill)` (`bradleyterry/fit.go:87`). Codes: unchanged, every `errors.Is` a caller wrote keeps matching. Contract checks, layer table, glossary: unchanged. Cost to the user: the `errors.Is` list of the example, one per package and condition.
 
-**(b) One sentinel per condition in a shared package the four import.** A new package declares the
-shared sentinels; the four re-export it and every wrap site changes. One sentinel carries one code,
-so either the code names the shared package (`fiterror.no_games`), which breaks the rule that the
-code names the package that rejected (`docs/adr/0004`, rule 1, lines 27 to 29) and hides which
-model rejected, or each package keeps its own code, which one shared value cannot carry. A
-re-export (`var ErrNoGames = fiterror.ErrNoGames`) fails the contract twice: the scan requires a
-`New` constructor with a literal code (`internal/errcontract/source_test.go`, lines 36 to 40), and
-`codeViolations` requires the code to start with the package's name
-(`internal/errcontract/contract.go`, lines 78 to 83). So (b) reopens ADR 0004 and the scan, moves
-the `TestMessages` tables, puts public API below the algorithms layer
-(`internal/architecture/layers_test.go`, lines 51 to 65) and rewrites the glossary's `Error code`
-row. Cost: breaking every existing `errors.Is` before the tag; the rejecting package vanishes from
-the code.
+**(b) One sentinel per condition in a shared package the four import.** A new package declares the shared sentinels; the four re-export it and every wrap site changes. One sentinel carries one code, so either the code names the shared package (`fiterror.no_games`), which breaks the rule that the code names the package that rejected (`docs/adr/0004`, rule 1, lines 27 to 29) and hides which model rejected, or each package keeps its own code, which one shared value cannot carry. A re-export (`var ErrNoGames = fiterror.ErrNoGames`) fails the contract twice: the scan requires a `New` constructor with a literal code (`internal/errcontract/source_test.go`, lines 36 to 40), and `codeViolations` requires the code to start with the package's name (`internal/errcontract/contract.go`, lines 78 to 83). So (b) reopens ADR 0004 and the scan, moves the `TestMessages` tables while their triggers stay in the four, puts public API below the algorithms layer of the table (`internal/architecture/layers_test.go`, lines 51 to 65) and rewrites the glossary's `Error code` row. Cost: breaking every existing `errors.Is` before the tag, and the rejecting package vanishes from the code.
 
-**(c) A shared recognizer that keeps the sentinels where they are.** Nothing moves; a recognizer
-reads the code: `errorfamily.Code(err)` answers `<package>.<condition>`, so a predicate matches the
-condition part and the family beside it, as a public package or as a recipe. Codes: unchanged.
-Contract checks: unchanged for the sentinels; the recognizer carries a table test forced to learn a
-condition when a batch package gains one, read from the four `errors_test.go` lists. Layer table:
-one new row at the helpers rank, since it imports nothing of the module; oracle and FEATURES row
-follow (`AGENTS.md`, lines 64 to 65). Glossary: one row. Cost: one import and one call instead of
-the list; the cheapest shape is no package at all, the ten-line helper of the example in the README.
+**(c) A shared recognizer that keeps the sentinels where they are.** The sentinels stay; a recognizer reads the code: `errorfamily.Code(err)` answers `<package>.<condition>`, so a predicate matches the condition part and the family beside it, as a public package or as a recipe. Codes: unchanged. Contract checks: unchanged for the sentinels; the recognizer carries a table test forced to learn a condition when a batch package gains one, read from the four `errors_test.go` lists. Layer table: one new row at the helpers rank, since it imports nothing of the module; oracle and FEATURES row follow (`AGENTS.md`, lines 64 to 65). Glossary: one row. Cost: one import and one call instead of the list; the cheapest shape is no package at all, the ten-line helper of the example above, shown in the README.
 
 ## Recommendation
 
-Recommend (a), with (c)'s recipe documented and no new package now; marked as a recommendation for
-the owner to rule on, since the roadmap bullet stays open until the owner closes it.
+Recommend (a), with (c)'s recipe documented and no new package now; marked as a recommendation for the owner to rule on, since the roadmap bullet stays open until the owner closes it.
 
-1. ADR 0004 decides most of the question: rule 1 fixes the code as `<package>.<condition>`, and the
-   roadmap bullet concedes it ("or one per package as ADR 0004 decides the codes"). A shared
-   sentinel cannot carry the rejecting package's name, and that name tells a caller which model
-   rejected in a program that fits several.
-2. The duplication is accepted twice: ADR 0005 decision 12 accepts the sentinel block of a package
-   "because ADR 0004 wants a code to name its package", and its cost section states the batch
-   packages do not share one sentinel for a self-comparison and "ADR 0004 decides per-package
-   codes, so this is accepted" (lines 32 and 67 of the record).
-3. The meanings are not perfectly aligned, and one sentinel per condition would flatten real
-   differences: `ErrNoFiniteEstimate` means "never wins or never loses" in `bradleyterry` and
-   `davidson` and "never loses a ranking" in `plackettluce`, which also has `ErrNeverFirst`; `whr`
-   has `ErrNegativeDay` and no graph, `plackettluce` no `ErrDisconnected`.
-4. The fits already share the machinery without sharing the sentinels: `Configure`,
-   `NoConvergence` and `InOrder` take the sentinel as an argument (`internal/fit/fit.go`, lines 57,
-   93 and 147). That seam is the one home the code rule allows: one home for the iteration, each
-   package owning its code.
+1. ADR 0004 decides most of the question: rule 1 fixes the code as `<package>.<condition>`, and the roadmap bullet concedes it ("or one per package as ADR 0004 decides the codes"). A shared sentinel cannot carry the rejecting package's name, and that name tells a caller which model rejected in a program that fits several.
+2. The duplication is accepted twice: ADR 0005 decision 12 accepts the sentinel block of a package "because ADR 0004 wants a code to name its package", and its cost section states the batch packages do not share one sentinel for a self-comparison and "ADR 0004 decides per-package codes, so this is accepted" (lines 32 and 67 of `docs/adr/0005-one-contract-rejections-at-the-boundary-and-shared-helpers.md`).
+3. The meanings are not perfectly aligned, and one sentinel per condition would flatten real differences: `ErrNoFiniteEstimate` means "never wins or never loses" in `bradleyterry` and `davidson` and "never loses a ranking" in `plackettluce`, which also has `ErrNeverFirst`; `whr` has `ErrNegativeDay` and no graph, `plackettluce` no `ErrDisconnected`.
+4. The fits already share the machinery without sharing the sentinels: `Configure`, `NoConvergence` and `InOrder` take the sentinel as an argument (`internal/fit/fit.go`, lines 57, 93 and 147). That seam is the one home the code rule allows: one home for the iteration, each package owning its code.
 
-The one change worth a ruling is cheap now and expensive after the tag: align the condition names
-of one meaning, `no_rankings` toward `no_games` and `self_game` toward `self_comparison`, so every
-shared meaning has one condition suffix and option (c) becomes a suffix match a caller writes in
-five lines. It changes codes a user may already match on, so the owner decides it, not this note.
+The one change worth a ruling is cheap now and expensive after the tag: align the condition names of one meaning, `no_rankings` toward `no_games` and `self_game` toward `self_comparison`, so every shared meaning has one condition suffix and option (c) becomes a suffix match a caller writes in five lines. It changes codes a user may already match on, so the owner decides it, not this note.
 
 ## What it must guarantee
 
 Whichever option the owner picks:
 
-- No input mutated: a rejection still happens at the call that receives the value, before any
-  write, as `Add` and `AddGame` do today (`bradleyterry/bradleyterry.go` lines 76 to 105,
-  `whr/dataset.go` lines 51 to 74).
-- A code stays `<package>.<condition>` unless a decision record says otherwise: ADR 0004 rule 1,
-  held by the declaration scan and `codeViolations`.
-- Every sentinel stays listed in the `errors_test.go` of its package (`AGENTS.md`, line 63) and
-  stays reached by at least one pinned path (`internal/errcontract/paths.go`, lines 58 to 68).
-- No panic: a sentinel is a package-level value built once, and `errorcontext.Of` rebuilds the
-  message without mutating the cause (`AGENTS.md`, line 68).
+- No input mutated: a rejection still happens at the call that receives the value, before any write, as `Add` and `AddGame` do today (`bradleyterry/bradleyterry.go` lines 76 to 105, `whr/dataset.go` lines 51 to 74).
+- A code stays `<package>.<condition>` unless a decision record says otherwise: ADR 0004 rule 1, held by the declaration scan and `codeViolations`.
+- Every sentinel stays listed in the `errors_test.go` of its package (`AGENTS.md`, line 63) and stays reached by at least one pinned path (`internal/errcontract/paths.go`, lines 58 to 68).
+- No panic: a sentinel is a package-level value built once, and `errorcontext.Of` rebuilds the message without mutating the cause (`AGENTS.md`, line 68).
 
 ## Tests it needs
 
-- Under (a), no new test: the guards exist and hold the guarantee section. If the owner aligns the
-  condition names, the renamed packages change their `errors_test.go` tables and pinned paths in
-  the same change.
-- Under (c): a table test over every condition of the four packages, with a negative control per
-  shape, a `rating` code (`rating.rank_count`), an online-system code (`elo.invalid_option`) and an
-  error built outside the library, plus the guard that fails while a batch package has a condition
-  no predicate knows.
-- Under (b): everything of (c), plus rewritten contract checks and the updated oracle lines of all
-  four packages.
+- Under (a), no new test: the guards exist and hold the guarantee section. If the owner aligns the condition names, the renamed packages change their `errors_test.go` tables and pinned paths in the same change.
+- Under (c): a table test over every condition of the four packages, with a negative control per shape, a `rating` code (`rating.rank_count`), an online-system code (`elo.invalid_option`) and an error built outside the library, plus the guard that fails while a batch package has a condition no predicate knows.
+- Under (b): everything of (c), plus rewritten contract checks and the updated oracle lines of all four packages.
 
 ## Open questions for the owner
 
@@ -167,11 +102,8 @@ Whichever option the owner picks:
 ## Sources
 
 - `AGENTS.md`, `docs/DOMAIN_LANGUAGE.md`, `ROADMAP.md` (lines 61 to 63), read 2026-12-26.
-- `docs/planning/2026-12-25_16-31_from-a-green-tree-to-a-tagged-v0.1.0.md` (line 203, lines 420 to 422), read 2026-12-26.
+- `docs/planning/2026-12-25_16-31_from-a-green-tree-to-a-tagged-v0.1.0.md` (line 203, lines 420 to 422), and `docs/planning/2026-12-26_15-36_glicko2-rating-period-batching-helper.md` for the format, read 2026-12-26.
 - `docs/adr/0004-coded-errors-and-first-party-dependencies.md`, `docs/adr/0005-one-contract-rejections-at-the-boundary-and-shared-helpers.md`, read 2026-12-26.
-- `bradleyterry/bradleyterry.go`, `bradleyterry/fit.go`, `bradleyterry/errors_test.go`, read 2026-12-26.
-- `plackettluce/plackettluce.go`, `plackettluce/fit.go`, `plackettluce/errors_test.go`, read 2026-12-26.
-- `davidson/davidson.go`, `davidson/fit.go`, `davidson/errors_test.go`, read 2026-12-26.
-- `whr/dataset.go`, `whr/whr.go`, `whr/errors_test.go`, read 2026-12-26.
+- `bradleyterry/bradleyterry.go`, `bradleyterry/fit.go`, `bradleyterry/errors_test.go`, `plackettluce/plackettluce.go`, `plackettluce/fit.go`, `plackettluce/errors_test.go`, read 2026-12-26.
+- `davidson/davidson.go`, `davidson/fit.go`, `davidson/errors_test.go`, `whr/dataset.go`, `whr/whr.go`, `whr/errors_test.go`, read 2026-12-26.
 - `internal/fit/fit.go`, `internal/errcontract/contract.go`, `internal/errcontract/paths.go`, `internal/errcontract/source_test.go`, `internal/architecture/layers_test.go`, read 2026-12-26.
-- `docs/planning/2026-12-26_15-36_glicko2-rating-period-batching-helper.md`, read 2026-12-26 for the format of a design note.
