@@ -562,4 +562,58 @@ flowchart TD
 
 ## 13. Execution log
 
-Nothing of this plan was executed. It was written, committed and pushed on 2026-12-25.
+The plan was written, committed and pushed on 2026-12-25 with the line "nothing of this plan was executed". The execution began on 2026-12-26 at about 03:00 CET: one manager session that ran single commands itself and dispatched one item per subagent on z.ai. This log was brought current on 2026-12-26 at 18:20 CET; the release line below is completed when the tag exists.
+
+### 13.1 Delegation
+
+At about 13:52 CET on 2026-12-26 the owner answered the request for the two sets of rulings with "resume all and just do what you think is right v0.1.0". The manager took the recommendations of this plan as the rulings and recorded each under Open questions in `ROADMAP.md` on 2026-12-26:
+
+- O1. The `trueskill` name stays. Its package comment says that TrueSkill is a trademark of Microsoft Corporation and that this is an independent implementation of the published algorithm.
+- O2. The idle band of `glicko2` stays: an idle player never ends a rating period with less uncertainty than it brought.
+- O3. The code of 2026-12-26 is the contract of the first release.
+- O4. `InputRanks` and `RankOrder` leave the public API for a package under `internal/`.
+- O5. A reasoned, committed baseline satisfies "no error or warning line". A red gate is never baselined.
+- O6. The tag follows the fuzz fix, the rulings and the gate chain: nothing is tagged on a tree that is not green.
+- O7. The history stays as it is. No squash, no force push.
+- O8. A push waits for a green tree. The rule is in `AGENTS.md`.
+- O9. The seeding platform is named in a command the owner runs or in a hook outside the repository, never in a file of the repository. Until one exists, a session states before a push that the gate did not run.
+- O10. A claim per package and one session per document. The rule is in `AGENTS.md`.
+- O11. One module. The layer guard stays, the public-surface oracle stays until the first release, and no size policy is ratified.
+- O12. The catalogue program stays under the cache directory until the owner trashes it.
+- O13. `art-dupl -t 5 .` is the quick measure and the `art-dupl` step of BuildFlow is the gate; the clone groups judged harmless are accepted in `.buildflow-baseline.json`.
+- O14. A remote builder is dropped until a second system is in use; the checks of the two other systems are evaluated, not built.
+
+### 13.2 What ran
+
+The hashes are the commits of the auto-commit daemon, which gave each change its own generic message.
+
+| Plan item | State    | What ran and what proves it                                                                                                                                                                                                                                                                                                                              |
+| --------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C1        | done     | The fuzz seed `glicko2/testdata/fuzz/FuzzRatePeriod/39b7fb5e3e622758` (`442ac33`); `RatePeriod` checks its result and returns an error wrapping `ErrNoConvergence` when the rating is not finite (`bac0b6c`); the message is pinned (`43e3575`); a five-minute fuzz found no new seed; CI run 51976126286 on `55648b1` is green with its nine fuzz jobs. |
+| C2        | done     | `InputRanks` and `RankOrder` moved to `internal/matchranks`, a package of the helpers layer; the oracle is 289 lines with `rating` at 68; the four callers and the layer table were updated. The agent named the package `internal/ranks` and the manager renamed it, because three callers hold a local named `ranks`.                                  |
+| C3        | done     | The trademark sentence is in the package comment of `trueskill`.                                                                                                                                                                                                                                                                                         |
+| C4        | done     | The glossary row `Idle` states the band; the ruling stands under Open questions.                                                                                                                                                                                                                                                                         |
+| C5        | done     | `.buildflow-baseline.json` accepts the `art-dupl` clone groups (`a64ea85`) and `AGENTS.md` gives the reason of each accepted rule; in strict mode the findings gate prints all remaining findings accepted.                                                                                                                                              |
+| C6        | done     | The flake's toolchain is Go 1.27.5, and under `nix develop` the full `buildflow` passes with `govulncheck` clean; `lychee` joined the development shell; the fifteen timing regressions are cache-hit artefacts; the BuildFlow binary was not rebuilt, because its repository is another session's active tree.                                          |
+| C7        | see 13.3 | The gate matrix on the tree of 2026-12-26.                                                                                                                                                                                                                                                                                                               |
+| D1        | done     | The session rule and the pusher rule are in `AGENTS.md`.                                                                                                                                                                                                                                                                                                 |
+| D3        | done     | The reports of 2026-12-07 18:05, 2026-12-09 12:37 and 2026-12-09 15:56 carry a verdict on every row; the glossary and ADR 0004 were aligned with the error design in the code.                                                                                                                                                                           |
+| D4        | done     | The oldest report is archived with every row resolved.                                                                                                                                                                                                                                                                                                   |
+| X4        | done     | `nix flake check --all-systems --no-build` passed for the two other systems.                                                                                                                                                                                                                                                                             |
+| R2        | see 13.4 | The release.                                                                                                                                                                                                                                                                                                                                             |
+| T1, T2    | done     | Design notes for the Glicko-2 batching helper and the OpenSkill options, under `docs/planning/`.                                                                                                                                                                                                                                                         |
+| T3 to T13 | running  | One design note per subagent, filed under `docs/planning/` as each finishes.                                                                                                                                                                                                                                                                             |
+
+### 13.3 The gate chain
+
+Run on 2026-12-26 after the last code change: `GOWORK=off go test ./... -race -count=1` green for all eighteen packages, `GOWORK=off go vet ./...` silent, `GOWORK=off go build ./...` green, `go mod tidy -diff` empty, `golangci-lint run ./...` with 0 issues, `erraudit lint ./... --max` at exit 0, `gitleaks git . --redact` with no leak in 962 commits, `nix flake check --all-systems --no-build` green, `buildflow` under `nix develop` green, `docs-gates run .` green.
+
+### 13.4 The release
+
+The release is cut through the release skill on the green tree: the `[Unreleased]` block of `CHANGELOG.md` becomes `0.1.0`, the annotated tag `v0.1.0` is pushed with the branch, the module is fetched from the proxy, and the GitHub release is marked as a pre-release. The line is completed with the hash of the tag once it exists.
+
+### 13.5 What stayed open
+
+- D2, the entry in the seeding platform's own backlog, is the owner's: it cannot be done from this repository.
+- T106, the seeding-name grep, waits for the owner to name the platform to a session or to install a hook.
+- X1 to X3, the notes to BuildFlow, docs-gates and the other repositories, are filed only after a source-level check of each claim.
