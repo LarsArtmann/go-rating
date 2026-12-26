@@ -93,6 +93,8 @@ The left column is the message of 12:50, the right one the message of 15:53,
 both printed by the catalogue program. The code prefix is the same on both
 sides and is left out.
 
+<!-- check-rows:ledger -->
+
 | Path                          | Before                                                                               | After                                                                                                 |
 | ----------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
 | `rating.result_count`         | the system returned 1 skill, but the match has 2 skills                              | the system returned 1 skill, but the match has 2 sides                                                |
@@ -333,16 +335,16 @@ The split worker uses GLM-5.4; the other fifteen use `glm-5.3-flash` on Z.ai.
 | ~~d3~~            | ~~done: a1~~ done — see a1 |
 | ~~d4~~            | ~~open: c5~~ done — ADR-0004 states the flat design and FEATURES.md records the gates green on 2026-12-23 |
 | ~~d6~~            | ~~decided (row 3); half documented: b2~~ done — decided as row 3 says and the type docs carry it |
-| b1, b2, b3    | done: a3 and a4, a5, a6 to a9        |
-| b4, b5, b6    | done: a2, a2, a1                     |
+| ~~b1, b2, b3~~    | ~~done: a3 and a4, a5, a6 to a9~~ done at `be07d0c`, `2e56289`, `6e75fca`        |
+| ~~b4, b5, b6~~    | ~~done: a2, a2, a1~~ done at `f33de5e`, `8007cda`, `4cc2ee1`                     |
 | ~~b7~~            | ~~open: c1~~ done — the ten tables exist (c1) |
 | ~~b8~~            | ~~open: c2, c3~~ done — see c2 and c3 |
 | b9            | open: c5                             |
 | c1 to c6      | open: c5                             |
-| c7, c8        | decided (rows 2 and 4); open: c1, c3 |
+| ~~c7, c8~~        | ~~decided (rows 2 and 4); open: c1, c3~~ done (rows 2 and 4 stand; the tables and the scan exist) |
 | ~~c9~~            | ~~open: c4~~ done — see c4 |
 | ~~c10~~           | ~~open: c6~~ done — see c6 |
-| e1, e2        | done                                 |
+| ~~e1, e2~~        | ~~done~~ done (verified against the struck rows of the report of 12:37) |
 | ~~e3~~            | ~~open: c2, c3~~ done — see c2 and c3 |
 | ~~e4~~            | ~~decided (row 2)~~ done — row 2 stands |
 | ~~e5~~            | ~~kept as a rule; broken once (d2)~~ done — the rule stands in AGENTS.md |
@@ -350,4 +352,4 @@ The split worker uses GLM-5.4; the other fifteen use `glm-5.3-flash` on Z.ai.
 | ~~e7~~            | ~~open: c4~~ done — see c4 |
 | ~~e8~~            | ~~moot: n2~~ **NOT-DO — moot: Model is a uint8 and New rejects every value above ThurstoneMostellerPartial (openskill/openskill.go).** |
 | ~~e9~~            | ~~decided (row 5)~~ done — decided as row 5 says; ROADMAP.md reconfirmed it on 2026-12-26 |
-| e10, e11      | unchanged; T67 holds the notes       |
+| e10, e11      | unchanged; T67 holds the notes **→ routed to TODO_LIST Low impact section, the "Five notes in other repositories, each filed after a source-level check" row** |
