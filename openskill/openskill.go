@@ -8,6 +8,7 @@ import (
 	errorfamily "github.com/larsartmann/go-error-family"
 
 	"github.com/larsartmann/go-rating/internal/errorcontext"
+	matchranks "github.com/larsartmann/go-rating/internal/ranks"
 	"github.com/larsartmann/go-rating/rating"
 )
 
@@ -216,7 +217,7 @@ func (o *OpenSkill) RateTeams(teams [][]Skill, m rating.Match) ([][]Skill, error
 // in input order; a skill the update overflowed is an error wrapping
 // ErrOverflow.
 func (o *OpenSkill) rateSides(sides []side) ([][]Skill, error) {
-	order := rating.RankOrder(sideRanks(sides))
+	order := matchranks.RankOrder(sideRanks(sides))
 
 	sorted := make([]side, len(order))
 	for i, index := range order {
