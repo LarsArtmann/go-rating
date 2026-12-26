@@ -1,5 +1,9 @@
 // Package trueskill implements TrueSkill skill rating as a factor graph
 // whose Gaussian messages are carried in precision-mean form.
+//
+// TrueSkill is a trademark of Microsoft Corporation. This package is an
+// independent implementation of the published algorithm and is not
+// affiliated with Microsoft.
 package trueskill
 
 import "math"
