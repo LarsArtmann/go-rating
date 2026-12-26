@@ -80,7 +80,8 @@ nix run .#coverage                   # coverage
 - `go mod tidy -diff` must print nothing: the module requires `go-error-family` and nothing else, so a diff means a stray import or a stale require.
 - The flake's `vendorHash` changes with every dependency change. Repair it with `buildflow -s nix-hash-fix --fix`, never by pasting a hash. The root package of go-error-family imports `net/http`, so every Nix check that compiles Go needs the C compiler that `goCheckInputs` lists.
 - `erraudit --max` ignores `//nolint:erraudit`. Its `generic_return` rule flags a function that creates an error with `errors.New`, `fmt.Errorf`, `errors.Join` or a call named exactly `Wrap` or `Wrapf`; a call to `errorcontext.Of` does not count, which is why the helper carries that name.
-- `errorcontext.Of` is a printf wrapper: `go vet` checks the format string of every call to it.
+- `errorcontext.Of`, `In` and `Count` are printf wrappers: `go vet` checks the format string of every call to them.
+- `errors.Is` matches by error code and error family in go-error-family, never through an unwrap chain: `errorcontext.Of` rebuilds the error with the call-site message, so `errors.Unwrap` of a rejection is nil, and two errors of one code are one error to `errors.Is`.
 - `gci` and `goimports` disagree about the import groups as soon as a third-party import sits next to a local one, unless `formatters.settings.gci.sections` names the local prefix as `.golangci.yml` does.
 - The Nix flake builds only git-tracked files, so a new file that is neither staged nor committed is invisible to `nix flake check`.
 - BuildFlow runs the docs-gates battery. An open item of a status report must be harvested into `TODO_LIST.md` or `ROADMAP.md`, or annotated as done in the report itself, or the gate is red.
