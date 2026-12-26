@@ -44,6 +44,7 @@
 
 ## Snapshot
 
+<!-- check-rows:ledger -->
 | Measure                       | Value                                                                                                                 |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | Commits                       | 65. 47 are the daemon's `chore: auto-commit ...`, all 47 after `ead555b`, my last commit verified in a clean worktree |
@@ -59,6 +60,7 @@
 | docs-gates                    | red: 3 unharvested items                                                                                              |
 | Plan 2 (64 items)             | 30 done, 13 partial, 21 not started, by my mapping of the item table (lines 123 to 221 of the plan)                   |
 
+<!-- check-rows:ledger -->
 | Package          | Test and race | Coverage | golangci findings | Production functions over 30 lines |
 | ---------------- | ------------- | -------- | ----------------- | ---------------------------------- |
 | `internal/mathx` | ok            | 100.0%   | 0                 | 0                                  |
@@ -217,6 +219,7 @@ error-wrap normalization; the history cleanup; untracking `.docs-gates-preflight
     after it.
 - **The BuildFlow gate is far from the owner's rule** ("no error or warning line"):
 
+  <!-- check-rows:ledger -->
   | Tool and rule                            | Severity | Count | Note                                                |
   | ---------------------------------------- | -------- | ----- | --------------------------------------------------- |
   | `branching-flow` `INDEX_OUT_OF_RANGE`    | warning  | 267   | not triaged; by package below                       |
@@ -352,7 +355,7 @@ Impact: C critical, H high, M medium, L low. Effort: S under 30 min, M 30 min to
 | ~~43~~                                                                                                                                       | ~~Independent review of the eight algorithm packages (G42); fix the findings~~ done — the algorithm review of the eight packages closed 13 findings as row T05, section a item 2 of the archived closeout report of 2026-12-23 20-29                                                                                                                         | ~~H~~  | ~~L~~  | ~~Quality~~       |
 | ~~44~~                                                                                                                                       | ~~`stack-drift-check.sh` and the link check (M09)~~ done — `stack-drift-check.sh` exits 0 and every relative Markdown link resolves, both checked on 2026-12-20 (22 links; the script finds go-error-family declared in Chosen foundation)                                                                                                                   | ~~M~~  | ~~S~~  | ~~Documentation~~ |
 | ~~45~~                                                                                                                                       | ~~`AGENTS.md`: lessons of this run (G45)~~ done at `9759d1a`                                                                                                                                                                                                                                                                                                 | ~~M~~  | ~~S~~  | ~~Documentation~~ |
-| ~~46~~                                                                                                                                       | ~~Execution log appended to both plans (M16)~~ done at `a0dc050`                                                                                                                                                                                                                                                                                             | M      | S      | Documentation     |
+| ~~46~~                                                                                                                                       | ~~Execution log appended to both plans (M16)~~ done at `a0dc050`                                                                                                                                                                                                                                                                                             | ~~M~~ | ~~S~~ | ~~Documentation~~ |
 | ~~47~~                                                                                                                                           | ~~History cleanup after question 3: `git reset --soft ead555b`, then grouped commits with real messages~~ **Won't implement — the owner closed it on 2026-12-26: the history stays as it is, the squash planned before the first push is closed and no force push is made (ROADMAP.md, Open questions, the daemon commit messages bullet).** | ~~H~~ | ~~M~~ | ~~Cleanup~~ |
 | ~~48~~                                                                                                                                           | ~~`gh repo create LarsArtmann/go-rating --public`, ssh remote, push, first green CI run (M12, M17)~~ done — the public repository, the origin remote and the pushes exist since 2026-12-16 and CI runs on every push, green since the secret-scan fix (T06 note; the run of 2026-12-25 13:56 UTC passed whole, CHANGELOG.md) | ~~H~~ | ~~S~~ | ~~Feature~~ |
 | ~~49~~                                                                                                                                           | ~~`env -u GOEXPERIMENT buildflow --fix --build-mode=full --budget 15m --log-level warn --max-time 15m` prints no error or warning line (M15)~~ done — `buildflow` exits 0 with the findings gate green on the committed tree (2026-12-23, T03 note), and the owner ruling of 2026-12-26 accepts the committed baseline with its reason for the families the project declines (ROADMAP.md, Open questions) | ~~C~~ | ~~M~~ | ~~Gate~~ |
