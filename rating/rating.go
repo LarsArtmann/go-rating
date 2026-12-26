@@ -11,9 +11,7 @@
 package rating
 
 import (
-	"cmp"
 	"math"
-	"slices"
 	"strconv"
 
 	"github.com/larsartmann/go-rating/internal/errorcontext"
@@ -212,28 +210,4 @@ func Confidence[S Uncertain](skill, newcomer S) float64 {
 	c := maxConfiden - skill.Uncertainty()/limit
 
 	return math.Max(0, math.Min(maxConfiden, c))
-}
-
-// InputRanks returns the ranks of a match whose finishing order is its input
-// order: side i has rank i. It returns nil when sides is not positive.
-func InputRanks(sides int) []int {
-	if sides <= 0 {
-		return nil
-	}
-
-	ranks := make([]int, sides)
-	for side := range ranks {
-		ranks[side] = side
-	}
-
-	return ranks
-}
-
-// RankOrder returns the side indices in ascending rank order, sides of equal
-// rank keeping their input order.
-func RankOrder(ranks []int) []int {
-	order := InputRanks(len(ranks))
-	slices.SortStableFunc(order, func(a, b int) int { return cmp.Compare(ranks[a], ranks[b]) })
-
-	return order
 }
