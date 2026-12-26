@@ -3,21 +3,18 @@
 Status: design note, the request for its own plan (not started)
 
 Written 2026-12-26 against theme 5 of `ROADMAP.md` (lines 61 to 63) and task T4 of
-`docs/planning/2026-12-25_16-31_from-a-green-tree-to-a-tagged-v0.1.0.md` (line 203, rows T4.1 to T4.3
-at lines 420 to 422). The words `Dataset`, `Sentinel error`, `Error code`, `Error family`,
-`Rejection`, `Error context`, `Fit`, `Convergence`, `Self-comparison` and `Connected` follow
-`docs/DOMAIN_LANGUAGE.md`.
+`docs/planning/2026-12-25_16-31_from-a-green-tree-to-a-tagged-v0.1.0.md` (line 203, rows T4.1 to
+T4.3 at lines 420 to 422); the terms follow `docs/DOMAIN_LANGUAGE.md`.
 
 ## The inventory
 
 The four batch-model packages declare 29 sentinels, every one a `Rejection`: eight each in
 `bradleyterry`, `plackettluce` and `davidson`, five in `whr`. Each is declared as
-`var ErrX error = errorfamily.NewRejection("<package>.<condition>", "<what is wrong>")` in the `var`
-block at the top of the file named below. The `Message` column is the generic message of the
-sentinel; the caller reads the call site's `Error context`, which replaces it (`docs/adr/0004`, rule
-3). The `Shared` column marks the three the roadmap names and every other sentinel two or more
-packages share in meaning. Four sites pass the sentinel on bare, with nothing to add
-(`docs/adr/0004`, rule 4): the `ErrNoGames` and `ErrNoRankings` returns and the `ErrDisconnected`
+`var ErrX error = errorfamily.NewRejection("<package>.<condition>", "<what is wrong>")`. The
+`Message` column is the generic message; the caller reads the call site's `Error context`, which
+replaces it (`docs/adr/0004`, rule 3). The `Shared` column marks the three the roadmap names and
+every sentinel two or more packages share in meaning. Four sites pass the sentinel on bare, with
+nothing to add (`docs/adr/0004`, rule 4): the `ErrNoGames`, `ErrNoRankings` and `ErrDisconnected`
 returns; every other listed site wraps with `errorcontext.Of`.
 
 | Shared       | Package      | Sentinel            | Code                              | Family    | Message                                                            | Declared at                     | Wrapped by                                                                     | Same meaning in                        |
@@ -56,19 +53,16 @@ Eight meanings span two or more packages: the empty dataset (`no_games` in three
 `no_rankings` in the fourth), `Convergence`, the `Self-comparison` (plus `plackettluce`'s
 repeated-competitor rejection inside `ErrInvalidRanking`), the invalid `Key`, the invalid option,
 the missing skill, the missing finite estimate and the disconnected graph (`Connected`).
-
 ## What a caller sees today
 
 `errors.Is` matches by code and family and walks no chain (`docs/adr/0004`, rule 5), so a sentinel
-of one package never matches the error of another: `bradleyterry.ErrNoGames` does not match
-`davidson.no_games`. A program that fits two of the four datasets and treats one condition the
-same way names every sentinel of that condition, package by package:
+of one package never matches the error of another. A program that fits two of the four datasets and
+treats one condition the same way names every sentinel of that condition, package by package:
 
 ```go
 // emptyDataset reports whether either fit rejected its dataset for
 // holding nothing; the same condition is four sentinels in four packages.
-func emptyDataset(err error) bool {
-	return errors.Is(err, bradleyterry.ErrNoGames) ||
+func emptyDataset(err error) bool {	return errors.Is(err, bradleyterry.ErrNoGames) ||
 		errors.Is(err, davidson.ErrNoGames) ||
 		errors.Is(err, whr.ErrNoGames) ||
 		errors.Is(err, plackettluce.ErrNoRankings)
@@ -81,33 +75,31 @@ func emptyDataset(err error) bool {
 taking the sentinel as an argument: `fit.Configure(options, ErrInvalidOption)`
 (`bradleyterry/fit.go:34`), `settings.NoConvergence(ErrNoConvergence)` (`bradleyterry/fit.go:52`),
 `fit.InOrder(competitors, skills, ErrMissingSkill)` (`bradleyterry/fit.go:87`). Codes: unchanged,
-every `errors.Is` a caller wrote keeps matching. Contract checks: unchanged, the declaration scan
-and the per-package tables stay green. Layer table and glossary: unchanged. Cost to the user: the
-`errors.Is` list of the example, one per package and condition.
+every `errors.Is` a caller wrote keeps matching. Contract checks, layer table and glossary:
+unchanged. Cost to the user: the `errors.Is` list of the example, one per package and condition.
 
 **(b) One sentinel per condition in a shared package the four import.** A new package declares the
-shared sentinels; the four import and re-export it, and every wrap site changes. One sentinel
-carries one code, so either the code names the shared package (`fiterror.no_games`), which breaks
-the rule that the code names the package that rejected (`docs/adr/0004`, rule 1, lines 27 to 29)
-and hides which model rejected, or each package keeps its own code, which one shared value cannot
-carry. A re-export (`var ErrNoGames = fiterror.ErrNoGames`) fails the contract twice: the scan
-requires a `New` constructor with a literal code (`internal/errcontract/source_test.go`, lines 36
-to 40), and `codeViolations` requires the code to start with the declaring package's name
+shared sentinels; the four re-export it and every wrap site changes. One sentinel carries one code,
+so either the code names the shared package (`fiterror.no_games`), which breaks the rule that the
+code names the package that rejected (`docs/adr/0004`, rule 1, lines 27 to 29) and hides which
+model rejected, or each package keeps its own code, which one shared value cannot carry. A
+re-export (`var ErrNoGames = fiterror.ErrNoGames`) fails the contract twice: the scan requires a
+`New` constructor with a literal code (`internal/errcontract/source_test.go`, lines 36 to 40), and
+`codeViolations` requires the code to start with the package's name
 (`internal/errcontract/contract.go`, lines 78 to 83). So (b) reopens ADR 0004 and the scan, moves
-the `TestMessages` tables while their triggers stay in the four, and puts public API below the
-algorithms layer in the table (`internal/architecture/layers_test.go`, lines 51 to 65); the
-glossary's `Error code` row loses its reading. Cost: breaking every existing `errors.Is` before
-the tag, and the rejecting package vanishes from the code.
+the `TestMessages` tables, puts public API below the algorithms layer
+(`internal/architecture/layers_test.go`, lines 51 to 65) and rewrites the glossary's `Error code`
+row. Cost: breaking every existing `errors.Is` before the tag; the rejecting package vanishes from
+the code.
 
 **(c) A shared recognizer that keeps the sentinels where they are.** Nothing moves; a recognizer
 reads the code: `errorfamily.Code(err)` answers `<package>.<condition>`, so a predicate matches the
 condition part and the family beside it, as a public package or as a recipe. Codes: unchanged.
-Contract checks: unchanged for the sentinels; the recognizer carries a table test that must learn a
-condition when a batch package gains one, forced by reading the four `errors_test.go` lists. Layer
-table: one new row at the helpers rank, since it imports nothing of the module; oracle and FEATURES
-row follow (`AGENTS.md`, lines 64 to 65). Glossary: one row. Cost: one import and one call instead
-of the list; the cheapest shape is no package at all, the ten-line helper a caller writes and the
-README shows.
+Contract checks: unchanged for the sentinels; the recognizer carries a table test forced to learn a
+condition when a batch package gains one, read from the four `errors_test.go` lists. Layer table:
+one new row at the helpers rank, since it imports nothing of the module; oracle and FEATURES row
+follow (`AGENTS.md`, lines 64 to 65). Glossary: one row. Cost: one import and one call instead of
+the list; the cheapest shape is no package at all, the ten-line helper of the example in the README.
 
 ## Recommendation
 
@@ -116,18 +108,18 @@ the owner to rule on, since the roadmap bullet stays open until the owner closes
 
 1. ADR 0004 decides most of the question: rule 1 fixes the code as `<package>.<condition>`, and the
    roadmap bullet concedes it ("or one per package as ADR 0004 decides the codes"). A shared
-   sentinel cannot carry the rejecting package's name, and that name is what tells a caller which
-   model rejected in a program that fits several.
+   sentinel cannot carry the rejecting package's name, and that name tells a caller which model
+   rejected in a program that fits several.
 2. The duplication is accepted twice: ADR 0005 decision 12 accepts the sentinel block of a package
    "because ADR 0004 wants a code to name its package", and its cost section states the batch
    packages do not share one sentinel for a self-comparison and "ADR 0004 decides per-package
-   codes, so this is accepted" (`docs/adr/0005-one-contract-rejections-at-the-boundary-and-shared-helpers.md`, lines 32 and 67).
-3. The shared meanings are not perfectly aligned, and one sentinel per condition would flatten real
-   differences: `ErrNoFiniteEstimate` means "never wins or never loses" in `bradleyterry` and
+codes, so this is accepted" (lines 32 and 67 of the record).
+3. The meanings are not perfectly aligned, and one sentinel per condition would flatten real
+differences: `ErrNoFiniteEstimate` means "never wins or never loses" in `bradleyterry` and
    `davidson` and "never loses a ranking" in `plackettluce`, which also has `ErrNeverFirst`; `whr`
    has `ErrNegativeDay` and no graph, `plackettluce` no `ErrDisconnected`.
 4. The fits already share the machinery without sharing the sentinels: `Configure`,
-   `NoConvergence` and `InOrder` take the sentinel as an argument (`internal/fit/fit.go`, lines 57,
+`NoConvergence` and `InOrder` take the sentinel as an argument (`internal/fit/fit.go`, lines 57,
    93 and 147). That seam is the one home the code rule allows: one home for the iteration, each
    package owning its code.
 
@@ -149,7 +141,6 @@ Whichever option the owner picks:
   stays reached by at least one pinned path (`internal/errcontract/paths.go`, lines 58 to 68).
 - No panic: a sentinel is a package-level value built once, and `errorcontext.Of` rebuilds the
   message without mutating the cause (`AGENTS.md`, line 68).
-
 ## Tests it needs
 
 - Under (a), no new test: the guards exist and hold the guarantee section. If the owner aligns the
