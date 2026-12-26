@@ -296,7 +296,7 @@ The split worker uses GLM-5.4; the other fifteen use `glm-5.3-flash` on Z.ai.
 29. ~~`erraudit lint ./... --max`: exit 0.~~ done — `erraudit lint ./... --max` was clean on 2026-12-15.
 30. ~~`go mod tidy -diff`: nothing.~~ done — `go mod tidy -diff` was clean on 2026-12-15.
 31. ~~`nix flake check --no-write-lock-file`.~~ done — FEATURES.md records nix flake check green at `5e9771d`; T122 adds the other systems
-32. ADR-0004, rewritten to the flat error: statement and place as two rules, the nil-option rule, the message tables as the pin, the result line, the cost numbers of f25, and the nested wrap as the rejected alternative.
+32. ~~ADR-0004, rewritten to the flat error: statement and place as two rules, the nil-option rule, the message tables as the pin, the result line, the cost numbers of f25, and the nested wrap as the rejected alternative.~~ done — docs/adr/0004 states the statement and the place as rules, the nil-option rule, the pinned tables, the result line and the measured costs, with the alternatives table
 33. `AGENTS.md`: the error rule; the gotcha that `errors.Is` compares code and family; the printf note for `Of`, `In`, `NilOption` and `Count`; the rule for parallel sessions.
 34. `docs/DOMAIN_LANGUAGE.md`: the rows `Error statement` and `Error place`, a row for the nil option, after the other session's edit of `7841321`.
 35. ~~`CONTRIBUTING.md`: the coded-error rule.~~ done at `83d434c`
