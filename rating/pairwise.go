@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"github.com/larsartmann/go-rating/internal/errorcontext"
+	matchranks "github.com/larsartmann/go-rating/internal/ranks"
 )
 
 // membersPerSide is the number of competitors on one side of a pairwise match.
@@ -64,10 +65,10 @@ func (p pairwise[S]) Rate(skills []S, m Match) ([]S, error) {
 
 	ranks := m.Ranks
 	if ranks == nil { // nil ranks mean the input order is the finishing order
-		ranks = InputRanks(len(states))
+		ranks = matchranks.InputRanks(len(states))
 	}
 
-	order := RankOrder(ranks)
+	order := matchranks.RankOrder(ranks)
 	if err := p.playAll(states, order, ranks); err != nil {
 		return nil, err
 	}
