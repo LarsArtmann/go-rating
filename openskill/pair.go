@@ -36,8 +36,9 @@ func btPiq(cfg *modelConfig, ti, tq teamRating) float64 {
 	return 1 / (1 + math.Exp((tq.mu-ti.mu)/ciq))
 }
 
-// btOutcomeScore returns 1 when team q ranks better than team i, pairTieScore
-// when they share a rank and 0 when team q ranks worse.
+// btOutcomeScore returns the score of team i against team q: 1 when team q
+// ranks worse than team i, pairTieScore when they share a rank and 0 when team
+// q ranks better.
 func btOutcomeScore(teamI, teamQ side) float64 {
 	switch {
 	case teamQ.rank > teamI.rank:
