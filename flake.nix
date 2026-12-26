@@ -225,6 +225,7 @@
               goPkg
               pkgs.golangci-lint
               pkgs.gopls
+              pkgs.lychee
             ];
 
             GOWORK = "off";
