@@ -198,8 +198,8 @@ The shape of a match, a game and a rejected value. The bounded work is in
   set up before the first release.
   Update 2026-12-26: dropped until a second system is in use. On 2026-12-26
   `nix flake check --all-systems --no-build` evaluated every check of the two
-  other systems and passed, and CI builds the binaries for darwin and for
-  `aarch64-linux` on every push.
+  other systems and passed, and CI builds the binaries for `darwin/arm64`,
+  `darwin/amd64` and `windows/amd64` on every push.
 
 ## Non-goals
 
