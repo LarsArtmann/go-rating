@@ -184,6 +184,7 @@ and the most common error of the library reads:
 
 `go test ./... -count=1 -cover` on `b9729d5`: exit 1, four packages.
 
+<!-- check-rows:ledger -->
 | Package                 | Test                                                                               | Output                                                                                                                                                                                                                 |
 | ----------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `internal/duel`         | `TestCheckSides`                                                                   | `CheckSides of one side = [rejection:rating.too_few_sides] the match has 1 side, it needs at least two, want ErrTooFewSides naming the count`                                                                          |
