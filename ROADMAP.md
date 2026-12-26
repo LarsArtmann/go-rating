@@ -192,6 +192,14 @@ The shape of a match, a game and a rejected value. The bounded work is in
   Update 2026-12-26: one module. The layer guard stays, the six files of the
   public-surface oracle stay until `v0.1.0` is tagged, and no size policy is
   ratified now.
+- The two other systems of the flake. `nix flake check` builds the checks of
+  `x86_64-linux` alone; `aarch64-darwin` and `aarch64-linux` would need a
+  remote builder or a machine of that system. The owner says whether one is
+  set up before the first release.
+  Update 2026-12-26: dropped until a second system is in use. On 2026-12-26
+  `nix flake check --all-systems --no-build` evaluated every check of the two
+  other systems and passed, and CI builds the binaries for darwin and for
+  `aarch64-linux` on every push.
 
 ## Non-goals
 
