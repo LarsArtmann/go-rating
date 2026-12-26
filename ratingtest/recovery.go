@@ -6,8 +6,8 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/internal/matchranks"
+	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/rating"
 )
 
