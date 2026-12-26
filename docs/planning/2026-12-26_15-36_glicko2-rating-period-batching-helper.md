@@ -2,30 +2,29 @@
 
 Status: design note, the request for its own plan (not started)
 
-Written 2026-12-26 against theme 1 of `ROADMAP.md` (line 18) and task T1 of the plan of
-record, `docs/planning/2026-12-25_16-31_from-a-green-tree-to-a-tagged-v0.1.0.md` (line 200).
+Written 2026-12-26 against theme 1 of `ROADMAP.md` (line 18) and task T1 of `docs/planning/2026-12-25_16-31_from-a-green-tree-to-a-tagged-v0.1.0.md` (line 200).
 
 ## Context
 
 The paper defines a `Rating period` as simultaneous: games of a period "have occurred
-simultaneously", rated against the ratings, deviations and volatilities "at the beginning of
-the rating period" (Glickman 2012, see Sources). `RatePeriod(player, games...)`
-(`glicko2/period.go` line 30) honours that; its doc comment states the contract: "player is
-the skill at the END of the previous period and every opponent is the skill it had at the end
-of that same previous period, never updated inside the period" (`glicko2/period.go` lines 27
-to 29), and `glicko` carries the same lines (`glicko/period.go` lines 25 to 27). The
-`Period game` type is `duel.Game[Skill]` (`glicko2/period.go` line 15,
+simultaneously" and are rated against the ratings, deviations and volatilities "at the
+beginning of the rating period" (Glickman 2012, see Sources). `RatePeriod(player, games...)`
+(`glicko2/period.go` line 30) honours that; its doc comment fixes the contract, "never updated
+inside the period": the player is the skill at the end of the previous period and so is every
+opponent (`glicko2/period.go` lines 27 to 29; `glicko` restates it at `glicko/period.go` lines
+25 to 27). The `Period game` type is `duel.Game[Skill]` (`glicko2/period.go` line 15,
 `internal/duel/duel.go` lines 21 to 24).
 
 Callers today: `Duel` wires `RatePeriod` as its rate function (`glicko2/glicko2.go` line 162)
 and `duel.Duel` calls it once per side (`internal/duel/duel.go` lines 29 to 43), so `Duel` and
-`Rate` rate one match, never a period; the direct callers rate one player
-(`glicko2/example_test.go` lines 12 to 26, `README.md` lines 130 to 137,
-`glicko2/golden_test.go` line 107). To rate a period of many players a caller keeps every
-prior `Skill`, builds each player's `Game` list from the priors, calls `RatePeriod` once per
-player and routes the players without games to `Idle(player, 1)` (`glicko2/period.go` line 84).
-A posterior fed inside the period breaks the quoted contract: the simultaneous update becomes
-a chain of one-game periods whose results depend on the order picked.
+`Rate` rate one match, never a period; the direct callers rate one player, the worked example
+(`glicko2/example_test.go` lines 12 to 26), the README (`README.md` lines 130 to 137) and the
+golden test (`glicko2/golden_test.go` line 107). To rate a period of many players a caller
+keeps every prior `Skill`, builds each player's `Game` list from the priors, calls `RatePeriod`
+once per player and routes the players without games to `Idle(player, 1)`
+(`glicko2/period.go` line 84). A posterior fed inside the period breaks the quoted contract:
+the simultaneous update becomes a chain of one-game periods whose results depend on the order
+picked.
 
 ## The need
 
@@ -33,8 +32,7 @@ An application that stores games per rating period needs one call per period: it
 its roster of prior skills and the games the period produced, and gets one posterior `Skill`
 per player back, players without games included. Today it writes those four steps in its own
 code, and each is a place where a posterior can slip in where a prior belongs, a player can be
-forgotten on a quiet day, or two players end up rated against different snapshots of the
-roster.
+forgotten on a quiet day, or two players end up rated against different snapshots of the roster.
 
 ## The proposal
 
@@ -52,9 +50,8 @@ type PeriodGame[K comparable] struct {
 }
 
 // RatePeriods rates one rating period for every player at once: games holds
-// each game once, from one player's side, and the return holds one posterior
-// Skill per key of priors and of games; a player without a game idles one
-// period through Idle.
+// each game once, from one player's side; the return holds one posterior
+// Skill per key, and a player without a game idles one period through Idle.
 func RatePeriods[K comparable](system *Glicko2, priors map[K]Skill, games []PeriodGame[K]) (map[K]Skill, error)
 ```
 
@@ -80,9 +77,8 @@ after, err := glicko2.RatePeriods(system, priors, games)
 ```
 
 The blocks show the shape; as a note they need not compile, the runnable `Example` comes with
-the implementing plan. The helper is not a `Match` API: a `Match` carries ranks and weights
-for the sides of one match (`docs/DOMAIN_LANGUAGE.md` line 25), a period is the paper's set of
-two-player games.
+the implementing plan. The helper is not a `Match` API: a `Match` carries ranks and weights for
+the sides of one match (`docs/DOMAIN_LANGUAGE.md` line 25), a period is the paper's two-player games.
 
 Alternatives, and why this signature wins. A stateful `PeriodTable[K]` with `Record` and
 `Restore` mirroring `rating.Table` (`rating/table.go` lines 31 to 45 and 139 to 182) loses: it
@@ -97,7 +93,7 @@ a fact of the signature, and a bulk form can follow when an application asks.
 
 - Every game is rated against the end-of-period priors: each player's `Game` list is built
   from the priors map, or from `system.Newcomer()` (`glicko2/glicko2.go` lines 142 to 150) for
-  a key the map does not hold, never from a posterior computed inside the call.
+  an unknown key, never from a posterior computed inside the call.
 - A player with no game idles one period through `Idle(player, 1)`, so the package's idle band
   applies and never lowers a deviation (`glicko2/period.go` lines 92 to 106).
 - A self-game, an unequal key, an unusable `Skill` or a bad `Outcome` is rejected before the
@@ -119,7 +115,6 @@ a fact of the signature, and a bulk form can follow when an application asks.
 - A fuzz target `FuzzRatePeriods` beside `FuzzRatePeriod` (`glicko2/glicko2_test.go` line 208):
   NaN and extreme skills, self-games and duplicate pairs end in an error or finite results,
   never a panic.
-
 ## What it changes and what it costs
 
 New `glicko2/batch.go` (the type, the function, the grouping, the checks; functions under 30
@@ -128,10 +123,10 @@ lines, the file under 300, per `AGENTS.md` line 9) and `glicko2/batch_test.go`; 
 the `ErrSelfGame` sentinel and its rows in `glicko2/errors_test.go` (`TestSentinels`,
 `glicko2/errors_test.go` line 13); two or three oracle lines in the glicko2 block of
 `internal/architecture/surface_oracle_online_test.go` lines 46 to 68; a glossary row for the
-keyed `Period game` in `docs/DOMAIN_LANGUAGE.md`; the lower-case json tags of `PeriodGame`
-pinned by a test (`AGENTS.md` line 66). No layer row changes: `glicko2` already sits in the
-algorithms layer (`internal/architecture/layers_test.go` lines 52 to 65). The FEATURES row of
-`glicko2` (`FEATURES.md` line 49) and the CHANGELOG follow when it lands.
+keyed `Period game` in `docs/DOMAIN_LANGUAGE.md`; the json tags of `PeriodGame` pinned by a
+test (`AGENTS.md` line 66). No layer row changes: `glicko2` already sits in the algorithms
+layer (`internal/architecture/layers_test.go` lines 52 to 65). The FEATURES row of `glicko2`
+(`FEATURES.md` line 49) and the CHANGELOG follow when it lands.
 
 ## Open questions for the owner
 
