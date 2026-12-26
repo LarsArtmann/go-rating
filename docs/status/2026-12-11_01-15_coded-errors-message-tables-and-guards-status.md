@@ -248,7 +248,7 @@ Coverage.
 15. ~~`glicko2` (93.6): the same.~~ done at `808907d`
 16. `internal/errcontract` (90.7): name the uncovered lines of `paths.go` and `source_test.go` and cover them. Item 1 covers some.
 17. Add a test in `internal/fit` that reaches `fit.go:61`, the `NilOption` call with an invalid option.
-18. Run the gap tool again after items 13 to 17. Target: no unreached site among my files.
+18. ~~Run the gap tool again after items 13 to 17. Target: no unreached site among my files.~~ done — superseded: every error path carries a pinned message, and `TestMessages` through `errcontract.AssertPaths` fails when a sentinel no path reaches (`internal/errcontract/paths.go`), which is the check the gap tool made by hand
 
 Gates, one command each, run by the manager.
 
