@@ -7,12 +7,12 @@ Written 2026-12-26 against theme 1 of `ROADMAP.md` (line 18) and task T1 of `doc
 ## Context
 
 The paper defines a `Rating period` as simultaneous: games of a period "have occurred
-simultaneously" and are rated against the ratings, deviations and volatilities "at the
-beginning of the rating period" (Glickman 2012, see Sources). `RatePeriod(player, games...)`
+simultaneously", rated against the ratings, deviations and volatilities "at the beginning of
+the rating period" (Glickman 2012, see Sources). `RatePeriod(player, games...)`
 (`glicko2/period.go` line 30) honours that; its doc comment fixes the contract, "never updated
-inside the period": the player is the skill at the end of the previous period and so is every
-opponent (`glicko2/period.go` lines 27 to 29; `glicko` restates it at `glicko/period.go` lines
-25 to 27). The `Period game` type is `duel.Game[Skill]` (`glicko2/period.go` line 15,
+inside the period": player and every opponent are the skills at the end of the previous period
+(`glicko2/period.go` lines 27 to 29; `glicko` restates it at `glicko/period.go` lines 25 to
+27). The `Period game` type is `duel.Game[Skill]` (`glicko2/period.go` line 15,
 `internal/duel/duel.go` lines 21 to 24).
 
 Callers today: `Duel` wires `RatePeriod` as its rate function (`glicko2/glicko2.go` line 162)
@@ -61,8 +61,8 @@ or game index (`internal/duel/duel.go` lines 79 to 105); a key that does not com
 itself wraps `rating.ErrInvalidKey` (`rating/errors.go` lines 47 to 53); a game whose two keys
 are equal wraps the new sentinel `ErrSelfGame` (`glicko2.self_game`, a `Rejection`); a step
 without a finite float64 result wraps `ErrNoConvergence` as `RatePeriod` already does
-(`glicko2/period.go` lines 23 to 26). Every error returns a nil map, so nothing is written
-back and no stored `Skill` changes. No `System`-style options: the system carries tau and the
+(`glicko2/period.go` lines 23 to 26). Every error returns a nil map, nothing is written back
+and no stored `Skill` changes; no `System`-style options, the system carries tau and the
 newcomer.
 
 ```go
@@ -77,7 +77,8 @@ after, err := glicko2.RatePeriods(system, priors, games)
 
 The blocks show the shape; as a note they need not compile, the runnable `Example` comes with
 the implementing plan. The helper is not a `Match` API: a `Match` carries ranks and weights for
-the sides of one match (`docs/DOMAIN_LANGUAGE.md` line 25), a period is the paper's two-player games.
+the sides of one match (`docs/DOMAIN_LANGUAGE.md` line 25), a period is the paper's two-player
+games.
 
 Alternatives, and why this signature wins. A stateful `PeriodTable[K]` with `Record` and
 `Restore` mirroring `rating.Table` (`rating/table.go` lines 31 to 45 and 139 to 182) loses: it
@@ -112,8 +113,7 @@ a fact of the signature, and a bulk form can follow when an application asks.
 - The golden values unchanged: one batched case over the paper's example priors reproduces the
   printed `1563.56, 175.40, 0.06` of `ExampleDefault` (`glicko2/example_test.go` line 25).
 - A fuzz target `FuzzRatePeriods` beside `FuzzRatePeriod` (`glicko2/glicko2_test.go` line 208):
-  NaN and extreme skills, self-games and duplicate pairs end in an error or finite results,
-  never a panic.
+  NaN skills, self-games and duplicate pairs end in an error or finite results, never a panic.
 
 ## What it changes and what it costs
 
