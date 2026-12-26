@@ -102,6 +102,9 @@ Nothing is released yet: no tag exists, so the module cannot be fetched from a p
 
 - TODO_LIST purge (2026-12-26): T131 — closed: the report `docs/status/2026-12-08_11-09_deduplication-run-status.md` carries a verdict on all 45 of its next things since `cc57e15` and is archived at `98b6a62` on 2026-12-26 with its banner, its manifest row and its index row; `docs-gates cadence .` then prints 15 live reports and ARCHIVE-HEALTHY, where it printed 16 and ARCHIVE-OVERDUE the day before; the next oldest live report, `2026-12-08_13-58_go-rating-planning-status.md`, reaches the limit of 21 days on 2026-12-29
 
+- TODO_LIST purge (2026-12-26): T133 — closed: the sentence stands in the duplication bullet of AGENTS.md since `1318cdb`
+- TODO_LIST purge (2026-12-26): T134 — closed: the cost stands in the duplication bullet of AGENTS.md since `1318cdb`
+
 ### Removed
 
 - `glicko.ErrMismatchedResult` and `glicko2.ErrMismatchedResult`. A rating period is a list of games, so it can no longer hold an outcome without an opponent.
