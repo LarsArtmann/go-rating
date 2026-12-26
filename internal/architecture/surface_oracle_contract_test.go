@@ -41,8 +41,6 @@ var contractSurface = map[string][]string{
 		"func CheckMatch(members []int, m Match) error",
 		"func Conservative[S Uncertain](s S, z float64) float64",
 		"func Confidence[S Uncertain](skill, newcomer S) float64",
-		"func InputRanks(sides int) []int",
-		"func RankOrder(ranks []int) []int",
 		"interface System[S Skill]",
 		"imethod System.Newcomer func() S",
 		"imethod System.Rate func(skills []S, m Match) ([]S, error)",
