@@ -149,5 +149,19 @@ func paths() []errcontract.Path {
 			},
 			Message: "after 100 iterations the bracket is still wider than 1e-06",
 		},
+		{
+			Name:     "a period without a finite result",
+			Sentinel: glicko2.ErrNoConvergence,
+			Trigger: func() error {
+				system := glicko2.Default()
+				player := glicko2.Skill{Rating: 1500, Deviation: 350, Volatility: 1e155}
+				opponent := glicko2.Skill{Rating: 135000, Deviation: 131.25, Volatility: 0.02}
+				_, err := system.RatePeriod(player, glicko2.Game{Opponent: opponent, Outcome: rating.Win})
+
+				return err
+			},
+			Message: "the rating is +Inf, the deviation is 2.086873833145476e+156 and the volatility is 9.999999999999973e+154, " +
+				"the rating must be finite and the deviation and the volatility positive and finite",
+		},
 	}
 }

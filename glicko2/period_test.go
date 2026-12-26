@@ -102,6 +102,13 @@ func rejectCases() []periodCase {
 			[]Game{win},
 			ErrInvalidOption,
 		},
+		{
+			"a period result beyond the float64 range",
+			system,
+			Skill{Rating: 1500, Deviation: 350, Volatility: 1e155},
+			[]Game{{Opponent: Skill{Rating: 135000, Deviation: 131.25, Volatility: 0.02}, Outcome: rating.Win}},
+			ErrNoConvergence,
+		},
 	}
 }
 
