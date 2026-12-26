@@ -307,7 +307,7 @@ The split worker uses GLM-5.4; the other fifteen use `glm-5.3-flash` on Z.ai.
 40. This report and the report of 12:37 are annotated in place with `done at <hash>`. **→ routed to TODO_LIST Low impact section, the "Annotate the report of 2026-12-07 in place" row**
 41. The report of 2026-12-07 is annotated in place. **→ routed to TODO_LIST Low impact section, the "Annotate the report of 2026-12-07 in place" row**
 42. ~~`dprint fmt` on the edited documents; `dprint check` on the tree.~~ done — `dprint check` prints nothing on the tree of 2026-12-22
-43. The catalogue program and its outputs are trashed. **→ routed to TODO_LIST Low impact section, the "Delete or commit the catalogue program, or trash it with its outputs, as the owner rules" row**
+43. ~~The catalogue program and its outputs are trashed.~~ won't implement — ruled 2026-12-26: the catalogue program stays under the cache directory, untracked, until the owner trashes it (`ROADMAP.md`, Open questions)
 44. ~~The BuildFlow gate; what remains is triaged and named.~~ done — buildflow exits 0 with the findings gate green on 2026-12-23 (`5e9771d`, FEATURES.md) and the accepted rules carry their reasons in AGENTS.md
 45. ~~`docs-gates freshness . --audit-all`.~~ done — `docs-gates freshness . --audit-all` exits 0 on 2026-12-21 after the final harvest
 46. ~~The stack drift check: exit 0.~~ done — `stack-drift-check.sh` exits 0 on 2026-12-20: PASS, every first-party require of go.mod is declared in STACK.md (go-error-family in Chosen foundation)

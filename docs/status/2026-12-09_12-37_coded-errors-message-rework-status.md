@@ -285,7 +285,7 @@ second is a defect:
 31. ~~The BuildFlow gate; triage what remains, and name who owns it.~~ done — the findings gate is green with the triage of 2026-12-22 recorded in AGENTS.md (eight rules accepted with a reason); what remains is owned by TODO_LIST rows T03, T32 and T89
 32. ~~`docs-gates freshness . --audit-all`, with this report counted.~~ done — `docs-gates freshness . --audit-all` exits 0 on 2026-12-21 after the final harvest
 33. ~~`stack-drift-check.sh`: exit 0.~~ done — `stack-drift-check.sh` exits 0 on 2026-12-20: PASS, every first-party require of go.mod is declared in STACK.md (go-error-family in Chosen foundation)
-34. Delete or commit the catalogue program (e9). **→ routed to TODO_LIST Low impact section, the "Delete or commit the catalogue program, or trash it with its outputs, as the owner rules" row (T105)**
+34. ~~Delete or commit the catalogue program (e9).~~ done — ruled 2026-12-26: the catalogue program stays under the cache directory, untracked, until the owner trashes it (`ROADMAP.md`, Open questions)
 35. ~~A final run of every gate on one tree, and the final report with the hashes.~~ done — every gate has a green run on record on one tree: the FEATURES run of 2026-12-23 on `5e9771d` (race, vet, gofmt, tidy, build, golangci-lint, nix flake check, buildflow exit 0), stack drift PASS on 2026-12-20, docs-gates freshness CLEAN on 2026-12-21, dprint check clean on 2026-12-22; the final reports are the status reports of 2026-12-11 and of 2026-12-15
 
 ## g) Questions I cannot answer myself
