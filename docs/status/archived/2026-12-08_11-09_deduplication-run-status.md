@@ -1,14 +1,14 @@
 # go-rating: status of the deduplication run
 
 > **Live remainder:** six items of section f are still open and each one is
-routed: rows 3, 6 and 19, the owner's questions of section g (parallel
-sessions, the public `InputRanks` and `RankOrder`, the `art-dupl` standard),
-belong to `TODO_LIST.md` T72 and T34; row 4, the `art-dupl` findings of
-BuildFlow, to T32; row 43, the BuildFlow state database, to T89; row 25, the
-squash of the auto-commits, to `ROADMAP.md`, Open questions, the commit
-messages of the auto-commit daemon. The other 39 rows carry a verdict with
-its evidence and `check-rows --strict` says complete. Archived 2026-12-26,
-when the cadence gate counted 16 live reports.
+> routed: rows 3, 6 and 19, the owner's questions of section g (parallel
+> sessions, the public `InputRanks` and `RankOrder`, the `art-dupl` standard),
+> belong to `TODO_LIST.md` T72 and T34; row 4, the `art-dupl` findings of
+> BuildFlow, to T32; row 43, the BuildFlow state database, to T89; row 25, the
+> squash of the auto-commits, to `ROADMAP.md`, Open questions, the commit
+> messages of the auto-commit daemon. The other 39 rows carry a verdict with
+> its evidence and `check-rows --strict` says complete. Archived 2026-12-26,
+> when the cadence gate counted 16 live reports.
 
 > **Scope.** Written 2026-12-08 11:09 CET. It covers this session's run only: the
 > deduplication that followed the pasted `art-dupl --sort total-tokens -t 1
