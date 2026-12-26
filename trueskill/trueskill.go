@@ -7,6 +7,7 @@ import (
 	errorfamily "github.com/larsartmann/go-error-family"
 
 	"github.com/larsartmann/go-rating/internal/errorcontext"
+	matchranks "github.com/larsartmann/go-rating/internal/ranks"
 	"github.com/larsartmann/go-rating/rating"
 )
 
@@ -183,10 +184,10 @@ func (t *TrueSkill) RateTeams(teams [][]Skill, m rating.Match) ([][]Skill, error
 
 	ranks := m.Ranks
 	if ranks == nil { // nil ranks mean the input order is the finishing order
-		ranks = rating.InputRanks(len(teams))
+		ranks = matchranks.InputRanks(len(teams))
 	}
 
-	order := rating.RankOrder(ranks)
+	order := matchranks.RankOrder(ranks)
 	input := scheduleInput{beta: t.beta, tau: t.tau, drawProbability: t.drawProbability}
 
 	rated, err := runSchedule(input, reorder(teams, ranks, m.Weights, order))
