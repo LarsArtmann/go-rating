@@ -37,8 +37,8 @@ forgotten on a quiet day, or two players end up rated against different snapshot
 ## The proposal
 
 A package-level function in `glicko2`, beside `RatePeriod`, with one keyed game type: it takes
-the priors of the whole roster and the games of one period, groups the games per player, rates
-every player's period at once and returns the roster's posteriors.
+the priors of the whole roster and the games of one period, groups them per player, rates every
+player's period at once and returns the roster's posteriors.
 
 ```go
 // PeriodGame is one keyed game of a rating period: Outcome is Player's
@@ -57,14 +57,14 @@ func RatePeriods[K comparable](system *Glicko2, priors map[K]Skill, games []Peri
 
 Error behaviour: a nil or zero-value system wraps `ErrInvalidOption`
 (`internal/duel/duel.go` lines 49 to 57); an unusable `Skill` in the priors or in a game wraps
-`rating.ErrInvalidSkill`, an outcome other than win, draw or loss wraps
-`rating.ErrUnsupported`, each naming its key or game index (`internal/duel/duel.go` lines 79
-to 105); a key that does not compare equal to itself wraps `rating.ErrInvalidKey`
-(`rating/errors.go` lines 47 to 53); a game whose two keys are equal wraps the new sentinel
-`ErrSelfGame` (`glicko2.self_game`, a `Rejection`); a step without a finite float64 result
-wraps `ErrNoConvergence` as `RatePeriod` already does (`glicko2/period.go` lines 23 to 26).
-Every error returns a nil map, so nothing is written back and no stored `Skill` changes. No
-`System`-style options: the system carries tau and the newcomer.
+`rating.ErrInvalidSkill` and a bad outcome wraps `rating.ErrUnsupported`, each naming its key
+or game index (`internal/duel/duel.go` lines 79 to 105); a key that does not compare equal to
+itself wraps `rating.ErrInvalidKey` (`rating/errors.go` lines 47 to 53); a game whose two keys
+are equal wraps the new sentinel `ErrSelfGame` (`glicko2.self_game`, a `Rejection`); a step
+without a finite float64 result wraps `ErrNoConvergence` as `RatePeriod` already does
+(`glicko2/period.go` lines 23 to 26). Every error returns a nil map, so nothing is written
+back and no stored `Skill` changes. No `System`-style options: the system carries tau and the
+newcomer.
 
 ```go
 system := glicko2.Default()
@@ -88,19 +88,17 @@ itself (`Game[K]{Opponent K, Outcome}`) loses: it changes the exported alias and
 before the v0.1.0 data model ruling (O3 of the plan of record). A multi-period input with
 carry-forward inside the helper loses for now: explicit priors make the simultaneity contract
 a fact of the signature, and a bulk form can follow when an application asks.
-
 ## What it must guarantee
 
-- Every game is rated against the end-of-period priors: each player's `Game` list is built
-  from the priors map, or from `system.Newcomer()` (`glicko2/glicko2.go` lines 142 to 150) for
-  an unknown key, never from a posterior computed inside the call.
+- Every game is rated against the end-of-period priors: each `Game` list is built from the
+  priors map, or from `system.Newcomer()` (`glicko2/glicko2.go` lines 142 to 150) for an
+  unknown key, never from a posterior computed inside the call.
 - A player with no game idles one period through `Idle(player, 1)`, so the package's idle band
   applies and never lowers a deviation (`glicko2/period.go` lines 92 to 106).
 - A self-game, an unequal key, an unusable `Skill` or a bad `Outcome` is rejected before the
   first step of any player runs; on any error the result is nil and no input is mutated.
 - Deterministic order: the first rejected game is reported in input order and the result
   values never depend on map iteration, so the same inputs produce the same map.
-
 ## Tests it needs
 
 - Table cases in a new `glicko2/batch_test.go`: one game between two keys returns both sides
@@ -142,7 +140,6 @@ layer (`internal/architecture/layers_test.go` lines 52 to 65). The FEATURES row 
 - `AGENTS.md`, `docs/DOMAIN_LANGUAGE.md`, `ROADMAP.md` (line 18), read 2026-12-26.
 - `docs/planning/2026-12-25_16-31_from-a-green-tree-to-a-tagged-v0.1.0.md`, task T1 at line 200, read 2026-12-26.
 - `glicko2/period.go`, `glicko2/glicko2.go`, `glicko2/rate_test.go`, `glicko2/example_test.go`, `glicko2/period_test.go`, `glicko2/golden_test.go`, `glicko2/glicko2_test.go`, `glicko2/errors_test.go`, read 2026-12-26.
-- `glicko/period.go`, `rating/table.go`, `rating/errors.go`, `internal/duel/duel.go`, read 2026-12-26.
-- `internal/architecture/layers_test.go`, `internal/architecture/surface_oracle_online_test.go`, read 2026-12-26.
+- `glicko/period.go`, `rating/table.go`, `rating/errors.go`, `internal/duel/duel.go`, `internal/architecture/layers_test.go`, `internal/architecture/surface_oracle_online_test.go`, read 2026-12-26.
 - `README.md` lines 126 to 137, `FEATURES.md` line 49, read 2026-12-26.
 - Mark Glickman, "Example of the Glicko-2 system" (2012), http://www.glicko.net/glicko/glicko2.pdf, fetched 2026-12-26; the local copy sits under `~/.cache/go-rating/glicko2-batching-note/` and is never committed.
