@@ -39,7 +39,7 @@ type layer struct {
 var layers = []layer{
 	{
 		name:     "helpers",
-		packages: []string{"internal/mathx", "internal/errorcontext", "internal/ranks"},
+		packages: []string{"internal/mathx", "internal/errorcontext", "internal/matchranks"},
 		imports:  nil,
 	},
 	{name: "contract", packages: []string{"rating"}, imports: []int{helpers}},

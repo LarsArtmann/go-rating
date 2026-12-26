@@ -5,7 +5,7 @@ import (
 	"slices"
 
 	"github.com/larsartmann/go-rating/internal/errorcontext"
-	matchranks "github.com/larsartmann/go-rating/internal/ranks"
+	"github.com/larsartmann/go-rating/internal/matchranks"
 )
 
 // membersPerSide is the number of competitors on one side of a pairwise match.

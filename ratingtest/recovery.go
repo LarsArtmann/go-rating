@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/larsartmann/go-rating/internal/mathx"
-	matchranks "github.com/larsartmann/go-rating/internal/ranks"
+	"github.com/larsartmann/go-rating/internal/matchranks"
 	"github.com/larsartmann/go-rating/rating"
 )
 

@@ -1,4 +1,4 @@
-package ranks
+package matchranks
 
 import (
 	"math"

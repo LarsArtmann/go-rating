@@ -1,8 +1,8 @@
-// Package ranks holds the ranks of a match and their order: InputRanks gives
+// Package matchranks holds the ranks of a match and their order: InputRanks gives
 // the ranks of a match whose finishing order is its input order, and RankOrder
 // gives the side indices in ascending rank order. The pairwise adapter,
 // TrueSkill, OpenSkill and the conformance suite share them.
-package ranks
+package matchranks
 
 import (
 	"cmp"

@@ -206,6 +206,7 @@ var knownLayers = []struct {
 }{
 	{dir: "internal/mathx", layer: helpers, listed: true},
 	{dir: "internal/errorcontext", layer: helpers, listed: true},
+	{dir: "internal/matchranks", layer: helpers, listed: true},
 	{dir: "rating", layer: contract, listed: true},
 	{dir: "internal/duel", layer: mechanisms, listed: true},
 	{dir: "internal/fit", layer: mechanisms, listed: true},

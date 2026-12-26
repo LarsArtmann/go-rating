@@ -7,7 +7,7 @@ import (
 	errorfamily "github.com/larsartmann/go-error-family"
 
 	"github.com/larsartmann/go-rating/internal/errorcontext"
-	matchranks "github.com/larsartmann/go-rating/internal/ranks"
+	"github.com/larsartmann/go-rating/internal/matchranks"
 	"github.com/larsartmann/go-rating/rating"
 )
 
