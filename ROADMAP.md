@@ -190,8 +190,8 @@ The shape of a match, a game and a rejected value. The bounded work is in
   package exports 70 declarations. A limit, once set, decides when the gates
   run again (`TODO_LIST.md`, T124).
   Update 2026-12-26: one module. The layer guard stays, the six files of the
-  public-surface oracle stay until `v0.1.0` is tagged, and no size policy is
-  ratified now.
+  public-surface oracle stay, also after the first release, and no size policy
+  is ratified now.
 - The two other systems of the flake. `nix flake check` builds the checks of
   `x86_64-linux` alone; `aarch64-darwin` and `aarch64-linux` would need a
   remote builder or a machine of that system. The owner says whether one is
