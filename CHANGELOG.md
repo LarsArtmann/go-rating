@@ -105,6 +105,16 @@ Nothing is released yet: no tag exists, so the module cannot be fetched from a p
 - TODO_LIST purge (2026-12-26): T133 — closed: the sentence stands in the duplication bullet of AGENTS.md since `1318cdb`
 - TODO_LIST purge (2026-12-26): T134 — closed: the cost stands in the duplication bullet of AGENTS.md since `1318cdb`
 
+- TODO_LIST purge (2026-12-27): T32 — closed: ruled 2026-12-26: `art-dupl -t 5 .` is the quick measure, the `art-dupl` step of BuildFlow is the gate, and the clone groups judged harmless are accepted in `.buildflow-baseline.json` since `a64ea85`, with the command, the threshold and the reasons in `AGENTS.md`
+- TODO_LIST purge (2026-12-27): T34 — closed: ruled 2026-12-26: a claim per package and one session per document, written into `AGENTS.md` since `ff81a1b`
+- TODO_LIST purge (2026-12-27): T72 — closed: answered by the rulings of 2026-12-26 under Open questions in `ROADMAP.md`, which the owner delegated to the session
+- TODO_LIST purge (2026-12-27): T132 — closed: fixed: `RatePeriod` of `glicko2` checks its result and returns an error wrapping `ErrNoConvergence` when the rating is not finite (`bac0b6c`), the seed is under `glicko2/testdata/fuzz/`, and CI run 51976126286 on `55648b1` is green with its nine fuzz jobs
+- TODO_LIST purge (2026-12-27): T128 — closed: ruled 2026-12-26: a push waits for a green tree, written into `AGENTS.md` since `ff81a1b`
+- TODO_LIST purge (2026-12-27): T105 — closed: ruled 2026-12-26: the catalogue program stays under the cache directory, untracked, until the owner trashes it
+- TODO_LIST purge (2026-12-27): T112 — closed: done: the `nixpkgs` input of the flake has carried Go 1.27.5 since 2026-12-24, and on 2026-12-26 `nix develop --command govulncheck ./...` found nothing, `nix flake check --all-systems --no-build` passed and the full `buildflow` under `nix develop` passed
+- TODO_LIST purge (2026-12-27): T122 — closed: closed on the record 2026-12-26: `nix flake check --all-systems --no-build` evaluates every check for the two other systems and passed, and nothing is built on them until a second system is in use (ruling in `ROADMAP.md`, Open questions)
+- TODO_LIST purge (2026-12-27): T124 — closed: ruled 2026-12-26: one module, the layer guard stays, the oracle stays also after the first release, and there is no size policy (`ROADMAP.md`, Open questions)
+
 ### Removed
 
 - `glicko.ErrMismatchedResult` and `glicko2.ErrMismatchedResult`. A rating period is a list of games, so it can no longer hold an outcome without an opponent.
