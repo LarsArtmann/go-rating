@@ -263,91 +263,91 @@ The split worker uses GLM-5.4; the other fifteen use `glm-5.3-flash` on Z.ai.
 
 ## f) Next things, in execution order
 
-1. Confirm the split on the committed tree: `cb2cd79` and every later commit compile; `rating/table.go` is 244 lines; `go test ./rating/ -count=1` is green.
+1. ~~Confirm the split on the committed tree: `cb2cd79` and every later commit compile; `rating/table.go` is 244 lines; `go test ./rating/ -count=1` is green.~~ done — the split stands: rating/table.go is 293 lines and table_teams.go 104 today, both under the budget, and `cb2cd79` is in the history
 2. ~~`rating/messages_test.go`: one row per error path of `rating`, `rating.Pairwise`, `rating.Erase` and `rating.Table`.~~ done at `a6b745b`
 3. ~~`elo/messages_test.go`.~~ done at `7863cae`
 4. ~~`glicko/messages_test.go`.~~ done at `449f839`, `d37533b`
-5. `glicko2/messages_test.go`, with the volatility that does not converge.
+5. ~~`glicko2/messages_test.go`, with the volatility that does not converge.~~ done at `40c95eb`
 6. ~~`trueskill/messages_test.go`, with the floating point underflow, read against `8a39d8a` (c7).~~ done at `7189afb`
 7. ~~`openskill/messages_test.go`, with the empty team and a realistic overflow.~~ done — the table of openskill/errors_test.go has the empty-team row and the overflow row, and openskill/overflow_test.go pins the realistic bound since 9fc9507
 8. ~~`bradleyterry/messages_test.go`, with a competitor that never loses.~~ done at `737b0f8`
 9. ~~`plackettluce/messages_test.go`, with the no-convergence.~~ done at `b1a769f`
 10. ~~`davidson/messages_test.go`, with a dataset that is not connected and the no-convergence.~~ done at `a36108f`
 11. ~~`whr/messages_test.go`.~~ done at `63deb0c`
-12. `internal/errcontract/contract.go`: the two new rules, the helpers handed in.
-13. `internal/errcontract/contract_test.go`: a negative control for each new rule.
-14. `internal/errcontract/source_calls_test.go`: the scan and its negative controls.
+12. ~~`internal/errcontract/contract.go`: the two new rules, the helpers handed in.~~ done at `ccc45ad`
+13. ~~`internal/errcontract/contract_test.go`: a negative control for each new rule.~~ done at `088921e`
+14. ~~`internal/errcontract/source_calls_test.go`: the scan and its negative controls.~~ done at `117ea43`
 15. ~~`elo/elo.go`: the type doc names the zero value.~~ done at `d20e625`
 16. ~~`glicko/glicko.go`: the same.~~ done at `511e824`
 17. ~~`trueskill/trueskill.go`: the same.~~ done at `d20e625`
 18. ~~`rating/pairwise.go`: `Pairwise` names the nil duel.~~ done at `d77947f`
-19. `rating/erase.go`: `Erase` names the nil system.
-20. `whr/dataset.go`: `NewDataset` names the zero value and the nil pointer.
+19. ~~`rating/erase.go`: `Erase` names the nil system.~~ done at `9e6148d`
+20. ~~`whr/dataset.go`: `NewDataset` names the zero value and the nil pointer.~~ done at `3e7a7c3`
 21. ~~`bradleyterry/fit.go`: `Fit` names the nil option.~~ done at `6e0a472`
 22. ~~`plackettluce/fit.go`: the same.~~ done at `6e0a472`
-23. `internal/errorcontext/errorcontext.go`: `withMessage` copies only what is there.
-24. `internal/errorcontext/errorcontext_test.go`: a rich error keeps its cause, context, exit code and HTTP status through `Of` and `In`.
-25. The benchmark of `Of` and `In`, run from outside the repository, three times.
-26. gofmt, goimports, gofumpt and golines on the tree; the line budget.
-27. `go vet ./...` and `go test ./... -race -count=1`.
+23. ~~`internal/errorcontext/errorcontext.go`: `withMessage` copies only what is there.~~ done at `fa9b18a`
+24. ~~`internal/errorcontext/errorcontext_test.go`: a rich error keeps its cause, context, exit code and HTTP status through `Of` and `In`.~~ done at `6cff843`
+25. ~~The benchmark of `Of` and `In`, run from outside the repository, three times.~~ done at `ac5c866`
+26. ~~gofmt, goimports, gofumpt and golines on the tree; the line budget.~~ done — FEATURES.md records the format gate and the line budget green at `5e9771d` on 2026-12-23
+27. ~~`go vet ./...` and `go test ./... -race -count=1`.~~ done — FEATURES.md records vet and the race run green at `5e9771d` on 2026-12-23
 28. ~~`golangci-lint run ./... --timeout 30m`: 0 issues.~~ done — `golangci-lint run ./... --timeout 30m` printed `0 issues.` on 2026-12-15 (golangci-lint 2.16.0).
 29. ~~`erraudit lint ./... --max`: exit 0.~~ done — `erraudit lint ./... --max` was clean on 2026-12-15.
 30. ~~`go mod tidy -diff`: nothing.~~ done — `go mod tidy -diff` was clean on 2026-12-15.
-31. `nix flake check --no-write-lock-file`.
+31. ~~`nix flake check --no-write-lock-file`.~~ done — FEATURES.md records nix flake check green at `5e9771d`; T122 adds the other systems
 32. ADR-0004, rewritten to the flat error: statement and place as two rules, the nil-option rule, the message tables as the pin, the result line, the cost numbers of f25, and the nested wrap as the rejected alternative.
 33. `AGENTS.md`: the error rule; the gotcha that `errors.Is` compares code and family; the printf note for `Of`, `In`, `NilOption` and `Count`; the rule for parallel sessions.
 34. `docs/DOMAIN_LANGUAGE.md`: the rows `Error statement` and `Error place`, a row for the nil option, after the other session's edit of `7841321`.
 35. ~~`CONTRIBUTING.md`: the coded-error rule.~~ done at `83d434c`
 36. ~~`README.md`: line 12; an `### Errors` section whose code equals `Example_errors`.~~ done — README.md line 12 names the one first-party dependency since `8d41013`, and the `### Errors` section stands since `c29cf11` with the call and the three output lines of `rating.Example_errors`
-37. `FEATURES.md`: the coded errors, the contract tests, the nil-option guard, the message tables, the coverage.
+37. ~~`FEATURES.md`: the coded errors, the contract tests, the nil-option guard, the message tables, the coverage.~~ done — FEATURES.md lines 28, 73, 74, 75 and 114 carry the coded errors, the contract tests, the source scan, the message tables and the coverage
 38. ~~`CHANGELOG.md`: the entries of `[Unreleased]`.~~ done at `caaf5ab`, `82d48d3`, `44e8603`
-39. `TODO_LIST.md`: the rows this task finished are removed; T61 is closed by the documentation of the zero values, or kept if question g2 goes the other way; T67 gets n5.
-40. This report and the report of 12:37 are annotated in place with `done at <hash>`.
+39. ~~`TODO_LIST.md`: the rows this task finished are removed; T61 is closed by the documentation of the zero values, or kept if question g2 goes the other way; T67 gets n5.~~ done — T61 is gone from TODO_LIST.md, the zero values are documented and T67 holds the wrap note
+40. This report and the report of 12:37 are annotated in place with `done at <hash>`. **→ routed to TODO_LIST Low impact section, the "Annotate the report of 2026-12-07 in place" row**
 41. The report of 2026-12-07 is annotated in place. **→ routed to TODO_LIST Low impact section, the "Annotate the report of 2026-12-07 in place" row**
 42. ~~`dprint fmt` on the edited documents; `dprint check` on the tree.~~ done — `dprint check` prints nothing on the tree of 2026-12-22
-43. The catalogue program and its outputs are trashed.
-44. The BuildFlow gate; what remains is triaged and named.
+43. The catalogue program and its outputs are trashed. **→ routed to TODO_LIST Low impact section, the "Delete or commit the catalogue program, or trash it with its outputs, as the owner rules" row**
+44. ~~The BuildFlow gate; what remains is triaged and named.~~ done — buildflow exits 0 with the findings gate green on 2026-12-23 (`5e9771d`, FEATURES.md) and the accepted rules carry their reasons in AGENTS.md
 45. ~~`docs-gates freshness . --audit-all`.~~ done — `docs-gates freshness . --audit-all` exits 0 on 2026-12-21 after the final harvest
 46. ~~The stack drift check: exit 0.~~ done — `stack-drift-check.sh` exits 0 on 2026-12-20: PASS, every first-party require of go.mod is declared in STACK.md (go-error-family in Chosen foundation)
-47. One final run of every gate on one tree, and the final report with the hashes.
+47. One final run of every gate on one tree, and the final report with the hashes. **→ routed to TODO_LIST High impact section, the "Cut the first release through the release skill" row**
 
 ## g) Questions I cannot answer myself
 
-1. **Two sessions write this repository.** Another session committed fixes
-   of my first three items at 14:23, four documents at 15:27 and a rework of
-   three TrueSkill files at 15:37. I cannot see that session or talk to it, and
-   section f changes files it may be changing. Which session continues this
-   task, and may the other one be told to keep out of the files of section f
-   until it is done?
-2. **A zero-value system computes with settings that are all zero** (n4). I
-   decided to document it, in the type doc of every system (b2), because the
-   fix would validate the settings on every call to `Rate`. Do you want the
-   documentation, or a coded `ErrInvalidOption` from a zero-value system?
+1. ~~**Two sessions write this repository.** Another session committed fixes~~ done — answered in ROADMAP.md Open questions on 2026-12-26: a claim per package, one session per document
+   ~~of my first three items at 14:23, four documents at 15:27 and a rework of~~
+   ~~three TrueSkill files at 15:37. I cannot see that session or talk to it, and~~
+   ~~section f changes files it may be changing. Which session continues this~~
+   ~~task, and may the other one be told to keep out of the files of section f~~
+   ~~until it is done?~~
+2. ~~**A zero-value system computes with settings that are all zero** (n4). I~~ done — decided: documented; the type docs of the five systems name the zero value and no sentinel was added
+   ~~decided to document it, in the type doc of every system (b2), because the~~
+   ~~fix would validate the settings on every call to `Rate`. Do you want the~~
+   ~~documentation, or a coded `ErrInvalidOption` from a zero-value system?~~
 
 ## h) The items of the report of 12:37, mapped
 
 | Item of 12:37 | State here                           |
 | ------------- | ------------------------------------ |
-| d1            | done: a3, a6, a7, a8, a9             |
-| d2            | done: a4, a5                         |
-| d3            | done: a1                             |
-| d4            | open: c5                             |
-| d6            | decided (row 3); half documented: b2 |
+| ~~d1~~            | ~~done: a3, a6, a7, a8, a9~~ done — the a rows carry verified hashes and the files exist |
+| ~~d2~~            | ~~done: a4, a5~~ done — see a4 and a5 |
+| ~~d3~~            | ~~done: a1~~ done — see a1 |
+| ~~d4~~            | ~~open: c5~~ done — ADR-0004 states the flat design and FEATURES.md records the gates green on 2026-12-23 |
+| ~~d6~~            | ~~decided (row 3); half documented: b2~~ done — decided as row 3 says and the type docs carry it |
 | b1, b2, b3    | done: a3 and a4, a5, a6 to a9        |
 | b4, b5, b6    | done: a2, a2, a1                     |
-| b7            | open: c1                             |
-| b8            | open: c2, c3                         |
+| ~~b7~~            | ~~open: c1~~ done — the ten tables exist (c1) |
+| ~~b8~~            | ~~open: c2, c3~~ done — see c2 and c3 |
 | b9            | open: c5                             |
 | c1 to c6      | open: c5                             |
 | c7, c8        | decided (rows 2 and 4); open: c1, c3 |
-| c9            | open: c4                             |
-| c10           | open: c6                             |
+| ~~c9~~            | ~~open: c4~~ done — see c4 |
+| ~~c10~~           | ~~open: c6~~ done — see c6 |
 | e1, e2        | done                                 |
-| e3            | open: c2, c3                         |
-| e4            | decided (row 2)                      |
-| e5            | kept as a rule; broken once (d2)     |
-| e6            | kept; this report's e1               |
-| e7            | open: c4                             |
-| e8            | moot: n2                             |
-| e9            | decided (row 5)                      |
+| ~~e3~~            | ~~open: c2, c3~~ done — see c2 and c3 |
+| ~~e4~~            | ~~decided (row 2)~~ done — row 2 stands |
+| ~~e5~~            | ~~kept as a rule; broken once (d2)~~ done — the rule stands in AGENTS.md |
+| ~~e6~~            | ~~kept; this report's e1~~ done — the rule stands in AGENTS.md and ROADMAP.md answers it |
+| ~~e7~~            | ~~open: c4~~ done — see c4 |
+| ~~e8~~            | ~~moot: n2~~ **NOT-DO — moot: Model is a uint8 and New rejects every value above ThurstoneMostellerPartial (openskill/openskill.go).** |
+| ~~e9~~            | ~~decided (row 5)~~ done — decided as row 5 says; ROADMAP.md reconfirmed it on 2026-12-26 |
 | e10, e11      | unchanged; T67 holds the notes       |
