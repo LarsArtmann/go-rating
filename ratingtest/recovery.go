@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/larsartmann/go-rating/internal/mathx"
+	matchranks "github.com/larsartmann/go-rating/internal/ranks"
 	"github.com/larsartmann/go-rating/rating"
 )
 
@@ -140,7 +141,7 @@ func pearson(xValues, yValues []float64) float64 {
 
 // ranks returns the ranks of values, starting at 1, with average ranks for ties.
 func ranks(values []float64) []float64 {
-	order := rating.InputRanks(len(values))
+	order := matchranks.InputRanks(len(values))
 	sort.Slice(order, func(i, j int) bool { return values[order[i]] < values[order[j]] })
 
 	result := make([]float64, len(values))
