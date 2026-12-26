@@ -8,6 +8,16 @@
 # file; the reason of each accepted rule stands in the Gotchas of AGENTS.md.
 baseline: .buildflow-baseline.json
 
+# The art-dupl step reports 14 findings: the seven clone groups the audit of
+# 2026-12-25 15:53 judged harmless, each a declaration, a prologue, a test or
+# a benchmark file that a package owns by design (AGENTS.md, duplication
+# bullet). The budget pins the count at render level only, so counts, exit
+# codes and the finding format stay untouched: a new clone group renders as
+# OVER budget and is read against the audit's acceptance classes, never
+# absorbed. The accepted rule stands in the baseline file.
+warnings_budget:
+  art-dupl: 14
+
 # Policy: the module requires the standard library and one first-party
 # dependency (docs/adr/0004) and stays on encoding/json. Every finding of the
 # lotidy migrator, which runs stdlib2lo here, asks for the samber/lo module,
