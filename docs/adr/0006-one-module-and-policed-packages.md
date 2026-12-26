@@ -93,3 +93,5 @@ Stays open:
 
 - The size-policy question: whether the owner ratifies a limit for packages per module or public symbols per package, or accepts one module with a 70-declaration contract package on the record (`ROADMAP.md`, open questions).
 - Whether `rating.InputRanks` and `rating.RankOrder` stay public; the oracle pins them until that is answered. Decided 2026-12-26: they moved to `internal/matchranks`, a package of the helpers layer, and the oracle no longer lists them.
+
+Update 2026-12-26: since `internal/matchranks` joined the helpers layer, the module has eighteen packages by `go list ./...`: the sixteen counted above, `internal/architecture` since 2026-12-24 and `internal/matchranks`. Production code has 46 imports between its packages at commit `05a1ad4`, the 42 above and the four to `internal/matchranks`, from `rating`, `ratingtest`, `trueskill` and `openskill`; `rating` exports 68 declarations and the oracle has 289 lines. The statements of this record that carry the date of `39dd9f4` stand as written.
