@@ -1,191 +1,104 @@
 # OpenSkill: the draw margin and the pairing window as options
 
-> **Status:** design note, the request for its own plan (not started). Written 2026-12-26
-> as task T2 of the plan of 2026-12-25 (`docs/planning/2026-12-25_16-31_from-a-green-tree-to-a-tagged-v0.1.0.md`),
-> theme 2. The roadmap file itself is not in the tree today; the theme lives in that plan's
-> section 5.2. It asks for its own plan after an owner ruling on the open questions below.
+Status: design note, the request for its own plan (not started)
+
+Plan of record: `docs/planning/2026-12-25_16-31_from-a-green-tree-to-a-tagged-v0.1.0.md`, task T2, which carries theme 2 ("the draw margin and the pairing window as options") of the roadmap.
 
 ## Context
 
-Two fixed constants of the reference implementation sit in `openskill/pair.go`:
+Two constants of `openskill` are the reference implementation's fixed numbers, and no `Option` reaches them.
 
-- `tmEpsilon = 0.1` (`openskill/pair.go:17`), the draw margin of the Thurstone-Mosteller
-  models: half the width of the performance difference within which two sides count as
-  level. `tmPairSum` reads it at `openskill/pair.go:73` (`epsilonOverC := tmEpsilon / ciq`),
-  and `tmPairing` feeds that sum to both models: `ThurstoneMostellerFull` rates through
-  `tmPairing(1)` (`openskill/thurstonemostellerfull.go:16`) and `ThurstoneMostellerPartial`
-  through `tmPairing(2)` (`openskill/thurstonemostellerpart.go:18`). So the constant shapes
-  only the posteriors that `Rate` and `RateTeams` return for those two models. The win
-  forecast (`PredictWin`, `ExpectedScore`) never reads it, and the draw forecast derives its
-  own margin from the player count and `beta` (`openskill/predict.go:62-63`,
-  `margin = sqrt(players) * beta * NormalCDFInverse((1 + 1/players) / 2)`), exactly as the
-  reference computes it, so `PredictDraw` reads neither constant.
-- `pairingWindow = 4` (`openskill/pair.go:20`), the window of a partial pair approximation:
-  each side compares only with the sides at most four places away in rank order, and the
-  pair sums are averaged over those comparisons (`windowOmegaDelta`, `openskill/pair.go:110`,
-  reached from `partialPairing`, `openskill/side.go:16`). It serves `BradleyTerryPartial`
-  (`openskill/bradleyterrypart.go:16`) and `ThurstoneMostellerPartial`; the full pairings
-  sum over every other side (`fullOmegaDelta`, `openskill/pair.go:89`). Again posteriors
-  only; no prediction reads it.
+**The draw margin.** `tmEpsilon = 0.1` (`openskill/pair.go:17`) is the margin epsilon of the two Thurstone-Mosteller models: in `tmPairSum` it becomes `epsilonOverC` (`openskill/pair.go:73`), the `t` of the truncated V, W, vt and wt functions, so two sides whose performance difference lies within the margin count as level. It shapes only the posterior `Skill` (`Mu` and `Sigma`) that `ThurstoneMostellerFull` (`openskill/thurstonemostellerfull.go:16`) and `ThurstoneMostellerPartial` (`openskill/thurstonemostellerpart.go:18`) return. No forecast reads it: `PredictDraw` derives its own margin from the number of players and beta (`openskill/predict.go:63`), and `PredictWin` never sees a margin.
 
-The pinned reference run (commit `65a675d` of openskill.py, named in
-`openskill/golden_test.go:31`) defaults the same way: `epsilon = 0.1` in both
-Thurstone-Mosteller models, `window_size = 4` in both partial models, while
-`bradley_terry_full.py` and `plackett_luce.py` carry neither parameter. The task brief's
-URL `github.com/OpenSkill/openskill.py` answered 404 on 2026-12-26; the live repository,
-already cited by `README.md:241`, is `github.com/vivekjoshy/openskill.py`.
+**The pairing window.** `pairingWindow = 4` (`openskill/pair.go:20`) is the window size of the two partial pair approximations: in `windowOmegaDelta` each side is compared only with the sides ranked within four places of it, and the pair contributions are averaged over those comparisons (`openskill/pair.go:110`). It shapes only the posterior `Skill` of `BradleyTerryPartial` (`openskill/bradleyterrypart.go:16`) and `ThurstoneMostellerPartial`. The full-pairing models and every forecast ignore it.
+
+The reference implementation defaults both the same way: `epsilon` 0.1 on both Thurstone-Mosteller models and `window_size` 4 on both partial models, while its Plackett-Luce and full Bradley-Terry models take neither (`openskill.py` at commit `65a675d`, the commit `openskill/golden_test.go:31` pins; `predict_draw` of the reference derives its margin from the player count, as `openskill/predict.go:63` does).
 
 ## The need
 
-A league that draws more or less often than the reference's one-in-ten margin assumes
-cannot say so: its ties keep pulling the Thurstone-Mosteller means by a margin tuned for
-another sport. A field of twelve or more sides cannot widen the partial pairing either:
-with the window fixed at four, the tail of a large field is rated from neighbours four
-places away at most, and no caller can trade that locality for closeness to the full
-pairing or shrink it for speed. Both numbers are judgement calls of the reference, not
-mathematics of the Weng-Lin paper, so they belong behind options like `Mu`, `Sigma`,
-`Beta`, `Tau` and `Kappa` already are, with today's constants as the defaults.
+A league whose draw rate differs from what the default margin assumes cannot tune the Thurstone-Mosteller tie band today, and a competition ladder that wants each side measured against a wider or narrower slice of the rank order cannot move the partial-pairing window off four. Both callers must fork the package or accept the reference's numbers. Making the two constants options closes that gap while every existing program keeps its bit-identical results, because the new options default to today's constants.
 
 ## The proposal
 
-Two options in the package's one-word style, seeded from today's constants so that
-`Default()` and every `New` without them behave exactly as before:
+Two `Option` functions in the style of `Mu`, `Sigma`, `Beta`, `Tau` and `Kappa` (`openskill/openskill.go:54-97`), named for what the reference calls the values:
 
 ```go
-// Epsilon sets the draw margin of the Thurstone-Mosteller models: half the
-// width of the performance difference within which two sides count as level.
+// Epsilon sets the draw margin of the two Thurstone-Mosteller models: two
+// sides whose performance difference lies within it count as level.
 func Epsilon(epsilon float64) Option
 
-// Window sets how many places apart in rank order the partial pair
-// approximations compare two sides; a larger window tends to full pairing.
-func Window(window int) Option
+// PairingWindow sets the window size of the two partial pair approximations:
+// each side is compared only with the sides ranked this many places away or
+// closer.
+func PairingWindow(window int) Option
 ```
 
-`modelConfig` (`openskill/common.go:26`) gains `epsilon float64` and `window int`; `New`
-seeds them from the constants (`tmEpsilon`, `pairingWindow`) beside the existing seeds
-(`openskill/openskill.go:141-147`), and `validate` (`openskill/validate.go:17-32`) gains
-two problem entries in its existing style: `epsilon` through `nonNegativeProblem`, so not
-finite and negative are rejected, and `window` with "window is %d, it must be at least 1",
-because a window below one compares a side with nobody and divides by zero comparisons in
-`windowOmegaDelta`. Rejections wrap `ErrInvalidOption`, and since `configure` validates
-after all options apply, one error lists every out-of-range setting at once.
-`pair.go` threads the values: `tmPairSum` takes the config (its caller `tmPairing` already
-holds it) and `windowOmegaDelta` reads `cfg.window`; the five model files stay untouched.
-The code below is a design sketch, it need not compile:
+A design note: the code above is illustrative and need not compile.
+
+- `Epsilon` takes a `float64` that must be finite and not negative; 0 is legal and means only an exact stand-off ties, which the truncated functions handle through their linear fallbacks.
+- `PairingWindow` takes an `int` that must be at least 1: `windowOmegaDelta` divides by the number of comparisons, and a window of 0 leaves every side with none (`openskill/pair.go:114-129`). A window at or above the number of sides lets every side see every other side, but the update still averages, so it stays the partial model.
+
+Both values live as fields on `modelConfig` (`openskill/common.go:25-29`), which `rateSides` already hands to every model (`openskill/openskill.go:227`), so the `rater` interface and the five `rate` signatures stay as they are. `New` seeds them with the today constants, so `Default()` behaves exactly as before (`openskill/openskill.go:141-147`). `validate` (`openskill/validate.go:17-32`) gains two problems, `epsilon` through the existing `nonNegativeProblem` and `window` through a small int helper, so one error wrapping `ErrInvalidOption` names every broken setting at once.
+
+`New` rejects a value out of range and, as the note recommends, an option whose model never reads it: `Epsilon` on anything but the two Thurstone-Mosteller models and `PairingWindow` on anything but the two partial models fails in `New`, because a silently ignored setting hides a misconfiguration. The alternative, accepted-but-ignored, keeps option lists reusable across models; the owner may overrule (question 2 below).
+
+Usage example (a design note: illustrative, not compiled or tested):
 
 ```go
-system, err := openskill.New(
-    openskill.ThurstoneMostellerPartial,
-    openskill.Epsilon(0.25), // a league that draws more often than the reference assumes
-    openskill.Window(6),     // a wider partial pairing for a field of twelve
-)
+system, err := openskill.New(openskill.ThurstoneMostellerPartial,
+	openskill.Epsilon(0.05), openskill.PairingWindow(1))
+rated, err := system.RateTeams(teams, match)
 ```
 
-Three alternatives lose:
+Alternatives considered and rejected:
 
-1. One option for both, `EpsilonWindow(epsilon float64, window int) Option`: it couples two
-   unrelated settings, a caller who wants only one must restate the other's default, which
-   pins the constant into call sites and goes stale when the default moves.
-2. A settings struct handed to `New`: a second configuration shape beside the five
-   functional options. The package owns its `Option` type by design (recorded in
-   `AGENTS.md`'s duplication section), the surface oracle would carry both shapes, and the
-   functional option validates through the same `configure` path as the others.
-3. One margin option that also feeds `PredictDraw`: the reference derives the prediction
-   margin from the player count and `beta` by design (`openskill/predict.go:63`), and the
-   golden predict vectors pin that derivation (`openskill/golden_test.go:134-135`), so a
-   shared margin would break them under any changed epsilon.
+- One option that sets both values at once: the two constants have no shared domain meaning, one shapes the tie band of the Thurstone-Mosteller models, the other the reach of the partial models, so a caller wanting only one would still have to name the other.
+- A settings struct (`openskill.Settings{...}` handed to `New`): it changes the `New` signature for every caller and every oracle line at once, and the package's style is one function per setting, applied in order and validated once (`openskill/validate.go:38-50`), the same style the other four systems keep.
 
 ## What it must guarantee
 
-- Under `Default()` and under `New(model)` with no options, every pinned reference vector
-  stays as it is: the golden tests build their systems without the new options
-  (`openskill/golden_test.go:100`, `openskill/golden_pairwise_test.go`,
-  `openskill/window_test.go:83`), so epsilon falls back to 0.1 and window to 4 and all
-  five models reproduce today's numbers within the same tolerances.
-- A changed epsilon moves only the posteriors of the two Thurstone-Mosteller models; a
-  changed window moves only the posteriors of the two partial models; `PredictWin`,
-  `PredictDraw`, `ExpectedScore` and `Ordinal` read neither setting.
-- No input is mutated: the option path only widens `New`, and `buildSides` already copies
-  every skill before the update (`openskill/openskill.go:245`).
-- Deterministic: pure float arithmetic over the given skills, no package-level state.
+1. Every pinned reference vector stays as it is under `Default()`: `TestRateTeams_Reference`, `TestPredict_Reference` (`openskill/golden_test.go:91-172`) and `TestPartialPairing_Window` (`openskill/window_test.go:73-96`) run through `New(model)` with no options and must stay green at their pinned tolerances, 1e-9 for rates and 1e-12 for predictions.
+2. A changed margin changes only the models that read it: with `Epsilon` set, the three non-Thurstone-Mosteller models, `PredictWin`, `PredictDraw` and `Ordinal` return bit-identical values for the same skills; with `PairingWindow` set, the three non-partial models and every forecast do. The tests pin both directions.
+3. No input mutated: the options carry plain numbers, and `RateTeams` already builds its sides from copies (`openskill/openskill.go:244-271`); the existing untouched-input check of the golden test keeps guarding it.
+4. Deterministic: the window bounds are pure functions of the side index and the window, and every update stays a straight float computation, no map order and no clock.
 
 ## Tests it needs
 
-- Rejections: a table in the style of the existing option tests, covering
-  `Epsilon(math.NaN())`, `Epsilon(math.Inf(1))`, `Epsilon(-0.1)`, `Window(0)` and
-  `Window(-2)`, plus one case proving one joined error names both a bad epsilon and a bad
-  window.
-- One case per changed setting with reference values: run the pinned reference with
-  `epsilon = 0.5` for both Thurstone-Mosteller models over the published scenarios, and
-  with `window_size = 1` and `window_size = 8` over the six-team scenario of
-  `window_test.go` (ranks 3, 1, 4, 0, 5, 2), and pin the printed 17-digit posteriors as
-  new golden cases. The values come from an executed reference run, never from the code
-  under test.
-- A window at or above the side count still averages its window sums, so it is not the
-  full pairing; a case pins that difference against `BradleyTerryFull` on the same match.
-- The golden vectors under `Default()` unchanged: the three existing golden test files
-  pass untouched, no case added, no tolerance moved.
-- The conformance suite on an options-changed system: one entry beside "TrueSkill draw
-  probability 0.5" (`ratingtest/systems_test.go:89-93`), for example OpenSkill
-  ThurstoneMostellerFull at `Epsilon(0.5)`, so `Assert` and `Recovery` run against it.
+- Rejection table: `Epsilon(math.NaN())`, `Epsilon(math.Inf(1))`, `Epsilon(-0.1)`, `PairingWindow(0)`, `PairingWindow(-1)` each fail in `New` with an error wrapping `ErrInvalidOption`, and each model-mismatch combination (for example `Epsilon` on `PlackettLuce`) fails with its own message. The exact texts become rows of `paths()`, which orders the options first (`openskill/errors_test.go:36-37`).
+- One case per changed setting with values from an executed reference run: `openskill.py` takes `epsilon` on both Thurstone-Mosteller models and `window_size` on both partial models, so a run at the pinned commit with `epsilon` 0.0 and 0.5, and `window_size` 1 and 8, produces the expected posteriors; pin them at 17 significant digits the way `windowCases` does (`openskill/window_test.go:11-16`). Expected values come from executing the reference, never from the code under test.
+- The window change reaches deep matches: the published scenarios top out at four teams, so the window tests reuse the six-team, six-rank case of `openskill/window_test.go:73-96` under a window of 1 and of 8, where the partial models leave the window band.
+- Golden vectors unchanged: the three golden test files stay untouched and green; no golden number moves, which is itself the regression guard for guarantee 1.
+- Conformance and recovery for an options-changed system: `shipped()` in `ratingtest/systems_test.go:95-107` grows cases in the pattern of "TrueSkill draw probability 0.5" (`ratingtest/systems_test.go:89-93`), for example `ThurstoneMostellerPartial` at `Epsilon(0.5)` and at `PairingWindow(1)`, each erased and run through `ratingtest.Assert` and `ratingtest.Recovery` with the other configured systems.
 
 ## What it changes and what it costs
 
-- `openskill/openskill.go`: the two options, the two seeds in `New`, the doc comment of
-  `New` and `ErrInvalidOption` naming the new rejections.
-- `openskill/common.go`: `modelConfig` gains the two fields; `openskill/pair.go`:
-  `tmPairSum` and `windowOmegaDelta` read the config instead of the constants, the
-  constants' comments say they seed the options; `openskill/validate.go`: the two problem
-  entries.
-- `openskill/openskill_test.go` (rejection table) and one new golden file for the
-  changed-setting vectors; `ratingtest/systems_test.go` gains one entry.
-- `internal/architecture/surface_oracle_online_test.go`: two oracle lines after the
-  `Kappa` line (`internal/architecture/surface_oracle_online_test.go:113`), `func
-  Epsilon(epsilon float64) Option` and `func Window(window int) Option`.
-- `README.md` needs no change: its OpenSkill block shows `Default()`
-  (`README.md:141-145`) and stays one contiguous run of `ExampleDefault`. If the owner
-  wants README coverage of the options, an `Example` function and the README block change
-  in the same commit.
-- Glossary rows that say "Not an `Option`" today: the `Draw margin` row
-  (`docs/DOMAIN_LANGUAGE.md:158`) and the `Pairing window` row
-  (`docs/DOMAIN_LANGUAGE.md:170`) lose that clause and name the new options; the
-  `FEATURES.md` row for OpenSkill (`FEATURES.md:51`) drops "not options".
+- `openskill/common.go`: two fields on `modelConfig`; its doc comment stops saying "the two numbers every Weng-Lin model shares".
+- `openskill/openskill.go`: the two option functions, the seeded defaults and the `New` doc comment.
+- `openskill/validate.go`: the two problems and the int helper.
+- `openskill/pair.go`: the two constants leave the file; `tmPairSum` reads the margin from `cfg` and `windowOmegaDelta` the window from `cfg`.
+- The doc comments of `openskill/thurstonemostellerfull.go`, `openskill/thurstonemostellerpart.go` and `openskill/bradleyterrypart.go`, which name the constants.
+- `internal/architecture/surface_oracle_online_test.go:113`: two new lines after `Kappa`, `func Epsilon(epsilon float64) Option` and `func PairingWindow(window int) Option`, in the same change; the failing test quotes them.
+- `openskill/errors_test.go`: the new message rows.
+- `docs/DOMAIN_LANGUAGE.md:158` and `:170`: the clause "Not an `Option`" leaves both rows, and the draw margin row says the margin comes from `Epsilon` while `PredictDraw` keeps its derived margin.
+- `FEATURES.md:51`: the OpenSkill row's sentence "The draw margin and the pairing window are the reference's fixed constants, not options" flips to two new options.
+- `README.md`: no option list exists there today and the runnable examples use none of the new options, so no README change; if a later wave documents options, it changes with the code.
+
+Cost: one session for code and tests, no new sentinel (the rejections are invalid options), no dependency, no layer change, and the public surface grows by exactly the two option functions.
 
 ## Open questions for the owner
 
-- Names: `Epsilon` and `Window` follow the reference parameters and the one-word style;
-  `DrawMargin` and `PairingWindow` match the glossary terms; pick one pair.
-- A `Window` at or above the side count: keep the averaged window sums as the reference
-  computes them, or switch to the full pairing's sums?
-- Is `Epsilon(0)` (no draw band, ranks decide strictly) a supported setting, or must `New`
-  reject it like a negative?
-- Are the changed-setting golden vectors pinned in the design's own plan, or only when the
-  options land?
-- Does the reference's `gamma` callable get its own option in a later note, or does it
-  stay fixed as `sqrt(sigma squared) / c` (`openskill/pair.go:60`)?
+1. Option name: `PairingWindow`, the glossary term, or `Window`, to match the single-symbol style of `Mu` and `Beta`?
+2. Model mismatch: must `New` reject `Epsilon` on a model that never reads it (this note recommends rejection), or accept and ignore it so option lists stay portable across models?
+3. Is `Epsilon(0)` legal, ties only at an exact stand-off, or must the margin be positive like `beta`?
+4. Should the two defaults become exported constants, or stay unexported beside `defaultBeta`?
+5. Does `PredictDraw` keep its player-count margin even when a Thurstone-Mosteller system sets `Epsilon`, as this note proposes?
 
 ## Sources
 
 - `AGENTS.md` of this repository, read 2026-12-26.
-- `docs/DOMAIN_LANGUAGE.md`, rows `Draw margin` and `Pairing window`, read 2026-12-26.
-- `docs/planning/2026-12-25_16-31_from-a-green-tree-to-a-tagged-v0.1.0.md`, task T2 and
-  section 5.2, read 2026-12-26.
-- `openskill/openskill.go`, `openskill/common.go`, `openskill/pair.go`, `openskill/side.go`,
-  `openskill/validate.go`, `openskill/predict.go`, `openskill/plackettluce.go`,
-  `openskill/bradleyterryfull.go`, `openskill/bradleyterrypart.go`,
-  `openskill/thurstonemostellerfull.go`, `openskill/thurstonemostellerpart.go`,
-  `openskill/golden_test.go`, `openskill/golden_pairwise_test.go`,
-  `openskill/window_test.go`, `openskill/example_test.go`, `openskill/predict_test.go`,
-  `ratingtest/systems_test.go`, `internal/architecture/surface_oracle_online_test.go`,
-  `README.md`, `FEATURES.md`, all read 2026-12-26. Note: the brief names an
-  `openskill/team.go`, which does not exist; the collective rating lives in
-  `openskill/common.go` (`teamRating`, line 46).
-- openskill.py at commit `65a675d` of `github.com/vivekjoshy/openskill.py`, fetched through
-  the GitHub API on 2026-12-26: `thurstone_mosteller_full.py` (epsilon default 0.1, and
-  `predict_draw` deriving its margin from the total player count), `thurstone_mosteller_part.py`
-  (epsilon 0.1, window_size 4), `bradley_terry_part.py` (window_size 4),
-  `bradley_terry_full.py` and `plackett_luce.py` (neither parameter). The URL
-  `github.com/OpenSkill/openskill.py` from the task brief returned 404.
-- Weng and Lin (2011), https://www.jmlr.org/papers/v12/weng11a.html, abstract page
-  fetched 2026-12-26; the V and W functions come from the code's doc comments
-  (`openskill/common.go:120-191`), not from the paper's full text.
+- `docs/DOMAIN_LANGUAGE.md`, the Draw margin and Pairing window rows, read 2026-12-26.
+- `docs/planning/2026-12-25_16-31_from-a-green-tree-to-a-tagged-v0.1.0.md`, task T2 and the theme table, read 2026-12-26.
+- `openskill/pair.go`, `openskill/common.go`, `openskill/openskill.go`, `openskill/validate.go`, `openskill/predict.go`, `openskill/side.go`, `openskill/plackettluce.go`, `openskill/bradleyterryfull.go`, `openskill/bradleyterrypart.go`, `openskill/thurstonemostellerfull.go`, `openskill/thurstonemostellerpart.go`, `openskill/golden_test.go`, `openskill/window_test.go`, `openskill/errors_test.go`, `openskill/example_test.go`, read 2026-12-26.
+- `internal/architecture/surface_oracle_online_test.go`, `ratingtest/systems_test.go`, `FEATURES.md`, read 2026-12-26.
+- openskill.py, the reference implementation, at https://github.com/vivekjoshy/openskill.py, commit `65a675d`, fetched 2026-12-26: `openskill/models/weng_lin/thurstone_mosteller_full.py` (epsilon 0.1), `thurstone_mosteller_part.py` (epsilon 0.1, window_size 4), `bradley_terry_part.py` (window_size 4), `plackett_luce.py` and `bradley_terry_full.py` (neither), and `predict_draw` of `thurstone_mosteller_full.py`. The URL in the task, https://github.com/OpenSkill/openskill.py, returned 404; the same library lives under the owner above.
+- Weng, R. C. and Lin, C.-J., "A Bayesian Approximation Method for Online Ranking", JMLR 12(9):267-300, 2011, https://www.jmlr.org/papers/v12/weng11a.html, fetched 2026-12-26 (abstract page only; the formulas come from the doc comments of `openskill/common.go`).
