@@ -12,7 +12,8 @@ import (
 // ErrNoConvergence is returned by newVolatility when the Illinois iteration
 // fails to narrow the bracket to the convergence tolerance within the
 // permitted number of iterations, or when it ends at a volatility that is not
-// positive and finite.
+// positive and finite, and by RatePeriod when the skill the period ends at is
+// not usable because steps 6 to 8 have no finite float64 value.
 var ErrNoConvergence error = errorfamily.NewRejection("glicko2.no_convergence", "volatility iteration did not converge")
 
 const (
@@ -36,8 +37,9 @@ const (
 // convergence tolerance, or if it ends at a volatility that is not positive
 // and finite. A volatility whose square meets the float64 limit, about
 // 1.3e154, overflows the objective of the step: the iteration then ends at
-// the prior volatility within float precision and reports no error, while
-// the rating and the deviation of the rating period still update.
+// the prior volatility within float precision and reports no error; the
+// rating and the deviation of the rating period still update, and RatePeriod
+// reports an error when the result of the period leaves the float64 range.
 func newVolatility(sigma, phi, v, delta, tau float64) (float64, error) {
 	// Step 5.1: a = ln(sigma^2), written as 2 ln(sigma) so that it stays finite
 	// for every positive sigma: sigma^2 underflows to 0 below about 1e-162 and

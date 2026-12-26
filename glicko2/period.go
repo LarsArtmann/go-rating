@@ -6,6 +6,7 @@ import (
 	"math"
 
 	"github.com/larsartmann/go-rating/internal/duel"
+	"github.com/larsartmann/go-rating/internal/errorcontext"
 )
 
 // Game is one game of a rating period: Opponent is the other player's skill
@@ -19,7 +20,10 @@ type Game = duel.Game[Skill]
 // zero value of a system is an error wrapping ErrInvalidOption, an unusable
 // skill one wrapping rating.ErrInvalidSkill and an outcome other than win,
 // draw or loss one wrapping rating.ErrUnsupported; the last two name the
-// player or the game.
+// player or the game. A period whose steps 6 to 8 have no finite float64
+// value, which only a skill near the edges of the float64 range reaches, is
+// an error wrapping ErrNoConvergence: a skill no later period could use is
+// never returned.
 // player is the skill at the END of the previous period and every opponent
 // is the skill it had at the end of that same previous period, never
 // updated inside the period.
@@ -47,7 +51,26 @@ func (g *Glicko2) RatePeriod(player Skill, games ...Game) (Skill, error) {
 		return Skill{}, err
 	}
 
-	return prior.updated(sigma, v, deltaSum), nil
+	return usableSkill(prior.updated(sigma, v, deltaSum))
+}
+
+// usableSkill returns the skill a rating period ended at, and the zero skill
+// with an error wrapping ErrNoConvergence when it is not usable: a finite
+// rating and a positive finite deviation and volatility, which checkSkill
+// demands of the skill of a later period. Glickman's steps 6 to 8 have no
+// finite float64 value for the period of a skill near the edges of the
+// float64 range, for example a volatility of 1e155, whose square overflows,
+// so the period ends at a rating beyond that range; a skill no later period
+// could use is never returned.
+func usableSkill(skill Skill) (Skill, error) {
+	if err := checkSkill(skill); err == nil {
+		return skill, nil
+	}
+
+	return Skill{}, errorcontext.Of(ErrNoConvergence,
+		"the rating is %v, the deviation is %v and the volatility is %v, "+
+			"the rating must be finite and the deviation and the volatility positive and finite",
+		skill.Rating, skill.Deviation, skill.Volatility)
 }
 
 // Idle returns the player's skill after periods rating periods in a row
