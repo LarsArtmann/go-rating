@@ -92,4 +92,4 @@ Costs:
 Stays open:
 
 - The size-policy question: whether the owner ratifies a limit for packages per module or public symbols per package, or accepts one module with a 70-declaration contract package on the record (`ROADMAP.md`, open questions).
-- Whether `rating.InputRanks` and `rating.RankOrder` stay public; the oracle pins them until that is answered.
+- Whether `rating.InputRanks` and `rating.RankOrder` stay public; the oracle pins them until that is answered. Decided 2026-12-26: they moved to `internal/ranks`, a package of the helpers layer, and the oracle no longer lists them.
