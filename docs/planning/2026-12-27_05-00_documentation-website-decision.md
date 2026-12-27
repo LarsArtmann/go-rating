@@ -8,30 +8,29 @@ with its preconditions. It settles what a site may claim (only what a test asser
 may live so the module guards stay green, and what stays out of the change.
 
 Written 2026-12-27 after the v0.1.0 tag against README.md, FEATURES.md, AGENTS.md,
-docs/DOMAIN_LANGUAGE.md, docs/adr/0006-one-module-and-policed-packages.md, the test files named
-below, and the fleet skill at /home/lars/.config/crush/skills/website-launch/SKILL.md, read in
-whole. The skill lives outside this tree, so it is cited in prose as "the skill" with its section
-numbers; its two content references are named with their absolute paths where they carry a fact.
+docs/DOMAIN_LANGUAGE.md, docs/adr/0006-one-module-and-policed-packages.md and the test files named
+below. The fleet skill at /home/lars/.config/crush/skills/website-launch/SKILL.md was read in
+whole; it lives outside this tree, so it is cited in prose as "the skill" with its section numbers.
 
 ## Context
 
 ### What exists today
 
-The README states what the library is, why it exists and how to start (README.md:5-12,
-README.md:18-22), and its Go snippets are not hand-written: every fenced go block must be one
-contiguous run of the lines of an Example function, printed output included, and the test
-`rating/readme_test.go:25-29` fails on any drift, with a negative control that plants a changed
-number at `rating/readme_test.go:44-54`. AGENTS.md:72 states the rule. The algorithm table names,
-per package, where its expected values come from (README.md:75-87), and the status paragraph says
-v0.1.0 is cut while the API may still change before 1.0 (README.md:16).
+The README states what the library is, why it exists and how to start (README.md:5-12), and its Go
+snippets are not hand-written: every fenced go block must be one contiguous run of the lines of an
+Example function, printed output included, and the test `rating/readme_test.go:25-29` fails on any
+drift, with a negative control that plants a changed number at `rating/readme_test.go:44-54`
+(AGENTS.md:72 states the rule). The algorithm table names, per package, where its expected values
+come from (README.md:75-87), and the status paragraph says v0.1.0 is cut while the API may still
+change before 1.0 (README.md:16).
 
 FEATURES.md is the honest inventory by status word (FEATURES.md:3, the legend FEATURES.md:9-15),
 and its verification snapshot gives coverage, conformance and the provenance of the expected
-values per package (FEATURES.md:114-134). The verification material lives in the test files
-themselves: a golden value is an expectation taken from a published number or an executed
-reference implementation, never from the code under test (docs/DOMAIN_LANGUAGE.md:127), and
-AGENTS.md:60 forbids expected values from the code under test and forbids committing reference
-material. Benchmarks per system are inventoried too (FEATURES.md:86).
+values per package (FEATURES.md:114-134). The verification material lives in the test files: a
+golden value is an expectation taken from a published number or an executed reference
+implementation, never from the code under test (docs/DOMAIN_LANGUAGE.md:127), and AGENTS.md:60
+forbids expected values from the code under test and forbids committing reference material.
+Benchmarks per system are inventoried too (FEATURES.md:86).
 
 ### What a pkg.go.dev reader gets, and what they cannot get
 
@@ -66,11 +65,11 @@ site's content be generated from material a test already asserts? The options ar
 
 Three options were considered.
 
-| Option                        | Cost                                       | Benefit                                              | Needs per release                        | Drift risk                                    |
-| ----------------------------- | ------------------------------------------ | ---------------------------------------------------- | ---------------------------------------- | --------------------------------------------- |
-| A: no website                 | none beyond today's documents              | one home per fact (AGENTS.md:119)                    | nothing new                              | none by construction                          |
-| B: the fleet website template | the skill's phases 0 to 7; no price stated | the sibling-library pattern; a home for the story    | regenerate goldens, build, check, deploy | zero where generated, real wherever prose     |
-| C: Astro with Starlight       | a retired toolchain, against a fleet call  | mature docs theming                                  | the same sync plus Node maintenance      | as B, without the Go-native goldens           |
+| Option                        | Cost                                       | Benefit                                           | Needs per release                        | Drift risk                                |
+| ----------------------------- | ------------------------------------------ | ------------------------------------------------- | ---------------------------------------- | ----------------------------------------- |
+| A: no website                 | none beyond today's documents              | one home per fact (AGENTS.md:119)                 | nothing new                              | none by construction                      |
+| B: the fleet website template | the skill's phases 0 to 7; no price stated | the sibling-library pattern; a home for the story | regenerate goldens, build, check, deploy | zero where generated, real wherever prose |
+| C: Astro with Starlight       | a retired toolchain, against a fleet call  | mature docs theming                               | the same sync plus Node maintenance      | as B, without the Go-native goldens       |
 
 ### Option A: no website, pkg.go.dev and README only
 
@@ -82,21 +81,20 @@ FEATURES.md and test comments that pkg.go.dev does not render, and no one page s
 
 ### Option B: the fleet website template
 
-The skill at /home/lars/.config/crush/skills/website-launch/SKILL.md is the fleet default for
-project websites. Generator and styling: the private template github.com/LarsArtmann/website-template,
-a pure Go static-site generator, the cmd/site command with templ templates and Tailwind CSS v4,
-decided 2026-10-27 per the skill; golden tests, CSP hash-pinning and a link checker are built into
-the template; the accent colour is an @theme token block in site.css with dark overrides, and the
-dark theme is on by default; the websitelaunch CLI mechanises doctor, init and check (the skill,
-frontmatter, 3.1, 3.2 and 4).
+The skill is the fleet default for project websites. Generator and styling: the private template
+github.com/LarsArtmann/website-template, a pure Go static-site generator, the cmd/site command
+with templ templates and Tailwind CSS v4, decided 2026-10-27 per the skill; golden tests, CSP
+hash-pinning and a link checker are built into the template; the accent colour is an @theme token
+block in site.css with dark overrides, and the dark theme is on by default; the websitelaunch CLI
+mechanises doctor, init and check (the skill, frontmatter, 3.1, 3.2 and 4).
 
 Hosting: Firebase Hosting is the default, in the shared lars-software Firebase project through
 hosting targets, with the DNS CNAME at {siteId}.web.app.; GitHub Pages is the named zero-infra
 alternative (the skill, 0.1 and 0.6). The skill states no price: its comparison names only a GCP
-project for Firebase and none for GitHub Pages, and it states no traffic limit or quota anywhere.
-Domain: https://{subdomain}.lars.software, the full repo slug when a collision with sibling
-projects is possible, and the owner confirms both names before any commit because the Firebase
-site ID is immutable (the skill, 0.3 and 0.4).
+project for Firebase and none for GitHub Pages, and it states no traffic limit anywhere. Domain:
+https://{subdomain}.lars.software, the full repo slug when a collision with sibling projects is
+possible, and the owner confirms both names before any commit because the Firebase site ID is
+immutable (the skill, 0.3 and 0.4).
 
 Cost: session work through the skill's phases 0 to 7, tailwindcss from nix for the build, and the
 demo video the skill makes a default of every launch (the skill, 3.3). Benefit: the
@@ -140,18 +138,18 @@ docs/DOMAIN_LANGUAGE.md:127), and each page names the test file its numbers come
 example and reference implementation are the glossary's own terms (docs/DOMAIN_LANGUAGE.md:128-129).
 The table is the content contract for one page per package.
 
-| Package        | The proof the site would show                                  | The numbers' source, test file cited                                                                                         |
-| -------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `elo`          | closed-form duel values such as 1516.00 and 1484.00            | no published vector: tolerance 1e-9 at `elo/elo_test.go:13`, the Example at `elo/elo_test.go:281`, README output at README.md:99 |
-| `glicko`       | Glickman's 1999 worked example: rating 1464.106, deviation 151.399 | the recomputed constants at `glicko/golden_test.go:33-49`, the test at `glicko/golden_test.go:60-66`                          |
-| `glicko2`      | Glickman's 2012 worked example under tau 0.5                   | the example at `glicko2/golden_test.go:20-32`, its tolerances at `glicko2/golden_test.go:12-18`                              |
-| `trueskill`    | the published cases of the sublee/trueskill suite              | case shape and tolerance at `trueskill/golden_test.go:12-23`, singles at `trueskill/golden_rate_test.go:10-12`, teams at `trueskill/golden_teams_test.go:14-81`, quality values at `trueskill/quality_test.go:1-3` |
-| `openskill`    | the pinned openskill.py run at 17 significant digits, commit 65a675d | the pin at `openskill/golden_test.go:30-31`, the four pairwise models at `openskill/golden_pairwise_test.go:1-7`         |
-| `bradleyterry` | closed form plus an independent optimizer                      | `bradleyterry/maximum_test.go:1`, the runnable example at `bradleyterry/example_test.go:11`                                  |
-| `plackettluce` | the same three checks                                          | `plackettluce/maximum_test.go:1`                                                                                             |
-| `davidson`     | the same plus the tie parameter                                | `davidson/maximum_test.go:1`                                                                                                 |
-| `whr`          | the author's implementation executed on four players over fourteen days | `whr/golden_test.go:1`, the history at `whr/golden_test.go:39-41`, its tolerances at `whr/golden_test.go:12-17`      |
-| `rating`       | the contract's own examples, six of them                       | `rating/example_test.go:16-116`, every README block pinned by `rating/readme_test.go:25-29`                                  |
+| Package        | The proof the site would show                                       | The numbers' source, test file cited                                                                                                                                                                             |
+| -------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `elo`          | closed-form duel values such as 1516.00 and 1484.00                 | no published vector: tolerance 1e-9 at `elo/elo_test.go:13`, the Example at `elo/elo_test.go:281`, README output at README.md:99                                                                                     |
+| `glicko`       | Glickman's 1999 worked example: rating 1464.106, deviation 151.399  | the recomputed constants at `glicko/golden_test.go:33-49`, the test at `glicko/golden_test.go:60-66`                                                                                                                  |
+| `glicko2`      | Glickman's 2012 worked example under tau 0.5                        | the example at `glicko2/golden_test.go:20-32`, its tolerances at `glicko2/golden_test.go:12-18`                                                                                                                      |
+| `trueskill`    | the published cases of the sublee/trueskill suite                   | case shape and tolerance at `trueskill/golden_test.go:12-23`, singles at `trueskill/golden_rate_test.go:10-12`, teams at `trueskill/golden_teams_test.go:14-81`, quality values at `trueskill/quality_test.go:1-3` |
+| `openskill`    | the pinned openskill.py run at 17 significant digits, commit 65a675d | the pin at `openskill/golden_test.go:30-31`, the four pairwise models at `openskill/golden_pairwise_test.go:1-7`                                                                                                  |
+| `bradleyterry` | closed form plus an independent optimizer                           | `bradleyterry/maximum_test.go:1`, the runnable example at `bradleyterry/example_test.go:11`                                                                                                                           |
+| `plackettluce` | the same three checks                                               | `plackettluce/maximum_test.go:1`                                                                                                                                                                                     |
+| `davidson`     | the same plus the tie parameter                                     | `davidson/maximum_test.go:1`                                                                                                                                                                                         |
+| `whr`          | the author's implementation executed on four players over fourteen days | `whr/golden_test.go:1`, the history at `whr/golden_test.go:39-41`, its tolerances at `whr/golden_test.go:12-17`                                                                                               |
+| `rating`       | the contract's own examples, six of them                            | `rating/example_test.go:16-116`, every README block pinned by `rating/readme_test.go:25-29`                                                                                                                          |
 
 Two library-level claims are generated text, not per-page numbers: every online system passes
 Assert and Recovery (FEATURES.md:43; the wanted correlation 0.8 lives at
@@ -206,39 +204,40 @@ Each item is verifiable by a named command or test, and the batch follows the gr
 (AGENTS.md:113).
 
 - [ ] Step 1: record the owner's answers to the open questions below in this file before anything
-  scaffolds. Verify: the answers stand in this note and `git status --short` shows no website/
-  directory.
+      scaffolds. Verify: the answers stand in this note and `git status --short` shows no website/
+      directory.
 - [ ] Step 2: pre-flight from a website-template clone: run websitelaunch doctor with this repo's
-  module path (the skill, 0). Verify: the command exits 0 or its findings are read and answered
-  before init runs.
+      module path (the skill, 0). Verify: the command exits 0 or its findings are read and
+      answered before init runs.
 - [ ] Step 3: content before chrome: the generator that extracts every README go block and its
-  asserted output by the same contiguous-run rule as `rating/readme_test.go:25-29`, plus one
-  golden number per algorithm with its test file from the table above. Verify: `go test ./rating
-  -run TestReadmeSnippetsMatchExamples -count=1` passes, and a diff of the generator's extraction
-  against README.md prints nothing.
+      asserted output by the same contiguous-run rule as `rating/readme_test.go:25-29`, plus one
+      golden number per algorithm with its test file from the table above. Verify: `go test
+      ./rating -run TestReadmeSnippetsMatchExamples -count=1` passes, and a diff of the
+      generator's extraction against README.md prints nothing.
 - [ ] Step 4: scaffold at the confirmed URL with websitelaunch init (the skill, 3.1), then the two
-  mandatory regenerations, the pages goldens with -update and the site build with --update-csp,
-  each under GOWORK=off and GOEXPERIMENT=jsonv2 (the skill, 3.1). Verify: both exit 0.
+      mandatory regenerations, the pages goldens with -update and the site build with
+      --update-csp, each under GOWORK=off and GOEXPERIMENT=jsonv2 (the skill, 3.1). Verify: both
+      exit 0.
 - [ ] Step 5: the error reference page generated, never hand-written: erraudit tree in markdown
-  feeds it, and the readiness gate is the erraudit run whose exit code is 0 or 2, never hidden
-  (the skill, 1 and 4). Verify: the exit code, then three spot checks against a fresh run.
+      feeds it, and the readiness gate is the erraudit run whose exit code is 0 or 2, never hidden
+      (the skill, 1 and 4). Verify: the exit code, then three spot checks against a fresh run.
 - [ ] Step 6: build and check: bash build.sh, then websitelaunch check from the site directory
-  (the skill, 4). Verify: check passes on vet, tests, goldens, leftovers and dist.
+      (the skill, 4). Verify: check passes on vet, tests, goldens, leftovers and dist.
 - [ ] Step 7: the library's own gate in the same batch: `go test ./... -race -count=1 -cover`
-  (AGENTS.md:25), `go mod tidy -diff` (AGENTS.md:28), `dprint check` (AGENTS.md:32),
-  `gitleaks git . --redact` (AGENTS.md:33). Verify: all four exit 0; if the site lives in
-  website/, the ADR amendment and the guard's exception land in the same batch and `go test
-  ./internal/architecture -count=1` passes.
+      (AGENTS.md:25), `go mod tidy -diff` (AGENTS.md:28), `dprint check` (AGENTS.md:32),
+      `gitleaks git . --redact` (AGENTS.md:33). Verify: all four exit 0; if the site lives in
+      website/, the ADR amendment and the guard's exception land in the same batch and `go test
+      ./internal/architecture -count=1` passes.
 - [ ] Step 8: go-live per the skill's runbook (the skill, 5), then opt-in CI: the deploy variable
-  set true plus the FIREBASE_SERVICE_ACCOUNT secret (the skill, 7). Verify: HTTP 200 on the
-  web.app URL and the custom domain, and `gh run list --limit 3` shows the deploy job green
-  (AGENTS.md:34).
+      set true plus the FIREBASE_SERVICE_ACCOUNT secret (the skill, 7). Verify: HTTP 200 on the
+      web.app URL and the custom domain, and `gh run list --limit 3` shows the deploy job green
+      (AGENTS.md:34).
 - [ ] Step 9: metadata: gh repo edit with the confirmed homepage URL (the skill, 6). Verify: `gh
-  repo view LarsArtmann/go-rating --json homepage` prints the confirmed URL.
+      repo view LarsArtmann/go-rating --json homepage` prints the confirmed URL.
 - [ ] Step 10: nothing written twice, checked forever: the site's golden test fails when a
-  rendered block stops matching an Example, the way the README check fails a drifted block today
-  (`rating/readme_test.go:44-54`). Verify: `go test ./internal/pages/ -count=1` in the site module
-  after every content change.
+      rendered block stops matching an Example, the way the README check fails a drifted block
+      today (`rating/readme_test.go:44-54`). Verify: `go test ./internal/pages/ -count=1` in the
+      site module after every content change.
 
 ## Open questions for the owner
 
