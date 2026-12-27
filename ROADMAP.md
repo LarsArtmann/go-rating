@@ -68,6 +68,10 @@ The shape of a match, a game and a rejected value. The bounded work is in
 
 ## Open questions
 
+- A review commitment in `SECURITY.md`: whether "All changes are code-reviewed
+  before merge" returns. The auto-commit daemon commits every wave without a
+  review, so the sentence has stayed out since the question was asked on
+  2026-12-07.
 - Per-package review documents under `docs/reviews/`. The reviews since
   2026-12-15 covered the packages as a whole: the data-model review of
   2026-12-15, the code quality closeout of 2026-12-22 and the self-review of
@@ -181,7 +185,7 @@ The shape of a match, a game and a rejected value. The bounded work is in
   changed files, not the files (`chore: auto-commit 2 changed file(s)`), so
   `git log` cannot say what a commit carries. The owner of the daemon says
   whether it can name the files.
-  The history cleanup planned before the first push, grouped commits with real messages, never ran: the pushes began on 2026-12-16 with the daemon's commits, and whether a grouped history is still wanted is the owner's call (`docs/status/2026-12-08_13-58_go-rating-planning-status.md`, section f, item 44).
+  The history cleanup planned before the first push, grouped commits with real messages, never ran: the pushes began on 2026-12-16 with the daemon's commits, and whether a grouped history is still wanted is the owner's call (`docs/status/archived/2026-12-08_13-58_go-rating-planning-status.md`, section f, item 44).
   Update 2026-12-26: the history stays as it is. The squash planned before the
   first push is closed, and no force push is made. The messages of the daemon
   remain the daemon owner's to answer.
