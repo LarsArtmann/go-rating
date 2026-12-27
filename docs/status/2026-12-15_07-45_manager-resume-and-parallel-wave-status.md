@@ -149,7 +149,7 @@ The tree is clean and green, the wave is committed, so every deferred item is un
     44-45. Annotate the 2026-12-09 12:37 and 15:56 reports with `done at` hashes.
 16. ~~The docs-gates battery, green (item 40).~~ done — the docs-gates battery is green on 2026-12-22: annotate CLEAN, freshness FRESH, cadence ARCHIVE-HEALTHY, and `buildflow` exits 0 with its findings gate green
 17. ~~The ordered gate run on the final tree (item 44).~~ done at `aa64f5a`: the closing report of 2026-12-15 08:28 holds the ordered gate run.
-18. The closing status report with final hashes (item 45).
+18. ~~The closing status report with final hashes (item 45).~~ done — the closing report is that of 2026-12-22 15:26, docs/status/2026-12-22_15-26_data-model-and-code-quality-closeout-status.md (read 2026-12-27)
 19. The seeding-name grep at push time, once the owner names the platform (item 30).
 20. After g1 to g3 are answered: the premise-audit rule in AGENTS.md, the Float64 rejection record, and the `internal/dataset` fate.
 

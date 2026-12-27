@@ -284,7 +284,7 @@ Hygiene and closure.
 42. `internal/dataset` after question 3: give its two error paths rows, a test, and an import direction that cannot become a cycle with `plackettluce`.
 43. ~~Benchmark `errorcontext.withMessage` outside the repo and put the numbers into ADR-0004.~~ done — commit `ac5c866`: `BenchmarkOf` and `BenchmarkIn` of `internal/errorcontext` measure `Of` at 240 ns in 4 allocations and `In` at 287 to 315 ns in 5, the medians of five runs stand in the section "Cost of the error context" of ADR 0004, and `withMessage` stays as it is because it copies nothing a simpler form would save
 44. ~~Run items 19 to 27 once on the final tree, in that order.~~ done — the ordered gate run of items 19 to 27 ran on the final tree on 2026-12-22 from 13:42 to 13:49 CET, every step exit 0 after one whitespace fix; the closing report of 2026-12-22 names the numbers
-45. Write the closing status report with the final hashes.
+45. ~~Write the closing status report with the final hashes.~~ done — the closing report is that of 2026-12-22 15:26, docs/status/2026-12-22_15-26_data-model-and-code-quality-closeout-status.md, which names the ordered gate run and the final hashes (read 2026-12-27)
 
 ## g) Questions
 
