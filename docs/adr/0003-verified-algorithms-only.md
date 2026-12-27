@@ -20,7 +20,8 @@ anything is against numbers produced outside this module.
 
 ## Decision
 
-A package ships in this module only when the first of these holds, and an online system, which implements `rating.System`, only when all three hold.
+A package ships in this module only when the first of these holds, and an online
+system, which implements `rating.System`, only when all three hold.
 
 - Its tests reproduce published numbers, or numbers that a reference implementation
   produced when it was executed, with the source named in the test file. Expected
