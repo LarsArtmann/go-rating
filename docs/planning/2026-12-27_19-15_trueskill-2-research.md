@@ -24,7 +24,7 @@ docs/planning/2026-12-25_16-31_from-a-green-tree-to-a-tagged-v0.1.0.md:444-446).
 A package ships in this module only when its tests reproduce published numbers or numbers that a
 reference implementation produced when it was executed, with the source named in the test file
 (docs/adr/0003-verified-algorithms-only.md:23-29); an algorithm without a runnable reference waits
-(docs/adr/0003-verified-algorithms-only.md:69-71). A reference implementation is an existing
+(docs/adr/0003-verified-algorithms-only.md:70-71). A reference implementation is an existing
 implementation of a published algorithm that is executed to produce expected values and is read
 for its formulas and its numbers only (docs/DOMAIN_LANGUAGE.md:128).
 
@@ -68,7 +68,7 @@ rating has the meaning of a TrueSkill rating (page 3).
 | Skills correlated across modes (Section 11, equations 14 to 20)        | The skill in a mode is `w_d` times a base skill plus an offset of the mode; base and offset are Gaussians that drift themselves                                                                                                                                                                                                         | The mode of the match; a base and an offset per player                                                  | `rating.Skill` is one estimate with one deviation (rating/rating.go:21-32): a skill type of its own                                                                                                    |
 | Drift over time (Section 2, equations 2 and 3)                         | Before a match the variance grows by tau squared times the time since the player's last match, after it by gamma squared; the paper counts both as part of the classic model (page 5)                                                                                                                                                   | The start time and the length of the match; the end time of the player's last match                     | `trueskill` widens by tau squared once per match inside the graph and knows no time (trueskill/messages.go:110-117, trueskill/trueskill.go:106-112): a predict step outside the graph                  |
 | Partial participation (Section 2, equation 5)                          | Nothing new: a team performance weights the players by time played over match length; the same time scales the counts (equation 9) and the opposing performance (equations 10 and 11)                                                                                                                                                   | The time played per member; the length of the match                                                     | Already read as participation with a floor (trueskill/match.go:99-108); the counts need the raw time, not only the weight                                                                              |
-| Inference: predict, then update (Section 3)                            | Expectation propagation over the joint Gaussian of base skills, offsets and performances; online, match by match in start-time order; batch, the whole history at once                                                                                                                                                                  | Online: one match and the state of every player; batch: the full history                                | The functions for V and W are reusable (trueskill/truncate.go:36-43); the schedule of `trueskill` passes messages along a chain (trueskill/schedule.go:36-48), and a core over a joint Gaussian is new |
+| Inference: predict, then update (Section 3)                            | Expectation propagation over the joint Gaussian of base skills, offsets and performances; online, match by match in start-time order; batch, the whole history at once                                                                                                                                                                  | Online: one match and the state of every player; batch: the full history                                | The functions for V and W are reusable (trueskill/truncate.go:36-43); the schedule of `trueskill` passes messages along a chain (trueskill/schedule.go:36-49), and a core over a joint Gaussian is new |
 | Parameters estimated from data (Section 4)                             | Point estimates of every parameter by Rprop on gradients read off the expectation propagation messages, about 100 sweeps over the data; it breaks down below 1000 matches in a mode                                                                                                                                                     | Millions of match results                                                                               | Not a rating update: the caller passes the parameters, and six have published values; out of scope                                                                                                     |
 
 ### What the paper prints, and what it does not
@@ -118,7 +118,7 @@ TrueSkill 1 with golden values and TrueSkill 2 in progress.
 A path exists, and it is weaker than the one `trueskill` has. Numbers that a reference
 implementation produced when it was executed satisfy the record
 (docs/adr/0003-verified-algorithms-only.md:26-29), and `whr` shipped on those of its author's
-implementation (docs/adr/0003-verified-algorithms-only.md:69-71). It has three parts:
+implementation (docs/adr/0003-verified-algorithms-only.md:70-71). It has three parts:
 
 1. The anchor: with every addition off and gamma and tau at zero, the new package must return the
    values `trueskill` already pins (trueskill/golden_test.go:12-17). That part is a published
@@ -131,8 +131,9 @@ implementation (docs/adr/0003-verified-algorithms-only.md:69-71). It has three p
    one match with the same prior, beta and offset its mean must agree within a stated tolerance.
    Agreement is evidence, disagreement stops the plan.
 
-Neither Erlang nor a Java runtime is on the PATH of this machine (2026-12-27), nix is; the scope
-of both references is the online model, which is the scope a package can verify.
+Neither Erlang nor a Java runtime is on the PATH of this machine (2026-12-27); nix is, so both
+run from a nix shell outside the tree. The scope of both references is the online model, which
+is therefore the scope a package can verify.
 
 ### The name of a package
 
@@ -157,7 +158,7 @@ The reasons:
 
 - The blocker of the record is lifted: an executable MIT implementation of exactly the online
   model has been public since 2026-10-16, so the family no longer waits for reference material
-  (ROADMAP.md:10-13, docs/adr/0003-verified-algorithms-only.md:69-71).
+  (ROADMAP.md:10-13, docs/adr/0003-verified-algorithms-only.md:70-71).
 - It is a package of its own, not an option of `trueskill`: every addition needs data that
   `rating.Match` cannot carry and `Rate` cannot take (rating/rating.go:96-103,
   rating/system.go:11-21), the inference is over a joint Gaussian, and `trueskill` stays pinned
@@ -194,7 +195,7 @@ Each item is verifiable by a named command or test; the plan that follows owns t
       count of zero, a quit, two modes. Verify: a vectors file outside the tree and
       `git status --short` prints nothing.
 - [ ] Step 2: the anchor printed by the reference: with the additions off and gamma and tau at
-      zero it returns 29.396 and 7.171 for two newcomers, the tolerance of
+      zero it returns 29.396 and 7.171 for two newcomers, within the tolerance of
       trueskill/golden_test.go:12-17. Verify: the printed pair.
 - [ ] Step 3: the second reading: MesterMan03/TrueSkill2 at a pinned commit, on one two-team match
       with a squad offset and the same prior, beta and offset as in Step 1. Verify: the means
