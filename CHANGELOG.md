@@ -30,6 +30,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - TODO_LIST purge (2026-12-27): T67
 
+- TODO_LIST purge (2026-12-27): T89
+
 ### Fixed
 
 - Nothing yet.
