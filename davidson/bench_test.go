@@ -14,17 +14,15 @@ const (
 )
 
 // recordBenchComparisons returns a fresh dataset with one comparison between
-// every two of benchCompetitors competitors: in round r, competitor i beats
-// competitor (i+1+r) % 20, so every competitor wins and loses and the
-// comparisons link every competitor to every other; every benchTieEvery-th
-// round is recorded as ties between the same pairs instead.
+// every two of benchCompetitors competitors, in benchRounds rounds, and every
+// benchTieEvery-th round recorded as ties.
 func recordBenchComparisons(tb testing.TB) *Dataset[int] {
 	tb.Helper()
 
 	data := NewDataset[int]()
 
 	for round := range benchRounds {
-		if err := recordBenchRound(data, round, tb); err != nil {
+		if err := recordBenchRound(data, round); err != nil {
 			tb.Fatalf("round %d = %v, want nil", round, err)
 		}
 	}
@@ -32,21 +30,20 @@ func recordBenchComparisons(tb testing.TB) *Dataset[int] {
 	return data
 }
 
-// recordBenchRound records round round into data: every competitor against
-// the one benchRounds places after it, as ties when the round is a multiple
-// of benchTieEvery and as wins of the first competitor otherwise.
-func recordBenchRound[K comparable](data *Dataset[K], round int, tb testing.TB) error {
-	tb.Helper()
-
+// recordBenchRound records round into data: in round r, competitor i beats
+// competitor (i+1+r) % 20, so every competitor wins and loses and the
+// comparisons link every competitor to every other; a round that is a
+// multiple of benchTieEvery is recorded as ties between the same pairs.
+func recordBenchRound(data *Dataset[int], round int) error {
 	for first := range benchCompetitors {
 		second := (first + 1 + round) % benchCompetitors
 
 		var err error
 
 		if round%benchTieEvery == 0 {
-			err = data.AddTie(any(first).(K), any(second).(K))
+			err = data.AddTie(first, second)
 		} else {
-			err = data.Add(any(first).(K), any(second).(K))
+			err = data.Add(first, second)
 		}
 
 		if err != nil {
