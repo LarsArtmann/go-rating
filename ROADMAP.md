@@ -34,6 +34,10 @@ executed reference implementation.
 ### 3. Reach
 
 - Documentation website: a pkg.go.dev companion with the verification story per algorithm.
+- The second release (a raw idea): decide its theme from the ruled design notes of
+  2026-12-27, the fit result shape, the rejected-input rule, TrueSkill prediction,
+  Elo presets, the error message template and the meaning of the expected score,
+  and write it here; until then the code of the first release is the contract.
 - Migration of the seeding platform to this library. The work belongs to that
   platform's own backlog, and the platform is never named in this repository.
 
