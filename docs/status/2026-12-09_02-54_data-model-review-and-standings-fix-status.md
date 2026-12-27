@@ -1,6 +1,6 @@
 # go-rating: status of the data-model review and the standings fix
 
-> **Live remainder:** three items are still open and each one is routed (2026-12-27: every other table row carries a strike or a verdict, the Snapshot table and the table of section d are facts tables, and `check-rows --strict` says complete): row 20 of section f, where the shared errors of the datasets live, and catalog row M16, the sentinel per package, to theme 5 (Data model) of `ROADMAP.md`, the idea "One home for the errors the four datasets share"; row 35 of section f, the `unknown flag: --format` line of the lint step of BuildFlow, to `TODO_LIST.md` T89. Two catalog rows keep an open part that no row owns and say so in their verdict: M10, `Outcome` as an open enumeration, and M13, the test files that spell the finite check by hand. No row of `TODO_LIST.md` was written from this report and stays open.
+> **Live remainder:** three items are still open and each one is routed (2026-12-27: every other table row carries a strike or a verdict, the Snapshot table and the table of section d are facts tables, and `check-rows --strict` says complete): row 20 of section f, where the shared errors of the datasets live, and catalog row M16, the sentinel per package, to theme 5 (Data model) of `ROADMAP.md`, the idea "One home for the errors the four datasets share"; row 35 of section f, the `unknown flag: --format` line of the lint step of BuildFlow, to `TODO_LIST.md` T89. Two catalog rows keep an open part that no row owns and say so in their verdict: M10, `Outcome` as an open enumeration, and M13, the test files that spell the finite check by hand.
 
 > **Scope.** Written 2026-12-09 02:54 CET. It covers this session's run only:
 > the question "Can we improve more from a code deduplication and data-model
@@ -69,6 +69,8 @@
 > - Anything after 02:54.
 
 ## Snapshot
+
+<!-- check-rows:ledger -->
 
 | Measure                                         | Previous report, `8199728`       | Now, `b70a0a0`                                                                  |
 | ----------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------- |
@@ -251,6 +253,8 @@ its paper's own rules with its own words).
    only, and the failing test of `rating` prints a message from
    `rating/rating.go`. All four packages were rewritten by `6cff843`. The five
    failing tests:
+
+   <!-- check-rows:ledger -->
 
    | Package                 | Test                                                                               | What it prints                                                                                                                                                                                                                      |
    | ----------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
