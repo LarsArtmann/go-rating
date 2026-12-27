@@ -20,7 +20,7 @@ executed reference implementation.
 
 ### 2. OpenSkill completeness
 
-- OpenSkill scores and balance: the reference implementation's extra outputs for ranking and matchmaking.
+- OpenSkill scores and balance: the reference implementation's extra outputs for ranking and matchmaking. Research note of 2026-12-27: `docs/planning/2026-12-27_04-40_openskill-scores-and-balance.md`; the ruling is `TODO_LIST.md` T152.
 - Make OpenSkill's draw margin and pairing window options; today they are the
   reference's fixed constants.
 - Absolute weights in OpenSkill. `rating.Match.Weights` says how much of a
