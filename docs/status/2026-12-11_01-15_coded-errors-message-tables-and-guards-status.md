@@ -231,7 +231,7 @@ First batch, the stranded edits. The content exists in the prompts that failed. 
 Wording.
 
 6. In `internal/fit/fit.go` end `NoConvergence` with "but the change must end no higher than the tolerance %v", because the code stops at a change at most the tolerance.
-7. Update the "no convergence" row in `bradleyterry`, `plackettluce` and `davidson` `errors_test.go` and the substring in `internal/fit/fit_test.go` to the text of item 6.
+7. ~~Update the "no convergence" row in `bradleyterry`, `plackettluce` and `davidson` `errors_test.go` and the substring in `internal/fit/fit_test.go` to the text of item 6.~~ done — the three errors_test.go rows and the message of NoConvergence carry the same text, which later became 'but the change must end at or below it' (read 2026-12-27)
 8. Decide, sentinel by sentinel, whether "the dataset holds no games", "a competitor was compared with itself", "the comparison graph is not connected" and "the dataset holds no rankings" get a requirement. A changed sentinel text is a changed prefix, so every path that carries it changes in the same batch.
 9. Align the OpenSkill overflow message with the other messages, or record it as accepted in ADR-0004.
 
