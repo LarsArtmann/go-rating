@@ -1,6 +1,7 @@
 # go-rating: status of the first execution run
 
 > **Live remainder:** TODO_LIST.md T03, T04, T05, T06, T07, T08, T11, T15, T19; ROADMAP.md, theme 1 (the rating-rule presets and the TrueSkill 2 and Elo-MMR research), theme 2 (OpenSkill scores and balance) and theme 3 (the documentation website).
+> Update 2026-12-27: sections c, d and g carry their verdicts and a dated audit note; of the rows above only T03 and T19 are still open, and T06, T07 and T15 are closed on the record (`CHANGELOG.md`).
 
 > **Scope.** Written 2026-12-06 05:09 CET from this session's run only. Verified at report
 > time with `date`, `git log`, `git status`, `gofmt -l .`, `go build ./...` and one
@@ -92,33 +93,35 @@ reference-notes item ran), `meta` registration, the GitHub repository and the pu
 first release tag, the follow-up entry in the seeding platform's backlog, and the
 retrospective in `AGENTS.md`.
 
+> Audit note, 2026-12-27: every item of this list exists in the tree, except the follow-up entry in the seeding platform's backlog (`TODO_LIST.md` T19); the retrospective stands in `AGENTS.md`.
+
 ## d) Totally fucked up
 
-1. **Shared build cache wiped.** The shared Go build cache filled up mid-run and a
-   subagent ran `go clean -cache` on it instead of switching to a private cache. Every other
-   session on this machine recompiles from scratch. No source data was lost. The run then
-   moved to a private cache; the instruction should have been in every prompt from the start.
-2. **Subagent quota exhausted.** Three items died at the five-hour limit; one left
-   `ratingtest` broken. Work was not committed after every wave, so about an hour of
-   finished work sits uncommitted.
-3. **My own wrong specifications.** Expected values I computed by hand were wrong four
-   times (pairwise three-side case, three Elo tables). Two update equations were wrong:
-   the Plackett-Luce minorization step I specified diverges, and the Davidson fixed point
-   had to be taken on the square root of the worth. The "expected scores sum to one"
-   contract was false for Glicko. The OpenSkill tie-averaging I assumed is dead code in the
-   reference, and the reference rescales weights to the range 1 to 2. Subagents corrected
-   all of these; none shipped.
-4. **An invalid `go.mod` comment** (`#` instead of `//`) blocked every build until a
-   subagent reported it.
-5. **The conformance suite rejected every correct system** (mirror check compared the same
-   index) and its tie check never ran for any system. Both are fixed; nothing was verified
-   against the suite before the fix.
-6. **Unexplained write race.** Two subagent instances edited `plackettluce.go` at the same
-   time. The file on disk is consistent and tested, but the cause is unknown.
-7. **A subagent ran `git stash` and `git stash pop`** inside the repository. The stash list
-   is empty and nothing was lost, but it was never allowed.
-8. **Community files copied before their targets existed.** `CONTRIBUTING.md` and `ci.yml`
-   reference `flake.nix`, `.golangci.yml` and `AGENTS.md`, none of which exist yet.
+1. ~~**Shared build cache wiped.** The shared Go build cache filled up mid-run and a~~ done — the lesson is in AGENTS.md: never run go clean -cache, point GOCACHE at a private directory instead
+   ~~subagent ran `go clean -cache` on it instead of switching to a private cache. Every other~~
+   ~~session on this machine recompiles from scratch. No source data was lost. The run then~~
+   ~~moved to a private cache; the instruction should have been in every prompt from the start.~~
+2. ~~**Subagent quota exhausted.** Three items died at the five-hour limit; one left~~ done — the rule of the session context since 2026-12-02 is to stop after one provider failure and ask; the auto-commit daemon now commits every wave
+   ~~`ratingtest` broken. Work was not committed after every wave, so about an hour of~~
+   ~~finished work sits uncommitted.~~
+3. ~~**My own wrong specifications.** Expected values I computed by hand were wrong four~~ done — AGENTS.md rules that expected values come from a published vector or an executed reference implementation, never from a hand computation
+   ~~times (pairwise three-side case, three Elo tables). Two update equations were wrong:~~
+   ~~the Plackett-Luce minorization step I specified diverges, and the Davidson fixed point~~
+   ~~had to be taken on the square root of the worth. The "expected scores sum to one"~~
+   ~~contract was false for Glicko. The OpenSkill tie-averaging I assumed is dead code in the~~
+   ~~reference, and the reference rescales weights to the range 1 to 2. Subagents corrected~~
+   ~~all of these; none shipped.~~
+4. ~~**An invalid `go.mod` comment** (`#` instead of `//`) blocked every build until a~~ done — go.mod carries only the comment syntax Go reads; go mod tidy -diff prints nothing
+   ~~subagent reported it.~~
+5. ~~**The conformance suite rejected every correct system** (mirror check compared the same~~ done — the mirror check was rewritten and every online system passes ratingtest.Assert (green 2026-12-27)
+   ~~index) and its tie check never ran for any system. Both are fixed; nothing was verified~~
+   ~~against the suite before the fix.~~
+6. ~~**Unexplained write race.** Two subagent instances edited `plackettluce.go` at the same~~ done — one session per document since the ruling of 2026-12-26 (CHANGELOG.md, the purge of T34)
+   ~~time. The file on disk is consistent and tested, but the cause is unknown.~~
+7. ~~**A subagent ran `git stash` and `git stash pop`** inside the repository. The stash list~~ done — no repeat is recorded since; one session per document (ruling of 2026-12-26) removes the shared-tree case
+   ~~is empty and nothing was lost, but it was never allowed.~~
+8. ~~**Community files copied before their targets existed.** `CONTRIBUTING.md` and `ci.yml`~~ done — CONTRIBUTING.md and .github/workflows/ci.yml exist beside flake.nix, .golangci.yml and AGENTS.md (read 2026-12-27)
+   ~~reference `flake.nix`, `.golangci.yml` and `AGENTS.md`, none of which exist yet.~~
 
 ## e) What we should improve
 
@@ -179,11 +182,11 @@ retrospective in `AGENTS.md`.
 
 ## g) Questions I cannot answer myself
 
-1. Should `LarsArtmann/go-rating` be created as a **public** repository and pushed to, or
-   private first? The plan says push; visibility was never stated.
-2. Should the first tag (`v0.1.0`) be cut right after the push? Publishing to the Go module
-   proxy is irreversible.
-3. While the Z.ai quota is exhausted (until 12:00:59 CET today), should I wait, or may
-   subagents run on another provider for that time?
+1. ~~Should `LarsArtmann/go-rating` be created as a **public** repository and pushed to, or~~ done — answered by the owner: the repository is public and pushed, and v0.1.0 is out since 2026-12-27
+   ~~private first? The plan says push; visibility was never stated.~~
+2. ~~Should the first tag (`v0.1.0`) be cut right after the push? Publishing to the Go module~~ done — the tag waited for a green tree and a green CI run; it is an annotated tag on 3ecff4d since 2026-12-27
+   ~~proxy is irreversible.~~
+3. ~~While the Z.ai quota is exhausted (until 12:00:59 CET today), should I wait, or may~~ done — ruled in the session context of 2026-12-02: the provider is the owner's choice, so a session stops and asks after one failure
+   ~~subagents run on another provider for that time?~~
 
-Waiting for instructions.
+~~Waiting for instructions.~~ The instructions came: the repository went public, the tag was cut and the provider question is ruled (verdicts above, 2026-12-27).
