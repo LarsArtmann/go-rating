@@ -5,44 +5,40 @@ Status: design note, a request for the owner's decision (not started).
 A research note on TrueSkill 2, the published successor of TrueSkill: what the model adds, which
 data each addition needs, what each one would change in this library, and whether a verification
 path exists under the rule that nothing ships without expected values from a published source or
-an executed reference implementation. It settles what a later plan would build, what the build
-would be verified against, and what stays out.
+an executed reference implementation. It is the request for its own plan.
 
-Written 2026-12-27 against the paper read from the web (the Sources section names the address and
-the pages cited) and the files the Sources section lists. Nothing was executed for this note and
-nothing was cloned into the tree: the repositories named below were read through the GitHub API on
-2026-12-27, and their licences are the ones GitHub reports.
+Written 2026-12-27 against the paper read from the web and the files the Sources section lists.
+Nothing was executed for this note and nothing was cloned into the tree: the repositories named
+below were read through the GitHub API, and their licences are the ones GitHub reports.
 
 ## Context
 
 ### The request and the rule
 
-The roadmap lists TrueSkill 2 research in theme 1, the families whose reference material has to be
-collected and executed first (ROADMAP.md:10-13, ROADMAP.md:16). The release plan makes it task
-T12, a research note that is the request for its own plan
+The roadmap lists TrueSkill 2 research in theme 1, the families whose reference material has to
+be collected and executed first (ROADMAP.md:10-13, ROADMAP.md:16); the release plan makes it
+task T12, a research note that is the request for its own plan
 (docs/planning/2026-12-25_16-31_from-a-green-tree-to-a-tagged-v0.1.0.md:211,
-docs/planning/2026-12-25_16-31_from-a-green-tree-to-a-tagged-v0.1.0.md:444-446). The first plan
-held that no Go implementation of TrueSkill 2 exists
-(docs/planning/2026-12-06_00-28_every-rating-algorithm-in-go-verified.md:36).
+docs/planning/2026-12-25_16-31_from-a-green-tree-to-a-tagged-v0.1.0.md:444-446).
 
 A package ships in this module only when its tests reproduce published numbers or numbers that a
 reference implementation produced when it was executed, with the source named in the test file
-(docs/adr/0003-verified-algorithms-only.md:23-29), and an algorithm without a runnable reference
-waits (docs/adr/0003-verified-algorithms-only.md:69-71). A reference implementation is an existing
+(docs/adr/0003-verified-algorithms-only.md:23-29); an algorithm without a runnable reference waits
+(docs/adr/0003-verified-algorithms-only.md:69-71). A reference implementation is an existing
 implementation of a published algorithm that is executed to produce expected values and is read
 for its formulas and its numbers only (docs/DOMAIN_LANGUAGE.md:128).
 
 ### What the tree has today
 
 `trueskill` is Microsoft's original TrueSkill of 2006 as a factor graph, an independent
-implementation whose package comment carries a trademark note (trueskill/gaussian.go:1-6). Its
-expected values are the published cases of the sublee/trueskill suite at a tolerance of 1e-3
+implementation whose package comment carries a trademark note (trueskill/gaussian.go:1-6), pinned
+by the published cases of the sublee/trueskill suite at a tolerance of 1e-3
 (trueskill/golden_test.go:12-17). A skill is a mean and a deviation (trueskill/trueskill.go:42-47).
-A match carries one rank per side and one weight per member, nothing else (rating/rating.go:96-103).
-`Rate` takes skills and a match and keeps no state between calls (rating/system.go:11-21). The
-dynamics factor widens every skill once per match inside the graph (trueskill/messages.go:110-117),
-the graph chains the differences of adjacent teams (trueskill/match.go:57-74), and every node has
-three ports (trueskill/messages.go:10-15).
+A match carries one rank per side and one weight per member, nothing else (rating/rating.go:96-103),
+and `Rate` keeps no state between calls (rating/system.go:11-21). The dynamics factor widens every
+skill once per match inside the graph (trueskill/messages.go:110-117), the graph chains the
+differences of adjacent teams (trueskill/match.go:57-74), and every node has three ports
+(trueskill/messages.go:10-15).
 
 ## Findings
 
@@ -50,17 +46,16 @@ three ports (trueskill/messages.go:10-15).
 
 Tom Minka, Ryan Cleven and Yordan Zaykov, "TrueSkill 2: An improved Bayesian skill rating system",
 Microsoft Research, 22 March 2018, 24 pages. It keeps the classic model of its Section 2
-(equations 1 to 5: a Gaussian skill prior, a skill that drifts after a match and between matches
-with the time elapsed, a performance that is Gaussian around the skill, a draw margin, and a team
-performance that weights the players by the time they played) and adds five changes (page 3):
-skill is inferred from individual statistics such as kill and death counts; a quit counts as a
-surrender; skills in different game modes are correlated; the random walk of the skill is biased
-upward, most in a player's first matches; and a player in a squad performs better than alone.
-Inference is expectation propagation, online in start-time order or as one batch over the whole
-history (Section 3), and the parameters are estimated from millions of matches (Section 4). On a
-private Halo 5 dataset the predictive accuracy rose from 52% to 68% (abstract and Section 5). A
-TrueSkill 2 rating has the meaning of a TrueSkill rating, so a matchmaker that takes one takes the
-other (page 3). Gears of War 4 has used it since its launch in 2016 (page 22).
+(equations 1 to 5: a Gaussian skill prior, a skill that drifts after a match and with the time
+elapsed between matches, a performance that is Gaussian around the skill, a draw margin, and a
+team performance weighted by time played) and adds five changes (page 3): skill is inferred from
+individual statistics such as kill and death counts; a quit counts as a surrender; skills in
+different game modes are correlated; the random walk of the skill is biased upward, most in a
+player's first matches; and a player in a squad performs better than alone. Inference is
+expectation propagation, online in start-time order or as one batch over the whole history
+(Section 3); the parameters are estimated from millions of matches (Section 4). On a private Halo
+5 dataset the predictive accuracy rose from 52% to 68% (abstract and Section 5), and a TrueSkill 2
+rating has the meaning of a TrueSkill rating (page 3).
 
 ### Differences from TrueSkill 1
 
@@ -75,48 +70,42 @@ other (page 3). Gears of War 4 has used it since its launch in 2016 (page 22).
 | Partial participation (Section 2, equation 5) | Nothing new: a team performance weights the players by time played over match length; the same time scales the counts (equation 9) and the opposing performance (equations 10 and 11) | The time played per member; the length of the match | Already read as participation with a floor (trueskill/match.go:99-108); the counts need the raw time, not only the weight |
 | Inference: predict, then update (Section 3) | Expectation propagation over the joint Gaussian of base skills, offsets and performances; online, match by match in start-time order; batch, the whole history at once | Online: one match and the state of every player; batch: the full history | The functions for V and W are reusable (trueskill/truncate.go:36-43); the schedule of `trueskill` passes messages along a chain (trueskill/schedule.go:36-48), and a core over a joint Gaussian is new |
 | Parameters estimated from data (Section 4) | Point estimates of every parameter by Rprop on gradients read off the expectation propagation messages, about 100 sweeps over the data; it breaks down below 1000 matches in a mode | Millions of match results | Not a rating update: the caller passes the parameters, and six have published values; out of scope |
-| Bots (Section 12) | The skill of a bot does not drift, so bots are a fixed baseline | A bot flag per player | A new package; optional |
 
 ### What the paper prints, and what it does not
 
-It prints four kinds of numbers, none of them an expected value of an update:
+It prints four kinds of numbers, none an expected value of an update:
 
 - Two accuracies: TrueSkill predicted the winning team of 52% and TrueSkill 2 of 68% of the test
-  set, the next 3 million Halo 5 games after 23 million of training (abstract, page 1; Section 5).
-  The data is private (page 10), so nobody outside can reproduce them.
+  set, the next 3 million Halo 5 games after 23 million of training (abstract; Section 5). The
+  data is private (page 10), so nobody outside can reproduce them.
 - Six typical parameter values of one game (Section 4, page 9): m0 = 3, v0 = 1.6, gamma = 10^-3,
-  tau = 10^-8 per minute, beta = 1, epsilon = 10^-3. They are on the scale where beta is 1
-  (page 6), not on the scale of `trueskill` (trueskill/trueskill.go:14-28), and they are defaults.
-- One correlation, 0.6 between the ratings of two modes (page 20), and ten tables of whole-number
-  percentages, win rate observed against win rate expected, for squad size, experience, kill
-  rate, quit status and lapse (Sections 6 to 10).
-- Plots without printed values: the ratings of six players online and in batch (pages 8 and 9),
-  kill and death counts against match length (page 15), two modes against each other (page 20).
+  tau = 10^-8 per minute, beta = 1, epsilon = 10^-3, on the scale where beta is 1 (page 6), not
+  on the scale of `trueskill` (trueskill/trueskill.go:14-28). They are defaults.
+- A correlation of 0.6 between the ratings of two modes (page 20) and ten tables of whole-number
+  percentages, win rate observed against win rate expected, by squad size, experience, kill
+  rate, quit status and lapse (Sections 6 to 10). The rest is plots without printed values.
 
 It does not print one worked update, one posterior, one message equation (Infer.NET generated the
 code, which the authors say gives the same results as the 2006 paper, page 7), or one value for
 any squad, experience, count, quit or mode parameter. No published expected value exists for any
-TrueSkill 2 update. The one result a test can take from the paper is the reduction to classic
+TrueSkill 2 update; the one result a test can take from the paper is the reduction to classic
 TrueSkill when every addition is off.
 
-The paper also leaves room, so two correct implementations can differ in numbers: the message
-schedule and damping of the new factors; a count of zero, since equation 9 is a Gaussian cut at
-zero and the paper does not say how the cut is inferred (the Erlang reference observes a count
-above zero exactly and a count of zero as a truncation); the quit factor of the online mode,
-which the paper calls unnormalized and does not write out (page 18); and offsets beyond the end
-of their tables. A Go package that matches a reference adopts its reading.
+The paper leaves room as well, so two correct implementations can differ in numbers: the schedule
+and damping of the new factors; a count of zero, since equation 9 is a Gaussian cut at zero and
+the paper does not say how the cut is inferred (the Erlang reference observes a count above zero
+exactly and a count of zero as a truncation); the quit factor of the online mode, which the paper
+calls unnormalized and does not write out (page 18); and offsets beyond the end of their tables.
+A package that matches a reference adopts its reading.
 
 ### Open-source implementations
-
-A repository search for "trueskill2" and "trueskill 2" on 2026-12-27 found these; a search shows
-what it finds on that day, not that nothing else exists.
 
 | Repository | Language, licence | What it computes | Value as a reference |
 | --- | --- | --- | --- |
 | mmooyyii/trueskill | Erlang, MIT, created 2020, TrueSkill 2 added on 2026-10-16 | The online model of the paper: equations 3, 5, 7, 8, 9 to 12, 14 to 20 and the bots; expectation propagation over a joint Gaussian; defaults are the parameter values of page 9; no batch mode, no parameter estimation | The one to execute: its CI is green at commit 62e88a3, and its classic values equal the published ones (29.396 and 7.171) |
 | MesterMan03/TrueSkill2 | Kotlin on the JVM, Apache-2.0, pushed 2026-08-20, on Maven Central | Squad offsets, experience offsets, statistics and quit evidence, a base plus a mode offset, forward and backward smoothing over a history, quality, win and draw probabilities | A second reading: its tests pin the classic numbers and order relations only for the TrueSkill 2 features |
-| vidosits/trueskill2 | C#, no licence file | TrueSkill 2 and TrueSkill Through Time on Infer.NET, the framework the paper used (Section 3), with batch inference and an API server | Closest to the paper's method, but its README says you probably cannot run it without data in its own format, and it points to one commit for the statistics |
-| JGtm/LevelUp | Go, AGPL-3.0, pushed 2026-12-23 | A Halo dashboard whose internal package has a factor graph and expectation propagation for Sections 6, 8, 9 and 11 | Not a library and copyleft: readable for formulas, no source of vectors |
+| vidosits/trueskill2 | C#, no licence file | TrueSkill 2 and TrueSkill Through Time on Infer.NET, the framework the paper used (Section 3), with batch inference and an API server | Closest to the paper's method, but its README says you probably cannot run it without data in its own format |
+| JGtm/LevelUp | Go, AGPL-3.0, pushed 2026-12-23 | A Halo dashboard whose internal package has a factor graph and expectation propagation for Sections 6, 8, 9 and 11; the first plan found no Go implementation (docs/planning/2026-12-06_00-28_every-rating-algorithm-in-go-verified.md:36), and this one is not a library | Not a library and copyleft: readable for formulas, no source of vectors |
 
 Five more hits are no reference: SkylakeXx/TrueSkill2 (MIT) holds the paper and a classic model of
 780 bytes; luketerry0/trueskill2 is an empty scaffold in R; mkhi238/trueskill2 fits the model by
@@ -129,24 +118,21 @@ TrueSkill 1 with golden values and TrueSkill 2 in progress.
 A path exists, and it is weaker than the one `trueskill` has. Numbers that a reference
 implementation produced when it was executed satisfy the record
 (docs/adr/0003-verified-algorithms-only.md:26-29), and `whr` shipped on those of its author's
-implementation (docs/adr/0003-verified-algorithms-only.md:69-71). For TrueSkill 2 the path has
-three parts:
+implementation (docs/adr/0003-verified-algorithms-only.md:69-71). It has three parts:
 
-1. The anchor. With every addition off and gamma and tau at zero, the new package must return the
+1. The anchor: with every addition off and gamma and tau at zero, the new package must return the
    values `trueskill` already pins (trueskill/golden_test.go:12-17). That part is a published
    source.
-2. The vectors. The Erlang reference at commit 62e88a3, run outside the tree (AGENTS.md:117),
+2. The vectors: the Erlang reference at commit 62e88a3, run outside the tree (AGENTS.md:117),
    prints one case per addition to 17 significant digits. Its own expectations for TrueSkill 2
-   are relations its author derived from the paper's formulas (the message of that commit says
-   so), so the vectors are one reading of the paper, checked by nobody outside that repository.
-3. A second reading. The Kotlin reference computes the squad offset from the same equation 7; on
+   are relations its author derived from the paper's formulas, so the vectors are one reading of
+   the paper, checked by nobody outside that repository.
+3. A second reading: the Kotlin reference computes the squad offset from the same equation 7; on
    one match with the same prior, beta and offset its mean must agree within a stated tolerance.
    Agreement is evidence, disagreement stops the plan.
 
-Neither Erlang nor a Java runtime is on the PATH of this machine (2026-12-27); nix is, so both
-references can run from a nix shell outside the tree (not tried against the pinned nixpkgs).
-The scope of both references is the online model, which is therefore the scope a package can
-verify.
+Neither Erlang nor a Java runtime is on the PATH of this machine (2026-12-27), nix is; the scope
+of both references is the online model, which is the scope a package can verify.
 
 ### The name of a package
 
@@ -169,20 +155,19 @@ the vectors and the second reading outside the tree.
 
 The reasons:
 
-- The blocker of the record is lifted. An executable MIT implementation of exactly the online
+- The blocker of the record is lifted: an executable MIT implementation of exactly the online
   model has been public since 2026-10-16, so the family no longer waits for reference material
   (ROADMAP.md:10-13, docs/adr/0003-verified-algorithms-only.md:69-71).
-- It is a package of its own, not an option of `trueskill`. Every addition needs data that
+- It is a package of its own, not an option of `trueskill`: every addition needs data that
   `rating.Match` cannot carry and `Rate` cannot take (rating/rating.go:96-103,
-  rating/system.go:11-21), the inference is over a joint Gaussian, and `trueskill` stays as it
-  is, pinned by published vectors (trueskill/golden_test.go:12-17).
-- What stays out is what surrounds the model in the paper: batch inference over the whole history
-  and parameter estimation from millions of matches. Neither is an update a caller applies match
-  by match, and both references leave them out too.
-- The limit is written where it belongs. The package is no `rating.System`, so it ships under the
+  rating/system.go:11-21), the inference is over a joint Gaussian, and `trueskill` stays pinned
+  by published vectors (trueskill/golden_test.go:12-17).
+- What stays out surrounds the model in the paper: batch inference over the whole history and
+  parameter estimation from millions of matches. Neither is an update a caller applies match by
+  match, and both references leave them out too.
+- The limit is written where it belongs: the package is no `rating.System`, so it ships under the
   first condition of the record only, with vectors from a third-party implementation, and its
-  test files say so (docs/adr/0003-verified-algorithms-only.md:23-29). The anchor keeps it tied
-  to a published source.
+  test files say so (docs/adr/0003-verified-algorithms-only.md:23-29).
 
 If the owner knows of no consumer that holds kills, deaths, squads, quits and timestamps, the plan
 can wait at no cost: nothing in the tree depends on it, and the references stay public.
@@ -206,24 +191,23 @@ Each item is verifiable by a named command or test; the plan that follows owns t
       `~/.cache/go-rating/` (AGENTS.md:117), run its suite with rebar3 to prove the clone is
       green, then print `trueskill2:skill/3` to 17 significant digits for fixed matches: two
       newcomers, time elapsed, one and two matches of experience, a squad of two, kills with one
-      count of zero, a quit, two modes, a bot. Verify: a vectors file outside the tree and
+      count of zero, a quit, two modes. Verify: a vectors file outside the tree and
       `git status --short` prints nothing.
 - [ ] Step 2: the anchor printed by the reference: with the additions off and gamma and tau at
-      zero, it returns 29.396 and 7.171 for two newcomers, within the tolerance of
+      zero it returns 29.396 and 7.171 for two newcomers, the tolerance of
       trueskill/golden_test.go:12-17. Verify: the printed pair.
-- [ ] Step 3: the second reading: MesterMan03/TrueSkill2 at a pinned commit on one two-team match
-      with a squad offset, the same prior, beta and offset as in Step 1. Verify: the means agree
-      within a tolerance the plan states; on disagreement the plan stops and reports.
+- [ ] Step 3: the second reading: MesterMan03/TrueSkill2 at a pinned commit, on one two-team match
+      with a squad offset and the same prior, beta and offset as in Step 1. Verify: the means
+      agree within a tolerance the plan states; on disagreement the plan stops and reports.
 - [ ] Step 4: the contract: a skill of a base and a mode offset with experience and last match
       time; a match type with time, length, teams of members with time played, squad size, counts
       and quit flag; a parameters type with the six defaults of page 9 and every addition off
-      until it is set; errors as coded errors with the package prefix. Verify: the design stands
-      in the plan and `go vet` passes on the types.
+      until it is set; coded errors with the package prefix. Verify: the design stands in the
+      plan and `go vet` passes on the types.
 - [ ] Step 5: the core: a joint Gaussian in canonical form with the rank-one update, the cavity
       and the site update of expectation propagation, and moment matching through the functions
-      for V and W (trueskill/truncate.go:36-43), within the file and function budgets
-      (AGENTS.md:9). Verify: `go test ./trueskill2 -run TestRate_Anchor` passes on the values of
-      Step 2.
+      for V and W (trueskill/truncate.go:36-43), within the budgets (AGENTS.md:9). Verify:
+      `go test ./trueskill2 -run TestRate_Anchor` passes on the values of Step 2.
 - [ ] Step 6: one golden test per addition with the vectors of Step 1 and the source named in the
       file (AGENTS.md:60), the zero value rejected, the JSON tags pinned. Verify:
       `go test ./trueskill2 -count=1`.
@@ -256,13 +240,13 @@ Each item is verifiable by a named command or test; the plan that follows owns t
   <https://www.microsoft.com/en-us/research/wp-content/uploads/2018/03/trueskill2.pdf>. The same
   address with the file name written TrueSkill2.pdf answers 404, and arXiv has no copy: a title
   search of its API for TrueSkill returns nothing.
-- Implementations, read 2026-12-27 through the GitHub API: <https://github.com/mmooyyii/trueskill>
-  (MIT), <https://github.com/MesterMan03/TrueSkill2> (Apache-2.0),
-  <https://github.com/vidosits/trueskill2> (no licence file), <https://github.com/JGtm/LevelUp>
-  (AGPL-3.0), <https://github.com/mkhi238/trueskill2>, <https://github.com/SkylakeXx/TrueSkill2>,
-  <https://github.com/luketerry0/trueskill2>, <https://github.com/JaksyMarci/trueskill-plus>,
-  <https://github.com/Tahahaha7/skillgraph>. Of each the README, the file tree, and for the first
-  two the tests were read; nothing was run.
-- Read 2026-12-27 in the tree: the files cited above, and the two sibling notes
-  docs/planning/2026-12-27_04-10_trueskill-n-sided-prediction.md and
-  docs/planning/2026-12-27_05-00_documentation-website-decision.md for the shape of this note.
+- Implementations, read 2026-12-27 through the GitHub API after a repository search for
+  "trueskill2" and "trueskill 2": <https://github.com/mmooyyii/trueskill> (MIT),
+  <https://github.com/MesterMan03/TrueSkill2> (Apache-2.0), <https://github.com/vidosits/trueskill2>
+  (no licence file), <https://github.com/JGtm/LevelUp> (AGPL-3.0), <https://github.com/mkhi238/trueskill2>,
+  <https://github.com/SkylakeXx/TrueSkill2>, <https://github.com/luketerry0/trueskill2>,
+  <https://github.com/JaksyMarci/trueskill-plus>, <https://github.com/Tahahaha7/skillgraph>. Of each
+  the README and the file tree were read, of the first two also the tests; nothing was run.
+- Read 2026-12-27 in the tree: the files cited above, and for the shape of this note
+  docs/planning/2026-12-27_04-10_trueskill-n-sided-prediction.md:1-6 and
+  docs/planning/2026-12-27_05-00_documentation-website-decision.md:1-3.
