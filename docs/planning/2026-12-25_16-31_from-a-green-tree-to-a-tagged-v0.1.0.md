@@ -620,4 +620,7 @@ The seeding-name search did not run before the push or the tag: no session holds
 - The seeding-name grep (`TODO_LIST.md` T106) waits for the owner to name the platform to a session or to install a hook.
 - The BuildFlow binary (`TODO_LIST.md` T03) is rebuilt by whoever works in the BuildFlow repository; its freshness advisory is not this repository's to clear.
 - T5 to T13, the remaining design notes, and X1 to X3, the notes to BuildFlow, docs-gates and the other repositories (`TODO_LIST.md` T67, T89, T93, T125), each after a source-level check of its claim.
+
+X2 is filed, each note after a source-level check at `0893fc4` and a repro with the installed binary: `Artmann-Technologies/docs-gates#22` (purge refuses an open row that quotes the strike marker in its evidence), `#23` (annotate merges a row with its verdict in the number cell into the open row above), `#24` (purge never replays the removal of a row: routed arrows go stale and items the removed words carried come back), and `LarsArtmann/SKILLS#14` (the Unreleased placeholder of the release skill lacks a Changed section). X1 and X3 stay open (`TODO_LIST.md` T67, T89).
+
 - The health audit of the documentation (`TODO_LIST.md` T126).
