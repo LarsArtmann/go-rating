@@ -311,7 +311,7 @@ The split worker uses GLM-5.4; the other fifteen use `glm-5.3-flash` on Z.ai.
 44. ~~The BuildFlow gate; what remains is triaged and named.~~ done — buildflow exits 0 with the findings gate green on 2026-12-23 (`5e9771d`, FEATURES.md) and the accepted rules carry their reasons in AGENTS.md
 45. ~~`docs-gates freshness . --audit-all`.~~ done — `docs-gates freshness . --audit-all` exits 0 on 2026-12-21 after the final harvest
 46. ~~The stack drift check: exit 0.~~ done — `stack-drift-check.sh` exits 0 on 2026-12-20: PASS, every first-party require of go.mod is declared in STACK.md (go-error-family in Chosen foundation)
-47. One final run of every gate on one tree, and the final report with the hashes. **→ routed to TODO_LIST High impact section, the "Cut the first release through the release skill" row**
+47. ~~One final run of every gate on one tree, and the final report with the hashes.~~ done — on 2026-12-27 the gate chain ran on `3ecff4d` (the execution log of the plan, section 13.3), CI run 52033513048 on that commit is green with its nine fuzz jobs, and `v0.1.0` is an annotated tag on that commit
 
 ## g) Questions I cannot answer myself
 
