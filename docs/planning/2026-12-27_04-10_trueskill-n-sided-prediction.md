@@ -56,7 +56,12 @@ There is a cheaper exact route: because team performances are independent Gaussi
 
 In floating point operations, the three routes separate sharply.
 
-The conditional integral with K quadrature nodes costs K·N distribution-function evaluations and O(K·N) multiplications for all N sides at once, through prefix and suffix products: about 10^4 operations for K = 128 nodes and N = 8 teams. The ordering enumeration costs hundreds of kernel evaluations per ordering across (N-1)! orderings: 5040 orderings at N = 8 and more than 10^10 kernel evaluations at N = 12. Sampling costs S·N normal draws with a sampling error of order 1/sqrt(S). A prediction can therefore be exact up to a quadrature error the node count controls, at a cost linear in sides.
+The conditional integral with K quadrature nodes costs K·N distribution-function evaluations and O(K·N) multiplications for all N sides at once, through prefix and suffix products: about 10^4 operations for K = 128 nodes and N = 8 teams. The ordering enumeration costs hundreds of kernel evaluations per ordering across (N-1)! orderings: 5040 orderings at N = 8 and more than 10^10 kernel evaluations at N = 12. Sampling costs S·N normal draws with a sampling error of order 1/sqrt(S). A prediction can therefore be exact up to a quadrature error the node count controls, at a cost linear in sides. At the sizes that matter, with K = 128 nodes and S = 10^6 samples:
+
+- pairwise, N(N-1) ordered pairs: 6 pairs at N = 3, 12 at N = 4, 56 at N = 8, 132 at N = 12;
+- conditional integral, K·N evaluations: 384 at N = 3, 512 at N = 4, 1024 at N = 8, 1536 at N = 12, plus the products;
+- enumeration, (N-1)! orderings: 2 at N = 3, 6 at N = 4, 5040 at N = 8, 39,916,800 at N = 12;
+- sampling, S·N draws: 3·10^6 at N = 3 and 8·10^6 at N = 8, each an order of magnitude above the integral.
 
 ## Options
 
@@ -75,7 +80,7 @@ Compute, for every ordered pair of sides, the two-sided value of today (`trueski
 
 ### Option B: `PredictWin` for teams, the exact first-place probability
 
-Add one exported method on `*TrueSkill`, shaped like OpenSkill's `PredictWin(teams [][]Skill) ([]float64, error)` (`openskill/predict.go:12`), that computes each team's first-place probability by the conditional integral of the previous section on a fixed K-point quadrature over the combined performance spread. It needs only `internal/mathx.NormalCDF` and the standard `math` package, both already imports of the file, so the dependency rule of AGENTS.md:8 stays untouched. Benefit: the model's own answer to who wins, exact up to a quadrature error the node count controls, deterministic, no new dependency, and additive to the surface, hence not breaking after v0.1.0. Limits: one new oracle line in the same change (AGENTS.md:65), and its own verification, because no published or reference vector exists for it. The node count K is not a guess to ship: the tight-tolerance test of Step 3 pins it, and the benchmark of Step 7 pins its cost.
+Add one exported method on `*TrueSkill`, shaped like OpenSkill's `PredictWin(teams [][]Skill) ([]float64, error)` (`openskill/predict.go:12`), that computes each team's first-place probability by the conditional integral of the previous section on a fixed K-point quadrature over the combined performance spread. It needs only `internal/mathx.NormalCDF` and the standard `math` package, both already imports of the file, so the dependency rule of AGENTS.md:8 stays untouched. Benefit: the model's own answer to who wins, exact up to a quadrature error the node count controls, deterministic, no new dependency, and additive to the surface, hence not breaking after v0.1.0. Limits: one new oracle line in the same change (AGENTS.md:65), and its own verification, because no published or reference vector exists for it. The node count K is not a guess to ship: the tight-tolerance test of Step 3 pins it, and the benchmark of Step 7 pins its cost. The method is a pure function of the teams: skills are never mutated and results are never rounded (AGENTS.md:10), and the same inputs give the same outputs, which is what makes a golden test at 1e-12 possible at all.
 
 ### Option C: exact enumeration of the orderings
 
@@ -104,6 +109,8 @@ The reason: it is the only option that answers the question an N-sided predictio
 - Renaming or reshaping any existing exported declaration: after v0.1.0 that is a breaking change, and nothing here needs one.
 
 ## Steps
+
+The steps land in one batch with everything they need to pass, as AGENTS.md:92 requires.
 
 - [ ] Step 1: team statistics and the quadrature core as unexported functions in a new `trueskill/predict.go`, within the file and function budgets (AGENTS.md:9). Verify with `go test ./trueskill -run TestPredictWin_Basics`: a table pinning the closed forms, N equal sides give 1/N each, two teams give exactly `WinProbability` (both are the distribution function of the performance difference, `trueskill/quality.go:217`), values positive and summing to 1 within `tightTolerance` (`trueskill/quality_test.go:21`).
 - [ ] Step 2: the exported method with rejections, fewer than two teams, an empty team, a non-finite mean or a non-positive deviation, wrapping the existing sentinels, so no sentinel is added and the errcontract suite is untouched. Verify with `go test ./trueskill -run TestPredictWin` and `go test ./internal/errcontract`.
