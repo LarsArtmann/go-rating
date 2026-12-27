@@ -13,7 +13,7 @@ Rating code is easy to write and hard to trust: an update that looks plausible c
 
 ## Status
 
-Unreleased. No tag exists yet, so a proxy cannot fetch the module and the API may still change before `v0.1.0`. [FEATURES.md](FEATURES.md) holds the honest inventory of what works, what is partial and what is planned.
+Released as `v0.1.0`. Before 1.0 the API may still change between minor versions, so pin the version your application is tested with. [FEATURES.md](FEATURES.md) holds the honest inventory of what works, what is partial and what is planned.
 
 ## Installation
 
@@ -21,7 +21,7 @@ Unreleased. No tag exists yet, so a proxy cannot fetch the module and the API ma
 go get github.com/larsartmann/go-rating
 ```
 
-Until the first tag exists, point a `replace` directive at a checkout of this repository:
+To work against the `master` branch instead of a release, point a `replace` directive at a checkout of this repository:
 
 ```go
 module example.com/yourapp

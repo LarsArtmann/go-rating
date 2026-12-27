@@ -8,9 +8,9 @@
 | Older releases | ❌        |
 | `master`       | ✅        |
 
-No release is tagged yet, so the `master` branch is the only version today.
-From the first tag on, only the latest release receives security fixes. Please
-update to the latest version before reporting issues found in older releases.
+`v0.1.0` is the latest release, and `master` is supported as well. Only the
+latest release receives security fixes. Please update to the latest version
+before reporting issues found in older releases.
 
 ## Reporting a Vulnerability
 

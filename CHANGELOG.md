@@ -6,7 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
-Nothing is released yet: no tag exists, so the module cannot be fetched from a proxy. Everything below is unreleased work toward `v0.1.0`.
+### Added
+
+- Nothing yet.
+
+### Fixed
+
+- Nothing yet.
+
+## [0.1.0] - 2026-12-27
+
+First release: nine rating systems behind one contract, each one verified against published numbers or an executed reference implementation. The online systems are Elo, Glicko, Glicko-2, TrueSkill and the five Weng-Lin models of OpenSkill; the batch models are Bradley-Terry, Plackett-Luce, Davidson and Whole-History Rating. The code of 2026-12-26 is the contract of this release. Before 1.0 the API may change between minor versions.
 
 ### Added
 
