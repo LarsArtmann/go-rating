@@ -24,6 +24,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - TODO_LIST purge (2026-12-27): T143 — done 2026-12-27: the three rules are in AGENTS.md
 - TODO_LIST purge (2026-12-27): T146 — done 2026-12-27: the four draft bodies are in the trash
 
+- TODO_LIST purge (2026-12-27): T150 — added 2026-12-27: BenchmarkFit in bradleyterry, plackettluce and davidson and BenchmarkRateTeams_EveryModel in openskill; lint, erraudit and the function budget pass
+
 ### Fixed
 
 - Nothing yet.
