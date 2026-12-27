@@ -12,11 +12,11 @@ the ones whose reference material has to be collected and executed first,
 because nothing ships without expected values from a published source or an
 executed reference implementation.
 
-- Rating-rule presets (FIDE, USCF, five-thirty-eight) on top of `elo`: K-factor schedules and rating floors as ready-made settings.
+- Rating-rule presets (FIDE, USCF, five-thirty-eight) on top of `elo`: K-factor schedules and rating floors as ready-made settings. Design note of 2026-12-27: `docs/planning/2026-12-27_04-25_elo-rating-rule-presets.md`; the ruling is `TODO_LIST.md` T140.
 - TrueSkill 2 research: the published successor of TrueSkill.
 - Elo-MMR research: a rating system built for massive multiplayer competitions.
-- A Glicko-2 rating-period batching helper that groups games by period and rates every player's period at once.
-- N-sided TrueSkill prediction: an expected score for more than two sides.
+- A Glicko-2 rating-period batching helper that groups games by period and rates every player's period at once. Design note of 2026-12-26: `docs/planning/2026-12-26_15-36_glicko2-rating-period-batching-helper.md`, the request for its own plan.
+- N-sided TrueSkill prediction: an expected score for more than two sides. Design note of 2026-12-27: `docs/planning/2026-12-27_04-10_trueskill-n-sided-prediction.md`; the ruling is `TODO_LIST.md` T139.
 
 ### 2. OpenSkill completeness
 
@@ -33,7 +33,7 @@ executed reference implementation.
 
 ### 3. Reach
 
-- Documentation website: a pkg.go.dev companion with the verification story per algorithm.
+- Documentation website: a pkg.go.dev companion with the verification story per algorithm. Design note of 2026-12-27: `docs/planning/2026-12-27_05-00_documentation-website-decision.md`; the ruling is `TODO_LIST.md` T151.
 - The second release (a raw idea): decide its theme from the ruled design notes of
   2026-12-27, the fit result shape, the rejected-input rule, TrueSkill prediction,
   Elo presets, the error message template and the meaning of the expected score,
@@ -55,13 +55,18 @@ executed reference implementation.
 ### 5. Data model
 
 The shape of a match, a game and a rejected value. The bounded work is in
-`TODO_LIST.md` (rows T74 to T90) and the decisions in Open questions.
+`TODO_LIST.md` (rows T137 and T138 for the two notes of 2026-12-27) and the
+decisions in Open questions.
 
 - One rule for rejected input: every value is rejected at the call that
   receives it, with one sentinel per kind of value and a message that names
-  the value.
+  the value. Design note of 2026-12-27:
+  `docs/planning/2026-12-27_04-10_one-rule-for-rejected-input.md`; the ruling
+  is `TODO_LIST.md` T138.
 - One shape for the result of a fit: today `map[K]Skill`, `Result[K]` with its
-  `Skills` and `Tie`, and `*Ratings[K]`.
+  `Skills` and `Tie`, and `*Ratings[K]`. Design note of 2026-12-27:
+  `docs/planning/2026-12-27_04-10_one-shape-for-the-result-of-a-fit.md`; the
+  ruling is `TODO_LIST.md` T137.
 - One home for the errors the four datasets share (`ErrNoGames`,
   `ErrNoConvergence`, `ErrSelfComparison`), or one per package as ADR 0004
   decides the codes.
