@@ -73,7 +73,7 @@ rating has the meaning of a TrueSkill rating (page 3).
 
 ### What the paper prints, and what it does not
 
-It prints four kinds of numbers, none an expected value of an update:
+It prints three kinds of numbers, none an expected value of an update:
 
 - Two accuracies: TrueSkill predicted the winning team of 52% and TrueSkill 2 of 68% of the test
   set, the next 3 million Halo 5 games after 23 million of training (abstract; Section 5). The
@@ -103,7 +103,7 @@ A package that matches a reference adopts its reading.
 | Repository             | Language, licence                                                  | What it computes                                                                                                                                                                                                                                                          | Value as a reference                                                                                                      |
 | ---------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | mmooyyii/trueskill     | Erlang, MIT, created 2020, TrueSkill 2 added on 2026-10-16         | The online model of the paper: equations 3, 5, 7, 8, 9 to 12, 14 to 20 and the bots; expectation propagation over a joint Gaussian; defaults are the parameter values of page 9; no batch mode, no parameter estimation                                                   | The one to execute: its CI is green at commit 62e88a3, and its classic values equal the published ones (29.396 and 7.171) |
-| MesterMan03/TrueSkill2 | Kotlin on the JVM, Apache-2.0, pushed 2026-08-20, on Maven Central | Squad offsets, experience offsets, statistics and quit evidence, a base plus a mode offset, forward and backward smoothing over a history, quality, win and draw probabilities                                                                                            | A second reading: its tests pin the classic numbers and order relations only for the TrueSkill 2 features                 |
+| MesterMan03/TrueSkill2 | Kotlin on the JVM, Apache-2.0, pushed 2026-08-20, on Maven Central by its README | Squad offsets, experience offsets, statistics and quit evidence, a base plus a mode offset, forward and backward smoothing over a history, quality, win and draw probabilities                                                                                            | A second reading: its tests pin the classic numbers and order relations only for the TrueSkill 2 features                 |
 | vidosits/trueskill2    | C#, no licence file                                                | TrueSkill 2 and TrueSkill Through Time on Infer.NET, the framework the paper used (Section 3), with batch inference and an API server                                                                                                                                     | Closest to the paper's method, but its README says you probably cannot run it without data in its own format              |
 | JGtm/LevelUp           | Go, AGPL-3.0, pushed 2026-12-23                                    | A Halo dashboard whose internal package has a factor graph and expectation propagation for Sections 6, 8, 9 and 11; the first plan found no Go implementation (docs/planning/2026-12-06_00-28_every-rating-algorithm-in-go-verified.md:36), and this one is not a library | Not a library and copyleft: readable for formulas, no source of vectors                                                   |
 
@@ -132,8 +132,8 @@ implementation (docs/adr/0003-verified-algorithms-only.md:70-71). It has three p
    Agreement is evidence, disagreement stops the plan.
 
 Neither Erlang nor a Java runtime is on the PATH of this machine (2026-12-27); nix is, so both
-run from a nix shell outside the tree. The scope of both references is the online model, which
-is therefore the scope a package can verify.
+run from a nix shell outside the tree. The online model is the scope both references compute,
+which is therefore the scope a package can verify.
 
 ### The name of a package
 
@@ -165,7 +165,8 @@ The reasons:
   by published vectors (trueskill/golden_test.go:12-17).
 - What stays out surrounds the model in the paper: batch inference over the whole history and
   parameter estimation from millions of matches. Neither is an update a caller applies match by
-  match, and both references leave them out too.
+  match; the Erlang reference has neither, and the Kotlin one smooths a history but estimates no
+  parameters.
 - The limit is written where it belongs: the package is no `rating.System`, so it ships under the
   first condition of the record only, with vectors from a third-party implementation, and its
   test files say so (docs/adr/0003-verified-algorithms-only.md:23-29).
