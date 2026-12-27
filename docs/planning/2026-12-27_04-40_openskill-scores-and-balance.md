@@ -10,6 +10,8 @@ A design note on what a score of one team against another is in each of the five
 
 `RateTeams` sorts the sides into ascending `Rank` order, ties keeping the input order, and hands them to the model's update rule (`openskill/openskill.go:219-227`). `buildSides` has prepared them: the match's `Ranks` become dense ranks (`openskill/openskill.go:251-254`), the weights are rescaled onto the range 1 to 2 in the relative reading the weights note records (`openskill/openskill.go:256-258`; `docs/planning/2026-12-26_17-17_openskill-weights-absolute-or-relative.md:11-15`), every `Sigma` is lifted by the dynamics factor `Tau` (`openskill/openskill.go:262-265`), and the members are summed into the collective rating (`openskill/openskill.go:267`). That rating is the sum of the member `Mu` values and the sum of the member variances (`openskill/common.go:44-49`), accumulated in member order by `ratingOf` (`openskill/common.go:70-80`).
 
+The five updates are one strategy each behind the unexported `rater` interface (`openskill/common.go:51-56`): Plackett-Luce at `openskill/plackettluce.go:26-30`, Bradley-Terry full at `openskill/bradleyterryfull.go:13-15` and partial at `openskill/bradleyterrypart.go:15-17`, Thurstone-Mosteller full at `openskill/thurstonemostellerfull.go:14-17` and partial at `openskill/thurstonemostellerpart.go:16-19`. The full models walk every ordered pair of sides; the partial models restrict the walk to the window band and divide by the comparison count (`openskill/side.go:7-20`).
+
 The model returns per-team omega and delta, and `posterior` splits them per member in proportion to the member's share of the team variance, multiplying delta by the weight when omega is not negative and dividing by it otherwise (`openskill/side.go:51-64`). `Kappa` floors the factor that the shrinkage applies to `Sigma`, so a variance can never reach zero in one step (`openskill/side.go:55`, `:61`); the default is 0.0001 (`openskill/openskill.go:29-31`) and `New` rejects anything not below 1 (`openskill/validate.go:23`, `:110-122`). The paper introduces this kappa itself, as "the positive lower bound ... to avoid negative" variances, set to 0.0001 in its Section 6.1. Posteriors are finally checked to be finite with a positive deviation, and a broken one becomes an error wrapping `ErrOverflow` (`openskill/openskill.go:228-234`; `openskill/validate.go:137-147`).
 
 ### What a score is in each model
@@ -45,6 +47,14 @@ The word balance has two senses here, and the code answers both. The first is th
 ### What the tests pin
 
 `TestRateTeams_Reference` pins four scenarios per model against the executed reference at 1e-9 (`openskill/golden_test.go:13-16`, `:93-119`; the four pairwise models at `openskill/golden_pairwise_test.go:8`). `TestPredict_Reference` pins the win and draw predictions of two and four newcomer teams at 1e-12 (`openskill/golden_test.go:140-172`). `TestPartialPairing_Window` pins a six-team match whose ranks leave the four-place window, recorded at 17 significant digits (`openskill/window_test.go:11-16`, `:73-96`). `TestPlackettLuce_ReducedSumsAgree` pins the one piece of arithmetic the reference does not have, the reduction of the exponential sums outside the plus or minus 600 quotient range, which keeps the model finite where the reference overflowed (`openskill/plackettluce_test.go:39-67`; the bound at `openskill/plackettluce.go:13-23`, the unshifted path at `:95-107`). The overflow bound sits where a squared sigma leaves the float64 range (`openskill/overflow_test.go:68-70`, `:90-117`). Kappa has rejection coverage only (`openskill/openskill_test.go:68-82`, `openskill/errors_test.go:98-107`); no test exercises its numeric effect.
+
+| Pinned material                 | Test                                                   | Tolerance            | Provenance                             |
+| ------------------------------- | ------------------------------------------------------ | -------------------- | -------------------------------------- |
+| 20 rate scenarios, five models  | `TestRateTeams_Reference`                              | 1e-9                 | executed reference at commit 65a675d   |
+| win and draw predictions        | `TestPredict_Reference`                                | 1e-12                | executed reference, two and four teams |
+| six-team window band            | `TestPartialPairing_Window`                            | 1e-9                 | executed reference, 17 recorded digits |
+| Plackett-Luce sum reduction     | `TestPlackettLuce_ReducedSumsAgree`                    | bitwise or 12 digits | internal invariant, unreduced comparison |
+| overflow bound                  | `TestRate_OverflowStartsWhereTheSigmaSquareOverflows`  | exact threshold      | float64 limit, not the reference       |
 
 ### Rounded, capped, clamped
 
@@ -103,6 +113,7 @@ The steps land in one batch with everything they need to pass, as AGENTS.md:92 r
 1. If Step 2's reference run disagrees with the Go sigma at omega exactly zero, which branch wins: the reference's strictly positive test or the uniform not-negative test of `openskill/side.go:53`?
 2. Is the hardcoded gamma, the paper's experimental choice, permanent, or does a caller ever need the paper's one-over-team-count alternative that its Table 3 shows matters for the Thurstone-Mosteller models?
 3. Should the member summation order match the reference's descending-ordinal order for bit-level parity, or stay in member order under the pinned 1e-9 tolerance?
+4. Should the reference-run rows of Steps 2 and 3 live in the existing golden files beside the twenty scenarios, or in a new file of their own so the default-constants pins stay apart from the changed-setting pins?
 
 ## Sources
 
