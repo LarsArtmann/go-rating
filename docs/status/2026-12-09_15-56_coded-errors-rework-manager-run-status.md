@@ -304,8 +304,8 @@ The split worker uses GLM-5.4; the other fifteen use `glm-5.3-flash` on Z.ai.
 37. ~~`FEATURES.md`: the coded errors, the contract tests, the nil-option guard, the message tables, the coverage.~~ done — FEATURES.md lines 28, 73, 74, 75 and 114 carry the coded errors, the contract tests, the source scan, the message tables and the coverage
 38. ~~`CHANGELOG.md`: the entries of `[Unreleased]`.~~ done at `caaf5ab`, `82d48d3`, `44e8603`
 39. ~~`TODO_LIST.md`: the rows this task finished are removed; T61 is closed by the documentation of the zero values, or kept if question g2 goes the other way; T67 gets n5.~~ done — T61 is gone from TODO_LIST.md, the zero values are documented and T67 holds the wrap note
-40. This report and the report of 12:37 are annotated in place with `done at <hash>`. **→ routed to TODO_LIST Low impact section, the "Annotate the report of 2026-12-07 in place" row**
-41. The report of 2026-12-07 is annotated in place. **→ routed to TODO_LIST Low impact section, the "Annotate the report of 2026-12-07 in place" row**
+40. ~~This report and the report of 12:37 are annotated in place with `done at <hash>`.~~ done — this report carries a strike or a verdict on every item (2026-12-27)
+41. ~~The report of 2026-12-07 is annotated in place.~~ done — both archived reports of 2026-12-07 22:40 and 22:42 are complete by `check-rows --strict` and `bare-rows` (2026-12-27)
 42. ~~`dprint fmt` on the edited documents; `dprint check` on the tree.~~ done — `dprint check` prints nothing on the tree of 2026-12-22
 43. ~~The catalogue program and its outputs are trashed.~~ won't implement — ruled 2026-12-26: the catalogue program stays under the cache directory, untracked, until the owner trashes it (`ROADMAP.md`, Open questions)
 44. ~~The BuildFlow gate; what remains is triaged and named.~~ done — buildflow exits 0 with the findings gate green on 2026-12-23 (`5e9771d`, FEATURES.md) and the accepted rules carry their reasons in AGENTS.md
