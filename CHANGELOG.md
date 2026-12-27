@@ -26,6 +26,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - TODO_LIST purge (2026-12-27): T150 — added 2026-12-27: BenchmarkFit in bradleyterry, plackettluce and davidson and BenchmarkRateTeams_EveryModel in openskill; lint, erraudit and the function budget pass
 
+- TODO_LIST purge (2026-12-27): T142
+
 ### Fixed
 
 - Nothing yet.
