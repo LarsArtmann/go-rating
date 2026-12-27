@@ -14,7 +14,7 @@ executed reference implementation.
 
 - Rating-rule presets (FIDE, USCF, five-thirty-eight) on top of `elo`: K-factor schedules and rating floors as ready-made settings. Design note of 2026-12-27: `docs/planning/2026-12-27_04-25_elo-rating-rule-presets.md`; the ruling is `TODO_LIST.md` T140.
 - TrueSkill 2 research: the published successor of TrueSkill. Research note of 2026-12-27: `docs/planning/2026-12-27_19-15_trueskill-2-research.md`; the ruling is `TODO_LIST.md` T153.
-- Elo-MMR research: a rating system built for massive multiplayer competitions.
+- Elo-MMR research: a rating system built for massive multiplayer competitions. Research note of 2026-12-27: `docs/planning/2026-12-27_19-51_elo-mmr-research.md`; the ruling is `TODO_LIST.md` T154.
 - A Glicko-2 rating-period batching helper that groups games by period and rates every player's period at once. Design note of 2026-12-26: `docs/planning/2026-12-26_15-36_glicko2-rating-period-batching-helper.md`, the request for its own plan.
 - N-sided TrueSkill prediction: an expected score for more than two sides. Design note of 2026-12-27: `docs/planning/2026-12-27_04-10_trueskill-n-sided-prediction.md`; the ruling is `TODO_LIST.md` T139.
 
