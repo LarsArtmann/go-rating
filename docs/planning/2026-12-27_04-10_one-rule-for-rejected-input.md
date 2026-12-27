@@ -105,6 +105,7 @@ Recommend (b): state what was found at the six bare fit-time returns. It is the 
 - The order of rejection (option c), the joined option message of `openskill` (recorded at `docs/adr/0004`, line 76), the two place layouts, the two counting bases and the two nouns: each is pinned, shipped behavior of a released system.
 - The rejections that report what an update did rather than what the input was: `elo.ErrOverflow` (`elo/elo.go:47`), `openskill.ErrOverflow` (`openskill/openskill.go:107`), `trueskill.ErrFloatingPoint` (`trueskill/truncate.go:28`) and the volatility `ErrNoConvergence` of `glicko2` (`glicko2/volatility.go:17`). The checks accept those inputs by design; this note proposes no pre-checks for them.
 - The wording of every message the packages own outside the six bare returns: each is pinned and read; this note proposes no re-wording beyond the statements of option (b).
+- Any new exported recognizer or helper for callers that classify rejections: it would add exported surface, the one kind of change the tag makes breaking, and no application has asked for one yet.
 
 ## Steps
 
