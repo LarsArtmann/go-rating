@@ -97,3 +97,44 @@ func BenchmarkPredictWin(b *testing.B) {
 		b.Fatalf("PredictWin: got %d probabilities, want %d", len(wins), len(teams))
 	}
 }
+
+// BenchmarkRateTeams_EveryModel measures each of the five Weng-Lin models rating a match of four single-member sides with the newcomer skill, one sub-benchmark per model.
+func BenchmarkRateTeams_EveryModel(b *testing.B) {
+	for _, model := range []Model{PlackettLuce, BradleyTerryFull, BradleyTerryPartial, ThurstoneMostellerFull, ThurstoneMostellerPartial} {
+		b.Run(model.String(), func(b *testing.B) { rateTeamsOfModel(b, model) })
+	}
+}
+
+// rateTeamsOfModel times RateTeams of one model on the four-side match of BenchmarkRateTeams_FourSides.
+func rateTeamsOfModel(b *testing.B, model Model) {
+	b.Helper()
+	b.ReportAllocs()
+
+	system, err := New(model)
+	if err != nil {
+		b.Fatalf("New(%s): %v", model, err)
+	}
+
+	teams := [][]Skill{
+		{system.Newcomer()},
+		{system.Newcomer()},
+		{system.Newcomer()},
+		{system.Newcomer()},
+	}
+	match := rating.Match{Ranks: []int{2, 0, 3, 1}}
+
+	var rated [][]Skill
+
+	for b.Loop() {
+		result, err := system.RateTeams(teams, match)
+		if err != nil {
+			b.Fatalf("RateTeams: %v", err)
+		}
+
+		rated = result
+	}
+
+	if len(rated) != len(teams) || len(rated[0]) != 1 {
+		b.Fatalf("RateTeams: got %d teams, want %d of one member", len(rated), len(teams))
+	}
+}
