@@ -10,6 +10,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - Nothing yet.
 
+### Changed
+
+- Nothing yet.
+
+- TODO_LIST purge (2026-12-27): T06 — closed: closed on the record 2026-12-27: the `trueskill` name was ruled on 2026-12-26 (kept, with a trademark note in the package comment), and the first release was tagged on `3ecff4d` without the seeding-name search, which no session can run until the owner names the platform (ruling under Open questions in `ROADMAP.md`)
+- TODO_LIST purge (2026-12-27): T07 — closed: done: `v0.1.0` is an annotated tag on `3ecff4d`, pushed on 2026-12-27; CI run 52033513048 on that commit is green with its nine fuzz jobs, the proxy serves the version and a clean `go get` builds and runs, pkg.go.dev renders `type Game = duel.Game[Skill]` of `glicko2` with its doc comment, and the GitHub release is a pre-release
+
 ### Fixed
 
 - Nothing yet.
