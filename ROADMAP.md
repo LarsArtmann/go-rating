@@ -166,7 +166,7 @@ The shape of a match, a game and a rejected value. The bounded work is in
   or committed (`TODO_LIST.md`, T105).
   Update 2026-12-26: kept where it is until the owner trashes it; no session
   deletes a directory it did not create.
-- The seeding-name grep at push time. `AGENTS.md:63` asks for a search of the tree for
+- The seeding-name grep at push time. `AGENTS.md`, in Rules, asks for a search of the tree for
   the name of the seeding platform before every commit and before the push, and this
   repository never names the platform, so a session has nothing to search for until
   the owner names the platform to it. The owner also says who runs the search
