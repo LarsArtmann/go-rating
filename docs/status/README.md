@@ -2,11 +2,10 @@
 
 One job: say which reports exist and which are live. A report is never rewritten; a resolved item is struck in place with `done at <hash>`. The archive ritual ends at the manifest: a report moves to `archived/` only with a `> **Live remainder:**` banner, a row in `archived/MANIFEST.md` and its removal from the live list below. `docs-gates cadence .` counts the live reports against 15 reports and 21 days for the oldest.
 
-## Live reports (16)
+## Live reports (15)
 
 | Report                                                                   | What it owns                                                        |
 | ------------------------------------------------------------------------ | ------------------------------------------------------------------- |
-| `2026-12-08_13-58_go-rating-planning-status.md`                          | the planning of the first release                                   |
 | `2026-12-09_02-54_data-model-review-and-standings-fix-status.md`         | the data-model review and the standings fix                         |
 | `2026-12-09_12-37_coded-errors-message-rework-status.md`                 | the first message-table wave of the error rework                    |
 | `2026-12-09_15-56_coded-errors-rework-manager-run-status.md`             | the manager run of the error rework                                 |
@@ -23,6 +22,6 @@ One job: say which reports exist and which are live. A report is never rewritten
 | `2026-12-25_15-53_deduplication-audit-judged-zero-harmful-status.md`     | the deduplication audit and its verdicts on the clone groups        |
 | `2026-12-27_08-53_first-release-cut-five-notes-written-status.md`        | the first release, the notes after it and the four that are blocked |
 
-## Archived (8)
+## Archived (9)
 
 `archived/` holds the closed snapshots, each with its live remainder, and `archived/MANIFEST.md` lists them. The corpus is judged by `docs-gates` (freshness, cadence, annotate); BuildFlow runs that battery.
