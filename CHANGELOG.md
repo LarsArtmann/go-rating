@@ -17,6 +17,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - TODO_LIST purge (2026-12-27): T06 — closed: closed on the record 2026-12-27: the `trueskill` name was ruled on 2026-12-26 (kept, with a trademark note in the package comment), and the first release was tagged on `3ecff4d` without the seeding-name search, which no session can run until the owner names the platform (ruling under Open questions in `ROADMAP.md`)
 - TODO_LIST purge (2026-12-27): T07 — closed: done: `v0.1.0` is an annotated tag on `3ecff4d`, pushed on 2026-12-27; CI run 52033513048 on that commit is green with its nine fuzz jobs, the proxy serves the version and a clean `go get` builds and runs, pkg.go.dev renders `type Game = duel.Game[Skill]` of `glicko2` with its doc comment, and the GitHub release is a pre-release
 
+- TODO_LIST purge (2026-12-27): T93 — closed: filed 2026-12-27 as `Artmann-Technologies/docs-gates#23`, after a check of `internal/docsannotate/items.go` at `0893fc4` and a repro with the installed binary: the number-cell verdict row is merged into the open row above and its path is reported
+- TODO_LIST purge (2026-12-27): T125 — closed: filed 2026-12-27 as `Artmann-Technologies/docs-gates#22`, after a check of `internal/docspurge/docspurge_collect.go` at `0893fc4` and a repro with the installed binary: an OPEN row whose evidence cell quotes the marker is refused
+
+- TODO_LIST purge (2026-12-27): T129 — closed: filed 2026-12-27 on `Artmann-Technologies/docs-gates#24`: the purge never replays the removal of a row, so an item the removed words carried comes back as unharvested (the stale-arrow symptom is the issue body, the resurfacing one its comment)
+
 ### Fixed
 
 - Nothing yet.
