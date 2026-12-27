@@ -68,6 +68,10 @@ The shape of a match, a game and a rejected value. The bounded work is in
 
 ## Open questions
 
+- Per-package review documents under `docs/reviews/`. The reviews since
+  2026-12-15 covered the packages as a whole: the data-model review of
+  2026-12-15, the code quality closeout of 2026-12-22 and the self-review of
+  2026-12-25. Is one review document per algorithm package still wanted?
 - The `trueskill` package name. The licence file of the reference implementation,
   read on 2026-12-07 at
   <https://github.com/sublee/trueskill/blob/master/LICENSE>, states: "Microsoft
