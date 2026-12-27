@@ -48,13 +48,13 @@ The word balance has two senses here, and the code answers both. The first is th
 
 `TestRateTeams_Reference` pins four scenarios per model against the executed reference at 1e-9 (`openskill/golden_test.go:13-16`, `:93-119`; the four pairwise models at `openskill/golden_pairwise_test.go:8`). `TestPredict_Reference` pins the win and draw predictions of two and four newcomer teams at 1e-12 (`openskill/golden_test.go:140-172`). `TestPartialPairing_Window` pins a six-team match whose ranks leave the four-place window, recorded at 17 significant digits (`openskill/window_test.go:11-16`, `:73-96`). `TestPlackettLuce_ReducedSumsAgree` pins the one piece of arithmetic the reference does not have, the reduction of the exponential sums outside the plus or minus 600 quotient range, which keeps the model finite where the reference overflowed (`openskill/plackettluce_test.go:39-67`; the bound at `openskill/plackettluce.go:13-23`, the unshifted path at `:95-107`). The overflow bound sits where a squared sigma leaves the float64 range (`openskill/overflow_test.go:68-70`, `:90-117`). Kappa has rejection coverage only (`openskill/openskill_test.go:68-82`, `openskill/errors_test.go:98-107`); no test exercises its numeric effect.
 
-| Pinned material                 | Test                                                   | Tolerance            | Provenance                             |
-| ------------------------------- | ------------------------------------------------------ | -------------------- | -------------------------------------- |
-| 20 rate scenarios, five models  | `TestRateTeams_Reference`                              | 1e-9                 | executed reference at commit 65a675d   |
-| win and draw predictions        | `TestPredict_Reference`                                | 1e-12                | executed reference, two and four teams |
-| six-team window band            | `TestPartialPairing_Window`                            | 1e-9                 | executed reference, 17 recorded digits |
-| Plackett-Luce sum reduction     | `TestPlackettLuce_ReducedSumsAgree`                    | bitwise or 12 digits | internal invariant, unreduced comparison |
-| overflow bound                  | `TestRate_OverflowStartsWhereTheSigmaSquareOverflows`  | exact threshold      | float64 limit, not the reference       |
+| Pinned material                | Test                                                  | Tolerance            | Provenance                               |
+| ------------------------------ | ----------------------------------------------------- | -------------------- | ---------------------------------------- |
+| 20 rate scenarios, five models | `TestRateTeams_Reference`                             | 1e-9                 | executed reference at commit 65a675d     |
+| win and draw predictions       | `TestPredict_Reference`                               | 1e-12                | executed reference, two and four teams   |
+| six-team window band           | `TestPartialPairing_Window`                           | 1e-9                 | executed reference, 17 recorded digits   |
+| Plackett-Luce sum reduction    | `TestPlackettLuce_ReducedSumsAgree`                   | bitwise or 12 digits | internal invariant, unreduced comparison |
+| overflow bound                 | `TestRate_OverflowStartsWhereTheSigmaSquareOverflows` | exact threshold      | float64 limit, not the reference         |
 
 ### Rounded, capped, clamped
 
