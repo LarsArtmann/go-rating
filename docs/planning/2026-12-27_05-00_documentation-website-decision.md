@@ -181,16 +181,14 @@ this note from scaffolding anything the owner has not named.
 
 ## Out of scope
 
-- Any edit by this note to FEATURES.md, TODO_LIST.md, ROADMAP.md, CHANGELOG.md, AGENTS.md or
-  docs/adr/: one job per document (AGENTS.md:119), and the ADR amendment of the Recommendation is
-  the owner's own change.
+- Any edit by this note to FEATURES.md, TODO_LIST.md, ROADMAP.md, CHANGELOG.md, AGENTS.md or docs/adr/: one job
+  per document (AGENTS.md:119), and the ADR amendment of the Recommendation is the owner's own change.
 - Choosing the subdomain, the site ID or the Firebase project shape, shared or standalone (the
   skill, 0.1, 0.3 and 0.4).
 - The HyperFrames demo video the skill defaults to (the skill, 3.3): a library has no running
   product to record; its own decision if the owner wants one.
-- Rewriting README.md into the fleet template's section order (the skill's README template
-  reference): the README is released and test-pinned (`rating/readme_test.go:25-29`), so a
-  restructure is its own change with its own green run.
+- Rewriting README.md into the fleet template's section order (the skill's README template reference): the README
+  is released and test-pinned (`rating/readme_test.go:25-29`), so a restructure is its own change with its own green run.
 - Any change to package comments or the public surface: pkg.go.dev content is code, and every
   exported declaration change costs an oracle line in the same change (AGENTS.md:65).
 - Hand-written guides, tutorials or a blog on the site: until a drift story exists for prose, the
@@ -209,11 +207,10 @@ Each item is verifiable by a named command or test, and the batch follows the gr
 - [ ] Step 2: pre-flight from a website-template clone: run websitelaunch doctor with this repo's
       module path (the skill, 0). Verify: the command exits 0 or its findings are read and
       answered before init runs.
-- [ ] Step 3: content before chrome: the generator that extracts every README go block and its
-      asserted output by the same contiguous-run rule as `rating/readme_test.go:25-29`, plus one
-      golden number per algorithm with its test file from the table above. Verify: `go test
-      ./rating -run TestReadmeSnippetsMatchExamples -count=1` passes, and a diff of the
-      generator's extraction against README.md prints nothing.
+- [ ] Step 3: content before chrome: the generator that extracts every README go block and its asserted
+      output by the same contiguous-run rule as `rating/readme_test.go:25-29`, plus one golden number per
+      algorithm with its test file from the table above. Verify: `go test ./rating -run
+      TestReadmeSnippetsMatchExamples -count=1` passes, and a diff of the extraction against README.md prints nothing.
 - [ ] Step 4: scaffold at the confirmed URL with websitelaunch init (the skill, 3.1), then the two
       mandatory regenerations, the pages goldens with -update and the site build with
       --update-csp, each under GOWORK=off and GOEXPERIMENT=jsonv2 (the skill, 3.1). Verify: both
@@ -223,21 +220,19 @@ Each item is verifiable by a named command or test, and the batch follows the gr
       (the skill, 1 and 4). Verify: the exit code, then three spot checks against a fresh run.
 - [ ] Step 6: build and check: bash build.sh, then websitelaunch check from the site directory
       (the skill, 4). Verify: check passes on vet, tests, goldens, leftovers and dist.
-- [ ] Step 7: the library's own gate in the same batch: `go test ./... -race -count=1 -cover`
-      (AGENTS.md:25), `go mod tidy -diff` (AGENTS.md:28), `dprint check` (AGENTS.md:32),
-      `gitleaks git . --redact` (AGENTS.md:33). Verify: all four exit 0; if the site lives in
-      website/, the ADR amendment and the guard's exception land in the same batch and `go test
-      ./internal/architecture -count=1` passes.
+- [ ] Step 7: the library's own gate in the same batch: `go test ./... -race -count=1 -cover` (AGENTS.md:25),
+      `go mod tidy -diff` (AGENTS.md:28), `dprint check` (AGENTS.md:32), `gitleaks git . --redact` (AGENTS.md:33).
+      Verify: all four exit 0; if the site lives in website/, the ADR amendment and the guard's exception land in
+      the same batch and `go test ./internal/architecture -count=1` passes.
 - [ ] Step 8: go-live per the skill's runbook (the skill, 5), then opt-in CI: the deploy variable
       set true plus the FIREBASE_SERVICE_ACCOUNT secret (the skill, 7). Verify: HTTP 200 on the
       web.app URL and the custom domain, and `gh run list --limit 3` shows the deploy job green
       (AGENTS.md:34).
 - [ ] Step 9: metadata: gh repo edit with the confirmed homepage URL (the skill, 6). Verify: `gh
       repo view LarsArtmann/go-rating --json homepage` prints the confirmed URL.
-- [ ] Step 10: nothing written twice, checked forever: the site's golden test fails when a
-      rendered block stops matching an Example, the way the README check fails a drifted block
-      today (`rating/readme_test.go:44-54`). Verify: `go test ./internal/pages/ -count=1` in the
-      site module after every content change.
+- [ ] Step 10: nothing written twice, checked forever: the site's golden test fails when a rendered block
+      stops matching an Example, the way the README check fails a drifted block today
+      (`rating/readme_test.go:44-54`). Verify: `go test ./internal/pages/ -count=1` in the site module.
 
 ## Open questions for the owner
 
@@ -245,8 +240,7 @@ Each item is verifiable by a named command or test, and the batch follows the gr
   prefers the full slug when a sibling could collide (the skill, 0.3), and both names are
   immutable once created (the skill, 0.4).
 - Site home: website/ in this repository, which needs an amendment of
-  docs/adr/0006-one-module-and-policed-packages.md:25 and a name the layer guard accepts, or a
-  repository of its own?
+  docs/adr/0006-one-module-and-policed-packages.md:25 and a name the layer guard accepts, or its own repository?
 - Hosting: Firebase Hosting in the shared lars-software project, the default, or GitHub Pages (the
   skill, 0.6)? The skill states no price for either.
 - The demo video (the skill, 3.3): wanted for a library at all?
@@ -255,14 +249,11 @@ Each item is verifiable by a named command or test, and the batch follows the gr
 
 ## Sources
 
-- Read 2026-12-27 in the tree: AGENTS.md, README.md, FEATURES.md, docs/DOMAIN_LANGUAGE.md,
-  docs/adr/0006-one-module-and-policed-packages.md, rating/readme_test.go, rating/example_test.go,
-  elo/elo_test.go, glicko/golden_test.go, glicko2/golden_test.go, trueskill/golden_test.go,
-  trueskill/golden_rate_test.go, trueskill/golden_teams_test.go, trueskill/quality_test.go,
-  openskill/golden_test.go, openskill/golden_pairwise_test.go, bradleyterry/maximum_test.go,
-  bradleyterry/example_test.go, plackettluce/maximum_test.go, davidson/maximum_test.go,
-  whr/golden_test.go, ratingtest/systems_test.go, internal/architecture/imports_test.go.
-- Read 2026-12-27 outside the tree: /home/lars/.config/crush/skills/website-launch/SKILL.md in
-  whole, plus /home/lars/.config/crush/skills/website-launch/references/content-patterns.md and
-  /home/lars/.config/crush/skills/website-launch/references/readme-template.md. What the skill
-  does not state is written as not stated: it names no price, no traffic limit and no launch date.
+- Read 2026-12-27 in the tree: AGENTS.md, README.md, FEATURES.md, docs/DOMAIN_LANGUAGE.md, docs/adr/0006-one-module-and-policed-packages.md,
+  rating/readme_test.go, rating/example_test.go, elo/elo_test.go, glicko/golden_test.go, glicko2/golden_test.go, trueskill/golden_test.go,
+  trueskill/golden_rate_test.go, trueskill/golden_teams_test.go, trueskill/quality_test.go, openskill/golden_test.go,
+  openskill/golden_pairwise_test.go, bradleyterry/maximum_test.go, bradleyterry/example_test.go, plackettluce/maximum_test.go,
+  davidson/maximum_test.go, whr/golden_test.go, ratingtest/systems_test.go, internal/architecture/imports_test.go.
+- Read 2026-12-27 outside the tree: /home/lars/.config/crush/skills/website-launch/SKILL.md in whole, plus
+  /home/lars/.config/crush/skills/website-launch/references/content-patterns.md and /home/lars/.config/crush/skills/website-launch/references/readme-template.md.
+  What the skill does not state is written as not stated: it names no price, no traffic limit and no launch date.
