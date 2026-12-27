@@ -45,12 +45,12 @@ FIDE's rating regulations set the K-factor per player by bands tied to rating an
 
 ## Options
 
-| Option | What it adds | Cost | Benefit |
-| --- | --- | --- | --- |
-| A: keep Elo as it is | Nothing | None | Zero risk; every rule is a caller-side `elo.New(elo.K(...), elo.Initial(...))` |
-| B: preset bundles | Exported functions returning `[]Option` of existing settings | One oracle line per function; no behaviour change | Named settings today, additive, no golden number moves |
-| C: rating-keyed schedule and floor as new `Option`s | Two or three exported declarations; per-side K derived from the prior rating; clamp in `Duel` | Oracle lines, new error paths in `errors_test.go`, zero-sum abandoned when bands differ | Real schedules and floors that flow through `Pairwise` and `Table` unchanged |
-| D: games-played axis | A new field on `elo.Skill` that counts games; schedule and floor keyed on it | Oracle line, JSON shape visible to every caller, every skill literal and constructor revisited | The federation newcomer phase becomes expressible |
+| Option                                              | What it adds                                                                                  | Cost                                                                                           | Benefit                                                                        |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| A: keep Elo as it is                                | Nothing                                                                                       | None                                                                                           | Zero risk; every rule is a caller-side `elo.New(elo.K(...), elo.Initial(...))` |
+| B: preset bundles                                   | Exported functions returning `[]Option` of existing settings                                  | One oracle line per function; no behaviour change                                              | Named settings today, additive, no golden number moves                         |
+| C: rating-keyed schedule and floor as new `Option`s | Two or three exported declarations; per-side K derived from the prior rating; clamp in `Duel` | Oracle lines, new error paths in `errors_test.go`, zero-sum abandoned when bands differ        | Real schedules and floors that flow through `Pairwise` and `Table` unchanged   |
+| D: games-played axis                                | A new field on `elo.Skill` that counts games; schedule and floor keyed on it                  | Oracle line, JSON shape visible to every caller, every skill literal and constructor revisited | The federation newcomer phase becomes expressible                              |
 
 ### Option A: keep Elo as it is
 
@@ -82,12 +82,21 @@ Implement Option C, with Option B as its delivery vehicle: a rating-keyed K sche
 
 ## Steps
 
-- [ ] 1. Write the floor as an `Option` with its value stored in a new field, validated in `validate` as finite and below the initial rating, its rejection messages added to `paths()` of `elo/errors_test.go`; no new sentinel, so `TestSentinels` is untouched. Verify with `go test ./elo -run 'TestMessages|TestSentinels'` and `go test ./internal/errcontract`.
-- [ ] 2. Apply the clamp in `Duel` between the update (`elo/elo.go:179-180`) and the `checkPosterior` call (`elo/elo.go:182`); with no floor set it is a no-op, so the golden tests pass unchanged. Verify with `go test ./elo -run 'TestDefault|TestDuel$'` and `go test ./elo -run TestDuel_Overflow`.
-- [ ] 3. Table cases in `elo/elo_test.go` for floored duels that pin the clamped posteriors and their stated rating sums, since the zero-sum helper no longer applies; include a floor case whose winner-side overflow still returns two zero skills and `ErrOverflow`. Verify with `go test ./elo -run TestDuel`.
-- [ ] 4. Write the schedule as data (a slice of bands) on a new `Option`, applied per side from the prior rating, with the plain `k` field as the fallback; extend `TestNew` with its invalid configurations. Verify with `go test ./elo -run 'TestNew|TestDuel$'`.
-- [ ] 5. Pin a scheduled duel whose two sides sit in different bands, with its rating sum stated, and a three-sided `Rate` through the schedule checked against duels played by hand in rank order, in the pattern of `elo/home_test.go:99-123`. Verify with `go test ./elo -run TestRate`.
-- [ ] 6. Add the preset functions returning `[]Option`, doc comments naming the publication for any rule whose numbers come from one; every new exported declaration gets its oracle line next to the elo block in the same change (`AGENTS.md:65`, `internal/architecture/surface_oracle_online_test.go:7-24`). Verify with `go test ./internal/architecture -run TestPublicSurfaceMatchesOracle`.
-- [ ] 7. List one preset system in `shipped()` of `ratingtest/systems_test.go` beside the Elo entries (`:77-85`) so it runs `Assert` and `Recovery` at `wantCorrelation` (`ratingtest/systems_test.go:20`); it must need no `SideAdvantage` waiver. Verify with `go test ./ratingtest -run 'TestSystems_Conform|TestSystems_Recovery'`.
-- [ ] 8. Add one README snippet taken from a new `Example` function in the same change (`AGENTS.md:72`). Verify with `go test ./rating -run TestReadmeSnippetsMatchExamples`.
-- [ ] 9. Full gate: `go test ./... -race -count=1 -cover`, `go vet ./...` and `dprint check`, with the golden anchors passing untouched (`elo/elo_test.go:35-51`, `elo/elo_test.go:205-222`, `elo/home_test.go:24-58`).
+-
+  1. [ ] Write the floor as an `Option` with its value stored in a new field, validated in `validate` as finite and below the initial rating, its rejection messages added to `paths()` of `elo/errors_test.go`; no new sentinel, so `TestSentinels` is untouched. Verify with `go test ./elo -run 'TestMessages|TestSentinels'` and `go test ./internal/errcontract`.
+-
+  2. [ ] Apply the clamp in `Duel` between the update (`elo/elo.go:179-180`) and the `checkPosterior` call (`elo/elo.go:182`); with no floor set it is a no-op, so the golden tests pass unchanged. Verify with `go test ./elo -run 'TestDefault|TestDuel$'` and `go test ./elo -run TestDuel_Overflow`.
+-
+  3. [ ] Table cases in `elo/elo_test.go` for floored duels that pin the clamped posteriors and their stated rating sums, since the zero-sum helper no longer applies; include a floor case whose winner-side overflow still returns two zero skills and `ErrOverflow`. Verify with `go test ./elo -run TestDuel`.
+-
+  4. [ ] Write the schedule as data (a slice of bands) on a new `Option`, applied per side from the prior rating, with the plain `k` field as the fallback; extend `TestNew` with its invalid configurations. Verify with `go test ./elo -run 'TestNew|TestDuel$'`.
+-
+  5. [ ] Pin a scheduled duel whose two sides sit in different bands, with its rating sum stated, and a three-sided `Rate` through the schedule checked against duels played by hand in rank order, in the pattern of `elo/home_test.go:99-123`. Verify with `go test ./elo -run TestRate`.
+-
+  6. [ ] Add the preset functions returning `[]Option`, doc comments naming the publication for any rule whose numbers come from one; every new exported declaration gets its oracle line next to the elo block in the same change (`AGENTS.md:65`, `internal/architecture/surface_oracle_online_test.go:7-24`). Verify with `go test ./internal/architecture -run TestPublicSurfaceMatchesOracle`.
+-
+  7. [ ] List one preset system in `shipped()` of `ratingtest/systems_test.go` beside the Elo entries (`:77-85`) so it runs `Assert` and `Recovery` at `wantCorrelation` (`ratingtest/systems_test.go:20`); it must need no `SideAdvantage` waiver. Verify with `go test ./ratingtest -run 'TestSystems_Conform|TestSystems_Recovery'`.
+-
+  8. [ ] Add one README snippet taken from a new `Example` function in the same change (`AGENTS.md:72`). Verify with `go test ./rating -run TestReadmeSnippetsMatchExamples`.
+-
+  9. [ ] Full gate: `go test ./... -race -count=1 -cover`, `go vet ./...` and `dprint check`, with the golden anchors passing untouched (`elo/elo_test.go:35-51`, `elo/elo_test.go:205-222`, `elo/home_test.go:24-58`).
