@@ -22,6 +22,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - TODO_LIST purge (2026-12-27): T129 — closed: filed 2026-12-27 on `Artmann-Technologies/docs-gates#24`: the purge never replays the removal of a row, so an item the removed words carried comes back as unharvested (the stale-arrow symptom is the issue body, the resurfacing one its comment)
 
+- TODO_LIST purge (2026-12-27): T145 — done (done 2026-12-27: 45 rows struck with verdicts and five routed, the report of 2026-12-08 13:58 archived with its banner and its manifest row; fifteen live reports remain)
+- TODO_LIST purge (2026-12-27): T101 — done (done 2026-12-27: both archived reports of 2026-12-07 pass check-rows --strict and bare-rows, and the items of the reports of 12-09 12:37 and 15:56 that named this row are struck)
+- TODO_LIST purge (2026-12-27): T135 — done (done 2026-12-27: seventeen rows of the f table struck with verdicts, row 15 routed to ROADMAP.md, and the Snapshot table marked as a facts table)
+- TODO_LIST purge (2026-12-27): T143 — done (done 2026-12-27: the three rules are in AGENTS.md)
+- TODO_LIST purge (2026-12-27): T146 — done (done 2026-12-27: the four draft bodies are in the trash)
+
 ### Fixed
 
 - Nothing yet.
