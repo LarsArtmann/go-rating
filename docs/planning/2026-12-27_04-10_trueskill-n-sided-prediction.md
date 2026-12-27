@@ -2,11 +2,15 @@
 
 A design note on predicting a TrueSkill match with more than two sides: what the package answers today, what a full N-sided answer costs, and the smallest way to add it after v0.1.0 without breaking the surface.
 
+It settles what to build, what to verify it against and what stays out of the change.
+
 ## Context
 
 ### The contracts
 
-`Predictor.ExpectedScore` returns, for each side, its expected points from playing every other side once. Its doc clause says that with more than two sides the value is averaged over those games (`rating/system.go:44`), and that a shape the system cannot predict may be declined with `ErrUnsupported` (`rating/system.go:47-48`); the method sits at `rating/system.go:49`. `WinPredictor` forecasts one competitor against another as `WinProbability` and `DrawProbability` (`rating/system.go:54-60`). The conformance suite accepts the decline: it checks `ExpectedScore` for two and more newcomers, and on `ErrUnsupported` it returns silently (`ratingtest/cases.go:191-193`, `:203-204`).
+`Predictor.ExpectedScore` returns, for each side, its expected points from playing every other side once. Its doc clause says that with more than two sides the value is averaged over those games (`rating/system.go:44`), and that a shape the system cannot predict may be declined with `ErrUnsupported` (`rating/system.go:47-48`); the method sits at `rating/system.go:49`. `WinPredictor` forecasts one competitor against another as `WinProbability` and `DrawProbability` (`rating/system.go:54-60`). `Expose` (`trueskill/quality.go:155`) is a leaderboard value and no prediction, and the `DrawProbability` option (`trueskill/trueskill.go:88-95`) is not the method of the same name (`trueskill/quality.go:223`).
+
+The conformance suite accepts the decline: it checks `ExpectedScore` for two and more newcomers, and on `ErrUnsupported` it returns silently (`ratingtest/cases.go:191-193`, `:203-204`).
 
 ### What TrueSkill implements
 
@@ -20,11 +24,13 @@ Nothing in the package predicts by rating virtual matches: `Rate` and `RateTeams
 
 ### What the tests pin today
 
-The two-sided forecasts have expectations computed independently of the code under test: the win probability of a favourite against a newcomer and the draw probability of two newcomers are constants printed by an independent python3 script to 17 significant digits (`trueskill/quality_test.go:19-34`), and the symmetry of the win forecast, its two values summing to 1, has its own case (`trueskill/quality_test.go:289-298`). The quality values come from the reference module's published vectors (`trueskill/quality_test.go:81-94`). The zero system answers 0 for `Quality` and an error for `ExpectedScore` (`trueskill/zero_test.go:44-45`, `:64`). These are the patterns a new prediction has to follow.
+The two-sided forecasts have expectations computed independently of the code under test: the win probability of a favourite against a newcomer and the draw probability of two newcomers are constants printed by an independent python3 script to 17 significant digits (`trueskill/quality_test.go:19-34`), and the symmetry of the win forecast, its two values summing to 1, has its own case (`trueskill/quality_test.go:289-298`). The quality values come from the reference module's published vectors (`trueskill/quality_test.go:81-94`). The zero system answers 0 for `Quality` and an error for `ExpectedScore` (`trueskill/zero_test.go:44-45`, `:64`). These are the patterns a new prediction has to follow. The package keeps two tolerances for exactly this split of provenance: `publishedTolerance = 5e-4` for values the reference rounds to three decimals, and `tightTolerance = 1e-12` for values computed independently here (`trueskill/quality_test.go:15-22`).
 
 ### The factor graph cannot help here
 
-The graph of one match chains the differences of adjacent sides in rank order (`trueskill/match.go:57-74`); a team in the middle of the ranking feeds two difference nodes (`trueskill/messages.go:45-49`); the schedule sweeps the differences until the largest change is at most `delta = 0.0001`, at most ten sweeps, and only a two-team game takes the single-step path (`trueskill/schedule.go:13-16`, `:84-107`, `:90-95`). Moment matching of the truncated Gaussian messages is approximate message passing (Section 3 of the report named below). The graph computes posteriors of a played result; it exposes no marginal over the orderings of a future match, so an exact N-sided prediction cannot fall out of it. A prediction built on graph messages would inherit the moment-matching approximation, whose error the code does not control.
+The graph of one match chains the differences of adjacent sides in rank order (`trueskill/match.go:57-74`); a team in the middle of the ranking feeds two difference nodes (`trueskill/messages.go:45-49`); the schedule sweeps the differences until the largest change is at most `delta = 0.0001`, at most ten sweeps, and only a two-team game takes the single-step path (`trueskill/schedule.go:13-16`, `:84-107`, `:90-95`). The three ports every node carries (`trueskill/messages.go:10-15`) budget exactly that chain of differences.
+
+Moment matching of the truncated Gaussian messages is approximate message passing (Section 3 of the report named below). The graph computes posteriors of a played result; it exposes no marginal over the orderings of a future match, so an exact N-sided prediction cannot fall out of it. A prediction built on graph messages would inherit the moment-matching approximation, whose error the code does not control.
 
 Feeding every possible ordering through the graph and reading its evidence per ordering is the enumeration route again, at factorial cost, so the graph offers no third way: it is built to condition on one result, not to score all of them.
 
@@ -42,13 +48,19 @@ Because a first place is draw-free, the integral needs no draw margin, which is 
 
 ### What an N-sided first-place probability requires
 
-By the model of Section 2, the probability that side i takes first place is the sum over all (N-1)! orderings of the other sides of the probability of that full ordering, and each ordering probability is the chance that the N-1 ordered performance differences are all positive, an orthant probability of an (N-1)-dimensional Gaussian. These differences are correlated, because each team performance appears in up to two of them, so no per-difference independence shortcut exists.
+By the model of Section 2, the probability that side i takes first place is the sum over all (N-1)! orderings of the other sides of the probability of that full ordering, and each ordering probability is the chance that the N-1 ordered performance differences are all positive, an orthant probability of an (N-1)-dimensional Gaussian.
+
+These differences are correlated, because each team performance appears in up to two of them, so no per-difference independence shortcut exists. All of this concerns the win only; the draw inside the margin is the separate region probability named out of scope below.
 
 There is a cheaper exact route: because team performances are independent Gaussians (Section 2 models a team performance as the sum of its members' performances), conditioning on side i's team performance collapses the factorial sum into one integral, the density of side i's performance times the product of the distribution functions of all other sides. That integral is not in the report; it follows from Section 2's model by conditioning, and this note marks it as derived, not published. In this package a team performance at full participation has mean the sum of the member means and variance the sum of the member variances plus beta squared, the same spread `performanceSpread` builds for two sides (`trueskill/quality.go:200-201`).
 
-In floating point operations, the three routes separate sharply. The conditional integral with K quadrature nodes costs K·N distribution-function evaluations and O(K·N) multiplications for all N sides at once, through prefix and suffix products: about 10^4 operations for K = 128 nodes and N = 8 teams. The ordering enumeration costs hundreds of kernel evaluations per ordering across (N-1)! orderings: 5040 orderings at N = 8 and more than 10^10 kernel evaluations at N = 12. Sampling costs S·N normal draws with a sampling error of order 1/sqrt(S). A prediction can therefore be exact up to a quadrature error the node count controls, at a cost linear in sides.
+In floating point operations, the three routes separate sharply.
+
+The conditional integral with K quadrature nodes costs K·N distribution-function evaluations and O(K·N) multiplications for all N sides at once, through prefix and suffix products: about 10^4 operations for K = 128 nodes and N = 8 teams. The ordering enumeration costs hundreds of kernel evaluations per ordering across (N-1)! orderings: 5040 orderings at N = 8 and more than 10^10 kernel evaluations at N = 12. Sampling costs S·N normal draws with a sampling error of order 1/sqrt(S). A prediction can therefore be exact up to a quadrature error the node count controls, at a cost linear in sides.
 
 ## Options
+
+Four routes were considered. A ships the smallest code and answers a different question; B answers the question; C shows the factorial framing is not the way; D stays in the tests as the oracle for B.
 
 | Option                           | What it answers                                                            | Cost                                                                                                                                                       | Complexity in N                      |
 | -------------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
@@ -79,7 +91,7 @@ Implement Option B: one exported `PredictWin` on `*TrueSkill` that returns each 
 
 Not Option A: a round-robin average of two-sided answers treats one three-way race as independent duels, which understates how a dominant side sweeps a race, and it leaves the package with no team-level answer, the very shape the topic asks about. Not Option C: the factorial cost buys nothing that the quadrature does not already deliver. Not Option D: sampling in production spends orders of magnitude more work for a worse answer.
 
-The reason: it is the only option that answers the question an N-sided prediction is asked, who takes first place, with the ordering semantics the report's Section 2 states. It costs work linear in sides at a fixed node count, where Option C is factorial and Option A answers a different question. The result is deterministic and exact up to a quadrature error that a test pins. The surface change is additive, one method and one oracle line, so a v0.1.0 user keeps everything they have. And the method shape mirrors OpenSkill's, so the two team systems expose parallel predictions without either importing the other, which the layer table forbids anyway (AGENTS.md:55).
+The reason: it is the only option that answers the question an N-sided prediction is asked, who takes first place, with the ordering semantics the report's Section 2 states. It costs work linear in sides at a fixed node count, where Option C is factorial and Option A answers a different question. The result is deterministic and exact up to a quadrature error that a test pins. The returned values sum to 1 up to that error, so callers can read them as shares of the race. The surface change is additive, one method and one oracle line, so a v0.1.0 user keeps everything they have. And the method shape mirrors OpenSkill's, so the two team systems expose parallel predictions without either importing the other, which the layer table forbids anyway (AGENTS.md:55).
 
 ## Out of scope
 
@@ -88,6 +100,8 @@ The reason: it is the only option that answers the question an N-sided predictio
 - Partial participation weights in prediction: `Quality` is documented at full participation (`trueskill/quality.go:41-45`) and prediction starts there too.
 - Anything about the update schedule, the draw margin derivation or `ErrFloatingPoint`.
 - A shipped Monte Carlo predictor: sampling stays in the tests, where a fixed seed keeps it deterministic.
+- Any change to `Quality`'s adjacent-pair comparison matrix (`trueskill/quality.go:123-138`): its published reference values pin the current behaviour (`trueskill/quality_test.go:132-145`).
+- Renaming or reshaping any existing exported declaration: after v0.1.0 that is a breaking change, and nothing here needs one.
 
 ## Steps
 
