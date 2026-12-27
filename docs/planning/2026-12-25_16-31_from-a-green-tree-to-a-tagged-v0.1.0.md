@@ -610,10 +610,14 @@ Run on 2026-12-26 and repeated on 2026-12-27 on the release commit, after the la
 
 ### 13.4 The release
 
-The release is cut through the release skill on the green tree: the `[Unreleased]` block of `CHANGELOG.md` becomes `0.1.0`, the annotated tag `v0.1.0` is pushed with the branch, the module is fetched from the proxy, and the GitHub release is marked as a pre-release. The line is completed with the hash of the tag once it exists.
+Cut on 2026-12-27. The release commit is `3ecff4d`: the `[Unreleased]` block of `CHANGELOG.md` became `0.1.0`, and README, SECURITY and FEATURES describe a released module. The branch was pushed, and CI run 52033513048 on `3ecff4d` is green in all sixteen jobs, the nine fuzz jobs among them. The annotated tag `v0.1.0` points at `3ecff4d` and was pushed. The module proxy serves the version and names it `@latest`; a clean module outside the repository runs `go get github.com/larsartmann/go-rating@v0.1.0`, and a program of it that rates one duel builds and runs; pkg.go.dev serves the packages of `v0.1.0` and renders `type Game = duel.Game[Skill]` of `glicko` and `glicko2` with its doc comment; the GitHub release is marked as a pre-release. Two more runs of the same workflow were started on the same commit for the stability of the fuzz jobs.
+
+The seeding-name search did not run before the push or the tag: no session holds the name of the seeding platform, as ruling O9 records. The search is the owner's: `git grep -il '<the name>'` in a checkout answers it in one command.
 
 ### 13.5 What stayed open
 
-- D2, the entry in the seeding platform's own backlog, is the owner's: it cannot be done from this repository.
-- T106, the seeding-name grep, waits for the owner to name the platform to a session or to install a hook.
-- X1 to X3, the notes to BuildFlow, docs-gates and the other repositories, are filed only after a source-level check of each claim.
+- D2, the entry in the seeding platform's own backlog (`TODO_LIST.md` T19), is the owner's: it cannot be done from this repository.
+- The seeding-name grep (`TODO_LIST.md` T106) waits for the owner to name the platform to a session or to install a hook.
+- The BuildFlow binary (`TODO_LIST.md` T03) is rebuilt by whoever works in the BuildFlow repository; its freshness advisory is not this repository's to clear.
+- T5 to T13, the remaining design notes, and X1 to X3, the notes to BuildFlow, docs-gates and the other repositories (`TODO_LIST.md` T67, T89, T93, T125), each after a source-level check of its claim.
+- The health audit of the documentation (`TODO_LIST.md` T126).
