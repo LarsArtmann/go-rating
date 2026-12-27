@@ -8,7 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
-- Nothing yet.
+- `bradleyterry`, `plackettluce` and `davidson`: a `BenchmarkFit` over a dataset of one comparison between every two of twenty competitors, a fifth of the rounds as ties for Davidson.
+- `openskill`: `BenchmarkRateTeams_EveryModel`, one sub-benchmark per Weng-Lin model on the same four-side match.
 
 ### Changed
 
