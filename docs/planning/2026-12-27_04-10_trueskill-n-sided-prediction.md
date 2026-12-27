@@ -42,12 +42,12 @@ In floating point operations, the three routes separate sharply. The conditional
 
 ## Options
 
-| Option | What it answers | Cost | Complexity in N |
-| --- | --- | --- | --- |
-| A: `ExpectedScore` over N sides | Per side, the pairwise round-robin average of today's two-sided value | About two distribution-function evaluations and some fifteen arithmetic operations per ordered pair, N(N-1) pairs: a few hundred float operations at N = 8 | Time O(N^2), space O(N) |
-| B: `PredictWin` for teams, exact | Per team, the first-place probability of the model, exact up to quadrature | K·N distribution-function evaluations and O(K·N) multiplications: K = 128 nodes and N = 8 teams is on the order of 10^4 float operations | Time O(K·N) with K fixed, space O(N) |
-| C: exact ordering enumeration | The same numbers as B | Hundreds of kernel evaluations per ordering across (N-1)! orderings: 5040 orderings at N = 8, more than 10^10 kernel evaluations at N = 12 | Factorial in sides |
-| D: Monte Carlo sampling | Frequencies that converge to B | S·N normal draws: S = 10^6 samples at N = 8 is about 10^7 operations, with a sampling error of order 1/sqrt(S) | Time O(S·N) |
+| Option                           | What it answers                                                            | Cost                                                                                                                                                       | Complexity in N                      |
+| -------------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| A: `ExpectedScore` over N sides  | Per side, the pairwise round-robin average of today's two-sided value      | About two distribution-function evaluations and some fifteen arithmetic operations per ordered pair, N(N-1) pairs: a few hundred float operations at N = 8 | Time O(N^2), space O(N)              |
+| B: `PredictWin` for teams, exact | Per team, the first-place probability of the model, exact up to quadrature | K·N distribution-function evaluations and O(K·N) multiplications: K = 128 nodes and N = 8 teams is on the order of 10^4 float operations                   | Time O(K·N) with K fixed, space O(N) |
+| C: exact ordering enumeration    | The same numbers as B                                                      | Hundreds of kernel evaluations per ordering across (N-1)! orderings: 5040 orderings at N = 8, more than 10^10 kernel evaluations at N = 12                 | Factorial in sides                   |
+| D: Monte Carlo sampling          | Frequencies that converge to B                                             | S·N normal draws: S = 10^6 samples at N = 8 is about 10^7 operations, with a sampling error of order 1/sqrt(S)                                             | Time O(S·N)                          |
 
 ### Option A: `ExpectedScore` for N sides as the pairwise round robin
 
