@@ -272,13 +272,13 @@ Documents.
 33. Update `docs/DOMAIN_LANGUAGE.md` with `Path`, `AssertPaths`, `PathViolations`, message table and source scan, and re-verify the rows "Sentinel error" and `ErrInvalidOption`.
 34. Update `CONTRIBUTING.md`: how to add an error path.
 35. Update `README.md`: what an error looks like, how to match it with `errors.Is`, what the message promises. Snippets from the runnable examples.
-36. Update `FEATURES.md` with the status of the rework.
+36. ~~Update `FEATURES.md` with the status of the rework.~~ done — FEATURES.md carries the status of the rework in its Verification section, the rows of the message tables, the error contract tests and the source scan
 37. ~~Log the finished items in `CHANGELOG.md`.~~ done at `caaf5ab`, `82d48d3`, `44e8603`
 38. Update `TODO_LIST.md`: remove the finished items, settle T55 and T80 against question 2, add the open items of this section.
 
 Hygiene and closure.
 
-39. Annotate the earlier reports of the rework, at least `2026-12-09_12-37_coded-errors-message-rework-status.md` and `2026-12-09_15-56_coded-errors-rework-manager-run-status.md`: strike resolved items with `done at <hash>`.
+39. ~~Annotate the earlier reports of the rework, at least `2026-12-09_12-37_coded-errors-message-rework-status.md` and `2026-12-09_15-56_coded-errors-rework-manager-run-status.md`: strike resolved items with `done at <hash>`.~~ done — both reports are annotated, strict-complete and archived on 2026-12-28 (the purge of T164)
 40. Run the docs-gates battery through BuildFlow and make it green. Section f is the harvest source for this report.
 41. Trash the catalogue: `probe.txt` holds 243,366 lines of reference material that must never be committed. Decide whether `gaps` becomes a check of the repo or stays a documented cache tool.
 42. `internal/dataset` after question 3: give its two error paths rows, a test, and an import direction that cannot become a cycle with `plackettluce`.
