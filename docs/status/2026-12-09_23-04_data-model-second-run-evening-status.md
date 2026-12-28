@@ -45,6 +45,8 @@
 
 ## Snapshot
 
+<!-- check-rows:ledger -->
+
 | Measure                                | 16:14, `4ef82a1`                                 | 23:04, `9e5774e`                                            |
 | -------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------- |
 | `go test ./... -race -count=1 -cover`  | 16 packages `ok`                                 | 16 packages `ok` (22:47)                                    |
@@ -93,6 +95,8 @@
 
 ## a) FULLY DONE
 
+<!-- check-rows:ledger -->
+
 | #  | What was done                                                                                                                                                                                                                                                                                                     | Evidence                                                                                                                 |
 | -- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | a1 | The head is green: `familyError` in `internal/errorcontext` tells a wrapper from an `Error` of go-error-family; the three expectations that pinned the old wording name the new one                                                                                                                               | `f33de5e`, `8007cda`; `go test ./... -race -count=1 -cover`: 16 `ok` at 22:47                                            |
@@ -109,35 +113,35 @@
 
 | #  | What works now                                                                                         | What is missing                                                                                                           | Blocker                                | Effort |
 | -- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ------ |
-| b1 | The data-model catalog: 3 of 16 rows closed                                                            | 13 rows open; the three that change the public API are rows T77, T78 and T79                                              | the answer to question 1               | M      |
-| b2 | The docs gates: every report except the two of the error session is harvested, and `annotate` is clean | `docs-gates freshness . --audit-all` exits 1 with 25 items in `2026-12-09_12-37_...` (11) and `2026-12-09_15-56_...` (14) | the error session owns the two reports | S      |
-| b3 | The zero value of a system: known and reproduced (`trueskill.TrueSkill{}` returns numbers)             | the rule and the guard in the five online systems (T80)                                                                   | the answer to question 2               | S      |
-| b4 | The TrueSkill remodel is committed, tested and linted                                                  | its `CHANGELOG.md` line, once the policy for internal changes is decided (T43)                                            | none                                   | S      |
-| b5 | `mathx.Finite`: the sites are listed in T69                                                            | the replacement; the count must be taken again because other sessions edited two of the five files                        | none                                   | S      |
+| ~~b1~~ | ~~The data-model catalog: 3 of 16 rows closed~~ done — every row of the catalog is closed, ADR 0005 records the contract and the 02:54 report is archived | ~~13 rows open; the three that change the public API are rows T77, T78 and T79~~ | ~~the answer to question 1~~ | ~~M~~ |
+| ~~b2~~ | ~~The docs gates: every report except the two of the error session is harvested, and `annotate` is clean~~ done — both reports of the error session are strict-complete and the battery is FRESH (2026-12-28) | ~~`docs-gates freshness . --audit-all` exits 1 with 25 items in `2026-12-09_12-37_...` (11) and `2026-12-09_15-56_...` (14)~~ | ~~the error session owns the two reports~~ | ~~S~~ |
+| ~~b3~~ | ~~The zero value of a system: known and reproduced (`trueskill.TrueSkill{}` returns numbers)~~ done — ruled and built: the five online systems reject their zero value with the package ErrInvalidOption (ADR 0005) | ~~the rule and the guard in the five online systems (T80)~~ | ~~the answer to question 2~~ | ~~S~~ |
+| ~~b4~~ | ~~The TrueSkill remodel is committed, tested and linted~~ done — the policy row T43 is closed and CHANGELOG.md carries the lines of the internal changes | ~~its `CHANGELOG.md` line, once the policy for internal changes is decided (T43)~~ | ~~none~~ | ~~S~~ |
+| ~~b5~~ | ~~`mathx.Finite`: the sites are listed in T69~~ done — mathx.Finite replaced the hand-spelled checks of fourteen test files (the purge of T156) | ~~the replacement; the count must be taken again because other sessions edited two of the five files~~ | ~~none~~ | ~~S~~ |
 
 ## c) NOT STARTED
 
 No row of this session was worked on by anyone. In the order of section f:
 
-1. Games of a rating period as pairs (T77, closes T31).
-2. One sentinel for an unusable skill value (T78).
-3. Datasets that reject a self-comparison when it is added (T79).
-4. The guard of the zero value in the five online systems (T80).
-5. One `side` type for OpenSkill (T81, decides T48).
-6. One first-seen roster for the four datasets (T82).
-7. ADR 0005 (T76).
-8. The docs of the signature changes (T86).
-9. The HTML review under `docs/reviews/` (T87).
-10. `elo.Duel` through `duel.CheckOutcomes` (T70).
-11. `mathx.Finite` at the hand-written sites (T69).
-12. `json` tags on `whr.Skill` and `davidson.Result` (T68).
-13. One round-robin expected-score average (T84).
-14. A type for the transformed Glicko-2 scale (T83).
-15. A `TeamSystem` to `System` adapter (T85).
-16. The refresh of the coverage table of `FEATURES.md` (T88).
-17. The BuildFlow notes upstream (T89).
-18. The index of `docs/status/` (T71).
-19. One run of `nix flake check` (T01).
+1. ~~Games of a rating period as pairs (T77, closes T31).~~ done at `82d0e1e`, ` f743e5c`
+2. ~~One sentinel for an unusable skill value (T78).~~ done at `ee5fba6`, ` 6002278`
+3. ~~Datasets that reject a self-comparison when it is added (T79).~~ done at `d20e625`
+4. ~~The guard of the zero value in the five online systems (T80).~~ done — the five online systems reject their zero value with the package ErrInvalidOption
+5. ~~One `side` type for OpenSkill (T81, decides T48).~~ done — one side type in OpenSkill; squad and team are gone
+6. ~~One first-seen roster for the four datasets (T82).~~ done — the first-seen roster lives in internal/fit and is shared by the four datasets
+7. ~~ADR 0005 (T76).~~ done — answered by the delegation of the owner on 2026-12-26; ADR 0005 is written
+8. ~~The docs of the signature changes (T86).~~ done — README.md, CONTRIBUTING.md and the glossary follow the signatures
+9. ~~The HTML review under `docs/reviews/` (T87).~~ done — docs/reviews/2026-12-15_data-model-review.html
+10. ~~`elo.Duel` through `duel.CheckOutcomes` (T70).~~ done at `ca1c4dc`
+11. ~~`mathx.Finite` at the hand-written sites (T69).~~ done — mathx.Finite at the hand-written sites (the purge of T156)
+12. ~~`json` tags on `whr.Skill` and `davidson.Result` (T68).~~ done — whr.Skill and davidson.Result carry lower-case json tags
+13. ~~One round-robin expected-score average (T84).~~ done at `d4ccabc`
+14. ~~A type for the transformed Glicko-2 scale (T83).~~ done at `f743e5c`
+15. ~~A `TeamSystem` to `System` adapter (T85).~~ done — rating.RateSingles is that adapter; trueskill.Rate and openskill.Rate are it
+16. ~~The refresh of the coverage table of `FEATURES.md` (T88).~~ done — the coverage table of FEATURES.md is refreshed and was re-measured on 2026-12-28, every number equal
+17. ~~The BuildFlow notes upstream (T89).~~ done — the notes were filed upstream after a source-level check (the purge of T89)
+18. ~~The index of `docs/status/` (T71).~~ done at `dfe2425`
+19. ~~One run of `nix flake check` (T01).~~ done — nix flake check passed on a committed tree on 2026-12-15 (CHANGELOG.md)
 
 ## d) TOTALLY FUCKED UP
 
@@ -176,16 +180,16 @@ No row of this session was worked on by anyone. In the order of section f:
 
 | #   | Improve                                                                                                                           | Why                                                                                                                               |
 | --- | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| e1  | Answer the three questions of section g before any more data-model work                                                           | three steps have waited since 02:54; everything else is small next to them (d1)                                                   |
-| e2  | Run `docs-gates freshness . --audit-all` before a row of `TODO_LIST.md` is removed, and list the row IDs after a harvest          | older reports pass the gate through token coincidence with rows they never named; deleting one orphans them (tonight's two items) |
-| e3  | Run `docs-gates annotate .` too: it is the gate that sees a broken verdict and a spacing finding                                  | both sat for hours in files this session wrote; one run of 30 ms each                                                             |
-| e4  | Lint and test inside every batch, before the daemon commits                                                                       | five findings of mine were committed at 15:37; fixed at 16:10                                                                     |
-| e5  | One session per package, in writing (T34, T72)                                                                                    | `rating/table.go` was split ninety seconds after a clean `git status` (16:14 report, d1)                                          |
-| e6  | A status report re-verifies first and never reuses a number of the same day: lint, coverage and gates moved within six hours      | the 16:14 report was stale on three facts at 22:44                                                                                |
-| e7  | Keep probes inside the repository and use the edit tool for table rows                                                            | a `go run` outside took 8 minutes; `sed -i` bypasses the read-before-edit guard                                                   |
-| e8  | A rule for rejected input and a rule for the zero value of a system, written into one decision record (ADR 0005)                  | M2, M4, M8 and M15 are four symptoms of two missing rules                                                                         |
-| e9  | The BuildFlow notes upstream: a state DB of 1.28 GB, the `unknown flag: --format` line of its lint step, `SQLITE_BUSY` under load | the tool reports its own errors on every run and still passes (T89)                                                               |
-| e10 | The editor's diagnostics are stale; the command line is the fact                                                                  | unchanged since the 02:54 report                                                                                                  |
+| ~~e1~~  | ~~Answer the three questions of section g before any more data-model work~~ done — answered 2026-12-26 by the delegation of the owner; ADR 0005 is written | ~~three steps have waited since 02:54; everything else is small next to them (d1)~~ |
+| ~~e2~~  | ~~Run `docs-gates freshness . --audit-all` before a row of `TODO_LIST.md` is removed, and list the row IDs after a harvest~~ done — the rule stands in AGENTS.md: a report item is struck in place before its TODO row is removed, then the battery runs | ~~older reports pass the gate through token coincidence with rows they never named; deleting one orphans them (tonight's two items)~~ |
+| ~~e3~~  | ~~Run `docs-gates annotate .` too: it is the gate that sees a broken verdict and a spacing finding~~ done — BuildFlow runs the whole docs-gates battery and its rules stand in AGENTS.md | ~~both sat for hours in files this session wrote; one run of 30 ms each~~ |
+| ~~e4~~  | ~~Lint and test inside every batch, before the daemon commits~~ done — the rule stands in AGENTS.md: the tree builds between edits, and lint runs inside the batch | ~~five findings of mine were committed at 15:37; fixed at 16:10~~ |
+| ~~e5~~  | ~~One session per package, in writing (T34, T72)~~ done — ruled 2026-12-26: a claim per package and one session per document, in AGENTS.md (the purge of T34) | ~~`rating/table.go` was split ninety seconds after a clean `git status` (16:14 report, d1)~~ |
+| ~~e6~~  | ~~A status report re-verifies first and never reuses a number of the same day: lint, coverage and gates moved within six hours~~ done — the rule stands in AGENTS.md: a report or a message states a number it measured on the tree it describes | ~~the 16:14 report was stale on three facts at 22:44~~ |
+| ~~e7~~  | ~~Keep probes inside the repository and use the edit tool for table rows~~ done — ruled: a probe never lives in the tree, and a report row is changed only with the docs-health writer, never by hand (AGENTS.md) | ~~a `go run` outside took 8 minutes; `sed -i` bypasses the read-before-edit guard~~ |
+| ~~e8~~  | ~~A rule for rejected input and a rule for the zero value of a system, written into one decision record (ADR 0005)~~ done — ADR 0005 holds both rules, rejections at the boundary and the rejected zero value | ~~M2, M4, M8 and M15 are four symptoms of two missing rules~~ |
+| ~~e9~~  | ~~The BuildFlow notes upstream: a state DB of 1.28 GB, the `unknown flag: --format` line of its lint step, `SQLITE_BUSY` under load~~ done — the notes were filed upstream after a source-level check (the purge of T89); the state database is purged after 90 days | ~~the tool reports its own errors on every run and still passes (T89)~~ |
+| ~~e10~~ | ~~The editor's diagnostics are stale; the command line is the fact~~ **NOT-DO — the diagnostics of the editor are the editor configuration of the owner, not this repository; golangci-lint run ./... is the ground truth (AGENTS.md).** | ~~unchanged since the 02:54 report~~ |
 
 ## f) Next things (31, in execution order)
 
@@ -195,62 +199,62 @@ the three decisions are section g and `ROADMAP.md`, Open questions.
 
 | #                                  | Task                                                                                                                                                                                                                                                                                                                                                                                                                      | Impact   | Effort | Kind        | Row               |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------ | ----------- | ----------------- |
-| 1                                  | Answer the three questions of section g; write ADR 0005 from the answers                                                                                                                                                                                                                                                                                                                                                  | High     | S      | Decision    | T76 (BLOCKED)     |
+| ~~1~~                                  | ~~Answer the three questions of section g; write ADR 0005 from the answers~~ done — answered by the delegation of the owner on 2026-12-26; ADR 0005 is written | ~~High~~ | ~~S~~ | ~~Decision~~ | ~~T76 (BLOCKED)~~ |
 | ~~2~~ done at `82d0e1e`, `f743e5c` | ~~Games of a rating period as pairs: `glicko.Game`, `glicko2.Game`, `RatePeriod(player, games ...Game)`, `duel.CheckPeriod`, `duel.Idle`; brings `glicko2.RatePeriod` under 30 lines (closes T31)~~                                                                                                                                                                                                                       | ~~High~~ | ~~M~~  | ~~Quality~~ | ~~T77 (BLOCKED)~~ |
 | ~~3~~ done at `ee5fba6`, `6002278` | ~~One sentinel for an unusable skill value, replacing `rating.ErrNonFiniteSkill`~~                                                                                                                                                                                                                                                                                                                                        | ~~High~~ | ~~M~~  | ~~Quality~~ | ~~T78 (BLOCKED)~~ |
-| 4                                  | `bradleyterry.Dataset.Add` and `davidson.Dataset.Add`/`AddTie` reject a self-comparison when it is added; the `broken` flag goes                                                                                                                                                                                                                                                                                          | High     | M      | Quality     | T79 (BLOCKED)     |
-| 5                                  | The zero value of a system answers with the package's `ErrInvalidOption` and a message that names `New`                                                                                                                                                                                                                                                                                                                   | Medium   | S      | Bug         | T80               |
-| 6                                  | OpenSkill: one `side` type replaces `squad` and `team` (decides T48)                                                                                                                                                                                                                                                                                                                                                      | Medium   | M      | Quality     | T81               |
-| 7                                  | One first-seen roster in `internal/fit`, used by the four datasets                                                                                                                                                                                                                                                                                                                                                        | Medium   | M      | Quality     | T82               |
-| 8                                  | `README.md`, `CONTRIBUTING.md` and `docs/DOMAIN_LANGUAGE.md` follow the signature changes of items 2, 3 and 4                                                                                                                                                                                                                                                                                                             | Medium   | M      | Docs        | T86 (BLOCKED)     |
-| 9                                  | The HTML review under `docs/reviews/`, with the catalog and the before and after of each change                                                                                                                                                                                                                                                                                                                           | Medium   | M      | Docs        | T87               |
-| 10                                 | The error session harvests its two reports: 25 items keep `docs-gates freshness` red                                                                                                                                                                                                                                                                                                                                      | High     | S      | Docs        | none              |
-| 11                                 | Re-measure the lint before the tag, or drop the line "Every package lints to zero findings" from `CHANGELOG.md`                                                                                                                                                                                                                                                                                                           | Medium   | S      | Docs        | T75               |
+| ~~4~~                                  | ~~`bradleyterry.Dataset.Add` and `davidson.Dataset.Add`/`AddTie` reject a self-comparison when it is added; the `broken` flag goes~~ done at `d20e625` | ~~High~~ | ~~M~~ | ~~Quality~~ | ~~T79 (BLOCKED)~~ |
+| ~~5~~                                  | ~~The zero value of a system answers with the package's `ErrInvalidOption` and a message that names `New`~~ done — the five online systems reject their zero value with the package ErrInvalidOption | ~~Medium~~ | ~~S~~ | ~~Bug~~ | ~~T80~~ |
+| ~~6~~                                  | ~~OpenSkill: one `side` type replaces `squad` and `team` (decides T48)~~ done — one side type in OpenSkill; squad and team are gone | ~~Medium~~ | ~~M~~ | ~~Quality~~ | ~~T81~~ |
+| ~~7~~                                  | ~~One first-seen roster in `internal/fit`, used by the four datasets~~ done — internal/fit.Roster is the first-seen list of the four datasets | ~~Medium~~ | ~~M~~ | ~~Quality~~ | ~~T82~~ |
+| ~~8~~                                  | ~~`README.md`, `CONTRIBUTING.md` and `docs/DOMAIN_LANGUAGE.md` follow the signature changes of items 2, 3 and 4~~ done — README.md, CONTRIBUTING.md and the glossary follow the signatures | ~~Medium~~ | ~~M~~ | ~~Docs~~ | ~~T86 (BLOCKED)~~ |
+| ~~9~~                                  | ~~The HTML review under `docs/reviews/`, with the catalog and the before and after of each change~~ done — docs/reviews/2026-12-15_data-model-review.html | ~~Medium~~ | ~~M~~ | ~~Docs~~ | ~~T87~~ |
+| ~~10~~                                 | ~~The error session harvests its two reports: 25 items keep `docs-gates freshness` red~~ done — both reports of the error session are strict-complete and the battery is FRESH (2026-12-28) | ~~High~~ | ~~S~~ | ~~Docs~~ | ~~none~~ |
+| ~~11~~                                 | ~~Re-measure the lint before the tag, or drop the line "Every package lints to zero findings" from `CHANGELOG.md`~~ done — measured before the tag: 0 issues. on 2026-12-19 and on 2026-12-23 (CHANGELOG.md, FEATURES.md) | ~~Medium~~ | ~~S~~ | ~~Docs~~ | ~~T75~~ |
 | ~~12~~ done at `ca1c4dc`           | ~~`elo.Duel` through `duel.CheckOutcomes`~~                                                                                                                                                                                                                                                                                                                                                                               | ~~Low~~  | ~~S~~  | ~~Cleanup~~ | ~~T70~~           |
-| 13                                 | `mathx.Finite` at the hand-written sites, after the count is taken again                                                                                                                                                                                                                                                                                                                                                  | Low      | S      | Cleanup     | T69               |
-| 14                                 | `json` tags on `whr.Skill` and `davidson.Result`                                                                                                                                                                                                                                                                                                                                                                          | Low      | S      | Quality     | T68               |
+| ~~13~~                                 | ~~`mathx.Finite` at the hand-written sites, after the count is taken again~~ done — mathx.Finite at the hand-written sites (the purge of T156) | ~~Low~~ | ~~S~~ | ~~Cleanup~~ | ~~T69~~ |
+| ~~14~~                                 | ~~`json` tags on `whr.Skill` and `davidson.Result`~~ done — whr.Skill and davidson.Result carry lower-case json tags | ~~Low~~ | ~~S~~ | ~~Quality~~ | ~~T68~~ |
 | ~~15~~ done at `d4ccabc`           | ~~One round-robin expected-score average in `internal/duel`~~                                                                                                                                                                                                                                                                                                                                                             | ~~Low~~  | ~~S~~  | ~~Quality~~ | ~~T84~~           |
 | ~~16~~ done at `f743e5c`           | ~~A type for the transformed Glicko-2 scale~~                                                                                                                                                                                                                                                                                                                                                                             | ~~Low~~  | ~~M~~  | ~~Quality~~ | ~~T83~~           |
-| 17                                 | A `TeamSystem` to `System` adapter for one-member teams                                                                                                                                                                                                                                                                                                                                                                   | Low      | S      | Cleanup     | T85               |
-| 18                                 | Refresh the coverage table of `FEATURES.md` with the numbers of 22:47: `bradleyterry` 96.5, `davidson` 97.6, `elo` 95.5, `glicko` 93.9, `glicko2` 93.6, `internal/duel` 100.0, `internal/errcontract` 90.7, `internal/errorcontext` 100.0, `internal/fit` 98.2, `internal/mathx` 100.0, `openskill` 93.0, `plackettluce` 96.7, `rating` 96.5, `ratingtest` 86.6, `trueskill` 95.1, `whr` 98.1                             | Low      | S      | Docs        | T88               |
+| ~~17~~                                 | ~~A `TeamSystem` to `System` adapter for one-member teams~~ done — rating.RateSingles is that adapter; trueskill.Rate and openskill.Rate are it | ~~Low~~ | ~~S~~ | ~~Cleanup~~ | ~~T85~~ |
+| ~~18~~                                 | ~~Refresh the coverage table of `FEATURES.md` with the numbers of 22:47: `bradleyterry` 96.5, `davidson` 97.6, `elo` 95.5, `glicko` 93.9, `glicko2` 93.6, `internal/duel` 100.0, `internal/errcontract` 90.7, `internal/errorcontext` 100.0, `internal/fit` 98.2, `internal/mathx` 100.0, `openskill` 93.0, `plackettluce` 96.7, `rating` 96.5, `ratingtest` 86.6, `trueskill` 95.1, `whr` 98.1~~ done — the coverage table of FEATURES.md is refreshed and was re-measured on 2026-12-28, every number equal | ~~Low~~ | ~~S~~ | ~~Docs~~ | ~~T88~~ |
 | ~~19~~                             | ~~Read `rating/table.go` and `rating/table_teams.go` after the split of another session~~ done at `c4cb315`                                                                                                                                                                                                                                                                                                               | ~~Low~~  | ~~S~~  | ~~Quality~~ | ~~T90~~           |
 | ~~20~~                             | ~~BuildFlow notes upstream, each after a source-level check~~ done — done 2026-12-27: three BuildFlow issues carry the list, `LarsArtmann/BuildFlow#141` open for the version probe, `#131` open for the cache key of `nix-flake-check` with a new comment, `#152` new for the never-purged `file_hash_memo` table; the state database itself is purged after 90 days and needs no purge (CHANGELOG.md, the purge of T89) | ~~Low~~  | ~~S~~  | ~~Tooling~~ | ~~T89~~           |
-| 21                                 | Run `nix flake check --no-write-lock-file` once on a committed tree                                                                                                                                                                                                                                                                                                                                                       | High     | 30m    | Quality     | T01               |
-| 22                                 | The lessons of the second execution run into `AGENTS.md`                                                                                                                                                                                                                                                                                                                                                                  | Medium   | S      | Docs        | T73               |
-| 23                                 | Direct tests for `InputRanks` and `RankOrder`                                                                                                                                                                                                                                                                                                                                                                             | Medium   | S      | Quality     | T38               |
-| 24                                 | Fuzz the four targets for a few minutes each, after items 2, 3 and 6                                                                                                                                                                                                                                                                                                                                                      | Medium   | S      | Quality     | T42               |
+| ~~21~~                                 | ~~Run `nix flake check --no-write-lock-file` once on a committed tree~~ done — nix flake check passed on a committed tree on 2026-12-15 (CHANGELOG.md) | ~~High~~ | ~~30m~~ | ~~Quality~~ | ~~T01~~ |
+| ~~22~~                                 | ~~The lessons of the second execution run into `AGENTS.md`~~ done — the lessons stand in the gotchas of AGENTS.md | ~~Medium~~ | ~~S~~ | ~~Docs~~ | ~~T73~~ |
+| ~~23~~                                 | ~~Direct tests for `InputRanks` and `RankOrder`~~ done — InputRanks and RankOrder live in internal/matchranks with their own tests | ~~Medium~~ | ~~S~~ | ~~Quality~~ | ~~T38~~ |
+| ~~24~~                                 | ~~Fuzz the four targets for a few minutes each, after items 2, 3 and 6~~ done — the CI fuzz job runs nine targets for 45 seconds each on every push | ~~Medium~~ | ~~S~~ | ~~Quality~~ | ~~T42~~ |
 | ~~25~~                             | ~~A rule for `CHANGELOG.md` lines of internal changes, then T43~~ done — the row T43 left TODO_LIST.md on 2026-12-19 with its Changed entry for the shared helpers (6d21aa5)                                                                                                                                                                                                                                              | ~~Low~~  | ~~S~~  | ~~Docs~~    | ~~T43~~           |
-| 26                                 | A decision record on what lives under `internal/`, numbered after ADR 0005                                                                                                                                                                                                                                                                                                                                                | Medium   | M      | Docs        | T40               |
+| ~~26~~                                 | ~~A decision record on what lives under `internal/`, numbered after ADR 0005~~ done — ADR 0006, one module and policed packages | ~~Medium~~ | ~~M~~ | ~~Docs~~ | ~~T40~~ |
 | ~~27~~                             | ~~An index of `docs/status/`~~ done at `dfe2425`                                                                                                                                                                                                                                                                                                                                                                          | ~~Low~~  | ~~S~~  | ~~Docs~~    | ~~T71~~           |
-| 28                                 | The `art-dupl` standard, then T32, T36, T37, T49 and T53                                                                                                                                                                                                                                                                                                                                                                  | High     | M      | Quality     | T32 (BLOCKED)     |
-| 29                                 | The error blocks of the datasets, after item 4                                                                                                                                                                                                                                                                                                                                                                            | Low      | S      | Quality     | T35               |
-| 30                                 | The remaining bullets of T61: the divisions by a column count and the negative margin of a match with no sides                                                                                                                                                                                                                                                                                                            | Medium   | S      | Bug         | T61               |
-| 31                                 | Benchmarks per system, `elo/bench_test.go` (G16) and `whr/bench_test.go` first                                                                                                                                                                                                                                                                                                                                            | Low      | L      | Feature     | T15               |
+| ~~28~~                                 | ~~The `art-dupl` standard, then T32, T36, T37, T49 and T53~~ done — ruled 2026-12-26: art-dupl -t 5 is the quick measure and the BuildFlow step the gate; the harmless clone groups are baselined (the purge of T32) | ~~High~~ | ~~M~~ | ~~Quality~~ | ~~T32 (BLOCKED)~~ |
+| ~~29~~                                 | ~~The error blocks of the datasets, after item 4~~ done — each dataset declares and pins its own error paths (errors_test.go per package, ADR 0004); the shared home is the ruling row T160 | ~~Low~~ | ~~S~~ | ~~Quality~~ | ~~T35~~ |
+| ~~30~~                                 | ~~The remaining bullets of T61: the divisions by a column count and the negative margin of a match with no sides~~ done — CheckMatch rejects a match with fewer than two sides, and comparisonMatrix keeps the column count non-zero (AGENTS.md) | ~~Medium~~ | ~~S~~ | ~~Bug~~ | ~~T61~~ |
+| ~~31~~                                 | ~~Benchmarks per system, `elo/bench_test.go` (G16) and `whr/bench_test.go` first~~ done — a bench_test.go in every system package and in internal/errorcontext | ~~Low~~ | ~~L~~ | ~~Feature~~ | ~~T15~~ |
 
 ## g) Questions I cannot answer myself
 
-1. **May the public API change for the data model before `v0.1.0`: yes or no?**
-   Three steps replace working signatures: `RatePeriod(player, opponents,
-   outcomes)` becomes `RatePeriod(player, games ...Game)` in `glicko` and
-   `glicko2`; `Add` and `AddTie` of `bradleyterry` and `davidson` return an
-   error; `rating.ErrNonFiniteSkill` becomes one sentinel for every unusable
-   skill value, with a new code. No tag and no remote exist. Tried: the
-   question stood in the 02:54 and the 16:14 report; ADR 0001 and ADR 0004 do
-   not cover it. My recommendation: yes to all three, recorded in ADR 0005.
-   Until you answer I change no public signature.
-2. **What answers a system that was never built: a rejection or a documented
-   panic?** `trueskill.TrueSkill{}` rates and returns numbers;
-   `openskill.OpenSkill{}` holds a nil model. The zero value is the one
-   invalid state the type system cannot forbid. Tried: reproduced with a
-   scratch program on 2026-12-08; read `RateTeams`, which never looks at the
-   settings. My recommendation: the five online systems reject their zero
-   value with the package's `ErrInvalidOption` and a message that names `New`
-   or `Default`.
-3. **Which packages may this session edit while the others run?** Today the
-   tree did not build for at least four minutes while another session split
-   `rating/table.go`, and two other sessions work in `rating`, `openskill`,
-   `whr`, `internal/errorcontext` and the datasets. I cannot see their plans.
-   Until you answer I stay out of those packages and work in `trueskill`,
-   `glicko`, `glicko2`, `elo` and `internal/duel`, with lint and test inside
-   every batch. Is that the split you want, and do you want it written into
-   `AGENTS.md` (T34, T72)?
+1. ~~**May the public API change for the data model before `v0.1.0`: yes or no?**~~ done — answered: the owner delegated the rulings on 2026-12-26, the three changes are in ADR 0005 and shipped in v0.1.0
+   ~~Three steps replace working signatures: `RatePeriod(player, opponents,~~
+   ~~outcomes)` becomes `RatePeriod(player, games ...Game)` in `glicko` and~~
+   ~~`glicko2`; `Add` and `AddTie` of `bradleyterry` and `davidson` return an~~
+   ~~error; `rating.ErrNonFiniteSkill` becomes one sentinel for every unusable~~
+   ~~skill value, with a new code. No tag and no remote exist. Tried: the~~
+   ~~question stood in the 02:54 and the 16:14 report; ADR 0001 and ADR 0004 do~~
+   ~~not cover it. My recommendation: yes to all three, recorded in ADR 0005.~~
+   ~~Until you answer I change no public signature.~~
+2. ~~**What answers a system that was never built: a rejection or a documented~~ done — ruled: reject, the five online systems reject their zero value with the package ErrInvalidOption
+   ~~panic?** `trueskill.TrueSkill{}` rates and returns numbers;~~
+   ~~`openskill.OpenSkill{}` holds a nil model. The zero value is the one~~
+   ~~invalid state the type system cannot forbid. Tried: reproduced with a~~
+   ~~scratch program on 2026-12-08; read `RateTeams`, which never looks at the~~
+   ~~settings. My recommendation: the five online systems reject their zero~~
+   ~~value with the package's `ErrInvalidOption` and a message that names `New`~~
+   ~~or `Default`.~~
+3. ~~**Which packages may this session edit while the others run?** Today the~~ done — ruled 2026-12-26: a claim per package and one session per document, in AGENTS.md
+   ~~tree did not build for at least four minutes while another session split~~
+   ~~`rating/table.go`, and two other sessions work in `rating`, `openskill`,~~
+   ~~`whr`, `internal/errorcontext` and the datasets. I cannot see their plans.~~
+   ~~Until you answer I stay out of those packages and work in `trueskill`,~~
+   ~~`glicko`, `glicko2`, `elo` and `internal/duel`, with lint and test inside~~
+   ~~every batch. Is that the split you want, and do you want it written into~~
+   ~~`AGENTS.md` (T34, T72)?~~
