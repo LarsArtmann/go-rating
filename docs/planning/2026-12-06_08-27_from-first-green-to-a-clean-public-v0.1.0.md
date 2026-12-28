@@ -383,7 +383,7 @@ Executed by the manager session from 2026-12-06 08:27 to 2026-12-07 18:05. Secti
 and 6 mark each item's outcome; the commits it cites go up to `ead555b`, the last
 commit verified in a clean tree. The run's own account, with its gate results and its
 open questions, is the second status report,
-`docs/status/2026-12-07_18-05_go-rating-second-execution-status.md`: at 18:05 it counts
+`docs/status/archived/2026-12-07_18-05_go-rating-second-execution-status.md`: at 18:05 it counts
 30 of the 64 items done, 13 partial and 21 not started.
 
 ### 10.2 Annotation, 2026-12-07

@@ -24,7 +24,7 @@
 > pusher pushes it; a session commits only on the owner's order. A second session, the
 > deduplication audit, was live in the same tree while this was written: it owns
 > `AGENTS.md`'s line on duplication, `flake.lock` and its report of 15:53
-> (`docs/status/2026-12-25_15-53_deduplication-audit-judged-zero-harmful-status.md`).
+> (`docs/status/archived/2026-12-25_15-53_deduplication-audit-judged-zero-harmful-status.md`).
 > Nothing of this plan touches them. Every task names its files. Evidence lives under
 > `~/.cache/go-rating/`, never under `/tmp`.
 
@@ -279,16 +279,16 @@ session is free; D4 runs before 2026-12-29; D5 closes the document work.
 
 ## 6. Sources
 
-| Source                                                                               | What it holds                                                                                   |
-| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| `TODO_LIST.md` at `f994440`                                                          | the 21 open rows before T132                                                                    |
-| `ROADMAP.md`                                                                         | five themes and thirteen open questions                                                         |
-| `docs/status/2026-12-25_10-10_module-boundary-work-reviewed-and-harvested-status.md` | this session's status report: what is done, what is open, 42 next things                        |
-| `docs/status/2026-12-25_15-53_deduplication-audit-judged-zero-harmful-status.md`     | the other session's audit of the clone groups                                                   |
-| `docs/planning/2026-12-08_11-52_everything-left-for-a-public-verified-v0.1.0.md`     | the plan of record this one takes over from: rulings, definition of done, errata                |
-| `docs/reviews/2026-12-25_06-40_brutal-self-review.html`                              | the numbers of the guard package                                                                |
-| `gh run view 51761592710 --log-failed`                                               | the fuzz failure of `glicko2`, the seed's shape on the runner                                   |
-| `~/.cache/go-rating/pareto-2026-12-25/`                                              | the reproduction (`fuzz-glicko2.txt`), the battery of 15:42 (`battery-78c3376.txt`), the purges |
+| Source                                                                                        | What it holds                                                                                   |
+| --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `TODO_LIST.md` at `f994440`                                                                   | the 21 open rows before T132                                                                    |
+| `ROADMAP.md`                                                                                  | five themes and thirteen open questions                                                         |
+| `docs/status/archived/2026-12-25_10-10_module-boundary-work-reviewed-and-harvested-status.md` | this session's status report: what is done, what is open, 42 next things                        |
+| `docs/status/archived/2026-12-25_15-53_deduplication-audit-judged-zero-harmful-status.md`     | the other session's audit of the clone groups                                                   |
+| `docs/planning/2026-12-08_11-52_everything-left-for-a-public-verified-v0.1.0.md`              | the plan of record this one takes over from: rulings, definition of done, errata                |
+| `docs/reviews/2026-12-25_06-40_brutal-self-review.html`                                       | the numbers of the guard package                                                                |
+| `gh run view 51761592710 --log-failed`                                                        | the fuzz failure of `glicko2`, the seed's shape on the runner                                   |
+| `~/.cache/go-rating/pareto-2026-12-25/`                                                       | the reproduction (`fuzz-glicko2.txt`), the battery of 15:42 (`battery-78c3376.txt`), the purges |
 
 ## 7. Fine breakdown (at most 12 minutes each)
 

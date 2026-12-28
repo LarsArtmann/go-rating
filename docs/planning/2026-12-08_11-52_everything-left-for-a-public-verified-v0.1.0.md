@@ -18,10 +18,10 @@
 >   push (owner, 2026-12-07, recorded in the code manager's queue).
 > - The errors move to `github.com/larsartmann/go-error-family`. "Zero dependencies is
 >   just BS: all LarsArtmann/* dependencies are allowed" (owner, 2026-12-07, recorded in
->   `docs/status/2026-12-07_22-40_coded-errors-migration-status.md`).
+>   `docs/status/archived/2026-12-07_22-40_coded-errors-migration-status.md`).
 > - "Deduplicate it all": the duplication that stays is pinned in a committed baseline,
 >   never left to prose (owner, 2026-12-07, recorded in
->   `docs/status/2026-12-08_11-09_deduplication-run-status.md`).
+>   `docs/status/archived/2026-12-08_11-09_deduplication-run-status.md`).
 > - Subagents run on Z.ai only, at most four at a time, one file per prompt; the manager
 >   runs single commands itself (owner, 2026-12-07, to the docs session).
 > - The repository never names the application it was seeded from.
@@ -329,10 +329,10 @@ X01 are row T67; they land in other repositories.
 | Source                                                                        | What it holds                                                                                                      |
 | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `docs/status/archived/2026-12-06_05-09_go-rating-first-execution-status.md`   | first run; resolved in place                                                                                       |
-| `docs/status/2026-12-07_18-05_go-rating-second-execution-status.md`           | 50 next items, 3 owner questions (answered through the code manager's queue)                                       |
-| `docs/status/2026-12-07_22-40_coded-errors-migration-status.md`               | the error migration: 45 next items, the owner's ruling on dependencies                                             |
-| `docs/status/2026-12-07_22-42_go-rating-docs-health-audit-status.md`          | this session's audit: 22 next items, 3 questions                                                                   |
-| `docs/status/2026-12-08_11-09_deduplication-run-status.md`                    | the deduplication run: 45 next items, 3 owner questions, harvested by its own session into rows T30 to T53         |
+| `docs/status/archived/2026-12-07_18-05_go-rating-second-execution-status.md`  | 50 next items, 3 owner questions (answered through the code manager's queue)                                       |
+| `docs/status/archived/2026-12-07_22-40_coded-errors-migration-status.md`      | the error migration: 45 next items, the owner's ruling on dependencies                                             |
+| `docs/status/archived/2026-12-07_22-42_go-rating-docs-health-audit-status.md` | this session's audit: 22 next items, 3 questions                                                                   |
+| `docs/status/archived/2026-12-08_11-09_deduplication-run-status.md`           | the deduplication run: 45 next items, 3 owner questions, harvested by its own session into rows T30 to T53         |
 | `docs/planning/2026-12-06_00-28_every-rating-algorithm-in-go-verified.md`     | contract and conventions of the library, section 3                                                                 |
 | `docs/planning/2026-12-06_08-27_from-first-green-to-a-clean-public-v0.1.0.md` | definition of done, work orders of the code manager                                                                |
 | `~/.cache/go-rating/refs/`                                                    | the code manager's queue and measurements; the BuildFlow dry run of 11:36; both `art-dupl` reports                 |
