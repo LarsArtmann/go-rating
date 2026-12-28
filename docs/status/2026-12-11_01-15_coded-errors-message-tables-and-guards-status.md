@@ -2,6 +2,8 @@
 
 _Written 2026-12-11 01:15 CET (2026-12-11 00:15 UTC, 2026-12-11 08:15 +08). It reports the manager run of 2026-12-09, 16:37 to 21:46 CET, and what was verified on 2026-12-11. It is a snapshot: a resolved item is struck in place with `done at <hash>`, never rewritten._
 
+> **Live remainder:** five items are still open and each one is routed: the template of the sentinel messages, to `TODO_LIST.md` T141 (items e1, f9 and f10); the rejected-input rule, to T138 (f8 and f11); the seeding-name grep, to T106 (f30); the fallback when the provider budget ends, to T144 (g1). The sections a and d are history and stay bare.
+
 ## Summary
 
 The third run of the error rework turned the wording of every error message into a contract. All ten public packages carry a message table in `errors_test.go`: 110 rows, built through the public API only. `internal/errcontract` gained `AssertPaths`, which checks such a table, and a source scan that keeps every error call in shape. Building the tables exposed weak messages, so ten places in eight production files were changed to name a side, a value or a requirement.
@@ -13,6 +15,8 @@ Three edits did not land. The provider limit ended three workers mid-task: the n
 Work is stopped by the owner's order. Nothing of section f is started.
 
 ## Time facts
+
+<!-- check-rows:ledger -->
 
 | Event                             | CET                          | UTC                          | Singapore                               |
 | --------------------------------- | ---------------------------- | ---------------------------- | --------------------------------------- |
@@ -26,6 +30,8 @@ CET is UTC+1, Singapore is UTC+8. The session was idle about 27 hours between it
 
 Checked at the start of the status order and again at 01:15 CET on 2026-12-11. HEAD is `f12deec` (2026-12-10 13:43:24 CET) and the working tree is clean. ~~`f12deec` is not mine: another session committed `internal/dataset/dataset.go`, `.config/metadata.yaml` and `flake.lock`.~~ Corrected on 2026-12-15, proven with `git show --stat f12deec`: the commit carries only `internal/dataset/dataset.go`; `.config/metadata.yaml` and `flake.lock` landed with other commits of the same window. My last commit is `e13464e`.
 
+<!-- check-rows:ledger -->
+
 | Command                          | Result                                                             |
 | -------------------------------- | ------------------------------------------------------------------ |
 | `GOWORK=off go build ./...`      | exit 0                                                             |
@@ -36,31 +42,35 @@ Checked at the start of the status order and again at 01:15 CET on 2026-12-11. H
 
 The three unreached sites: two in `internal/dataset/dataset.go` lines 131 and 138 (not my file), and `internal/fit/fit.go` line 61 (`NilOption` with an invalid option). The fit site is reached by the tables of the callers, but a package's lines count only in its own profile, and `internal/fit` has no test for it.
 
-~~| Package | Coverage | Note |~~ v	done — every package sits between 92.3 0x0p+0nd 100 0n the coverage table of \`FEATURES.md\`, measured again on 2026-12-28
+<!-- check-rows:ledger -->
+
+| Package                 | Coverage | Note                                     |
 | ----------------------- | -------- | ---------------------------------------- |
-| `bradleyterry` | 96.5 | |
-| `davidson` | 97.6 | |
-| `elo` | 95.5 | was 96.9 before the side check in `Rate` |
-| `glicko` | 93.9 | was 94.9 before the side checks |
-| `glicko2` | 93.6 | was 95.0 before the side checks |
-| `internal/duel` | 100 | |
-| `internal/errcontract` | 90.7 | new package of this run |
-| `internal/errorcontext` | 100 | |
-| `internal/fit` | 98.2 | |
-| `internal/mathx` | 100 | |
-| `openskill` | 93.0 | |
-| `plackettluce` | 96.7 | |
-| `rating` | 96.5 | |
-| `ratingtest` | 86.6 | not touched by this run |
-| `trueskill` | 95.1 | |
-| `whr` | 98.1 | |
-| `internal/dataset` | 0.0 | not my package, imported by nobody |
+| `bradleyterry`          | 96.5     |                                          |
+| `davidson`              | 97.6     |                                          |
+| `elo`                   | 95.5     | was 96.9 before the side check in `Rate` |
+| `glicko`                | 93.9     | was 94.9 before the side checks          |
+| `glicko2`               | 93.6     | was 95.0 before the side checks          |
+| `internal/duel`         | 100      |                                          |
+| `internal/errcontract`  | 90.7     | new package of this run                  |
+| `internal/errorcontext` | 100      |                                          |
+| `internal/fit`          | 98.2     |                                          |
+| `internal/mathx`        | 100      |                                          |
+| `openskill`             | 93.0     |                                          |
+| `plackettluce`          | 96.7     |                                          |
+| `rating`                | 96.5     |                                          |
+| `ratingtest`            | 86.6     | not touched by this run                  |
+| `trueskill`             | 95.1     |                                          |
+| `whr`                   | 98.1     |                                          |
+| `internal/dataset`      | 0.0      | not my package, imported by nobody       |
 
 ## What this run built
 
 ### The message tables
 
 Every public package has `<pkg>/errors_test.go` with the same shape. `TestSentinels` runs `errcontract.Assert(t, "<pkg>", sentinels()...)` on the sentinel list. `TestMessages` runs `errcontract.AssertPaths(t, sentinels(), paths()...)`. Each row of `paths()` has a `Name`, a `Sentinel`, a `Trigger func() error` and the expected `Message`, which is the text after the `[family:code]` prefix.
+
+<!-- check-rows:ledger -->
 
 | Package        | Rows | Lines | Notes                                                                                                                       |
 | -------------- | ---- | ----- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -83,6 +93,8 @@ Every public package has `<pkg>/errors_test.go` with the same shape. `TestSentin
 - `internal/errcontract/source_test.go`: the walk of the module moved into `walkProductionFiles`, shared with the new test.
 
 ### Production changes the tables caused
+
+<!-- check-rows:ledger -->
 
 | File                    | Change                                                                               |
 | ----------------------- | ------------------------------------------------------------------------------------ |
@@ -130,27 +142,27 @@ What the last 17 change:
 
 ## b) Partially done
 
-| Item     | Done                                 | Open                                                                                  |
-| -------- | ------------------------------------ | ------------------------------------------------------------------------------------- |
-| ~~       | Source scan guard                    | the scan, the shared walk                                                             |
-| ~~       | Message improvements                 | ten changes                                                                           |
-| ~~       | Doc sentences on zero values and nil | `whr`, `bradleyterry`                                                                 |
-| ~~       | Doc sentences for the other types    | nothing                                                                               |
-| ~~       | `withMessage` benchmark              | the code                                                                              |
-| ~~       | Gates                                | build, vet, test, lint                                                                |
-| ~~       | Reached error-context sites          | 86 of 89                                                                              |
-| ~~       | Review of the pinned messages        | the tables exist                                                                      |
-| Coverage | all packages above 90%               | `elo`, `glicko`, `glicko2` lost coverage to the side checks; `errcontract` is at 90.7 |
+| Item                                                                                                                                                                                                      | Done                          | Open                                                                                      |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------- |
+| ~~Source scan guard~~ done at `d20e625`                                                                                                                                                                   | ~~the scan, the shared walk~~ | ~~ ~~                                                                                     |
+| ~~Message improvements~~ done — on 2026-12-28: the four sigma literals read `25.0 / 3` and the pinned message names the real sigma; the `NoConvergence` message ends "the change must end at or below it" | ~~ten changes~~               | ~~ ~~                                                                                     |
+| ~~Doc sentences on zero values and nil~~ done at `d20e625`                                                                                                                                                | ~~`whr`, `bradleyterry`~~     | ~~ ~~                                                                                     |
+| ~~Doc sentences for the other types~~ done — every online system and `Pairwise` and `Erase` state what their zero value does, each pinned by a zero test                                                  | ~~nothing~~                   | ~~ ~~                                                                                     |
+| ~~`withMessage` benchmark~~ done at `ac5c866`                                                                                                                                                             | ~~the code~~                  | ~~ ~~                                                                                     |
+| ~~Gates~~ done — race, erraudit, `go mod tidy -diff`, `dprint check`, buildflow and the flake check ran green and were measured again on 2026-12-28 (`FEATURES.md`)                                       | ~~build, vet, test, lint~~    | ~~ ~~                                                                                     |
+| ~~Reached error-context sites~~ done — `internal/fit/fit.go` is reached by `TestConfigure_Rejected` and the foreign `internal/dataset` was removed at `4ce119a`                                           | ~~86 of 89~~                  | ~~ ~~                                                                                     |
+| Review of the pinned messages **→ routed to TODO_LIST Low impact, the "Rule on one template for the message of every sentinel error" row**                                                                | the tables exist              |                                                                                           |
+| ~~Coverage~~ done — every package sits between 92.3% and 100% in the coverage table of `FEATURES.md`, measured again on 2026-12-28                                                                        | ~~all packages above 90%~~    | ~~`elo`, `glicko`, `glicko2` lost coverage to the side checks; `errcontract` is at 90.7~~ |
 
 ## c) Not started
 
-~~- `internal/errcontract/source_controls_test.go`.~~ h	d20e625
+- ~~`internal/errcontract/source_controls_test.go`.~~ done at `d20e625`
 
-- The `25.0 / 3` fix in `openskill/errors_test.go`.
-  ~~- The true `NewDataset` doc in `davidson` and in `plackettluce`.~~ h	d20e625
-  ~~- Tests that pin the zero-value behaviour the dataset docs now claim.~~ h	aecc012
-  ~~- The remaining zero-value and nil doc sentences.~~ v	done — every system and adapter states what its zero value does, each pinned by a zero test
-  ~~- The `withMessage` benchmark.~~ h	ac5c866
+- ~~The `25.0 / 3` fix in `openskill/errors_test.go`.~~ done on 2026-12-28: the four sigma literals read `25.0 / 3` and the pinned message names the real sigma
+- ~~The true `NewDataset` doc in `davidson` and in `plackettluce`.~~ done at `d20e625`
+- ~~Tests that pin the zero-value behaviour the dataset docs now claim.~~ done at `aecc012`
+- ~~The remaining zero-value and nil doc sentences.~~ done — every system and adapter states what its zero value does, each pinned by a zero test
+- ~~The `withMessage` benchmark.~~ done at `ac5c866`
 - Every gate beyond build, vet, test and lint: race, erraudit, tidy, `dprint check`, buildflow, `nix flake check`, the drift check.
 - Every document: ADR-0004, `AGENTS.md`, `docs/DOMAIN_LANGUAGE.md`, `CONTRIBUTING.md`, `README.md`, `FEATURES.md`, `CHANGELOG.md`, `TODO_LIST.md`.
 - The reconciliation of T55 and T80 in `TODO_LIST.md` with my decision on zero-value systems.
