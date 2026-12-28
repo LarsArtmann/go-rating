@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - `openskill`: `BenchmarkRateTeams_EveryModel`, one sub-benchmark per Weng-Lin model on the same four-side match.
 
 ### Changed
+
 - TODO_LIST purge (2026-12-27): T06 — closed: closed on the record 2026-12-27: the `trueskill` name was ruled on 2026-12-26 (kept, with a trademark note in the package comment), and the first release was tagged on `3ecff4d` without the seeding-name search, which no session can run until the owner names the platform (ruling under Open questions in `ROADMAP.md`)
 - TODO_LIST purge (2026-12-27): T07 — closed: done: `v0.1.0` is an annotated tag on `3ecff4d`, pushed on 2026-12-27; CI run 52033513048 on that commit is green with its nine fuzz jobs, the proxy serves the version and a clean `go get` builds and runs, pkg.go.dev renders `type Game = duel.Game[Skill]` of `glicko2` with its doc comment, and the GitHub release is a pre-release
 - TODO_LIST purge (2026-12-27): T93 — closed: filed 2026-12-27 as `Artmann-Technologies/docs-gates#23`, after a check of `internal/docsannotate/items.go` at `0893fc4` and a repro with the installed binary: the number-cell verdict row is merged into the open row above and its path is reported
@@ -26,10 +27,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - TODO_LIST purge (2026-12-27): T142 — the four design notes of the release plan are written: the documentation website and the scores and balance of OpenSkill on 2026-12-27 at 05:00 and 04:40, the TrueSkill 2 and the Elo-MMR research at 19:15 and 19:51; their rulings are the rows T151 to T154
 - TODO_LIST purge (2026-12-27): T67 — closed without a filing: four of the five notes are obsolete or false at the heads of the repositories of 2026-12-27, and the fifth has no lint template to point at
 - TODO_LIST purge (2026-12-27): T89 — the version probe is the open issue `LarsArtmann/BuildFlow#141`, the cache key of `nix-flake-check` the open issue `#131` with a new comment, and the never-purged `file_hash_memo` table the new issue `#152`; the state database is purged after 90 days
-
 - TODO_LIST purge (2026-12-28): T156 — done 2026-12-28: twenty checks in fourteen test files call mathx.Finite; lint, vet and the tests pass
-
 - TODO_LIST purge (2026-12-28): T155 — done 2026-12-28: the reports of 2026-12-09 02:54, 2026-12-25 15:53 and 2026-12-25 10:10 are annotated, strict-complete and archived; 12 reports are live and the cadence gate is healthy
+- Rows that left `TODO_LIST.md` on 2026-12-22 and 2026-12-23 without an entry, closed in substance and traced on 2026-12-28: T04 and T05, the reviews of the core and of the algorithm packages (the closeout of 2026-12-22 and the self-review of 2026-12-25); T11, the finite range of `NormalCDFInverse` is documented and pinned in `internal/mathx/limits_test.go`; T15, a `bench_test.go` in every system package; T107, the ordered gate run on the final tree; T110, `.config/metadata.yaml` is documented in `AGENTS.md`; T111, the layer guard of `internal/architecture` forbids the import
 
 ### Fixed
 
