@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/larsartmann/go-rating/internal/errorcontext"
+	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/rating"
 )
 
@@ -20,7 +21,7 @@ const (
 // newcomer (independent python recomputation of steps 1 to 8, 17 digits).
 var duelWinner = Skill{Rating: 1662.3108939062977, Deviation: 290.31896371798047, Volatility: 0.059999675372338142}
 
-func isUsable(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
+func isUsable(v float64) bool { return mathx.Finite(v) }
 
 // assertSkillNear fails when any field of got misses want by more than tolerance.
 func assertSkillNear(t *testing.T, got, want Skill, tolerance float64) {
