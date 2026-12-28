@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/larsartmann/go-rating/elo"
+	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/rating"
 )
 
@@ -71,7 +72,7 @@ func checkPosteriors(t *testing.T, a, b float64, result rating.Outcome, got []el
 	t.Helper()
 
 	for side, posterior := range got {
-		if math.IsNaN(posterior.Rating) || math.IsInf(posterior.Rating, 0) {
+		if !mathx.Finite(posterior.Rating) {
 			t.Fatalf(
 				"Rate(%v, %v, %v) side %d is %v, want finite ratings",
 				a, b, result, side, posterior.Rating,
@@ -79,7 +80,7 @@ func checkPosteriors(t *testing.T, a, b float64, result rating.Outcome, got []el
 		}
 	}
 
-	if math.IsNaN(a) || math.IsInf(a, 0) || math.IsNaN(b) || math.IsInf(b, 0) {
+	if !mathx.Finite(a) || !mathx.Finite(b) {
 		return // only finite inputs carry an ordering the posteriors must agree with
 	}
 
