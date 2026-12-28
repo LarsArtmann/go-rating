@@ -68,5 +68,5 @@ Costs:
 
 Stays open:
 
-- The `art-dupl` standard: which groups are accepted and whether they are pinned in a baseline. The owner had not set it when this record was written. Update 2026-12-26: set (`ROADMAP.md`, Decided on the record): `art-dupl -t 5 .` is the quick measure, the `art-dupl` step of BuildFlow is the gate, and the clone groups judged harmless are accepted in `.buildflow-baseline.json`.
+- The `art-dupl` standard: which groups are accepted and whether they are pinned in a baseline. The owner had not set it when this record was written. Update 2026-12-26: set ([ADR-0007](0007-the-questions-of-the-roadmap-decided-under-the-delegation.md)): `art-dupl -t 5 .` is the quick measure, the `art-dupl` step of BuildFlow is the gate, and the clone groups judged harmless are accepted in `.buildflow-baseline.json`.
 - The six test files of decision 8 that spell the check by hand. Update 2026-12-28: closed, they call `mathx.Finite`.
