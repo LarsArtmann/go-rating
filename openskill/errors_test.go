@@ -125,14 +125,14 @@ func paths() []errcontract.Path {
 				}
 
 				teams := [][]openskill.Skill{
-					{{Mu: math.NaN(), Sigma: 25 / 3}},
-					{{Mu: 25, Sigma: 25 / 3}},
+					{{Mu: math.NaN(), Sigma: 25.0 / 3}},
+					{{Mu: 25, Sigma: 25.0 / 3}},
 				}
 				_, err = system.RateTeams(teams, rating.Match{})
 
 				return err
 			},
-			Message: "team 0 member 0: mu is NaN and sigma is 8, they must be finite",
+			Message: "team 0 member 0: mu is NaN and sigma is 8.333333333333334, they must be finite",
 		},
 		{
 			Name:     "zero sigma of a skill",
@@ -145,7 +145,7 @@ func paths() []errcontract.Path {
 
 				teams := [][]openskill.Skill{
 					{{Mu: 25}},
-					{{Mu: 25, Sigma: 25 / 3}},
+					{{Mu: 25, Sigma: 25.0 / 3}},
 				}
 				_, err = system.RateTeams(teams, rating.Match{})
 
@@ -164,7 +164,7 @@ func paths() []errcontract.Path {
 
 				teams := [][]openskill.Skill{
 					{},
-					{{Mu: 25, Sigma: 25 / 3}},
+					{{Mu: 25, Sigma: 25.0 / 3}},
 				}
 				_, err = system.RateTeams(teams, rating.Match{})
 
