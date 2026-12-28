@@ -31,6 +31,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - TODO_LIST purge (2026-12-28): T155 — done 2026-12-28: the reports of 2026-12-09 02:54, 2026-12-25 15:53 and 2026-12-25 10:10 are annotated, strict-complete and archived; 12 reports are live and the cadence gate is healthy
 - Rows that left `TODO_LIST.md` on 2026-12-22 and 2026-12-23 without an entry, closed in substance and traced on 2026-12-28: T04 and T05, the reviews of the core and of the algorithm packages (the closeout of 2026-12-22 and the self-review of 2026-12-25); T11, the finite range of `NormalCDFInverse` is documented and pinned in `internal/mathx/limits_test.go`; T15, a `bench_test.go` in every system package; T107, the ordered gate run on the final tree; T110, `.config/metadata.yaml` is documented in `AGENTS.md`; T111, the layer guard of `internal/architecture` forbids the import
 
+- TODO_LIST purge (2026-12-28): T126
+- TODO_LIST purge (2026-12-28): T161
+- TODO_LIST purge (2026-12-28): T164
+- TODO_LIST purge (2026-12-28): T149
+
 ### Fixed
 
 - Nothing yet.
