@@ -12,7 +12,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - `openskill`: `BenchmarkRateTeams_EveryModel`, one sub-benchmark per Weng-Lin model on the same four-side match.
 
 ### Changed
-
 - TODO_LIST purge (2026-12-27): T06 — closed: closed on the record 2026-12-27: the `trueskill` name was ruled on 2026-12-26 (kept, with a trademark note in the package comment), and the first release was tagged on `3ecff4d` without the seeding-name search, which no session can run until the owner names the platform (ruling under Open questions in `ROADMAP.md`)
 - TODO_LIST purge (2026-12-27): T07 — closed: done: `v0.1.0` is an annotated tag on `3ecff4d`, pushed on 2026-12-27; CI run 52033513048 on that commit is green with its nine fuzz jobs, the proxy serves the version and a clean `go get` builds and runs, pkg.go.dev renders `type Game = duel.Game[Skill]` of `glicko2` with its doc comment, and the GitHub release is a pre-release
 - TODO_LIST purge (2026-12-27): T93 — closed: filed 2026-12-27 as `Artmann-Technologies/docs-gates#23`, after a check of `internal/docsannotate/items.go` at `0893fc4` and a repro with the installed binary: the number-cell verdict row is merged into the open row above and its path is reported
@@ -23,14 +22,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - TODO_LIST purge (2026-12-27): T135 — done 2026-12-27: seventeen rows of the f table struck with verdicts, row 15 routed to ROADMAP.md, and the Snapshot table marked as a facts table
 - TODO_LIST purge (2026-12-27): T143 — done 2026-12-27: the three rules are in AGENTS.md
 - TODO_LIST purge (2026-12-27): T146 — done 2026-12-27: the four draft bodies are in the trash
-
 - TODO_LIST purge (2026-12-27): T150 — added 2026-12-27: BenchmarkFit in bradleyterry, plackettluce and davidson and BenchmarkRateTeams_EveryModel in openskill; lint, erraudit and the function budget pass
+- TODO_LIST purge (2026-12-27): T142 — the four design notes of the release plan are written: the documentation website and the scores and balance of OpenSkill on 2026-12-27 at 05:00 and 04:40, the TrueSkill 2 and the Elo-MMR research at 19:15 and 19:51; their rulings are the rows T151 to T154
+- TODO_LIST purge (2026-12-27): T67 — closed without a filing: four of the five notes are obsolete or false at the heads of the repositories of 2026-12-27, and the fifth has no lint template to point at
+- TODO_LIST purge (2026-12-27): T89 — the version probe is the open issue `LarsArtmann/BuildFlow#141`, the cache key of `nix-flake-check` the open issue `#131` with a new comment, and the never-purged `file_hash_memo` table the new issue `#152`; the state database is purged after 90 days
 
-- TODO_LIST purge (2026-12-27): T142
-
-- TODO_LIST purge (2026-12-27): T67
-
-- TODO_LIST purge (2026-12-27): T89
+- TODO_LIST purge (2026-12-28): T156 — done 2026-12-28: twenty checks in fourteen test files call mathx.Finite; lint, vet and the tests pass
 
 ### Fixed
 
@@ -83,6 +80,7 @@ First release: nine rating systems behind one contract, each one verified agains
 
 ### Changed
 
+- The NaN-or-infinity checks of fourteen test files call `mathx.Finite`, the check the production code shares; `internal/mathx/limits_test.go` keeps its own because it tests `mathx`.
 - Every package lints to zero findings: golangci-lint 2.16.0 reports no issue in the module (`golangci-lint run ./... --timeout 30m` printed `0 issues.` on 2026-12-19; the `buildflow` lint step could not run it because the installed `buildflow` binary calls a flag that 2.16.0 rejects).
 - The CI workflow pins golangci-lint `v2.16.0`, the version the local binary reports.
 - **Breaking:** `glicko.RatePeriod` and `glicko2.RatePeriod` take the games of a rating period as `...Game`. They used to take two slices, opponents and outcomes, that had to agree.
