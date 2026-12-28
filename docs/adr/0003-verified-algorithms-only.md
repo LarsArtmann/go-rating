@@ -72,7 +72,9 @@ Costs, accepted:
 
 Not covered:
 
-- Performance: the module has no benchmarks yet.
+- Performance: the module had no benchmarks when this record was written. Update
+  2026-12-23: every system package has a `bench_test.go`; a benchmark measures and
+  does not verify, so it is still outside this record's proof.
 - The parameters a user chooses: the suite verifies a system's contract, not that a
   parameter set is sensible for a user's game.
 

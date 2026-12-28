@@ -27,7 +27,9 @@ The module requires nothing: `go.mod` has no `require` block at all.
   `func Fuzz...(f *testing.F)` functions with seeded inputs in `f.Add` corpora live in
   the tests of `glicko`, `glicko2`, `openskill` and `trueskill`, and the conformance
   suite's order-recovery simulation in `ratingtest` runs on `math/rand/v2` with one
-  fixed PCG seed.
+  fixed PCG seed. Update 2026-12-23: nine packages carry a fuzz target, `elo`, `bradleyterry`,
+  `plackettluce`, `davidson` and `whr` beside the four named here, and the CI fuzz job
+  runs every target for 45 seconds on every push.
 - The few numerical helpers the algorithms need, the standard normal density,
   distribution and inverse, built on `math.Erfc` and `math.Erfcinv`, live in
   `internal/mathx`, a small verified package, instead of an imported numerics stack.
