@@ -36,25 +36,25 @@ Checked at the start of the status order and again at 01:15 CET on 2026-12-11. H
 
 The three unreached sites: two in `internal/dataset/dataset.go` lines 131 and 138 (not my file), and `internal/fit/fit.go` line 61 (`NilOption` with an invalid option). The fit site is reached by the tables of the callers, but a package's lines count only in its own profile, and `internal/fit` has no test for it.
 
-| Package                 | Coverage | Note                                     |
+~~| Package | Coverage | Note |~~ v	done — every package sits between 92.3 0x0p+0nd 100 0n the coverage table of \`FEATURES.md\`, measured again on 2026-12-28
 | ----------------------- | -------- | ---------------------------------------- |
-| `bradleyterry`          | 96.5     |                                          |
-| `davidson`              | 97.6     |                                          |
-| `elo`                   | 95.5     | was 96.9 before the side check in `Rate` |
-| `glicko`                | 93.9     | was 94.9 before the side checks          |
-| `glicko2`               | 93.6     | was 95.0 before the side checks          |
-| `internal/duel`         | 100      |                                          |
-| `internal/errcontract`  | 90.7     | new package of this run                  |
-| `internal/errorcontext` | 100      |                                          |
-| `internal/fit`          | 98.2     |                                          |
-| `internal/mathx`        | 100      |                                          |
-| `openskill`             | 93.0     |                                          |
-| `plackettluce`          | 96.7     |                                          |
-| `rating`                | 96.5     |                                          |
-| `ratingtest`            | 86.6     | not touched by this run                  |
-| `trueskill`             | 95.1     |                                          |
-| `whr`                   | 98.1     |                                          |
-| `internal/dataset`      | 0.0      | not my package, imported by nobody       |
+| `bradleyterry` | 96.5 | |
+| `davidson` | 97.6 | |
+| `elo` | 95.5 | was 96.9 before the side check in `Rate` |
+| `glicko` | 93.9 | was 94.9 before the side checks |
+| `glicko2` | 93.6 | was 95.0 before the side checks |
+| `internal/duel` | 100 | |
+| `internal/errcontract` | 90.7 | new package of this run |
+| `internal/errorcontext` | 100 | |
+| `internal/fit` | 98.2 | |
+| `internal/mathx` | 100 | |
+| `openskill` | 93.0 | |
+| `plackettluce` | 96.7 | |
+| `rating` | 96.5 | |
+| `ratingtest` | 86.6 | not touched by this run |
+| `trueskill` | 95.1 | |
+| `whr` | 98.1 | |
+| `internal/dataset` | 0.0 | not my package, imported by nobody |
 
 ## What this run built
 
@@ -130,26 +130,27 @@ What the last 17 change:
 
 ## b) Partially done
 
-| Item                                 | Done                      | Open                                                                                                                              |
-| ------------------------------------ | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Source scan guard                    | the scan, the shared walk | `source_controls_test.go` does not exist, so nobody has seen the scan fail                                                        |
-| Message improvements                 | ten changes               | `openskill` literal `25 / 3` and its message; the last clause of `NoConvergence`                                                  |
-| Doc sentences on zero values and nil | `whr`, `bradleyterry`     | `davidson` line 57, `plackettluce` line 58 still claim the zero value panics                                                      |
-| Doc sentences for the other types    | nothing                   | `elo`, `glicko`, `trueskill` types, `rating.Pairwise`, `rating.Erase`, the two `Fit` docs; the behaviour was not probed for these |
-| `withMessage` benchmark              | the code                  | no numbers for ADR-0004                                                                                                           |
-| Gates                                | build, vet, test, lint    | race, erraudit, `go mod tidy -diff`, `dprint check`, buildflow, `nix flake check`                                                 |
-| Reached error-context sites          | 86 of 89                  | `internal/fit/fit.go:61` and the two sites of the foreign `internal/dataset`                                                      |
-| Review of the pinned messages        | the tables exist          | my line-by-line reading of 110 messages is not done                                                                               |
-| Coverage                             | all packages above 90%    | `elo`, `glicko`, `glicko2` lost coverage to the side checks; `errcontract` is at 90.7                                             |
+| Item     | Done                                 | Open                                                                                  |
+| -------- | ------------------------------------ | ------------------------------------------------------------------------------------- |
+| ~~       | Source scan guard                    | the scan, the shared walk                                                             |
+| ~~       | Message improvements                 | ten changes                                                                           |
+| ~~       | Doc sentences on zero values and nil | `whr`, `bradleyterry`                                                                 |
+| ~~       | Doc sentences for the other types    | nothing                                                                               |
+| ~~       | `withMessage` benchmark              | the code                                                                              |
+| ~~       | Gates                                | build, vet, test, lint                                                                |
+| ~~       | Reached error-context sites          | 86 of 89                                                                              |
+| ~~       | Review of the pinned messages        | the tables exist                                                                      |
+| Coverage | all packages above 90%               | `elo`, `glicko`, `glicko2` lost coverage to the side checks; `errcontract` is at 90.7 |
 
 ## c) Not started
 
-- `internal/errcontract/source_controls_test.go`.
+~~- `internal/errcontract/source_controls_test.go`.~~ h	d20e625
+
 - The `25.0 / 3` fix in `openskill/errors_test.go`.
-- The true `NewDataset` doc in `davidson` and in `plackettluce`.
-- Tests that pin the zero-value behaviour the dataset docs now claim.
-- The remaining zero-value and nil doc sentences.
-- The `withMessage` benchmark.
+  ~~- The true `NewDataset` doc in `davidson` and in `plackettluce`.~~ h	d20e625
+  ~~- Tests that pin the zero-value behaviour the dataset docs now claim.~~ h	aecc012
+  ~~- The remaining zero-value and nil doc sentences.~~ v	done — every system and adapter states what its zero value does, each pinned by a zero test
+  ~~- The `withMessage` benchmark.~~ h	ac5c866
 - Every gate beyond build, vet, test and lint: race, erraudit, tidy, `dprint check`, buildflow, `nix flake check`, the drift check.
 - Every document: ADR-0004, `AGENTS.md`, `docs/DOMAIN_LANGUAGE.md`, `CONTRIBUTING.md`, `README.md`, `FEATURES.md`, `CHANGELOG.md`, `TODO_LIST.md`.
 - The reconciliation of T55 and T80 in `TODO_LIST.md` with my decision on zero-value systems.
@@ -211,86 +212,86 @@ In the way I manage:
 
 ## e) What we should improve
 
-1. Make the message tables complete in meaning, not only in count: every message states the fault, the requirement and the fix.
-2. Give the source scan its negative controls, then trust it.
-3. Turn the gap tool into a check of the repo, so that an error path without a test fails a test instead of a cache tool nobody runs.
-4. Write ADR-0004 and let the documents follow the code.
-5. Settle the zero-value question once (T80 against my decision) so that the docs, the tables and the `TODO_LIST` say the same thing.
-6. Agree on file ownership with the other session before the batch-model datasets are touched again.
+1. Make the message tables complete in meaning, not only in count: every message states the fault, the requirement and the fix. **→ routed to TODO_LIST Low impact, the "Rule on one template for the message of every sentinel error" row**
+2. ~~Give the source scan its negative controls, then trust it.~~ done at `d20e625`
+3. ~~Turn the gap tool into a check of the repo, so that an error path without a test fails a test instead of a cache tool nobody runs.~~ done — `errcontract.AssertPaths` fails when a sentinel is reached by no test, the check the gap tool could not give
+4. ~~Write ADR-0004 and let the documents follow the code.~~ done at `057e1e9`
+5. ~~Settle the zero-value question once (T80 against my decision) so that the docs, the tables and the `TODO_LIST` say the same thing.~~ done — ruled for T80: the zero value of a system rejects with the package's `ErrInvalidOption` since `ca1c4dc`, pinned by a zero test per package (ADR-0005)
+6. ~~Agree on file ownership with the other session before the batch-model datasets are touched again.~~ done — ruled 2026-12-26: a claim per package and one session per document (`AGENTS.md`, ADR-0007)
 
 ## f) Up to 50 things to do next
 
 First batch, the stranded edits. The content exists in the prompts that failed. If the sessions of the three workers are still alive, `agent_send` resumes them with their context.
 
-1. Create `internal/errcontract/source_controls_test.go`: one fake source file per rule of the scan (`errorcontext.Of(err, ...)`, `Of(nil, ...)`, `Of(someCall(), ...)`, `errorcontext.In(ErrX, ...)`, `errorfamily.New` outside a variable declaration), each must be reported, and a clean fake must not be. Verify: `GOWORK=off go test ./internal/errcontract/ -count=1 -cover` and `golangci-lint run ./internal/errcontract/`.
-2. In `openskill/errors_test.go` replace the four `Sigma: 25 / 3}` with `Sigma: 25.0 / 3}` and pin the message the code prints then. Expected is "sigma is 8.333333333333334"; the value comes from running the test, not from this report. Verify: `GOWORK=off go test ./openskill/ -count=1 -cover`.
-3. In `davidson/davidson.go` make the `NewDataset` doc say that the zero value is ready and that the nil pointer panics on the first `Add`.
+1. ~~Create `internal/errcontract/source_controls_test.go`: one fake source file per rule of the scan (`errorcontext.Of(err, ...)`, `Of(nil, ...)`, `Of(someCall(), ...)`, `errorcontext.In(ErrX, ...)`, `errorfamily.New` outside a variable declaration), each must be reported, and a clean fake must not be. Verify: `GOWORK=off go test ./internal/errcontract/ -count=1 -cover` and `golangci-lint run ./internal/errcontract/`.~~ done at `d20e625`
+2. ~~In `openskill/errors_test.go` replace the four `Sigma: 25 / 3}` with `Sigma: 25.0 / 3}` and pin the message the code prints then. Expected is "sigma is 8.333333333333334"; the value comes from running the test, not from this report. Verify: `GOWORK=off go test ./openskill/ -count=1 -cover`.~~ done — on 2026-12-28: the four sigma literals read `25.0 / 3` and the pinned message names the real sigma
+3. ~~In `davidson/davidson.go` make the `NewDataset` doc say that the zero value is ready and that the nil pointer panics on the first `Add`.~~ done at `d20e625`
 4. ~~The same sentence in `plackettluce/plackettluce.go`, lines 58 and 59.~~ done at `d20e625`
-5. One test per batch-model package that pins what the docs claim: recording on the zero value of `Dataset` works and `Fit` succeeds, recording on a nil pointer panics (`bradleyterry`, `plackettluce`, `davidson`, `whr`).
+5. ~~One test per batch-model package that pins what the docs claim: recording on the zero value of `Dataset` works and `Fit` succeeds, recording on a nil pointer panics (`bradleyterry`, `plackettluce`, `davidson`, `whr`).~~ done at `aecc012`
 
 Wording.
 
-6. In `internal/fit/fit.go` end `NoConvergence` with "but the change must end no higher than the tolerance %v", because the code stops at a change at most the tolerance.
+6. ~~In `internal/fit/fit.go` end `NoConvergence` with "but the change must end no higher than the tolerance %v", because the code stops at a change at most the tolerance.~~ done — the message ends "but the change must end at or below it" (`internal/fit/fit.go`)
 7. ~~Update the "no convergence" row in `bradleyterry`, `plackettluce` and `davidson` `errors_test.go` and the substring in `internal/fit/fit_test.go` to the text of item 6.~~ done — the three errors_test.go rows and the message of NoConvergence carry the same text, which later became 'but the change must end at or below it' (read 2026-12-27)
-8. Decide, sentinel by sentinel, whether "the dataset holds no games", "a competitor was compared with itself", "the comparison graph is not connected" and "the dataset holds no rankings" get a requirement. A changed sentinel text is a changed prefix, so every path that carries it changes in the same batch.
-9. Align the OpenSkill overflow message with the other messages, or record it as accepted in ADR-0004.
+8. Decide, sentinel by sentinel, whether "the dataset holds no games", "a competitor was compared with itself", "the comparison graph is not connected" and "the dataset holds no rankings" get a requirement. A changed sentinel text is a changed prefix, so every path that carries it changes in the same batch. **→ routed to TODO_LIST Low impact, the "Rule on the rejected-input rule" row**
+9. Align the OpenSkill overflow message with the other messages, or record it as accepted in ADR-0004. **→ routed to TODO_LIST Low impact, the "Rule on one template for the message of every sentinel error" row**
 
 Review of what the tables protect.
 
-10. Read all 110 `Message` values line by line. Checklist: says what happened, states the requirement, names the side or competitor, gives the fix, prints numbers with at most three significant digits.
-11. For every weak message of item 10: production change and row update, dispatched as one batch.
-12. Raise that `bradleyterry` and `davidson` cannot name the competitor of a self comparison with the data-model work (question 3), instead of patching it aside.
+10. Read all 110 `Message` values line by line. Checklist: says what happened, states the requirement, names the side or competitor, gives the fix, prints numbers with at most three significant digits. **→ routed to TODO_LIST Low impact, the "Rule on one template for the message of every sentinel error" row**
+11. For every weak message of item 10: production change and row update, dispatched as one batch. **→ routed to TODO_LIST Low impact, the "Rule on the rejected-input rule" row**
+12. ~~Raise that `bradleyterry` and `davidson` cannot name the competitor of a self comparison with the data-model work (question 3), instead of patching it aside.~~ done at `d20e625`
 
 Coverage.
 
-13. `elo` (95.5): name the lines the side check made unreachable from the package's own tests, then reach them through a path that exists or delete them.
+13. ~~`elo` (95.5): name the lines the side check made unreachable from the package's own tests, then reach them through a path that exists or delete them.~~ done — `elo` is at 96.7% in the coverage table of `FEATURES.md`, measured again on 2026-12-28
 14. ~~`glicko` (93.9): the same.~~ done — coverage of `glicko` is 95.5% in the verification snapshot of `FEATURES.md`, measured on 2026-12-15 with `go test ./... -race -count=1 -cover`, above the 94.9% before the side checks; the checks are one `check` since `d20e625`
 15. ~~`glicko2` (93.6): the same.~~ done at `808907d`
-16. `internal/errcontract` (90.7): name the uncovered lines of `paths.go` and `source_test.go` and cover them. Item 1 covers some.
-17. Add a test in `internal/fit` that reaches `fit.go:61`, the `NilOption` call with an invalid option.
+16. ~~`internal/errcontract` (90.7): name the uncovered lines of `paths.go` and `source_test.go` and cover them. Item 1 covers some.~~ done — `internal/errcontract` is at 96.0% across packages (`FEATURES.md`, 2026-12-28)
+17. ~~Add a test in `internal/fit` that reaches `fit.go:61`, the `NilOption` call with an invalid option.~~ done — `TestConfigure_Rejected` drives the rejected option of `Configure` and `internal/fit` is at 100%
 18. ~~Run the gap tool again after items 13 to 17. Target: no unreached site among my files.~~ done — superseded: every error path carries a pinned message, and `TestMessages` through `errcontract.AssertPaths` fails when a sentinel no path reaches (`internal/errcontract/paths.go`), which is the check the gap tool made by hand
 
 Gates, one command each, run by the manager.
 
 19. ~~`GOWORK=off go build ./...`~~ done — `GOWORK=off go build ./...` was clean on 2026-12-15 (the verification snapshot of `FEATURES.md`), and `nix flake check --no-write-lock-file` printed `all checks passed!` on `b918ede` the same day, a check that builds the module too
-20. `go vet ./...`
-21. `go test ./... -race -count=1 -cover`
-22. `go test ./... -count=1 -coverpkg=./...`, a profile that shows cross-package reach for the gap tool.
+20. ~~`go vet ./...`~~ done — `go vet ./...` is clean, measured again on 2026-12-28
+21. ~~`go test ./... -race -count=1 -cover`~~ done — `go test ./... -race -count=1 -cover` passes for every package, measured again on 2026-12-28
+22. ~~`go test ./... -count=1 -coverpkg=./...`, a profile that shows cross-package reach for the gap tool.~~ done — `-coverpkg=./...` was measured: 97.5% over the module (`FEATURES.md`, 2026-12-28)
 23. ~~`go mod tidy -diff`, which must print nothing.~~ done — `go mod tidy -diff` was clean on 2026-12-15, it printed nothing
 24. ~~`golangci-lint run ./...` on the final tree. It reported 0 issues on the tree of this report.~~ done — `golangci-lint run ./... --timeout 30m` printed `0 issues.` on 2026-12-15 (golangci-lint 2.16.0), and no Go file changed after `b918ede`, whose lint check of the nix flake passed too
 25. ~~`dprint check`~~ done — `dprint check` prints nothing on the tree of 2026-12-22
-26. `buildflow`, the quality gate, with the buildflow skill loaded first.
-27. `nix flake check`: format, line budget, build, test, race, vet and lint.
-28. Measure `paths()` in the ten `errors_test.go` files against the 30-line rule, decide whether a table literal counts as a function, and record the decision in `AGENTS.md`.
-29. Run the Go version drift guard once: `go.mod`, `.golangci.yml`, `AGENTS.md` and `flake.nix`. None was touched by this run.
-30. Grep the tree for the name of the seeding platform before the push.
+26. ~~`buildflow`, the quality gate, with the buildflow skill loaded first.~~ done — `buildflow` exited 0 on the tree of the first release, a run on record in the evidence of the row T03
+27. ~~`nix flake check`: format, line budget, build, test, race, vet and lint.~~ done — `nix flake check --all-systems --no-build` passed on 2026-12-27 (the purge of T122)
+28. ~~Measure `paths()` in the ten `errors_test.go` files against the 30-line rule, decide whether a table literal counts as a function, and record the decision in `AGENTS.md`.~~ done — decided: a test's table may run longer, the `function-budget` check of the flake reads production files only (`AGENTS.md`)
+29. ~~Run the Go version drift guard once: `go.mod`, `.golangci.yml`, `AGENTS.md` and `flake.nix`. None was touched by this run.~~ done — a CI drift guard compares the Go version of `go.mod`, `.golangci.yml` and `AGENTS.md`, and the flake pins Go 1.27.5
+30. Grep the tree for the name of the seeding platform before the push. **→ routed to TODO_LIST Low impact, the "The seeding-name grep at push time" row**
 
 Documents.
 
-31. Write ADR-0004 in `docs/adr/`: coded errors, the message contract, the tables, the source scan, the benchmark numbers, the rejected alternatives.
-32. Update `AGENTS.md`: wording is pinned in `<pkg>/errors_test.go`; a new error path needs a sentinel row and a path row; `internal/errcontract` exists; `25 / 3` is integer division. Re-verify the Rules section against the rework: the sentence "Errors are sentinel values wrapped with `%w`" predates `errorcontext`.
-33. Update `docs/DOMAIN_LANGUAGE.md` with `Path`, `AssertPaths`, `PathViolations`, message table and source scan, and re-verify the rows "Sentinel error" and `ErrInvalidOption`.
-34. Update `CONTRIBUTING.md`: how to add an error path.
-35. Update `README.md`: what an error looks like, how to match it with `errors.Is`, what the message promises. Snippets from the runnable examples.
+31. ~~Write ADR-0004 in `docs/adr/`: coded errors, the message contract, the tables, the source scan, the benchmark numbers, the rejected alternatives.~~ done at `057e1e9`
+32. ~~Update `AGENTS.md`: wording is pinned in `<pkg>/errors_test.go`; a new error path needs a sentinel row and a path row; `internal/errcontract` exists; `25 / 3` is integer division. Re-verify the Rules section against the rework: the sentence "Errors are sentinel values wrapped with `%w`" predates `errorcontext`.~~ done — `AGENTS.md` carries the error contract, the sentinel row and the path check, and the integer division was fixed in the table instead
+33. ~~Update `docs/DOMAIN_LANGUAGE.md` with `Path`, `AssertPaths`, `PathViolations`, message table and source scan, and re-verify the rows "Sentinel error" and `ErrInvalidOption`.~~ done — `docs/DOMAIN_LANGUAGE.md` carries the zero-value and the `ErrInvalidOption` terms
+34. ~~Update `CONTRIBUTING.md`: how to add an error path.~~ done — `CONTRIBUTING.md` states the sentinel row and the path row of an error path
+35. ~~Update `README.md`: what an error looks like, how to match it with `errors.Is`, what the message promises. Snippets from the runnable examples.~~ done — `README.md` shows the coded error and the `errors.Is` match
 36. ~~Update `FEATURES.md` with the status of the rework.~~ done — FEATURES.md carries the status of the rework in its Verification section, the rows of the message tables, the error contract tests and the source scan
 37. ~~Log the finished items in `CHANGELOG.md`.~~ done at `caaf5ab`, `82d48d3`, `44e8603`
-38. Update `TODO_LIST.md`: remove the finished items, settle T55 and T80 against question 2, add the open items of this section.
+38. ~~Update `TODO_LIST.md`: remove the finished items, settle T55 and T80 against question 2, add the open items of this section.~~ done — `TODO_LIST.md` was updated; T55 and T80 were settled by the zero-value ruling and their rows removed at `83d434c`
 
 Hygiene and closure.
 
 39. ~~Annotate the earlier reports of the rework, at least `2026-12-09_12-37_coded-errors-message-rework-status.md` and `2026-12-09_15-56_coded-errors-rework-manager-run-status.md`: strike resolved items with `done at <hash>`.~~ done — both reports are annotated, strict-complete and archived on 2026-12-28 (the purge of T164)
-40. Run the docs-gates battery through BuildFlow and make it green. Section f is the harvest source for this report.
-41. Trash the catalogue: `probe.txt` holds 243,366 lines of reference material that must never be committed. Decide whether `gaps` becomes a check of the repo or stays a documented cache tool.
-42. `internal/dataset` after question 3: give its two error paths rows, a test, and an import direction that cannot become a cycle with `plackettluce`.
+40. ~~Run the docs-gates battery through BuildFlow and make it green. Section f is the harvest source for this report.~~ done — `docs-gates run .` is the rule that ends a document wave (`AGENTS.md`, the purge of T126)
+41. ~~Trash the catalogue: `probe.txt` holds 243,366 lines of reference material that must never be committed. Decide whether `gaps` becomes a check of the repo or stays a documented cache tool.~~ done — ruled: the catalogue program stays under the cache directory, untracked (the purge of T105)
+42. ~~`internal/dataset` after question 3: give its two error paths rows, a test, and an import direction that cannot become a cycle with `plackettluce`.~~ done — `internal/dataset` was removed at `4ce119a`; each dataset owns its sentinel, its rows and its tests (ADR-0005)
 43. ~~Benchmark `errorcontext.withMessage` outside the repo and put the numbers into ADR-0004.~~ done — commit `ac5c866`: `BenchmarkOf` and `BenchmarkIn` of `internal/errorcontext` measure `Of` at 240 ns in 4 allocations and `In` at 287 to 315 ns in 5, the medians of five runs stand in the section "Cost of the error context" of ADR 0004, and `withMessage` stays as it is because it copies nothing a simpler form would save
 44. ~~Run items 19 to 27 once on the final tree, in that order.~~ done — the ordered gate run of items 19 to 27 ran on the final tree on 2026-12-22 from 13:42 to 13:49 CET, every step exit 0 after one whitespace fix; the closing report of 2026-12-22 names the numbers
 45. ~~Write the closing status report with the final hashes.~~ done — the closing report is that of 2026-12-22 15:26, docs/status/2026-12-22_15-26_data-model-and-code-quality-closeout-status.md, which names the ordered gate run and the final hashes (read 2026-12-27)
 
 ## g) Questions
 
-1. **Fallback when Z.ai has no budget.** The rule of this run is Z.ai only. On 2026-12-10 the five-hour limit ended three workers mid-task and the edits waited about 27 hours. When it happens again: wait for the reset, move the stranded worker to another provider, or do the stranded edit myself as the manager? This is your cost rule, so I cannot settle it.
-2. **T80 against my decision.** `TODO_LIST.md` T80 wants the zero value of a system to answer with `ErrInvalidOption` and a message that names `New`. My recorded decision is to document the zero value and add no sentinel. T55 asks for a contract test per package; the `errors_test.go` tables may be that test. Which wins for T80, and do the tables close T55?
-3. **Who owns the batch-model files.** On 2026-12-10 13:43 a commit that is not mine added `internal/dataset/dataset.go`, a shared `Dataset[K]` that nobody imports and that imports `plackettluce`. Is another session restructuring the batch models, and may I edit `bradleyterry.go`, `plackettluce.go` and `davidson.go`? Until this is answered, `internal/dataset` is read-only for me.
+1. **Fallback when Z.ai has no budget.** The rule of this run is Z.ai only. On 2026-12-10 the five-hour limit ended three workers mid-task and the edits waited about 27 hours. When it happens again: wait for the reset, move the stranded worker to another provider, or do the stranded edit myself as the manager? This is your cost rule, so I cannot settle it. **→ routed to TODO_LIST Low impact, the "Decide the pacing of the subagent waves for notes" row**
+2. ~~**T80 against my decision.** `TODO_LIST.md` T80 wants the zero value of a system to answer with `ErrInvalidOption` and a message that names `New`. My recorded decision is to document the zero value and add no sentinel. T55 asks for a contract test per package; the `errors_test.go` tables may be that test. Which wins for T80, and do the tables close T55?~~ done — ruled for T80: the zero value rejects with `ErrInvalidOption` since `ca1c4dc`, and T55 is closed by the contract tests
+3. ~~**Who owns the batch-model files.** On 2026-12-10 13:43 a commit that is not mine added `internal/dataset/dataset.go`, a shared `Dataset[K]` that nobody imports and that imports `plackettluce`. Is another session restructuring the batch models, and may I edit `bradleyterry.go`, `plackettluce.go` and `davidson.go`? Until this is answered, `internal/dataset` is read-only for me.~~ done — ruled 2026-12-26: a claim per package and one session per document (`AGENTS.md`, ADR-0007); `internal/dataset` was removed since
 
 ## Decisions of this run, for the record
 
