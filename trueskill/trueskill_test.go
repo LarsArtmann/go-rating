@@ -250,7 +250,7 @@ func FuzzRate(f *testing.F) {
 		}
 
 		for i, skill := range got {
-			if math.IsNaN(skill.Mu) || math.IsInf(skill.Mu, 0) {
+			if !mathx.Finite(skill.Mu) {
 				t.Errorf("skill %d has a non-finite mean %v", i, skill.Mu)
 			}
 
