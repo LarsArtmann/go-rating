@@ -12,6 +12,7 @@
 > Update 2026-12-27: rows 3, 4, 6 and 19 are struck with the rulings of
 > 2026-12-26 under Open questions in `ROADMAP.md`; two items stay routed, row
 > 43 to `TODO_LIST.md` T89 and row 25 to `ROADMAP.md`.
+> 2026-12-28: one item of section f is still open and routed, row 25, the squash of the auto-commits, to `ROADMAP.md`, Open questions (the commit messages of the auto-commit daemon); row 43 closed with T89.
 
 > **Scope.** Written 2026-12-08 11:09 CET. It covers this session's run only: the
 > deduplication that followed the pasted `art-dupl --sort total-tokens -t 1

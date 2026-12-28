@@ -1,6 +1,7 @@
 # go-rating: status of the data-model review and the standings fix
 
 > **Live remainder:** two items are still open and each one is routed (2026-12-27: every other table row carries a strike or a verdict, the Snapshot table and the table of section d are facts tables, and `check-rows --strict` says complete): row 20 of section f, where the shared errors of the datasets live, and catalog row M16, the sentinel per package, to theme 5 (Data model) of `ROADMAP.md`, the idea "One home for the errors the four datasets share". Row 35 of section f, the `unknown flag: --format` line of the lint step of BuildFlow, is struck: it is the open issue `LarsArtmann/BuildFlow#141`. Two catalog rows keep an open part that no row owns and say so in their verdict: M10, `Outcome` as an open enumeration, and M13, the test files that spell the finite check by hand.
+> 2026-12-28: the shared errors of the datasets are bound to the ruling row T160 of `TODO_LIST.md`; M10, a closed `Outcome`, is decided on the record of `ROADMAP.md`; M13 closed with the purge of T156.
 
 > **Scope.** Written 2026-12-09 02:54 CET. It covers this session's run only:
 > the question "Can we improve more from a code deduplication and data-model

@@ -7,6 +7,7 @@
 > Update 2026-12-27: row 1 is struck with the rulings of 2026-12-26 under
 > Open questions in `ROADMAP.md`; the first release is tagged, and row 50 is
 > routed to `TODO_LIST.md` T19 for its backlog entry alone.
+> 2026-12-28: of the owned rows T03 and T19 are open; T06, T07, T08 and T72 are closed since.
 
 > **Scope.** Written 2026-12-07 18:05 CET. It covers this session's run only: the manager
 > session that executed plan 2 (`docs/planning/2026-12-06_08-27_from-first-green-to-a-clean-public-v0.1.0.md`)

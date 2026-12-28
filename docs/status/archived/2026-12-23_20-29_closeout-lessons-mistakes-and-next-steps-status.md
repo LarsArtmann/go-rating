@@ -4,6 +4,7 @@
 > Update 2026-12-27: T32, T34, T72, T105, T112 and T122 are closed and every
 > row routed to them is struck with its ruling; the open items are bound to
 > `TODO_LIST.md` T03, T06, T07, T19, T67, T89, T93 and to `ROADMAP.md`. Archived 2026-12-25, when the report of the same day would have been the sixteenth live report.
+> 2026-12-28: T06 and T07 are closed as well, so T03 and T19 are the open owned rows.
 
 > **Scope.** Written 2026-12-23 between 19:51 and 20:29 CET (`date`, run
 > twice) and finished about 21:55. It reports the manager run of this day,

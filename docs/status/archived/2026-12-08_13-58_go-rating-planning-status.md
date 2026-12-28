@@ -1,6 +1,7 @@
 # go-rating: status of the planning session
 
 > **Live remainder:** five rows of section f are still open and each one is routed (2026-12-27: the other 45 rows carry a strike or a verdict, and `check-rows --strict` says complete): row 29, the advisory of the BuildFlow gate, to `TODO_LIST.md` T03; row 30, one review document per algorithm package, to the Open questions of `ROADMAP.md`; row 41, the benchmarks of the batch fits and of the five Weng-Lin models, to T150; row 45, the seeding-name search, to T106; row 47, the five notes in other repositories, to T67.
+> 2026-12-28: rows 41 and 47 are closed with T150 and T67; open and routed are rows 29, 30 and 45.
 
 > **Scope.** Written 2026-12-08 13:58 CET. It covers this session's run only: the
 > Pareto plan for everything left before a public `v0.1.0`, from the owner's

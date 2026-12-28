@@ -2,6 +2,7 @@
 
 > **Live remainder:** TODO_LIST.md T03, T04, T05, T06, T07, T08, T11, T15, T19; ROADMAP.md, theme 1 (the rating-rule presets and the TrueSkill 2 and Elo-MMR research), theme 2 (OpenSkill scores and balance) and theme 3 (the documentation website).
 > Update 2026-12-27: sections c, d and g carry their verdicts and a dated audit note; of the rows above only T03 and T19 are still open, and T06, T07 and T15 are closed on the record (`CHANGELOG.md`).
+> 2026-12-28: of these rows T03 and T19 are open; T04, T05, T06, T07, T08, T11 and T15 are closed since.
 
 > **Scope.** Written 2026-12-06 05:09 CET from this session's run only. Verified at report
 > time with `date`, `git log`, `git status`, `gofmt -l .`, `go build ./...` and one
