@@ -31,10 +31,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - TODO_LIST purge (2026-12-28): T155 — done 2026-12-28: the reports of 2026-12-09 02:54, 2026-12-25 15:53 and 2026-12-25 10:10 are annotated, strict-complete and archived; 12 reports are live and the cadence gate is healthy
 - Rows that left `TODO_LIST.md` on 2026-12-22 and 2026-12-23 without an entry, closed in substance and traced on 2026-12-28: T04 and T05, the reviews of the core and of the algorithm packages (the closeout of 2026-12-22 and the self-review of 2026-12-25); T11, the finite range of `NormalCDFInverse` is documented and pinned in `internal/mathx/limits_test.go`; T15, a `bench_test.go` in every system package; T107, the ordered gate run on the final tree; T110, `.config/metadata.yaml` is documented in `AGENTS.md`; T111, the layer guard of `internal/architecture` forbids the import
 
-- TODO_LIST purge (2026-12-28): T126
-- TODO_LIST purge (2026-12-28): T161
-- TODO_LIST purge (2026-12-28): T164
-- TODO_LIST purge (2026-12-28): T149
+- TODO_LIST purge (2026-12-28): T126 — closed: a recurring duty is a rule, not a row: since 2026-12-28 `AGENTS.md` says that a doc wave ends with `docs-gates run .` green and that a full docs-health audit compares its scores with the last audit, never with a fixed baseline
+- TODO_LIST purge (2026-12-28): T161 — done 2026-12-28: the ten live remainders of `docs/status/archived/MANIFEST.md` that named closed rows carry a dated amendment, on the banner of their report and in the manifest, and every row a remainder calls open is open
+- TODO_LIST purge (2026-12-28): T164 — done 2026-12-28: the four reports of 2026-12-09 (12:37, 15:56, 16:14 and 23:04) are annotated with a verdict on every work item, strict-complete and archived; nine reports are live and fifteen archived
+- TODO_LIST purge (2026-12-28): T149 — done 2026-12-28: measured again with `go test ./... -race -count=1 -cover` and `-coverpkg=./...`, every number equal to the table of `FEATURES.md`, whose snapshot sentence now says so
 
 ### Fixed
 
