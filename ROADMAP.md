@@ -136,6 +136,9 @@ decisions in Open questions.
   step of BuildFlow is the gate, and the clone groups judged harmless are
   accepted in `.buildflow-baseline.json`, with the command, the threshold and
   the count in `AGENTS.md`.
+  Update 2026-12-28: the full command drops `--type-aware`, which the
+  tool itself declares overridden by `--suggest-generics`; 371 groups at
+  threshold 1 and 7 at threshold 5.
 - The public data model before `v0.1.0`. May `glicko.RatePeriod` and
   `glicko2.RatePeriod` take the games of a rating period as pairs
   (`RatePeriod(player, games ...Game)`), may `Add` and `AddTie` of
