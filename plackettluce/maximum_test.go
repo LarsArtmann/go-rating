@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/larsartmann/go-rating/internal/fit"
+	"github.com/larsartmann/go-rating/internal/mathx"
 )
 
 func TestFit_Maximum(t *testing.T) {
@@ -21,7 +22,7 @@ func TestFit_Maximum(t *testing.T) {
 
 			skills := must(Fit(dataset(rankings)))
 			for competitor, skill := range skills {
-				if math.IsInf(skill.Ability, 0) || math.IsNaN(skill.Ability) {
+				if !mathx.Finite(skill.Ability) {
 					t.Fatalf("ability of %s is %v", competitor, skill.Ability)
 				}
 			}

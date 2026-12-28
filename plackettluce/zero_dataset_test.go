@@ -1,9 +1,9 @@
 package plackettluce_test
 
 import (
-	"math"
 	"testing"
 
+	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/plackettluce"
 )
 
@@ -31,7 +31,7 @@ func TestDatasetZeroValueRecords(t *testing.T) {
 	}
 
 	for _, competitor := range []string{"a", "b", "c"} {
-		if score := skills[competitor].Score(); math.IsInf(score, 0) || math.IsNaN(score) {
+		if score := skills[competitor].Score(); !mathx.Finite(score) {
 			t.Errorf("Score() of %q = %v, want a finite value", competitor, score)
 		}
 	}

@@ -7,6 +7,7 @@ import (
 	"math"
 	"testing"
 
+	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/plackettluce"
 )
 
@@ -62,7 +63,7 @@ func checkAbilities(
 	t.Helper()
 
 	for competitor, skill := range skills {
-		if math.IsNaN(skill.Ability) || math.IsInf(skill.Ability, 0) {
+		if !mathx.Finite(skill.Ability) {
 			t.Fatalf(
 				"Fit([%v %v %v], tolerance %v, iterations %d) competitor %v has ability %v, want finite; skills: %v",
 				first, second, third, tol, iterations, competitor, skill.Ability, skills,
