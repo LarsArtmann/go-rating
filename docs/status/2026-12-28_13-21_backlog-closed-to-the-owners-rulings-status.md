@@ -127,7 +127,7 @@ This report covers one session: the resumed manager run of 2026-12-27 from 15:46
 | 26 | Clear the two preflight warnings of the BuildFlow gate, or record why they stay **→ routed to TODO_LIST High impact section, the "Clear the two preflight warnings of the BuildFlow gate" row (T03)**                                                            | Low      | S      | Tooling       |
 | 27 | Enter the follow-up in the seeding platform's own backlog **→ routed to TODO_LIST Low impact section, the "Follow-up entry in the seeding platform's own backlog" row (T19)**                                                                                    | Low      | S      | Process       |
 | 28 | Decide the theme of the second release from the ruled notes **→ routed to ROADMAP.md, the raw idea "The second release"**                                                                                                                                        | Low      | S      | Planning      |
-| 29 | File the note that the status-report skill names a missing script **→ routed to TODO_LIST Low impact section, the "File the note to the SKILLS repository that its status-report skill names `scripts/docs-index-check.sh`" row (T166)** | Low | S | Tooling |
+| 29 | File the note that the status-report skill names a missing script **→ routed to TODO_LIST Low impact section, the "File the note to the SKILLS repository that its status-report skill names `scripts/docs-index-check.sh`" row (T166)**                         | Low      | S      | Tooling       |
 
 ## g) Questions for you
 
