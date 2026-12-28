@@ -1,10 +1,10 @@
 package bradleyterry_test
 
 import (
-	"math"
 	"testing"
 
 	"github.com/larsartmann/go-rating/bradleyterry"
+	"github.com/larsartmann/go-rating/internal/mathx"
 )
 
 // TestDatasetZeroValueRecords proves that a Dataset at its zero value records
@@ -36,7 +36,7 @@ func TestDatasetZeroValueRecords(t *testing.T) {
 	}
 
 	for _, competitor := range []string{"a", "b", "c"} {
-		if score := skills[competitor].Score(); math.IsInf(score, 0) || math.IsNaN(score) {
+		if score := skills[competitor].Score(); !mathx.Finite(score) {
 			t.Errorf("Score() of %q = %v, want a finite value", competitor, score)
 		}
 	}

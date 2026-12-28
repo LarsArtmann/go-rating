@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/larsartmann/go-rating/bradleyterry"
+	"github.com/larsartmann/go-rating/internal/mathx"
 )
 
 // FuzzFit feeds arbitrary pairs, tolerances and iteration limits into Fit:
@@ -60,7 +61,7 @@ func checkAbilities(
 	t.Helper()
 
 	for competitor, skill := range skills {
-		if math.IsNaN(skill.Ability) || math.IsInf(skill.Ability, 0) {
+		if !mathx.Finite(skill.Ability) {
 			t.Fatalf(
 				"Fit(winner %v, loser %v, tolerance %v, iterations %d) gave %v the ability %v, want finite; skills %v",
 				winner, loser, tolerance, iterations, competitor, skill.Ability, skills,
