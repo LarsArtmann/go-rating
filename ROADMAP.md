@@ -73,6 +73,7 @@ decisions in Open questions.
 
 ## Open questions
 
+- A closed `Outcome`: today it is an open `uint8` enumeration whose zero value is `Loss` (`rating/rating.go`), so an unknown value reads as a loss in `Points` and as a draw in `Opposite`; one central check rejects it since `ca1c4dc` (`internal/duel/duel.go`), and the question is whether the type should make the unknown value impossible (from the archived report of 2026-12-09 02:54, row M10).
 - A review commitment in `SECURITY.md`: whether "All changes are code-reviewed
   before merge" returns. The auto-commit daemon commits every wave without a
   review, so the sentence has stayed out since the question was asked on
