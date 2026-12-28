@@ -16,6 +16,7 @@ executed reference implementation.
 - TrueSkill 2 research: the published successor of TrueSkill. Research note of 2026-12-27: `docs/planning/2026-12-27_19-15_trueskill-2-research.md`; the ruling is `TODO_LIST.md` T153.
 - Elo-MMR research: a rating system built for massive multiplayer competitions. Research note of 2026-12-27: `docs/planning/2026-12-27_19-51_elo-mmr-research.md`; the ruling is `TODO_LIST.md` T154.
 - A Glicko-2 rating-period batching helper that groups games by period and rates every player's period at once. Design note of 2026-12-26: `docs/planning/2026-12-26_15-36_glicko2-rating-period-batching-helper.md`, the request for its own plan.
+  The ruling on its design note is `TODO_LIST.md` T157.
 - N-sided TrueSkill prediction: an expected score for more than two sides. Design note of 2026-12-27: `docs/planning/2026-12-27_04-10_trueskill-n-sided-prediction.md`; the ruling is `TODO_LIST.md` T139.
 
 ### 2. OpenSkill completeness
@@ -23,6 +24,7 @@ executed reference implementation.
 - OpenSkill scores and balance: the reference implementation's extra outputs for ranking and matchmaking. Research note of 2026-12-27: `docs/planning/2026-12-27_04-40_openskill-scores-and-balance.md`; the ruling is `TODO_LIST.md` T152.
 - Make OpenSkill's draw margin and pairing window options; today they are the
   reference's fixed constants.
+  Design note of 2026-12-26: `docs/planning/2026-12-26_15-57_openskill-draw-margin-and-pairing-window-options.md`; the ruling is `TODO_LIST.md` T158.
 - Absolute weights in OpenSkill. `rating.Match.Weights` says how much of a
   match a member played, and `trueskill` reads them that way; OpenSkill reads
   the weights of a team relative to each other and rescales them onto 1 to 2,
@@ -30,6 +32,7 @@ executed reference implementation.
   member did not play. Reading them as participation would part from the
   reference and need reference values of our own. The relative reading is
   documented and pinned by a property test since 2026-12-23.
+  Design note of 2026-12-26: `docs/planning/2026-12-26_17-17_openskill-weights-absolute-or-relative.md`; the ruling is `TODO_LIST.md` T159.
 
 ### 3. Reach
 
@@ -70,9 +73,11 @@ decisions in Open questions.
 - One home for the errors the four datasets share (`ErrNoGames`,
   `ErrNoConvergence`, `ErrSelfComparison`), or one per package as ADR 0004
   decides the codes.
+  Design note of 2026-12-26: `docs/planning/2026-12-26_17-45_one-home-for-the-dataset-errors.md`; the ruling is `TODO_LIST.md` T160.
 
 ## Open questions
 
+- A line number in the reports of the layer guard: a planted import fails by file and import, not by line (`internal/architecture/layers_test.go`), the review of 2026-12-25 left it as is on purpose, and no row owns the question of whether a line is wanted (from the archived report of 2026-12-25 10:10, row F8).
 - A closed `Outcome`: today it is an open `uint8` enumeration whose zero value is `Loss` (`rating/rating.go`), so an unknown value reads as a loss in `Points` and as a draw in `Opposite`; one central check rejects it since `ca1c4dc` (`internal/duel/duel.go`), and the question is whether the type should make the unknown value impossible (from the archived report of 2026-12-09 02:54, row M10).
 - A review commitment in `SECURITY.md`: whether "All changes are code-reviewed
   before merge" returns. The auto-commit daemon commits every wave without a

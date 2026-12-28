@@ -29,6 +29,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - TODO_LIST purge (2026-12-28): T156 — done 2026-12-28: twenty checks in fourteen test files call mathx.Finite; lint, vet and the tests pass
 
+- TODO_LIST purge (2026-12-28): T155 — done 2026-12-28: the reports of 2026-12-09 02:54, 2026-12-25 15:53 and 2026-12-25 10:10 are annotated, strict-complete and archived; 12 reports are live and the cadence gate is healthy
+
 ### Fixed
 
 - Nothing yet.
