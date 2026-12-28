@@ -6,6 +6,7 @@ import (
 	"math"
 	"testing"
 
+	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/rating"
 )
 
@@ -169,7 +170,7 @@ func TestRate(t *testing.T) {
 	}
 
 	for side, skill := range rated {
-		if math.IsNaN(skill.Rating) || math.IsInf(skill.Rating, 0) {
+		if !mathx.Finite(skill.Rating) {
 			t.Errorf("side %d rating = %v, want a finite number", side, skill.Rating)
 		}
 	}
@@ -244,8 +245,8 @@ func FuzzRatePeriod(f *testing.F) {
 			return // any rejection is acceptable
 		}
 
-		if math.IsNaN(skill.Rating) || math.IsInf(skill.Rating, 0) ||
-			math.IsNaN(skill.Deviation) || math.IsInf(skill.Deviation, 0) || skill.Deviation <= 0 {
+		if !mathx.Finite(skill.Rating) ||
+			!mathx.Finite(skill.Deviation) || skill.Deviation <= 0 {
 			t.Fatalf(
 				"RatePeriod(%v, %v) = %v, want finite rating and positive finite deviation",
 				player,
