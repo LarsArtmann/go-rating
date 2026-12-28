@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/larsartmann/go-rating/davidson"
+	"github.com/larsartmann/go-rating/internal/mathx"
 )
 
 // FuzzFit feeds arbitrary pairs, tolerances and iteration limits into Fit:
@@ -79,5 +80,5 @@ func checkResult(
 
 // nonFinite reports whether x is a NaN or an infinity of either sign.
 func nonFinite(x float64) bool {
-	return math.IsNaN(x) || math.IsInf(x, 0)
+	return !mathx.Finite(x)
 }
