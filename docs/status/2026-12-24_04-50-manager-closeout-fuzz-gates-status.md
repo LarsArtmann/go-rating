@@ -66,7 +66,7 @@ The owner rows stand as the closeout of 2026-12-23 lists them: the name gate and
 2. The owner rows of section c, starting with the name gate and the push.
 3. ~~`docs-gates run .` and BuildFlow on the tree this report lands in, then the tag when the owner's gates pass.~~ done 2026-12-27: the gates ran on `3ecff4d` (the execution log of the plan, section 13.3), and `v0.1.0` is an annotated tag on that commit
 4. The ROADMAP themes, theme by theme, after the tag.
-5. The glicko2 idle-band decision of the new ROADMAP question, before or with the tag.
+5. ~~The glicko2 idle-band decision of the new ROADMAP question, before or with the tag.~~ done — decided 2026-12-26: kept, an idle player never ends a rating period with less uncertainty than it brought (ADR-0007)
 
 ## Limits of this report
 
