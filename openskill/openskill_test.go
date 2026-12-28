@@ -6,6 +6,7 @@ import (
 	"math"
 	"testing"
 
+	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/rating"
 )
 
@@ -171,7 +172,7 @@ func TestRate_ThreeSides(t *testing.T) {
 	}
 
 	for i, s := range rated {
-		if math.IsNaN(s.Mu) || math.IsNaN(s.Sigma) || s.Sigma <= 0 {
+		if !mathx.Finite(s.Mu) || !mathx.Finite(s.Sigma) || s.Sigma <= 0 {
 			t.Errorf("skill %d: got %v, want finite with positive sigma", i, s)
 		}
 	}

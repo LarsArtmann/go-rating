@@ -4,9 +4,9 @@ package openskill_test
 
 import (
 	"errors"
-	"math"
 	"testing"
 
+	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/openskill"
 	"github.com/larsartmann/go-rating/rating"
 )
@@ -156,7 +156,7 @@ func requireFinitePosteriors(t *testing.T, system *openskill.OpenSkill, skills [
 	}
 
 	for i, s := range rated {
-		if math.IsNaN(s.Mu) || math.IsInf(s.Mu, 0) || math.IsNaN(s.Sigma) || math.IsInf(s.Sigma, 0) || s.Sigma <= 0 {
+		if !mathx.Finite(s.Mu) || !mathx.Finite(s.Sigma) || s.Sigma <= 0 {
 			t.Errorf("skill %d: got %v, want a finite mean and a finite positive sigma", i, s)
 		}
 	}

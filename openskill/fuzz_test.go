@@ -6,6 +6,7 @@ import (
 	"math"
 	"testing"
 
+	"github.com/larsartmann/go-rating/internal/mathx"
 	"github.com/larsartmann/go-rating/rating"
 )
 
@@ -43,7 +44,7 @@ func FuzzRate(f *testing.F) {
 		}
 
 		for i, s := range rated {
-			if math.IsNaN(s.Mu) || math.IsInf(s.Mu, 0) || math.IsNaN(s.Sigma) || math.IsInf(s.Sigma, 0) ||
+			if !mathx.Finite(s.Mu) || !mathx.Finite(s.Sigma) ||
 				s.Sigma <= 0 {
 				t.Errorf("Rate(%v, %v): skill %d is %v, want finite mean and positive finite sigma", a, b, i, s)
 			}
