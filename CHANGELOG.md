@@ -39,7 +39,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
-- Nothing yet.
+- `openskill`: the error message test built a skill with `Sigma: 25 / 3`, an integer division that made the sigma 8 where the default is 25 over 3; the four literals read `25.0 / 3` and the pinned message names the real sigma.
 
 ## [0.1.0] - 2026-12-27
 
