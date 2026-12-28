@@ -2,7 +2,7 @@
 
 Status: design note, a request for the owner's ruling on the follow-ups (not started)
 
-Written 2026-12-27 against the error rules of `docs/adr/0004` (rules 3 and 4, lines 31 to 32) and the one-rule sentence of `docs/adr/0005` (line 19); the terms follow `docs/DOMAIN_LANGUAGE.md`. `v0.1.0` is tagged (`CHANGELOG.md`, line 29), so a change to an exported error or signature is a breaking change unless it only adds. Every citation below is a read of the file named on 2026-12-27; no test was run for this note.
+Written 2026-12-27 against the error rules of `docs/adr/0004` (rules 3 and 4, lines 31 to 32) and the one-rule sentence of `docs/adr/0005` (line 19); the terms follow `docs/DOMAIN_LANGUAGE.md`. `v0.1.0` is tagged (`CHANGELOG.md`, the `v0.1.0` heading), so a change to an exported error or signature is a breaking change unless it only adds. Every citation below is a read of the file named on 2026-12-27; no test was run for this note.
 
 ## Context
 

@@ -2,11 +2,11 @@
 
 Status: design note, a recommendation for the owner to rule on (not started)
 
-Written 2026-12-27, after the v0.1.0 tag (`CHANGELOG.md`, line 29). The terms follow `docs/DOMAIN_LANGUAGE.md`; every citation was read on this tree on the day of writing.
+Written 2026-12-27, after the v0.1.0 tag (`CHANGELOG.md`, the `v0.1.0` heading). The terms follow `docs/DOMAIN_LANGUAGE.md`; every citation was read on this tree on the day of writing.
 
 ## Context
 
-The four batch models share one verb and not one noun: each package declares its own `Fit`, and each `Fit` answers a differently shaped result. The release note allows breaking changes between minor versions before 1.0 (`CHANGELOG.md`, line 31), but every changed exported declaration costs an oracle line in the same change (`AGENTS.md`, line 65), and the surface of the four packages is pinned today: the four `Fit` lines sit at internal/architecture/surface_oracle_batch_test.go:29, internal/architecture/surface_oracle_batch_test.go:36, internal/architecture/surface_oracle_batch_test.go:84 and internal/architecture/surface_oracle_batch_test.go:112.
+The four batch models share one verb and not one noun: each package declares its own `Fit`, and each `Fit` answers a differently shaped result. The release note allows breaking changes between minor versions before 1.0 (`CHANGELOG.md`, the first paragraph under `v0.1.0`), but every changed exported declaration costs an oracle line in the same change (`AGENTS.md`, line 65), and the surface of the four packages is pinned today: the four `Fit` lines sit at internal/architecture/surface_oracle_batch_test.go:29, internal/architecture/surface_oracle_batch_test.go:36, internal/architecture/surface_oracle_batch_test.go:84 and internal/architecture/surface_oracle_batch_test.go:112.
 
 | Package      | Signature of `Fit`                                                            | Result shape                               | Declared at              |
 | ------------ | ----------------------------------------------------------------------------- | ------------------------------------------ | ------------------------ |
@@ -93,7 +93,7 @@ Recommend (b): the three ability-based fits answer `map[K]Skill` verbatim, and t
 
 1. The disagreement it removes is accidental: davidson wraps a map that two other packages return bare, and the wrapper exists to carry one float. The model does not need the wrapper; the tie is a fitted scalar, and one `Fit` call may return it beside the skills.
 2. The disagreement it keeps is principled: `whr` fits a strength that changes per day, `At` interpolates, and no map of skills can say that. This note does not fight the model.
-3. The cost is one package, before 1.0, when the changelog allows breaking changes between minors (`CHANGELOG.md`, line 31), and the seeds of its fuzz test are plain floats, so no corpus moves.
+3. The cost is one package, before 1.0, when the changelog allows breaking changes between minors (`CHANGELOG.md`, the first paragraph under `v0.1.0`), and the seeds of its fuzz test are plain floats, so no corpus moves.
 4. The target is the shape the README teaches first (README.md, lines 161 to 171), so the documents get simpler, not longer.
 
 The change must guarantee:
