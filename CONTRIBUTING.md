@@ -29,7 +29,7 @@ go test ./...                      # Run all tests
 go test -race ./...                # Run with the race detector
 go vet ./...                       # Static analysis
 gofmt -l .                         # Go formatting; dprint formats the other files
-go test -cover ./...               # Coverage target: at least 80% per package
+go test -cover ./...               # Coverage per package; FEATURES.md holds the measured table
 go mod tidy -diff                  # Must print nothing: only go-error-family is required
 erraudit lint ./... --max            # Must exit 0: every error is a coded error
 GOWORK=off go build ./...          # Build must not rely on a Go workspace
