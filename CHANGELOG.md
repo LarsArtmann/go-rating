@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - `bradleyterry`, `plackettluce` and `davidson`: a `BenchmarkFit` over a dataset of one comparison between every two of twenty competitors, a fifth of the rounds as ties for Davidson.
 - `openskill`: `BenchmarkRateTeams_EveryModel`, one sub-benchmark per Weng-Lin model on the same four-side match.
+- The seventh decision record, `docs/adr/0007-the-questions-of-the-roadmap-decided-under-the-delegation.md`: the seventeen questions that stood under Open questions of `ROADMAP.md` are decided under the delegation of 2026-12-26, and the roadmap keeps its two open questions, direction and raw ideas.
 
 ### Changed
 
