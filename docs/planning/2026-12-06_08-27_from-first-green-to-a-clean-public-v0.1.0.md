@@ -403,7 +403,7 @@ evidence:
 - 2026-12-08 to 2026-12-11: the backlog plan (`fff226b`) took over the open
   items; the third error-rework run built the message tables, `AssertPaths`
   and the source scan (`6cff843`, `e13464e`). Evidence:
-  `docs/status/2026-12-11_01-15_coded-errors-message-tables-and-guards-status.md`.
+  `docs/status/archived/2026-12-11_01-15_coded-errors-message-tables-and-guards-status.md`.
 - 2026-12-15: the manager resume closed section-f items (source-scan controls,
   coverage 96.0%, the message review, the benchmark) while the parallel wave
   shipped T79, T80 and T61 and landed green at `bed0a46`; ADR 0004 followed

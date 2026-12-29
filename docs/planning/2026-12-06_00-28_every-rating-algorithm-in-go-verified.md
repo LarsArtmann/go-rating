@@ -592,7 +592,7 @@ bullet per stretch, with the evidence:
   16:37 to 21:46) built the message tables of the ten public packages,
   `errcontract.AssertPaths` and the source scan, and changed ten message sites
   (`6cff843`, last commit of the run `e13464e`). Evidence:
-  `docs/status/2026-12-11_01-15_coded-errors-message-tables-and-guards-status.md`.
+  `docs/status/archived/2026-12-11_01-15_coded-errors-message-tables-and-guards-status.md`.
 - 2026-12-15: the manager resume closed items of that report's section f (the
   source-scan controls, `internal/errcontract` at 96.0%, the review of all
   pinned messages, the overlay benchmark); the parallel session's wave shipped
