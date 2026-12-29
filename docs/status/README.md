@@ -2,18 +2,16 @@
 
 One job: say which reports exist and which are live. A report is never rewritten; a resolved item is struck in place with `done at <hash>`. The archive ritual ends at the manifest: a report moves to `archived/` only with a `> **Live remainder:**` banner, a row in `archived/MANIFEST.md` and its removal from the live list below. `docs-gates cadence .` counts the live reports against 15 reports and 21 days for the oldest.
 
-## Live reports (7)
+## Live reports (5)
 
 | Report                                                             | What it owns                                                                                        |
 | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| `2026-12-15_07-45_manager-resume-and-parallel-wave-status.md`      | the resumed manager run beside the parallel session's wave                                          |
-| `2026-12-15_08-28_data-model-manager-run-status.md`                | the data-model work of the same day                                                                 |
 | `2026-12-22_15-26_data-model-and-code-quality-closeout-status.md`  | the closeout of the data-model and quality work                                                     |
 | `2026-12-24_04-50-manager-closeout-fuzz-gates-status.md`           | the fuzz wave, the gates and the corrections of 12-23/24                                            |
 | `2026-12-24_15-35_closeout-doc-gates-health-and-lessons-status.md` | the doc-gates closeout, the health audit and the lessons                                            |
 | `2026-12-27_08-53_first-release-cut-five-notes-written-status.md`  | the first release, the notes after it and the four that are blocked                                 |
 | `2026-12-28_13-21_backlog-closed-to-the-owners-rulings-status.md`  | the backlog closed to the owner's rulings, three reports archived, the first push after the release |
 
-## Archived (17)
+## Archived (19)
 
-`archived/` holds the 17 closed snapshots, each with its live remainder, and `archived/MANIFEST.md` lists them. The corpus is judged by `docs-gates` (freshness, cadence, annotate); BuildFlow runs that battery.
+`archived/` holds the 19 closed snapshots, each with its live remainder, and `archived/MANIFEST.md` lists them. The corpus is judged by `docs-gates` (freshness, cadence, annotate); BuildFlow runs that battery.

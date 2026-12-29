@@ -408,7 +408,7 @@ evidence:
   coverage 96.0%, the message review, the benchmark) while the parallel wave
   shipped T79, T80 and T61 and landed green at `bed0a46`; ADR 0004 followed
   (`30cb994`). Evidence:
-  `docs/status/2026-12-15_07-45_manager-resume-and-parallel-wave-status.md`.
+  `docs/status/archived/2026-12-15_07-45_manager-resume-and-parallel-wave-status.md`.
 - 2026-12-19 to 2026-12-21: the closeout run from `c4cb315` added
   `rating.ErrNilSystem` (`646759a`), the overflow bound (`9fc9507`),
   `glicko2` at 100.0% (`808907d`), the 30-line repairs (`3fece0b`) and the

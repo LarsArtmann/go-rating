@@ -598,7 +598,7 @@ bullet per stretch, with the evidence:
   pinned messages, the overlay benchmark); the parallel session's wave shipped
   the self-comparison naming (T79) and the zero-value checks (T80, T61) and
   landed green at `bed0a46`; ADR 0004 followed (`30cb994`). Evidence:
-  `docs/status/2026-12-15_07-45_manager-resume-and-parallel-wave-status.md`.
+  `docs/status/archived/2026-12-15_07-45_manager-resume-and-parallel-wave-status.md`.
 - 2026-12-19 to 2026-12-21: the closeout run from `c4cb315` made one rule for
   a nil system (`rating.ErrNilSystem`, `646759a`), pinned the bound of
   `openskill.ErrOverflow` (`9fc9507`), brought `glicko2` to 100.0% (`808907d`),

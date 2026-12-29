@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-15
 **Status:** Accepted. The record says how: the sessions took these decisions under the owner's standing order of 2026-12-15 to finish the work, the owner answered none of the three questions of [the report of 2026-12-11](../status/archived/2026-12-11_04-31_data-model-third-run-status.md) explicitly, and the owner can reopen any of them.
-**Plan:** [the data-model review](../status/archived/2026-12-09_02-54_data-model-review-and-standings-fix-status.md), [the run report of 2026-12-15](../status/2026-12-15_08-28_data-model-manager-run-status.md), [the Float64 verdict](../status/archived/2026-12-15_03-54_float64-refactor-verdict-status.md)
+**Plan:** [the data-model review](../status/archived/2026-12-09_02-54_data-model-review-and-standings-fix-status.md), [the run report of 2026-12-15](../status/archived/2026-12-15_08-28_data-model-manager-run-status.md), [the Float64 verdict](../status/archived/2026-12-15_03-54_float64-refactor-verdict-status.md)
 
 ## Context
 
