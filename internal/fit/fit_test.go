@@ -136,7 +136,8 @@ func TestNoConvergence(t *testing.T) {
 	err := Settings{Tolerance: 0.5, MaxIterations: 3}.NoConvergence(errInvalid)
 	if !errors.Is(err, errInvalid) ||
 		!strings.Contains(err.Error(), "the fit ran 3 updates") ||
-		!strings.Contains(err.Error(), "still above the tolerance 0.5") {
+		!strings.Contains(err.Error(), "still above the tolerance 0.5") ||
+		!strings.Contains(err.Error(), "but the change must end at or below it") {
 		t.Errorf("NoConvergence = %v, want the sentinel and the settings named", err)
 	}
 }
