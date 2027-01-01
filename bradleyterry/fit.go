@@ -105,10 +105,16 @@ func LogLikelihood[K comparable](skills map[K]Skill, data *Dataset[K]) (float64,
 // prepared validates data and returns competitors, win counts and totals.
 func prepared[K comparable](data *Dataset[K]) ([]K, [][]float64, []float64, error) {
 	switch {
-	case data == nil || data.games == 0:
-		return nil, nil, nil, ErrNoGames
+	case data == nil:
+		return nil, nil, nil, errorcontext.Of(ErrNoGames,
+			"no games to fit: the dataset is nil, so there is nothing to estimate; record at least one comparison with Add first")
+	case data.games == 0:
+		return nil, nil, nil, errorcontext.Of(ErrNoGames,
+			"no games to fit: the dataset holds 0 competitors and 0 comparisons, so there is nothing to estimate; record at least one comparison with Add first")
 	case !data.connected():
-		return nil, nil, nil, ErrDisconnected
+		return nil, nil, nil, errorcontext.Of(ErrDisconnected,
+			"the comparison graph over %d competitors and %d comparisons is not connected, so the abilities cannot all be estimated; record comparisons that connect every competitor to the others",
+			len(data.roster.Competitors()), data.games)
 	}
 
 	wins, totals := data.winMatrix()
