@@ -1,5 +1,7 @@
 # go-rating: close-out of the data-model and code-quality work, status of 2026-12-19 to 2026-12-22
 
+> **Live remainder:** the strict row check says complete and no bare row remains as of 2027-01-01; the arrows the report carries name where its still-open items are routed: line 259 → routed to `ROADMAP.md`, the open question "The name of the seeding platform": the `trueskill` name is ruled kept in ADR-0007, and the name question went to the roadmap on 2026-12-30 (ADR-0008, T106 and T19)
+
 > **Scope.** This report closes the run that began on 2026-12-15 with the
 > owner's "get this all done! You are the manager, not a worker" and that the
 > report of 08:28 on that day left open. It was resumed on 2026-12-19,

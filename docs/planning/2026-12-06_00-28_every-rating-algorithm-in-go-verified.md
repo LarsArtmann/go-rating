@@ -604,7 +604,7 @@ bullet per stretch, with the evidence:
   `openskill.ErrOverflow` (`9fc9507`), brought `glicko2` to 100.0% (`808907d`),
   held the 30-line budget (`3fece0b`) and added the gitleaks allowlist
   (`1cf3093`). Evidence: the body of
-  `docs/status/2026-12-22_15-26_data-model-and-code-quality-closeout-status.md`.
+  `docs/status/archived/2026-12-22_15-26_data-model-and-code-quality-closeout-status.md`.
 - 2026-12-22: every gate green on the final tree (`2c31749`, `f27badd`): build,
   vet, race, lint 0 issues, the flake, BuildFlow, the fuzz runs and the three
   docs gates; `TODO_LIST.md` down to 33 rows and two reports archived. Evidence:

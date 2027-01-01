@@ -417,7 +417,7 @@ evidence:
   gitleaks allowlist (`1cf3093`).
 - 2026-12-22: all gates green on `2c31749` and `f27badd`, `TODO_LIST.md` at
   33 rows, two reports archived. Evidence:
-  `docs/status/2026-12-22_15-26_data-model-and-code-quality-closeout-status.md`.
+  `docs/status/archived/2026-12-22_15-26_data-model-and-code-quality-closeout-status.md`.
 - 2026-12-23: the two independent reviews closed 25 findings (core
   `232466e`, `7e18b30`, `1624fe9`; algorithms `3fcbd66` to `d311909`,
   `4e52d56`, `947da7f`, `2997a82`, `eecfe62`, `164d9fe`), the BuildFlow
