@@ -138,6 +138,19 @@ after, err := system.RatePeriod(player, glicko2.Game{Opponent: opponent, Outcome
 // Output: rating 1563.56, deviation 175.40, volatility 0.06
 ```
 
+For a whole roster, `glicko2.RatePeriods` rates one period at once: it takes a map of priors, where a player the map does not list starts from the newcomer skill, and a list of `PeriodGame` values, each game entered once. A player of the map without a game idles.
+
+```go
+system := glicko2.Default()
+priors := map[string]glicko2.Skill{"anna": system.Newcomer(), "bela": system.Newcomer()}
+games := []glicko2.PeriodGame[string]{
+	{Player: "anna", Opponent: "bela", Outcome: rating.Win},
+}
+
+after, err := glicko2.RatePeriods(system, priors, games)
+// Output: anna 1662.31, bela 1337.69
+```
+
 ### Five models behind one API
 
 OpenSkill rates and forecasts with any of its five models; `openskill.Default` is the Plackett-Luce model.
