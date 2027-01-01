@@ -127,6 +127,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - TODO_LIST purge (2027-01-01): T176 — done — the contract of `Predictor.ExpectedScore` names the quantity with more than two sides as the one the doc comment of the system states, and each of the five predicting systems states its quantity: Elo, Glicko and Glicko-2 answer the average of the pairwise expected points, TrueSkill answers two sides only, and OpenSkill the probability of winning the match, normalized to one; the glossary row and the README say the same, and the numbers come from a probe that ran outside the tree
 
+- TODO_LIST purge (2027-01-01): T187 — done — `openskill.Epsilon(epsilon)` sets the draw margin of the two Thurstone-Mosteller models and `openskill.PairingWindow(window)` the window of the two partial pair approximations, with the values of the reference as defaults; `New` rejects the option on a model that never reads the value, an epsilon that is negative or not finite and a window below one; seven pinned rejections, eight reference-run cases at 17 significant digits, an example, three systems of the conformance suite, the oracle lines, the glossary, the feature inventory, the README and this changelog say so
+
 ### Fixed
 
 - `openskill`: the error message test built a skill with `Sigma: 25 / 3`, an integer division that made the sigma 8 where the default is 25 over 3; the four literals read `25.0 / 3` and the pinned message names the real sigma.
