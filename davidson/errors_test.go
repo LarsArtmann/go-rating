@@ -44,7 +44,7 @@ func paths() []errcontract.Path {
 			Name:     "nil option",
 			Sentinel: davidson.ErrInvalidOption,
 			Trigger: func() error {
-				_, err := davidson.Fit(davidson.NewDataset[string](), davidson.Option(nil))
+				_, _, err := davidson.Fit(davidson.NewDataset[string](), davidson.Option(nil))
 
 				return err
 			},
@@ -58,7 +58,7 @@ func paths() []errcontract.Path {
 				data.Add("a", "b")
 				data.Add("a", "b")
 				data.Add("b", "a")
-				_, err := davidson.Fit(data, davidson.Tolerance(2))
+				_, _, err := davidson.Fit(data, davidson.Tolerance(2))
 
 				return err
 			},
@@ -72,7 +72,7 @@ func paths() []errcontract.Path {
 				data.Add("a", "b")
 				data.Add("a", "b")
 				data.Add("b", "a")
-				_, err := davidson.Fit(data, davidson.MaxIterations(0))
+				_, _, err := davidson.Fit(data, davidson.MaxIterations(0))
 
 				return err
 			},
@@ -86,7 +86,7 @@ func paths() []errcontract.Path {
 				data.Add("a", "b")
 				data.Add("a", "b")
 				data.Add("b", "a")
-				_, err := davidson.Fit(data, davidson.MaxIterations(1))
+				_, _, err := davidson.Fit(data, davidson.MaxIterations(1))
 
 				return err
 			},
@@ -100,10 +100,9 @@ func paths() []errcontract.Path {
 				data.Add("a", "b")
 				data.Add("b", "c")
 				data.Add("a", "c")
-				_, err := davidson.LogLikelihood(davidson.Result[string]{
-					Skills: map[string]davidson.Skill{"a": {}, "b": {}, "c": {}},
-					Tie:    -1,
-				}, data)
+				_, err := davidson.LogLikelihood(map[string]davidson.Skill{
+					"a": {}, "b": {}, "c": {},
+				}, -1, data)
 
 				return err
 			},
@@ -113,7 +112,7 @@ func paths() []errcontract.Path {
 			Name:     "no games",
 			Sentinel: davidson.ErrNoGames,
 			Trigger: func() error {
-				_, err := davidson.Fit(davidson.NewDataset[string]())
+				_, _, err := davidson.Fit(davidson.NewDataset[string]())
 
 				return err
 			},
@@ -176,7 +175,7 @@ func paths() []errcontract.Path {
 				data := davidson.NewDataset[string]()
 				data.Add("a", "b")
 				data.Add("c", "d")
-				_, err := davidson.Fit(data)
+				_, _, err := davidson.Fit(data)
 
 				return err
 			},
@@ -191,7 +190,7 @@ func paths() []errcontract.Path {
 				data.Add("y", "x")
 				data.Add("x", "z")
 				data.Add("y", "z")
-				_, err := davidson.Fit(data)
+				_, _, err := davidson.Fit(data)
 
 				return err
 			},
@@ -205,7 +204,7 @@ func paths() []errcontract.Path {
 				data.Add("a", "b")
 				data.Add("b", "c")
 				data.Add("a", "c")
-				_, err := davidson.Fit(data)
+				_, _, err := davidson.Fit(data)
 
 				return err
 			},
@@ -219,10 +218,7 @@ func paths() []errcontract.Path {
 				data.Add("a", "b")
 				data.Add("b", "c")
 				data.Add("a", "c")
-				_, err := davidson.LogLikelihood(davidson.Result[string]{
-					Skills: map[string]davidson.Skill{"a": {}},
-					Tie:    0,
-				}, data)
+				_, err := davidson.LogLikelihood(map[string]davidson.Skill{"a": {}}, 0, data)
 
 				return err
 			},
