@@ -138,6 +138,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - TODO_LIST purge (2027-01-01): T162 — done — the five notes were checked at the head of their repositories: the purge that drops the verdict of a writer-struck row, the manifest that no gate reads and the index that no gate counts hold in docs-gates at its head f146f34 and are filed as its issues 25, 26 and 27, each with a reproduction; the writer that strikes a row of another cell count than its table holds in SKILLS at its head 2877ffd and is filed as its issue 15; the freshness flip is docs-gates issue 21, which now carries the instance of go-rating as a comment
 
+- TODO_LIST purge (2027-01-01): T166 — done — the three notes were checked at the head of SKILLS, 2877ffd, and hold: the status-report skill names a script and an index its checkout does not have, the health report format lets a grouped score stand without the pre-grouping count, and no template of an annotation brief exists beside the writer; the three are filed as one issue of that repository
+
 ### Fixed
 
 - `openskill`: the error message test built a skill with `Sigma: 25 / 3`, an integer division that made the sigma 8 where the default is 25 over 3; the four literals read `25.0 / 3` and the pinned message names the real sigma.
