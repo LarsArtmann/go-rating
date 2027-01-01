@@ -110,6 +110,8 @@ rated, err := system.Rate([]trueskill.Skill{system.Newcomer(), system.Newcomer()
 // Output: 29.40 20.60
 ```
 
+Before the match, `system.Quality(teams)` says how even the pairing is, and `system.PredictWin(teams)` returns each team's probability of finishing first, for any number of teams; with two teams it equals `WinProbability`.
+
 A system that only knows duels rates a match with any number of sides through the `Pairwise` adapter, which replays it as one duel per pair of sides:
 
 ```go
