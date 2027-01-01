@@ -441,8 +441,9 @@ func generatedPeriod(seed int64) (map[string]Skill, []PeriodGame[string]) {
 }
 
 // handBuiltPosteriors rates the period the way a caller without RatePeriods
-// would: one Game list per playing key built from the priors, one RatePeriod
-// call per playing key and Idle for a key without games.
+// would: one Game list per playing key built from the priors, both sides of
+// every game in it, one RatePeriod call per playing key and Idle for a key
+// without games.
 func handBuiltPosteriors(t *testing.T, system *Glicko2, priors map[string]Skill, games []PeriodGame[string]) map[string]Skill {
 	t.Helper()
 
@@ -462,16 +463,22 @@ func handBuiltPosteriors(t *testing.T, system *Glicko2, priors map[string]Skill,
 		var played []Game
 
 		for _, game := range games {
-			if game.Player != key {
-				continue
-			}
+			switch {
+			case game.Player == key:
+				opponent := system.Newcomer()
+				if other, known := priors[game.Opponent]; known {
+					opponent = other
+				}
 
-			opponent := system.Newcomer()
-			if other, known := priors[game.Opponent]; known {
-				opponent = other
-			}
+				played = append(played, Game{Opponent: opponent, Outcome: game.Outcome})
+			case game.Opponent == key:
+				opponent := system.Newcomer()
+				if other, known := priors[game.Player]; known {
+					opponent = other
+				}
 
-			played = append(played, Game{Opponent: opponent, Outcome: game.Outcome})
+				played = append(played, Game{Opponent: opponent, Outcome: game.Outcome.Opposite()})
+			}
 		}
 
 		skill, err := posteriorOf(system, prior, played)
