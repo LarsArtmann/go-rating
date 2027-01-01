@@ -123,3 +123,105 @@ func checkPosteriors(t *testing.T, a, b float64, result rating.Outcome, got []el
 		)
 	}
 }
+
+// fuzzFloor is the rating floor the floored fuzz target rates with.
+const fuzzFloor = 100.0
+
+// FuzzRate_Floored feeds arbitrary ratings and outcomes into a floored Rate:
+// every input must yield either an error or two skills whose ratings are
+// finite and never below the floor, and never a panic.
+func FuzzRate_Floored(f *testing.F) {
+	system, err := elo.New(elo.K(32), elo.Floor(fuzzFloor))
+	if err != nil {
+		f.Fatalf("New(K(32), Floor(%v)) error: %v", fuzzFloor, err)
+	}
+
+	f.Add(1500.0, 1500.0, uint8(rating.Win))
+	f.Add(1500.0, 1500.0, uint8(rating.Loss))
+	f.Add(120.0, 120.0, uint8(rating.Loss))
+	f.Add(110.0, 110.0, uint8(rating.Draw))
+	f.Add(math.NaN(), 1500.0, uint8(rating.Win))
+	f.Add(1500.0, math.Inf(-1), uint8(rating.Loss))
+	f.Add(math.Inf(1), 1500.0, uint8(rating.Draw))
+	f.Add(-1e300, 1e300, uint8(rating.Win))
+	f.Add(1e300, -1e300, uint8(rating.Loss))
+	f.Add(1.7e308, math.MaxFloat64, uint8(rating.Win))
+	f.Add(-1.7e308, -1.7e308, uint8(rating.Loss))
+
+	f.Fuzz(func(t *testing.T, a, b float64, outcome uint8) {
+		result := rating.Outcome(outcome)
+
+		ranks := ranksOf(result)
+		if ranks == nil {
+			return // an unknown outcome has no result the posteriors could agree with
+		}
+
+		got, err := system.Rate([]elo.Skill{{Rating: a}, {Rating: b}}, rating.Match{Ranks: ranks})
+		if err != nil {
+			return // any rejection is acceptable
+		}
+
+		if len(got) != 2 {
+			t.Fatalf("Rate(%v, %v, %v) returned %d skills, want 2", a, b, result, len(got))
+		}
+
+		checkFlooredPosteriors(t, a, b, result, got)
+	})
+}
+
+// checkFlooredPosteriors asserts the posterior ratings of a floored rated
+// match: both stay finite and never below the floor, whatever the priors.
+func checkFlooredPosteriors(t *testing.T, a, b float64, result rating.Outcome, got []elo.Skill) {
+	t.Helper()
+
+	for side, posterior := range got {
+		if !mathx.Finite(posterior.Rating) || posterior.Rating < fuzzFloor {
+			t.Fatalf(
+				"Rate(%v, %v, %v) side %d is %v, want a finite rating of at least %v",
+				a, b, result, side, posterior.Rating, fuzzFloor,
+			)
+		}
+	}
+}
+
+// FuzzRate_Scheduled feeds arbitrary ratings and outcomes into a scheduled
+// Rate: every input must yield either an error or two skills whose ratings
+// move toward the outcome as the plain update's do, and never a panic.
+func FuzzRate_Scheduled(f *testing.F) {
+	system, err := elo.New(elo.K(32), elo.Schedule(elo.Band{From: 1500, K: 10}))
+	if err != nil {
+		f.Fatalf("New(K(32), Schedule(...)) error: %v", err)
+	}
+
+	f.Add(1500.0, 1500.0, uint8(rating.Win))
+	f.Add(1500.0, 1500.0, uint8(rating.Loss))
+	f.Add(1500.0, 1500.0, uint8(rating.Draw))
+	f.Add(1510.0, 1490.0, uint8(rating.Loss))
+	f.Add(1490.0, 1510.0, uint8(rating.Draw))
+	f.Add(math.NaN(), 1500.0, uint8(rating.Win))
+	f.Add(math.Inf(1), 1500.0, uint8(rating.Draw))
+	f.Add(0.0, 1500.0, uint8(rating.Win))
+	f.Add(1500.0, -5.0, uint8(rating.Draw))
+	f.Add(1e300, -1e300, uint8(rating.Win))
+	f.Add(-1e300, 1e300, uint8(rating.Loss))
+
+	f.Fuzz(func(t *testing.T, a, b float64, outcome uint8) {
+		result := rating.Outcome(outcome)
+
+		ranks := ranksOf(result)
+		if ranks == nil {
+			return // an unknown outcome has no result the posteriors could agree with
+		}
+
+		got, err := system.Rate([]elo.Skill{{Rating: a}, {Rating: b}}, rating.Match{Ranks: ranks})
+		if err != nil {
+			return // any rejection is acceptable
+		}
+
+		if len(got) != 2 {
+			t.Fatalf("Rate(%v, %v, %v) returned %d skills, want 2", a, b, result, len(got))
+		}
+
+		checkPosteriors(t, a, b, result, got)
+	})
+}
