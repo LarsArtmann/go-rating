@@ -41,8 +41,8 @@
 
 | Item | State                                                                                                                                                   | What remains                                                 |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| T101 | The annotator died twice on the rolling Z.ai limit (resets stated 09:06:34 and 14:09:42, zones unstated); the session is kept and the task is unchanged | Resume after the reset, then the strict row check and dprint |
-| T66  | The inline health report is printed with this stretch's final message, grounded in the docs-gates battery and the verified stale-claim list             | None; the row closes with the report below                   |
+| ~~T101~~ | ~~The annotator died twice on the rolling Z.ai limit (resets stated 09:06:34 and 14:09:42, zones unstated); the session is kept and the task is unchanged~~ done — closed on 2026-12-27: both archived reports of 2026-12-07 pass the strict row check (the purge entry of T101) | ~~Resume after the reset, then the strict row check and dprint~~ |
+| ~~T66~~  | ~~The inline health report is printed with this stretch's final message, grounded in the docs-gates battery and the verified stale-claim list~~ done — the inline health report was delivered in the conversation of 2026-12-24 and never written to a file | ~~None; the row closes with the report below~~ |
 
 ## c) NOT STARTED
 
@@ -57,17 +57,17 @@ The owner rows stand as the closeout of 2026-12-23 lists them: the name gate and
 
 ## e) WHAT WE SHOULD IMPROVE
 
-1. **Time dispatch waves to the rolling limit**: after one death, wait out the stated reset before resuming, because a resume inside the window re-arms it.
-2. **A verification loop states its expected duration**; a 38-build loop that ends in 2 seconds fails the smell test, and the failure mode (shared extraction directory) is worth a line in the probe gotchas.
-3. **A probe proves it reached the path under test**: assert on the error's code (here: `rating.invalid_skill` against `opponent 0`) before reading anything else off it.
-4. **Correction chains converge only through execution**: both the volatility bound and the inverse cut were written from derivations and stood corrected by one probe each; the probes ran inside a minute, so the order is derivation, probe, write.
+1. ~~**Time dispatch waves to the rolling limit**: after one death, wait out the stated reset before resuming, because a resume inside the window re-arms it.~~ done — superseded by the usage-limit rule: try one resume before the stated reset and stop after one refusal
+2. ~~**A verification loop states its expected duration**; a 38-build loop that ends in 2 seconds fails the smell test, and the failure mode (shared extraction directory) is worth a line in the probe gotchas.~~ done — the rule is in the probe gotcha of `AGENTS.md`: a verification loop states how long it expects to take
+3. ~~**A probe proves it reached the path under test**: assert on the error's code (here: `rating.invalid_skill` against `opponent 0`) before reading anything else off it.~~ done — a probe asserts the code of the error it expects before it reads any data
+4. ~~**Correction chains converge only through execution**: both the volatility bound and the inverse cut were written from derivations and stood corrected by one probe each; the probes ran inside a minute, so the order is derivation, probe, write.~~ done — the rule is the probe gotcha of `AGENTS.md`: derivation, probe, write
 
 ## f) Next things, in execution order
 
-1. Resume T101 after the limit reset and finish the archived report's strikes.
-2. The owner rows of section c, starting with the name gate and the push.
+1. ~~Resume T101 after the limit reset and finish the archived report's strikes.~~ done — 2026-12-27: both archived reports pass check-rows --strict and bare-rows and the naming items are struck
+2. ~~The owner rows of section c, starting with the name gate and the push.~~ done — the tag landed on `3ecff4d` as `v0.1.0` (full release since 2026-12-30) and the owner rows are ruled: T115 done, T03/T105/T34/T32/T122 ruled, T08 closed, T112 done; the name search is the open question "The name of the seeding platform" of ROADMAP.md
 3. ~~`docs-gates run .` and BuildFlow on the tree this report lands in, then the tag when the owner's gates pass.~~ done 2026-12-27: the gates ran on `3ecff4d` (the execution log of the plan, section 13.3), and `v0.1.0` is an annotated tag on that commit
-4. The ROADMAP themes, theme by theme, after the tag.
+4. ~~The ROADMAP themes, theme by theme, after the tag.~~ done — the tag landed at `3ecff4d` and the themes are ruled by ADR-0008 into the feature rows T176 to T190 of TODO_LIST.md
 5. ~~The glicko2 idle-band decision of the new ROADMAP question, before or with the tag.~~ done — decided 2026-12-26: kept, an idle player never ends a rating period with less uncertainty than it brought (ADR-0007)
 
 ## Limits of this report
