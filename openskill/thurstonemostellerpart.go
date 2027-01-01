@@ -2,10 +2,10 @@ package openskill
 
 // thurstoneMostellerPartial is the Thurstone-Mosteller model of Weng and Lin
 // (2011) with partial pairing: each team is compared only with the teams
-// ranked within pairingWindow places of it (in ascending rank order), using the
-// truncated V and W functions when the two teams share a rank, and the summed
-// mean shift and variance shrinkage are divided by the number of those
-// comparisons.
+// ranked within the system's pairing window of it (in ascending rank order),
+// using the truncated V and W functions, which the draw margin Epsilon sets,
+// when the two teams share a rank, and the summed mean shift and variance
+// shrinkage are divided by the number of those comparisons.
 type thurstoneMostellerPartial struct{}
 
 // newThurstoneMostellerPartial returns the Thurstone-Mosteller partial-pairing update rule.

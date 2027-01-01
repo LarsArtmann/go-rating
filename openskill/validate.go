@@ -21,6 +21,8 @@ func (o *OpenSkill) validate() error {
 		positiveProblem("beta", o.beta),
 		nonNegativeProblem("tau", o.tau),
 		belowOneProblem("kappa", o.kappa),
+		nonNegativeProblem("epsilon", o.epsilon),
+		atLeastOneProblem("window", o.window),
 	}
 	problems = slices.DeleteFunc(problems, func(problem string) bool { return problem == "" })
 
@@ -116,6 +118,16 @@ func belowOneProblem(name string, value float64) string {
 
 	if value >= 1 {
 		return fmt.Sprintf("%s is %v, it must be below 1", name, value)
+	}
+
+	return ""
+}
+
+// atLeastOneProblem returns what is wrong with a whole-number setting that
+// must be at least 1, or an empty string when it is valid.
+func atLeastOneProblem(name string, value int) string {
+	if value < 1 {
+		return fmt.Sprintf("%s is %d, it must be at least 1", name, value)
 	}
 
 	return ""

@@ -1,6 +1,58 @@
 package openskill
 
-import "math"
+import (
+	"math"
+	"slices"
+)
+
+// singles wraps every skill in its own one-member team.
+func singles(skills []Skill) [][]Skill {
+	teams := make([][]Skill, len(skills))
+	for i, skill := range skills {
+		teams[i] = []Skill{skill}
+	}
+
+	return teams
+}
+
+// buildSides copies every skill with the dynamics applied, attaches the normalized weights and the rank: the index of its first occurrence in the ascending ranks, and sums the copied skills into the collective rating.
+func buildSides(teams [][]Skill, ranks []int, weights [][]float64, tau float64) []side {
+	sorted := slices.Clone(ranks)
+	slices.Sort(sorted)
+
+	sides := make([]side, len(teams))
+	for i, team := range teams {
+		rank, teamWeights := i, []float64(nil)
+		if ranks != nil {
+			rank = slices.Index(sorted, ranks[i])
+		}
+
+		if weights != nil {
+			teamWeights = normalizeWeights(weights[i])
+		}
+
+		sides[i].rank, sides[i].weights = rank, teamWeights
+
+		for _, skill := range team {
+			skill.Sigma = math.Sqrt(skill.Sigma*skill.Sigma + tau*tau)
+			sides[i].skills = append(sides[i].skills, skill)
+		}
+
+		sides[i].teamRating = ratingOf(sides[i].skills)
+	}
+
+	return sides
+}
+
+// sideRanks returns the rank of every side, in order.
+func sideRanks(sides []side) []int {
+	ranks := make([]int, len(sides))
+	for i, s := range sides {
+		ranks[i] = s.rank
+	}
+
+	return ranks
+}
 
 // fullPairing applies one match to sides given in ascending rank order,
 // comparing every side with every other side of the match.

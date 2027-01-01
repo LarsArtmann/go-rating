@@ -2,8 +2,6 @@ package openskill
 
 import (
 	"fmt"
-	"math"
-	"slices"
 
 	errorfamily "github.com/larsartmann/go-error-family"
 
@@ -28,6 +26,7 @@ const (
 const (
 	defaultMu, defaultSigma, defaultBeta, defaultTau = 25.0, defaultMu / 3, defaultMu / 6, defaultMu / 300
 	defaultKappa, ordinalSigmas, selfWin             = 0.0001, 3, 0.5
+	defaultEpsilon, defaultWindow                    = 0.1, 4
 )
 
 // String returns the lowercase hyphenated name of the model.
@@ -96,6 +95,60 @@ func Kappa(kappa float64) Option {
 	}
 }
 
+// Epsilon sets the draw margin of the two Thurstone-Mosteller models: two
+// sides whose performance difference lies within it count as level. New
+// rejects the option on a model that never reads the margin.
+func Epsilon(epsilon float64) Option {
+	return func(o *OpenSkill) error {
+		if !readsMargin(o.model) {
+			return errorcontext.Of(ErrInvalidOption,
+				"the model never reads the draw margin, so the option would change no "+
+					"result, build the system with ThurstoneMostellerFull or ThurstoneMostellerPartial")
+		}
+
+		o.epsilon = epsilon
+
+		return nil
+	}
+}
+
+// PairingWindow sets the window size of the two partial pair approximations:
+// each side is compared only with the sides ranked this many places away or
+// closer. New rejects the option on a model that never reads the window.
+func PairingWindow(window int) Option {
+	return func(o *OpenSkill) error {
+		if !readsWindow(o.model) {
+			return errorcontext.Of(ErrInvalidOption,
+				"the model never reads the pairing window, so the option would change "+
+					"no result, build the system with BradleyTerryPartial or ThurstoneMostellerPartial")
+		}
+
+		o.window = window
+
+		return nil
+	}
+}
+
+// readsMargin reports whether the model's update reads the draw margin.
+func readsMargin(model rater) bool {
+	switch model.(type) {
+	case thurstoneMostellerFull, thurstoneMostellerPartial:
+		return true
+	}
+
+	return false
+}
+
+// readsWindow reports whether the model's update reads the pairing window.
+func readsWindow(model rater) bool {
+	switch model.(type) {
+	case bradleyTerryPartial, thurstoneMostellerPartial:
+		return true
+	}
+
+	return false
+}
+
 // ErrInvalidOption is returned for a configuration value or skill a system cannot use, for a nil option, and by the zero value of a system and by a nil pointer, which every method treats as the zero value.
 var ErrInvalidOption error = errorfamily.NewRejection("openskill.invalid_option", "invalid option")
 
@@ -123,7 +176,7 @@ var (
 	_ rating.WinPredictor[Skill] = (*OpenSkill)(nil) // OpenSkill predicts wins.
 )
 
-// New returns a system for model configured with options, none of which may be nil. A model outside the five constants returns rating.ErrUnsupported; a value that is not finite or breaks its sign rule, or a nil option, returns an error wrapping ErrInvalidOption.
+// New returns a system for model configured with options, none of which may be nil. A model outside the five constants returns rating.ErrUnsupported; a value that is not finite or breaks its sign rule, a window below one, an option a model never reads, or a nil option, returns an error wrapping ErrInvalidOption.
 func New(model Model, options ...Option) (*OpenSkill, error) {
 	if model > ThurstoneMostellerPartial {
 		return nil, errorcontext.Of(rating.ErrUnsupported,
@@ -139,7 +192,7 @@ func New(model Model, options ...Option) (*OpenSkill, error) {
 	}
 
 	system := &OpenSkill{
-		modelConfig{beta: defaultBeta, kappa: defaultKappa},
+		modelConfig{beta: defaultBeta, kappa: defaultKappa, epsilon: defaultEpsilon, window: defaultWindow},
 		defaultMu,
 		defaultSigma,
 		defaultTau,
@@ -168,16 +221,6 @@ func (o *OpenSkill) Newcomer() Skill {
 	}
 
 	return Skill{Mu: o.mu, Sigma: o.sigma}
-}
-
-// singles wraps every skill in its own one-member team.
-func singles(skills []Skill) [][]Skill {
-	teams := make([][]Skill, len(skills))
-	for i, skill := range skills {
-		teams[i] = []Skill{skill}
-	}
-
-	return teams
 }
 
 // Rate returns the posterior skills after the sides finished the match m, each
@@ -239,45 +282,6 @@ func (o *OpenSkill) rateSides(sides []side) ([][]Skill, error) {
 	}
 
 	return result, nil
-}
-
-// buildSides copies every skill with the dynamics applied, attaches the normalized weights and the rank: the index of its first occurrence in the ascending ranks, and sums the copied skills into the collective rating.
-func buildSides(teams [][]Skill, ranks []int, weights [][]float64, tau float64) []side {
-	sorted := slices.Clone(ranks)
-	slices.Sort(sorted)
-
-	sides := make([]side, len(teams))
-	for i, team := range teams {
-		rank, teamWeights := i, []float64(nil)
-		if ranks != nil {
-			rank = slices.Index(sorted, ranks[i])
-		}
-
-		if weights != nil {
-			teamWeights = normalizeWeights(weights[i])
-		}
-
-		sides[i].rank, sides[i].weights = rank, teamWeights
-
-		for _, skill := range team {
-			skill.Sigma = math.Sqrt(skill.Sigma*skill.Sigma + tau*tau)
-			sides[i].skills = append(sides[i].skills, skill)
-		}
-
-		sides[i].teamRating = ratingOf(sides[i].skills)
-	}
-
-	return sides
-}
-
-// sideRanks returns the rank of every side, in order.
-func sideRanks(sides []side) []int {
-	ranks := make([]int, len(sides))
-	for i, s := range sides {
-		ranks[i] = s.rank
-	}
-
-	return ranks
 }
 
 // sidesFor validates the teams and returns their sides, each with the collective rating summed from its members.

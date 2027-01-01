@@ -2,8 +2,9 @@ package openskill
 
 // bradleyTerryPartial is the Bradley-Terry model of Weng and Lin (2011) with
 // partial pairing: each team is compared only with the teams ranked within
-// pairingWindow places of it (in ascending rank order), and the summed mean
-// shift and variance shrinkage are divided by the number of those comparisons.
+// the system's pairing window of it (in ascending rank order), and the summed
+// mean shift and variance shrinkage are divided by the number of those
+// comparisons.
 type bradleyTerryPartial struct{}
 
 // newBradleyTerryPartial returns the Bradley-Terry partial-pairing update rule.

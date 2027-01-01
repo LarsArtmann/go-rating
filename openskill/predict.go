@@ -72,7 +72,9 @@ func (o *OpenSkill) PredictDraw(teams [][]Skill) (float64, error) {
 	return sum / float64(len(sides)*(len(sides)-1)/2), nil
 }
 
-// ExpectedScore returns each side's probability of winning the match.
+// ExpectedScore returns each side's probability of winning the match. With
+// two sides it is the probability of beating the other side; with more than
+// two sides the probabilities are normalized to sum to one.
 func (o *OpenSkill) ExpectedScore(s []Skill) ([]float64, error) { return o.PredictWin(singles(s)) }
 
 // WinProbability returns the probability that a beats b when draws are impossible.
