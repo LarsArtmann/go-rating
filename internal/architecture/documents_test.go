@@ -40,6 +40,10 @@ var reAnchor = regexp.MustCompile(`#[^#]*$`)
 // reMarkdownFence opens or closes a fenced code block of a Markdown file.
 var reMarkdownFence = regexp.MustCompile("^(```|~~~)")
 
+// reRecordNumber matches a citation that names a decision record by number
+// alone, as the shorthand of the plans does.
+var reRecordNumber = regexp.MustCompile(`^(docs/adr/[0-9]{4})$`)
+
 // citationPlaceholders are the markers of a citation that names no real path.
 var citationPlaceholders = []string{"...", "<", ">", "*", "YYYY", "NN", "SUPERB"}
 
@@ -134,7 +138,7 @@ func markdownViolations(root, file, content string) []string {
 		}
 
 		for _, path := range codeSpanTargets(line) {
-			if !pathExists(filepath.Join(root, path)) {
+			if !pathExists(filepath.Join(root, path)) && !recordNumberExists(root, path) {
 				found = append(found, file+":"+strconv.Itoa(number+1)+": "+path)
 			}
 		}
@@ -233,6 +237,19 @@ func pathExists(path string) bool {
 	return err == nil
 }
 
+// recordNumberExists decides whether a citation that names a decision record
+// by number alone, as docs/adr/0004 does, has a record of that number: one
+// file of the records whose name starts with it.
+func recordNumberExists(root, path string) bool {
+	match := reRecordNumber.FindStringSubmatch(path)
+	if match == nil {
+		return false
+	}
+
+	matches, err := filepath.Glob(filepath.Join(root, match[1]) + "-*.md")
+	return err == nil && len(matches) > 0
+}
+
 // TestCitedDocumentPathsExist requires every path that the decision records
 // and the plans cite as an inline-code span, and every relative link target
 // of those files and of the modularization and review pages, to name a file
@@ -262,9 +279,11 @@ func TestCitedDocumentPathsExistControls(t *testing.T) {
 	root := t.TempDir()
 
 	planted := map[string]string{
-		"docs/planning/plan.md": "The plan of record.\n",
+		"docs/planning/plan.md":    "The plan of record.\n",
+		"docs/adr/0001-example.md": "A record of the planted tree.\n",
 		"docs/adr/record.md": strings.Join([]string{
 			"Good: `docs/planning/plan.md`.",
+			"Number: `docs/adr/0001`.",
 			"Wrong: `docs/adr/missing.md`.",
 			"Struck: ~~`docs/adr/struck.md`~~ stays in the past.",
 			"Placeholder: `docs/adr/<name>.md`.",
