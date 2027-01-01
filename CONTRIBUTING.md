@@ -125,6 +125,26 @@ names the place with `errorcontext.In` when the place matters. `errors.New`,
 No existing message is rewritten by this rule; a message changes only with
 the `Message` row of the message table that pins it.
 
+## Recognizing One Condition across the Batch Models
+
+Every sentinel's error code is `<package>.<condition>`, and `errorfamily.Code(err)`, the code reader go-error-family exports, returns it for any error; the condition is the part after the dot.
+
+| Condition                       | bradleyterry                                                   | davidson                                               | plackettluce                                                  | whr            |
+| ------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------- | -------------- |
+| nil or empty dataset            | `bradleyterry.no_games`                                        | `davidson.no_games`                                    | `plackettluce.no_rankings`                                    | `whr.no_games` |
+| disconnected or unfittable data | `bradleyterry.disconnected`, `bradleyterry.no_finite_estimate` | `davidson.disconnected`, `davidson.no_finite_estimate` | `plackettluce.no_finite_estimate`, `plackettluce.never_first` | none declared  |
+
+The recognizer is a private helper in your own program; this one matches the nil-or-empty row of the table:
+
+```golang
+func emptyDataset(err error) bool {
+	_, condition, _ := strings.Cut(errorfamily.Code(err), ".")
+	return condition == "no_games" || condition == "no_rankings"
+}
+```
+
+For one model, `errors.Is` against that package's sentinel stays the exact check; read the code only when the model is chosen at runtime.
+
 ## Adding a Rating System
 
 1. **Implement the core contract.** Create a package (say `myalgo/`) with a
