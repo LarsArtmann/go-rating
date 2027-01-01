@@ -8,12 +8,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- `internal/architecture`: `TestCitedDocumentPathsExist`, the gate for the paths the decision records and the plans cite. A path in inline code under `docs/` in a file of `docs/adr/` or `docs/planning/`, and every relative link of the HTML snapshots under `docs/modularization/` and `docs/reviews/`, must name a file or directory of the tree; a struck span, a placeholder and a path of another repository are skipped.
+- The eighth decision record, `docs/adr/0008-the-twenty-one-blocked-rows-ruled-under-the-delegation.md`: the twenty-one blocked rows of the backlog, ruled on 2026-12-30 under the owner's delegation.
 - `bradleyterry`, `plackettluce` and `davidson`: a `BenchmarkFit` over a dataset of one comparison between every two of twenty competitors, a fifth of the rounds as ties for Davidson.
 - `openskill`: `BenchmarkRateTeams_EveryModel`, one sub-benchmark per Weng-Lin model on the same four-side match.
 - The seventh decision record, `docs/adr/0007-the-questions-of-the-roadmap-decided-under-the-delegation.md`: the seventeen questions that stood under Open questions of `ROADMAP.md` are decided under the delegation of 2026-12-26, and the roadmap keeps its two open questions, direction and raw ideas.
 
 ### Changed
 
+- `internal/architecture`: `TestImportsRunDownward` names the line of a forbidden import, in the form `path:line`.
+- `bradleyterry`: the two fit-time rejections state what was found. A nil dataset and an empty one return different messages, and a disconnected dataset names its counts; the sentinels, their codes and the rejection order are unchanged.
+- `v0.1.0` is a full release since 2026-12-30, and GitHub shows it as the latest release; it had been a pre-release since 2026-12-27.
 - TODO_LIST purge (2026-12-27): T06 — closed: closed on the record 2026-12-27: the `trueskill` name was ruled on 2026-12-26 (kept, with a trademark note in the package comment), and the first release was tagged on `3ecff4d` without the seeding-name search, which no session can run until the owner names the platform (ruling under Open questions in `ROADMAP.md`)
 - TODO_LIST purge (2026-12-27): T07 — closed: done: `v0.1.0` is an annotated tag on `3ecff4d`, pushed on 2026-12-27; CI run 52033513048 on that commit is green with its nine fuzz jobs, the proxy serves the version and a clean `go get` builds and runs, pkg.go.dev renders `type Game = duel.Game[Skill]` of `glicko2` with its doc comment, and the GitHub release is a pre-release
 - TODO_LIST purge (2026-12-27): T93 — closed: filed 2026-12-27 as `Artmann-Technologies/docs-gates#23`, after a check of `internal/docsannotate/items.go` at `0893fc4` and a repro with the installed binary: the number-cell verdict row is merged into the open row above and its path is reported
