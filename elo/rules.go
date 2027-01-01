@@ -88,11 +88,21 @@ func (e *Elo) validateFloor() error {
 	}
 
 	if !mathx.Finite(e.floor) {
-		return errorcontext.Of(ErrInvalidOption, "floor is %v, it must be finite, so give a finite floor below the initial rating %v", e.floor, e.initial)
+		return errorcontext.Of(
+			ErrInvalidOption,
+			"floor is %v, it must be finite, so give a finite floor below the initial rating %v",
+			e.floor,
+			e.initial,
+		)
 	}
 
 	if e.floor >= e.initial {
-		return errorcontext.Of(ErrInvalidOption, "floor is %v, it must be below the initial rating %v, so lower the floor or raise the initial rating", e.floor, e.initial)
+		return errorcontext.Of(
+			ErrInvalidOption,
+			"floor is %v, it must be below the initial rating %v, so lower the floor or raise the initial rating",
+			e.floor,
+			e.initial,
+		)
 	}
 
 	return nil
@@ -103,15 +113,32 @@ func (e *Elo) validateFloor() error {
 func (e *Elo) validateBands() error {
 	for i, band := range e.bands[:e.bandCount] {
 		if !mathx.Finite(band.From) {
-			return errorcontext.Of(ErrInvalidOption, "band %d has From %v, it must be finite, so give every band a finite lower bound", i, band.From)
+			return errorcontext.Of(
+				ErrInvalidOption,
+				"band %d has From %v, it must be finite, so give every band a finite lower bound",
+				i,
+				band.From,
+			)
 		}
 
 		if !mathx.Finite(band.K) || band.K <= 0 {
-			return errorcontext.Of(ErrInvalidOption, "band %d has K %v, it must be finite and positive, so give every band a positive K factor", i, band.K)
+			return errorcontext.Of(
+				ErrInvalidOption,
+				"band %d has K %v, it must be finite and positive, so give every band a positive K factor",
+				i,
+				band.K,
+			)
 		}
 
 		if i > 0 && band.From <= e.bands[i-1].From {
-			return errorcontext.Of(ErrInvalidOption, "band %d has From %v, it must be greater than band %d's From %v, so list the bands by From from the lowest upward", i, band.From, i-1, e.bands[i-1].From)
+			return errorcontext.Of(
+				ErrInvalidOption,
+				"band %d has From %v, it must be greater than band %d's From %v, so list the bands by From from the lowest upward",
+				i,
+				band.From,
+				i-1,
+				e.bands[i-1].From,
+			)
 		}
 	}
 
