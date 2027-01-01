@@ -1526,6 +1526,18 @@
           <li><strong>A link to a file that did not exist.</strong> The proposal pointed at this plan before the plan was written, and the link check of BuildFlow said so until this file landed.</li>
         </ul>
 
+          <div class="callout callout-teal">
+          <strong>Amendment of 2027-01-01</strong>
+          One cell of the verification table is imprecise: the guards on the
+          scratch copy failed "by file and line": the guard names the file, the
+          import and the reason, no line number. The message is built at
+          <code>internal/architecture/layers_test.go:129</code> from the two
+          layers; the correction was made on 2026-12-25 as finding F8 of
+          <code>docs/reviews/2026-12-25_06-40_brutal-self-review.html</code>, and
+          the guard stays as it is. Everything else in this plan was re-verified
+          against the commits it names and holds.
+          </div>
+
         <footer class="footer">
           Written 2026-12-24 &middot; the tasks ran against the tree of that day, measured from commit 39dd9f4
         </footer>

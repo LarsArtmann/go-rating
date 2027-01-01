@@ -1809,6 +1809,20 @@
           an algorithm can import it.
         </div>
 
+          <div class="callout callout-solution">
+          <strong>Amendment of 2027-01-01.</strong> One claim of the
+          breaking-change section is overtaken: <code>rating.InputRanks</code> and
+          <code>rating.RankOrder</code> are no longer public and the open question
+          is answered. Ruled 2026-12-26 in
+          <code>docs/adr/0007-the-questions-of-the-roadmap-decided-under-the-delegation.md</code>:
+          both moved to <code>internal/matchranks</code> (created
+          <code>1809545</code>, the rating declarations removed in
+          <code>4fcbe04</code>); <code>rating/pairwise.go:68</code> calls
+          <code>matchranks.InputRanks</code> today, and <code>ROADMAP.md</code>
+          holds no question about them. Every other statement of this page was
+          re-measured against the tree of <code>39dd9f4</code> and holds.
+          </div>
+
         <footer class="footer">
           Written 2026-12-23 to 2026-12-24 and amended after the execution &middot; measured at commit 39dd9f4 of 2026-12-23 23:21 CET
         </footer>

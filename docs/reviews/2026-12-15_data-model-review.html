@@ -935,6 +935,27 @@
           on 2026-12-28.
         </div>
 
+          <div class="callout callout-teal">
+          <strong>Amendment of 2027-01-01</strong>
+          Two pointers of the amendment of 2026-12-28 have moved, and the M14 row
+          has closed. The ruling on <code>Outcome</code> no longer stands in
+          <code>ROADMAP.md</code> but in
+          <code>docs/adr/0007-the-questions-of-the-roadmap-decided-under-the-delegation.md</code>
+          (ruled 2026-12-26): <code>Outcome</code> stays an open enumeration. Row
+          T137 has left <code>TODO_LIST.md</code>: M14 was ruled on 2026-12-30 in
+          ADR-0008 and done the same day as row T177. The result of a fit has one
+          shape now, not three: <code>davidson.Fit</code> returns the skills and
+          the tie parameter as two values
+          (<code>davidson/davidson.go:228</code>), <code>Result[K]</code> is
+          removed, and <code>davidson.LogLikelihood</code> takes skills, tie and
+          dataset (<code>davidson/davidson.go:254</code>);
+          <code>ROADMAP.md</code> records the ruling ("One shape for the result of
+          a fit: done on 2026-12-30") and the purge of T137 in
+          <code>CHANGELOG.md</code> carries the verdict. Everything else on this
+          page was re-verified against the tree of 2026-12-15
+          (<code>a251d21</code>) and holds.
+          </div>
+
         <!-- Numbers -->
         <section id="scorecard" class="scorecard">
           <div class="score-card">
