@@ -11,13 +11,17 @@ import (
 // optionCases holds, per option setting, the flattened posterior of six newcomer teams of
 // sizes 1,2,1,1,2,1 rated with ranks 3,1,4,0,5,2, from the pinned openskill.py reference
 // (commit 65a675d21d9a0d5405731385e83be9aa781537ec) at 17 significant digits, with the
-// margin epsilon on both Thurstone-Mosteller models and the window_size on both partial
-// models each moved off its default (0.1 and 4). The margin moves only the two
+// margin epsilon on both Thurstone-Mosteller models, the window_size on both partial
+// models and the kappa floor on the full Bradley-Terry model each moved off its default
+// (0.1, 4 and 0.0001). The margin moves only the two
 // Thurstone-Mosteller posteriors; a window of 1 leaves the top side one comparison and a
 // window of 8, past the six ranks, lets every side see every side while the update still
 // averages, so both partial models stay below their full siblings' spread (BT winner
 // 28.71 at window 1 and 28.06 at window 8 against 40.32 full; TM 28.05 and 27.49
-// against 55.80 full).
+// against 55.80 full). The kappa row comes from the run that
+// python3 /home/lars/.cache/go-rating/refs/run_t184_kappa.py prints: at 0.9 the floor
+// binds on every member of the full Bradley-Terry update and holds every posterior sigma
+// at one same floored value while every mean keeps the value of the default run.
 var optionCases = []struct {
 	name     string
 	model    Model
@@ -126,6 +130,19 @@ var optionCases = []struct {
 			{22.242484516806414, 8.2536444215937745},
 			{22.242484516806414, 8.2536444215937745},
 			{25.868646316332786, 8.2638698668616346},
+		},
+	},
+	{
+		name: "kappa 0.9, full pairing", model: BradleyTerryFull, options: []Option{Kappa(0.9)},
+		expected: []Skill{
+			{25.326985899681361, 7.9060894252468454},
+			{25.494152395731657, 7.9060894252468454},
+			{25.494152395731657, 7.9060894252468454},
+			{20.056206913400363, 7.9060894252468454},
+			{40.323152431815657, 7.9060894252468454},
+			{8.2017374734086097, 7.9060894252468454},
+			{8.2017374734086097, 7.9060894252468454},
+			{30.597764885962356, 7.9060894252468454},
 		},
 	},
 }
