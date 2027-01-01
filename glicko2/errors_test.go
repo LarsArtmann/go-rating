@@ -29,6 +29,7 @@ func sentinels() []errcontract.Sentinel {
 	return []errcontract.Sentinel{
 		errcontract.Rejection("glicko2.invalid_option", glicko2.ErrInvalidOption),
 		errcontract.Rejection("glicko2.no_convergence", glicko2.ErrNoConvergence),
+		errcontract.Rejection("glicko2.self_game", glicko2.ErrSelfGame),
 	}
 }
 
@@ -162,6 +163,47 @@ func paths() []errcontract.Path {
 			},
 			Message: "the rating is +Inf, the deviation is 2.086873833145476e+156 and the volatility is 9.999999999999973e+154, " +
 				"the rating must be finite and the deviation and the volatility positive and finite",
+		},
+		{
+			Name:     "self game",
+			Sentinel: glicko2.ErrSelfGame,
+			Trigger: func() error {
+				system := glicko2.Default()
+				priors := map[string]glicko2.Skill{"anna": system.Newcomer()}
+				_, err := glicko2.RatePeriods(system, priors,
+					[]glicko2.PeriodGame[string]{{Player: "anna", Opponent: "anna", Outcome: rating.Win}})
+
+				return err
+			},
+			Message: "game 0 pits anna against itself",
+		},
+		{
+			Name:     "NaN prior rating of a keyed period",
+			Sentinel: rating.ErrInvalidSkill,
+			Trigger: func() error {
+				system := glicko2.Default()
+				priors := map[string]glicko2.Skill{
+					"anna": {Rating: math.NaN(), Deviation: 350, Volatility: 0.06},
+					"bela": system.Newcomer(),
+				}
+
+				_, err := glicko2.RatePeriods(system, priors,
+					[]glicko2.PeriodGame[string]{{Player: "anna", Opponent: "bela", Outcome: rating.Win}})
+
+				return err
+			},
+			Message: "player anna: rating is NaN, deviation is 350 and volatility is 0.06, they must be finite",
+		},
+		{
+			Name:     "NaN key of a keyed period",
+			Sentinel: rating.ErrInvalidKey,
+			Trigger: func() error {
+				game := glicko2.PeriodGame[float64]{Player: math.NaN(), Opponent: 2, Outcome: rating.Win}
+				_, err := glicko2.RatePeriods(glicko2.Default(), nil, []glicko2.PeriodGame[float64]{game})
+
+				return err
+			},
+			Message: "the player of game 0: the key NaN does not compare equal to itself, so no result map can find it again",
 		},
 	}
 }
