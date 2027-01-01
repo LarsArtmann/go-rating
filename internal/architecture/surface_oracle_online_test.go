@@ -67,6 +67,7 @@ var onlineSurface = map[string][]string{
 		"var ErrNoConvergence error",
 	},
 	"trueskill": {
+		"method TrueSkill.PredictWin func(teams [][]Skill) ([]float64, error)",
 		"method TrueSkill.Quality func(teams [][]Skill) float64",
 		"method TrueSkill.Expose func(skill Skill) float64",
 		"method TrueSkill.ExpectedScore func(skills []Skill) ([]float64, error)",
