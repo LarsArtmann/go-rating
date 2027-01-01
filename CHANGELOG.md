@@ -144,6 +144,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - TODO_LIST purge (2027-01-01): T185 — done — both references ran outside the tree on 2027-01-01, and two notes record every vector with the command that printed it: Elo-MMR from the repository of its authors at f6f83bb under the MIT licence on five hand-written rounds, where the probe in the cache directory agrees within 1e-9 on every round and passes `ratingtest.Assert` and `ratingtest.Recovery`; TrueSkill 2 from the Erlang reference at 62e88a3 under the MIT licence with a green suite, the anchor within the tolerance of `trueskill`, and a second reading from the Kotlin implementation at 6faf553 under the Apache licence that agrees within 1e-8; the two packages wait for their consumers
 
+- TODO_LIST purge (2027-01-01): T183 — done — the documentation website stands in a repository of its own, `LarsArtmann/go-rating.lars.software` (private, because it carries the proprietary licence of the fleet template), scaffolded with the template CLI: its check passes, and a generator writes every page from the published source of v0.1.0 in the module cache, the examples with their asserted output, the verified values of the golden files, the README table of choosing an algorithm, the hero code of one `Example` and the error reference by erraudit, each page pinned by a golden of the site, so no number on the site is typed by hand; the site is deployed at `gorating.web.app` and the go-live of `go-rating.lars.software` is row T191
+
 ### Fixed
 
 - `openskill`: the error message test built a skill with `Sigma: 25 / 3`, an integer division that made the sigma 8 where the default is 25 over 3; the four literals read `25.0 / 3` and the pinned message names the real sigma.
