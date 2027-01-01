@@ -39,8 +39,7 @@ var reAnchor = regexp.MustCompile(`#[^#]*$`)
 // reMarkdownFence opens or closes a fenced code block of a Markdown file.
 var reMarkdownFence = regexp.MustCompile("^(```|~~~)")
 
-// reRecordNumber matches a citation that names a decision record by number
-// alone, as the shorthand of the plans does.
+// reRecordNumber matches a citation that names a record by number alone.
 var reRecordNumber = regexp.MustCompile(`^(docs/adr/[0-9]{4})$`)
 
 // citationPlaceholders are the markers of a citation that names no real path.
@@ -50,8 +49,7 @@ var citationPlaceholders = []string{"...", "<", ">", "*", "YYYY", "NN", "SUPERB"
 var absoluteTargets = []string{"http:", "https:", "mailto:", "#", "/"}
 
 // citedPathViolations applies the document path gate below root and returns
-// one line per citation that names nothing, each as file:line: path, and a
-// final line with the count.
+// one line per broken citation, each as file:line: path, and a count line.
 func citedPathViolations(root string) ([]string, error) {
 	var found []string
 
@@ -83,7 +81,7 @@ func citedPathViolations(root string) ([]string, error) {
 }
 
 // citedViolationsBelow applies one check to every file of one suffix below
-// dir, which it reads only where it exists.
+// dir, read only where the directory exists.
 func citedViolationsBelow(root, dir, suffix string, check func(string, string, string) []string) ([]string, error) {
 	base := filepath.Join(root, dir)
 
@@ -119,9 +117,8 @@ func citedViolationsBelow(root, dir, suffix string, check func(string, string, s
 }
 
 // markdownViolations returns every citation of one Markdown file that names
-// nothing: an inline-code span that starts with docs/ and a Markdown link
-// target that is relative, each resolved from the file. A fenced code block
-// holds code, not citations, so its lines stay unread.
+// nothing: a docs/ inline-code span and a relative link target, each resolved
+// from the file. A fenced code block holds code, so its lines stay unread.
 func markdownViolations(root, file, content string) []string {
 	var found []string
 
@@ -183,8 +180,7 @@ func htmlViolations(root, file, content string) []string {
 	return found
 }
 
-// docNames lists with one walk of docs the names that exist directly below
-// it: the home of every path a citation of the documents may start from.
+// docNames lists the names that exist directly below docs of one root.
 func docNames(root string) []string {
 	entries, err := os.ReadDir(filepath.Join(root, "docs"))
 	if err != nil {
@@ -204,9 +200,7 @@ func docNames(root string) []string {
 
 // codeSpanTargets returns the stripped paths of the inline-code spans of a
 // line that the citation rule reads: one that starts with docs/, whose first
-// segment names an entry of docs, so a path of another repository or a
-// directory only planned stays out, and that no struck span of the line
-// holds.
+// segment names an entry of docs, and that no struck span of the line holds.
 func codeSpanTargets(line string, docNames []string) []string {
 	unstruck := reStruckSpan.ReplaceAllStringFunc(line, func(struck string) string {
 		return strings.Repeat(" ", len(struck))
@@ -247,8 +241,7 @@ func containsPlaceholder(raw string) bool {
 }
 
 // startsInDocs decides whether a citation starts in docs of the tree: its
-// first segment after docs/ must name an entry that docs holds, so a path of
-// another repository or a directory only planned stays out of the gate.
+// first segment after docs/ must name an entry that docs holds.
 func startsInDocs(raw string, docNames []string) bool {
 	if !strings.HasPrefix(raw, "docs/") {
 		return false
@@ -292,9 +285,8 @@ func pathExists(path string) bool {
 	return err == nil
 }
 
-// recordNumberExists decides whether a citation that names a decision record
-// by number alone, as docs/adr/0004 does, has a record of that number: one
-// file of the records whose name starts with it.
+// recordNumberExists decides whether a citation that names a record by
+// number alone, as docs/adr/0004 does, has a record of that number.
 func recordNumberExists(root, path string) bool {
 	match := reRecordNumber.FindStringSubmatch(path)
 	if match == nil {
