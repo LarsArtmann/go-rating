@@ -25,8 +25,15 @@ type comparisons[K comparable] struct {
 // prepared validates data and spreads its counts over the first-seen order:
 // wins, ties, per-competitor totals, and the comparison graph.
 func prepared[K comparable](data *Dataset[K]) (*comparisons[K], error) {
-	if data == nil || data.games == 0 {
-		return nil, ErrNoGames
+	switch {
+	case data == nil:
+		return nil, errorcontext.Of(ErrNoGames,
+			"no games to fit: the dataset is nil, so there is nothing to estimate; "+
+				"record at least one game with Add or AddTie first")
+	case data.games == 0:
+		return nil, errorcontext.Of(ErrNoGames,
+			"no games to fit: the dataset holds 0 competitors and 0 games, "+
+				"so there is nothing to estimate; record at least one game with Add or AddTie first")
 	}
 
 	size := len(data.roster.Competitors())
@@ -42,7 +49,11 @@ func prepared[K comparable](data *Dataset[K]) (*comparisons[K], error) {
 	counts.spread(data)
 
 	if !counts.connected() {
-		return nil, ErrDisconnected
+		return nil, errorcontext.Of(ErrDisconnected,
+			"the comparison graph over %d competitors and %d games (%d ties) is not connected, "+
+				"so the abilities cannot all be estimated; record games that connect "+
+				"every competitor to the others",
+			size, data.games, data.tieCount)
 	}
 
 	return counts, nil
