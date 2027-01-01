@@ -184,7 +184,11 @@ func TestRatePeriods_RejectsKeys(t *testing.T) {
 			},
 			rating.ErrInvalidKey,
 		},
-		{"self game of a valid key", play(PeriodGame[float64]{Player: 2, Opponent: 2, Outcome: rating.Win}), ErrSelfGame},
+		{
+			"self game of a valid key",
+			play(PeriodGame[float64]{Player: 2, Opponent: 2, Outcome: rating.Win}),
+			ErrSelfGame,
+		},
 	}
 
 	for _, tc := range cases {
