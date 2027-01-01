@@ -98,9 +98,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - TODO_LIST purge (2027-01-01): T19 — ruled on 2026-12-30 in ADR-0008: with T106 it became the open question "The name of the seeding platform" of `ROADMAP.md`
 - TODO_LIST purge (2027-01-01): T18, T50 — recorded 2027-01-01: both rows left `TODO_LIST.md` without an entry, T50 at `b3c39a8` on 2026-12-22 and T18 at `42bd57c` on 2026-12-23; two live reports cite them, and this line is the record
 
-- TODO_LIST purge (2027-01-01): T165 — done — done — the tool close-row under the cache directory of this project closes one row in one step: the strike of the writer, the purge, the repair of the purge entry, the re-pointing of what the freshness audit flags, and the gates; its self-test passes, and it closed the twenty-seven rows of 2027-01-01
+- TODO_LIST purge (2027-01-01): T165 — done 2027-01-01: the tool close-row under the cache directory of this project closes one row in one step: the strike of the writer, the purge, the repair of the purge entry, the re-pointing of what the freshness audit flags, and the gates; its self-test passes, and it closed the twenty-seven rows of 2027-01-01
 
-- TODO_LIST purge (2027-01-01): T177 — done — done — `davidson.Fit` returns the skills of every competitor and the tie parameter, `Result[K]` is removed, the surface oracle counts 286 lines, and the glossary, the roadmap, the feature inventory and this changelog say so
+- TODO_LIST purge (2027-01-01): T177 — done 2027-01-01: `davidson.Fit` returns the skills of every competitor and the tie parameter, `Result[K]` is removed, the surface oracle counts 286 lines, and the glossary, the roadmap, the feature inventory and this changelog say so
 
 ### Fixed
 
