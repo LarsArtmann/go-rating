@@ -44,6 +44,12 @@ var onlineSurface = map[string][]string{
 		"method Glicko.Idle func(player Skill, periods int) (Skill, error)",
 	},
 	"glicko2": {
+		"var ErrSelfGame error",
+		"struct PeriodGame[K comparable]",
+		"field PeriodGame.Player K `json:\"player\"`",
+		"field PeriodGame.Opponent K `json:\"opponent\"`",
+		"field PeriodGame.Outcome rating.Outcome `json:\"outcome\"`",
+		"func RatePeriods[K comparable](system *Glicko2, priors map[K]Skill, games []PeriodGame[K]) (map[K]Skill, error)",
 		"struct Skill",
 		"field Skill.Rating float64 `json:\"rating\"`",
 		"field Skill.Deviation float64 `json:\"deviation\"`",
