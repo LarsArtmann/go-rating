@@ -36,11 +36,12 @@ executed reference implementation.
 
 ### 3. Reach
 
-- Documentation website: a pkg.go.dev companion with the verification story per algorithm. Design note of 2026-12-27: `docs/planning/2026-12-27_05-00_documentation-website-decision.md`; the ruling is `TODO_LIST.md` T151.
-- The second release (a raw idea): decide its theme from the ruled design notes of
-  2026-12-27, the fit result shape, the rejected-input rule, TrueSkill prediction,
-  Elo presets, the error message template and the meaning of the expected score,
-  and write it here; until then the code of the first release is the contract.
+- Documentation website: a pkg.go.dev companion with the verification story per algorithm. Design note of 2026-12-27: `docs/planning/2026-12-27_05-00_documentation-website-decision.md`; ruled in [ADR-0008](docs/adr/0008-the-twenty-one-blocked-rows-ruled-under-the-delegation.md) on 2026-12-30, with the subdomain `go-rating.lars.software`, a repository of its own and generated pages first; the first slice is row T183 of `TODO_LIST.md`.
+- The second release: its theme is the follow-up work of the rulings of 2026-12-30,
+  rows T176 to T190 of `TODO_LIST.md`
+  ([ADR-0008](docs/adr/0008-the-twenty-one-blocked-rows-ruled-under-the-delegation.md)),
+  among them the second breaking change of the library, the result shape of
+  `davidson.Fit`; until then the code of the first release is the contract.
 - Migration of the seeding platform to this library. The work belongs to that
   platform's own backlog, and the platform is never named in this repository.
 
@@ -82,8 +83,10 @@ and [ADR-0007](docs/adr/0007-the-questions-of-the-roadmap-decided-under-the-dele
 Each question here is the owner's to answer; none of them blocks the library.
 
 The seventeen questions this list held until 2026-12-28 are decided in
-[ADR-0007](docs/adr/0007-the-questions-of-the-roadmap-decided-under-the-delegation.md);
-two are still open:
+[ADR-0007](docs/adr/0007-the-questions-of-the-roadmap-decided-under-the-delegation.md),
+and the twenty-one blocked rows of the backlog are ruled in
+[ADR-0008](docs/adr/0008-the-twenty-one-blocked-rows-ruled-under-the-delegation.md);
+four are still open:
 
 - Per-package review documents under `docs/reviews/`. The reviews since
   2026-12-15 covered the packages as a whole: the data-model review of
@@ -95,6 +98,14 @@ two are still open:
   whether it can name the files (the question comes from section f, item 44,
   of `docs/status/archived/2026-12-08_13-58_go-rating-planning-status.md`;
   the history cleanup it also asked for is decided below).
+- The name of the seeding platform. This library was seeded from a platform
+  whose name must never be written in this repository, and the rule of
+  `AGENTS.md` says that somebody searches the tree for that name before a
+  push. A follow-up entry for the platform's own rating package belongs in
+  that platform's backlog. Asked on 2026-12-30, the owner did not recognize
+  the task, so no session holds the name. Does the owner run the search and
+  file the entry, or is the rule retired? (The rows T106 and T19 until
+  2026-12-30; ADR-0008.)
 
 ## Non-goals
 
