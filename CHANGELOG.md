@@ -108,6 +108,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - TODO_LIST purge (2027-01-01): T186 — done 2027-01-01: `glicko2.RatePeriods` with `PeriodGame[K]` rates one period for a whole roster: a player the map of priors does not list starts from the newcomer skill, a player without a game idles, and a self-game returns `ErrSelfGame`; pinned by a golden case, a property against `RatePeriod` and `Idle`, a fuzz target and an example, and the oracle, the README, the glossary, the feature inventory and this changelog say so
 
+- TODO_LIST purge (2027-01-01): T190 — done — done — the 32 dated narratives of `AGENTS.md` moved whole to `docs/history/2027-01-01_incident-narratives-moved-from-agents-md.md`, every rule they carry stays in `AGENTS.md` as one line with a pointer of the form (narrative: N), the coverage script lists no lost sentence of the 204 before, and the file went from 37377 to 34005 bytes
+
 ### Fixed
 
 - `openskill`: the error message test built a skill with `Sigma: 25 / 3`, an integer division that made the sigma 8 where the default is 25 over 3; the four literals read `25.0 / 3` and the pinned message names the real sigma.
