@@ -32,6 +32,17 @@ func sentinels() []errcontract.Sentinel {
 	}
 }
 
+// tooManyBands builds one band more than a schedule can hold, all of them
+// valid, so only the count is wrong.
+func tooManyBands() []elo.Band {
+	bands := make([]elo.Band, 9)
+	for i := range bands {
+		bands[i] = elo.Band{From: float64(i) * 100, K: 10}
+	}
+
+	return bands
+}
+
 // paths lists every error path of the package, the options first.
 func paths() []errcontract.Path {
 	return []errcontract.Path{
@@ -74,6 +85,66 @@ func paths() []errcontract.Path {
 				return err
 			},
 			Message: "home advantage is +Inf, it must be finite",
+		},
+		{
+			Name:     "NaN floor",
+			Sentinel: elo.ErrInvalidOption,
+			Trigger: func() error {
+				_, err := elo.New(elo.Floor(math.NaN()))
+
+				return err
+			},
+			Message: "floor is NaN, it must be finite, so give a finite floor below the initial rating 1500",
+		},
+		{
+			Name:     "floor at the initial rating",
+			Sentinel: elo.ErrInvalidOption,
+			Trigger: func() error {
+				_, err := elo.New(elo.Floor(1500))
+
+				return err
+			},
+			Message: "floor is 1500, it must be below the initial rating 1500, so lower the floor or raise the initial rating",
+		},
+		{
+			Name:     "NaN band K",
+			Sentinel: elo.ErrInvalidOption,
+			Trigger: func() error {
+				_, err := elo.New(elo.Schedule(elo.Band{From: 2400, K: math.NaN()}))
+
+				return err
+			},
+			Message: "band 0 has K NaN, it must be finite and positive, so give every band a positive K factor",
+		},
+		{
+			Name:     "NaN band lower bound",
+			Sentinel: elo.ErrInvalidOption,
+			Trigger: func() error {
+				_, err := elo.New(elo.Schedule(elo.Band{From: math.NaN(), K: 10}))
+
+				return err
+			},
+			Message: "band 0 has From NaN, it must be finite, so give every band a finite lower bound",
+		},
+		{
+			Name:     "band below the band before it",
+			Sentinel: elo.ErrInvalidOption,
+			Trigger: func() error {
+				_, err := elo.New(elo.Schedule(elo.Band{From: 2400, K: 10}, elo.Band{From: 1600, K: 20}))
+
+				return err
+			},
+			Message: "band 1 has From 1600, it must be greater than band 0's From 2400, so list the bands by From from the lowest upward",
+		},
+		{
+			Name:     "too many bands",
+			Sentinel: elo.ErrInvalidOption,
+			Trigger: func() error {
+				_, err := elo.New(elo.Schedule(tooManyBands()...))
+
+				return err
+			},
+			Message: "the schedule has 9 bands, at most 8 fit, so pass at most 8 bands",
 		},
 		{
 			Name:     "unknown outcome",

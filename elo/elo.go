@@ -60,11 +60,17 @@ func (s Skill) Score() float64 {
 // Elo is the classic Elo rating system: it rates duels directly and matches
 // with any number of sides through rating.Pairwise. A system comes from New
 // or Default; Duel, Rate and ExpectedScore reject the zero value with an
-// error wrapping ErrInvalidOption.
+// error wrapping ErrInvalidOption. The K factor, its schedule of bands and
+// the rating floor are settings of the system, so the zero value stays
+// comparable and a system without them rates as the classic update does.
 type Elo struct {
 	k             float64
 	initial       float64
 	homeAdvantage float64
+	floor         float64
+	hasFloor      bool
+	bands         [maxBands]Band
+	bandCount     int
 }
 
 // Option changes one setting of an Elo system while New builds it.
@@ -102,8 +108,10 @@ func HomeAdvantage(advantage float64) Option {
 // New returns an Elo system configured by the options in order on top of
 // Default's settings, and validates the result afterwards: K must be finite
 // and greater than zero, the initial rating and the home advantage must be
-// finite, and no option may be nil. Anything else is an error wrapping
-// ErrInvalidOption that names the offending value or option.
+// finite, a floor must be finite and below the initial rating, and a schedule
+// band must have a finite lower bound and a positive K factor with the bands
+// ordered by that bound. No option may be nil. Anything else is an error
+// wrapping ErrInvalidOption that names the offending value or option.
 func New(options ...Option) (*Elo, error) {
 	system := Default()
 
@@ -127,24 +135,15 @@ func New(options ...Option) (*Elo, error) {
 // Default returns an Elo system with the classic settings: K factor 32,
 // initial rating 1500 and home advantage 0.
 func Default() *Elo {
-	return &Elo{k: defaultK, initial: defaultRating, homeAdvantage: defaultAdvantage}
-}
-
-// validate rejects a configuration Elo cannot rate with.
-func (e *Elo) validate() error {
-	if !mathx.Finite(e.k) || e.k <= 0 {
-		return errorcontext.Of(ErrInvalidOption, "k is %v, it must be finite and positive", e.k)
+	return &Elo{
+		k:             defaultK,
+		initial:       defaultRating,
+		homeAdvantage: defaultAdvantage,
+		floor:         0,
+		hasFloor:      false,
+		bands:         [maxBands]Band{},
+		bandCount:     0,
 	}
-
-	if !mathx.Finite(e.initial) {
-		return errorcontext.Of(ErrInvalidOption, "initial rating is %v, it must be finite", e.initial)
-	}
-
-	if !mathx.Finite(e.homeAdvantage) {
-		return errorcontext.Of(ErrInvalidOption, "home advantage is %v, it must be finite", e.homeAdvantage)
-	}
-
-	return nil
 }
 
 // Newcomer returns the skill of a competitor with no history. A nil pointer
@@ -158,13 +157,16 @@ func (e *Elo) Newcomer() Skill {
 }
 
 // Duel returns both skills after a played against b and finished with
-// outcome, seen from a's side, with a as the home side. The update is
-// zero-sum and the results are never rounded. A posterior rating that is not
-// finite means the update overflowed: Duel then returns two zero skills and an
-// error wrapping ErrOverflow that names the side and its rating. The zero
-// value of a system is an error wrapping ErrInvalidOption, a skill whose
-// rating is not finite one wrapping rating.ErrInvalidSkill, and an outcome
-// other than win, draw or loss one wrapping rating.ErrUnsupported.
+// outcome, seen from a's side, with a as the home side. Each side moves by
+// its own K factor, the K of the band its prior rating sits in, so the
+// update is zero-sum exactly while both sides keep one K factor, and a
+// rating floor holds a posterior at the floor before the update is checked.
+// The results are never rounded. A posterior rating that is not finite means
+// the update overflowed: Duel then returns two zero skills and an error
+// wrapping ErrOverflow that names the side and its rating. The zero value of
+// a system is an error wrapping ErrInvalidOption, a skill whose rating is
+// not finite one wrapping rating.ErrInvalidSkill, and an outcome other than
+// win, draw or loss one wrapping rating.ErrUnsupported.
 func (e *Elo) Duel(a, b Skill, outcome rating.Outcome) (Skill, Skill, error) {
 	if err := e.check([]Skill{a, b}); err != nil {
 		return Skill{}, Skill{}, err
@@ -176,8 +178,9 @@ func (e *Elo) Duel(a, b Skill, outcome rating.Outcome) (Skill, Skill, error) {
 
 	points := outcome.Points()
 	expected := expectedOf(a.Rating, b.Rating, e.homeAdvantage)
-	a = Skill{Rating: a.Rating + e.k*(points-expected)}
-	b = Skill{Rating: b.Rating + e.k*((winPoints-points)-(winPoints-expected))}
+	a = Skill{Rating: a.Rating + e.kOf(a.Rating)*(points-expected)}
+	b = Skill{Rating: b.Rating + e.kOf(b.Rating)*((winPoints-points)-(winPoints-expected))}
+	a, b = e.flooredOf(a, b)
 
 	if err := checkPosterior([]Skill{a, b}); err != nil {
 		return Skill{}, Skill{}, err
