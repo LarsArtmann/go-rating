@@ -25,10 +25,10 @@ type comparisons[K comparable] struct {
 // prepared validates data and spreads its counts over the first-seen order:
 // wins, ties, per-competitor totals, and the comparison graph.
 func prepared[K comparable](data *Dataset[K]) (*comparisons[K], error) {
-
 	if err := rejectNoGames(data); err != nil {
 		return nil, err
 	}
+
 	size := len(data.roster.Competitors())
 	counts := &comparisons[K]{
 		competitors: data.roster.Competitors(),
