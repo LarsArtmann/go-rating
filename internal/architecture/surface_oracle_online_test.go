@@ -21,6 +21,13 @@ var onlineSurface = map[string][]string{
 		"method Elo.Duel func(a, b Skill, outcome rating.Outcome) (Skill, Skill, error)",
 		"method Elo.Rate func(skills []Skill, m rating.Match) ([]Skill, error)",
 		"method Elo.ExpectedScore func(skills []Skill) ([]float64, error)",
+		"func FIDEBands() []Option",
+		"func USChessFloor() []Option",
+		"struct Band",
+		"field Band.From float64 `json:\"from\"`",
+		"field Band.K float64 `json:\"k\"`",
+		"func Schedule(bands ...Band) Option",
+		"func Floor(rating float64) Option",
 	},
 	"glicko": {
 		"struct Skill",
