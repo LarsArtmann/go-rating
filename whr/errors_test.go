@@ -118,6 +118,19 @@ func paths() []errcontract.Path {
 			Message: "the loser of a game on day 0 does not compare equal to itself, so no dataset can count it",
 		},
 		{
+			Name:     "nil dataset",
+			Sentinel: whr.ErrNoGames,
+			Trigger: func() error {
+				var data *whr.Dataset[string]
+
+				_, err := whr.Fit(data)
+
+				return err
+			},
+			Message: "no games to fit: the dataset is nil, so there is nothing to estimate; " +
+				"record at least one game with AddGame first",
+		},
+		{
 			Name:     "no games",
 			Sentinel: whr.ErrNoGames,
 			Trigger: func() error {
@@ -125,7 +138,8 @@ func paths() []errcontract.Path {
 
 				return err
 			},
-			Message: "the dataset holds no games",
+			Message: "no games to fit: the dataset holds 0 competitors and 0 games, " +
+				"so there is nothing to estimate; record at least one game with AddGame first",
 		},
 	}
 }
