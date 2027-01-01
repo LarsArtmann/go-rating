@@ -14,11 +14,13 @@ import (
 )
 
 // edge is one import of a package of the module: the directory that imports,
-// the directory it imports, the file, and whether that file is a test.
+// the directory it imports, the file with its line, and whether that file is
+// a test.
 type edge struct {
 	from string
 	to   string
 	file string
+	line int
 	test bool
 }
 
@@ -71,9 +73,9 @@ var plantedTree = map[string]string{
 var plantedScan = tree{
 	packages: []string{"internal/fit", "rating"},
 	edges: []edge{
-		{from: "internal/fit", to: "rating", file: "internal/fit/fit.go", test: false},
-		{from: "rating", to: "internal/mathx", file: "rating/a.go", test: false},
-		{from: "rating", to: "elo", file: "rating/a_test.go", test: true},
+		{from: "internal/fit", to: "rating", file: "internal/fit/fit.go", line: 3, test: false},
+		{from: "rating", to: "internal/mathx", file: "rating/a.go", line: 3, test: false},
+		{from: "rating", to: "elo", file: "rating/a_test.go", line: 3, test: true},
 	},
 }
 
@@ -229,9 +231,9 @@ func fileImports(set *token.FileSet, root, path string) (imports, error) {
 	found := imports{dir: dir, found: make([]edge, 0, len(file.Imports))}
 
 	for _, imported := range file.Imports {
-		single, ok := moduleImport(dir, filepath.ToSlash(relative), imported)
+		single, ok := moduleImport(set, dir, filepath.ToSlash(relative), imported)
 		if ok {
-			found.found = append(found.found, single)
+		found.found = append(found.found, single)
 		}
 	}
 
@@ -240,7 +242,7 @@ func fileImports(set *token.FileSet, root, path string) (imports, error) {
 
 // moduleImport returns the edge of one import when it names a package of the
 // module.
-func moduleImport(dir, file string, imported *ast.ImportSpec) (edge, bool) {
+func moduleImport(set *token.FileSet, dir, file string, imported *ast.ImportSpec) (edge, bool) {
 	target, err := strconv.Unquote(imported.Path.Value)
 	if err != nil || !strings.HasPrefix(target, modulePath) {
 		return edge{}, false
@@ -250,6 +252,7 @@ func moduleImport(dir, file string, imported *ast.ImportSpec) (edge, bool) {
 		from: dir,
 		to:   strings.TrimPrefix(target, modulePath),
 		file: file,
+		line: set.Position(imported.Pos()).Line,
 		test: strings.HasSuffix(file, "_test.go"),
 	}, true
 }
