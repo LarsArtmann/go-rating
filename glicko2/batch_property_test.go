@@ -1,4 +1,4 @@
-// This file tests what the batched rating period of Glicko-2 guarantees: the paper's example through the keyed shape, the newcomer and idle rules of the roster, and generated periods rated the way a caller without RatePeriods would rate them.
+// This file tests what the batched rating period of Glicko-2 guarantees: the paper's example through the keyed shape, and generated periods rated the way a caller without RatePeriods would rate them.
 
 package glicko2
 
