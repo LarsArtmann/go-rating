@@ -99,6 +99,8 @@ type Match struct {
 	// and nil means the input order is the finishing order.
 	Ranks []int `json:"ranks"`
 	// Weights is per side, per member; finite and non-negative; nil = everyone fully.
+	// A weight is how much of the match a member played, but OpenSkill reads the weights of a team relative to each other and rescales them onto the range 1 to 2: a team of one member counts 2, a team whose weights are all equal counts 1 for every member whatever their values, and nil counts 1, so a weight of 0 does not mean the member did not play.
+	// TrueSkill reads them as they are, as participation: a weight of 0 is raised to a floor of 0.0001 and a weight above 1 is rejected.
 	Weights [][]float64 `json:"weights"`
 }
 
