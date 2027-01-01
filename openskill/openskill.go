@@ -99,14 +99,14 @@ func Kappa(kappa float64) Option {
 // sides whose performance difference lies within it count as level. New
 // rejects the option on a model that never reads the margin.
 func Epsilon(epsilon float64) Option {
-	return func(o *OpenSkill) error {
-		if !readsMargin(o.model) {
+	return func(system *OpenSkill) error {
+		if !readsMargin(system.model) {
 			return errorcontext.Of(ErrInvalidOption,
 				"the model never reads the draw margin, so the option would change no "+
 					"result, build the system with ThurstoneMostellerFull or ThurstoneMostellerPartial")
 		}
 
-		o.epsilon = epsilon
+		system.epsilon = epsilon
 
 		return nil
 	}
@@ -116,14 +116,14 @@ func Epsilon(epsilon float64) Option {
 // each side is compared only with the sides ranked this many places away or
 // closer. New rejects the option on a model that never reads the window.
 func PairingWindow(window int) Option {
-	return func(o *OpenSkill) error {
-		if !readsWindow(o.model) {
+	return func(system *OpenSkill) error {
+		if !readsWindow(system.model) {
 			return errorcontext.Of(ErrInvalidOption,
 				"the model never reads the pairing window, so the option would change "+
 					"no result, build the system with BradleyTerryPartial or ThurstoneMostellerPartial")
 		}
 
-		o.window = window
+		system.window = window
 
 		return nil
 	}

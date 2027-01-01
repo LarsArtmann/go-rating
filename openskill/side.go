@@ -63,7 +63,7 @@ func fullPairing(cfg *modelConfig, sides []side, pair pairFunc) []side {
 }
 
 // partialPairing applies one match to sides given in ascending rank order,
-// comparing each side only with the sides ranked within pairingWindow places
+// comparing each side only with the sides ranked within the system's window
 // of it and averaging the pair contributions.
 func partialPairing(cfg *modelConfig, sides []side, pair pairFunc) []side {
 	return applyPairing(cfg, sides, func(match []side, i int) (float64, float64) {

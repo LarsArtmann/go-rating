@@ -197,6 +197,8 @@ func flatten(teams [][]Skill) []Skill {
 }
 
 // within fails the test when any got skill deviates from want by more than tolerance.
+//
+//nolint:unparam // the tolerance parameter mirrors withinFloats, so both helpers are called the same way.
 func within(t *testing.T, got, want []Skill, tolerance float64) {
 	t.Helper()
 
