@@ -108,6 +108,7 @@ func citedViolationsBelow(root, dir, suffix string, check func(string, string, s
 		}
 
 		found = append(found, check(root, relative, string(content))...)
+
 		return nil
 	})
 	if err != nil && !os.IsNotExist(err) {
@@ -131,6 +132,7 @@ func markdownViolations(root, file, content string) []string {
 	for number, line := range strings.Split(content, "\n") {
 		if reMarkdownFence.MatchString(strings.TrimSpace(line)) {
 			fenced = !fenced
+
 			continue
 		}
 
@@ -165,7 +167,7 @@ func htmlViolations(root, file, content string) []string {
 	for number, line := range strings.Split(content, "\n") {
 		for _, attribute := range reHTMLAttribute.FindAllStringSubmatch(line, -1) {
 			target := attribute[1]
-			if slices.ContainsFunc(absoluteTargets, func(prefix string) bool { return strings.HasPrefix(target, prefix) }) || target == "" {
+			if isAbsoluteTarget(target) || target == "" {
 				continue
 			}
 
@@ -225,6 +227,7 @@ func codeSpanTargets(line string, docNames []string) []string {
 		path := reAnchor.ReplaceAllString(raw, "")
 		path = reLineReference.ReplaceAllString(path, "")
 		path = strings.TrimRight(path, ".,;:!?)")
+
 		if path == "" {
 			continue
 		}
@@ -250,6 +253,13 @@ func startsInDocs(raw string, docNames []string) bool {
 	return slices.Contains(docNames, first)
 }
 
+// isAbsoluteTarget decides whether a link target is not relative to the file.
+func isAbsoluteTarget(target string) bool {
+	return slices.ContainsFunc(absoluteTargets, func(prefix string) bool {
+		return strings.HasPrefix(target, prefix)
+	})
+}
+
 // markdownLinkTargets returns the link targets of a line that are relative:
 // not a URL, not an anchor, and not empty.
 func markdownLinkTargets(line string) []string {
@@ -257,7 +267,7 @@ func markdownLinkTargets(line string) []string {
 
 	for _, link := range reMarkdownLink.FindAllStringSubmatch(line, -1) {
 		target := strings.Fields(link[1])
-		if len(target) == 0 || slices.ContainsFunc(absoluteTargets, func(prefix string) bool { return strings.HasPrefix(target[0], prefix) }) {
+		if len(target) == 0 || isAbsoluteTarget(target[0]) {
 			continue
 		}
 
@@ -283,5 +293,6 @@ func recordNumberExists(root, path string) bool {
 	}
 
 	matches, err := filepath.Glob(filepath.Join(root, match[1]) + "-*.md")
+
 	return err == nil && len(matches) > 0
 }
