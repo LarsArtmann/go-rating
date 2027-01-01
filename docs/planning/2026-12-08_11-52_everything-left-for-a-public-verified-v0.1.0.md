@@ -256,6 +256,8 @@ an act only the owner can make.
 | X01 | low      | 0     | 30 min  | none            | owner | Three follow-ups outside this repository, five notes in all (section 7, X01.1 to X01.3); their value lands in other repositories                                                                                                                                                             |
 | C02 | low      | 1     | 20 min  | none            | code  | The flake on the two other systems: `nix flake check --all-systems --no-build` evaluates them; the explicit build command goes into `AGENTS.md` (with D05)                                                                                                                                   |
 
+Update 2026-12-30, 00:58 CET: row D04 names the fifth decision record by a file name it never had; the record is `docs/adr/0005-one-contract-rejections-at-the-boundary-and-shared-helpers.md` (T173).
+
 Twenty-seven tasks, about 23 hours. Order of execution: D01, D02 and D04 start at once;
 D05 and D06 follow D04; C01, C03, C07, C09 and C10 run in parallel on the code side;
 C12 follows O8 and feeds C06; D03, D07, D08 and D09 follow their inputs; D10 and C11
@@ -495,6 +497,8 @@ importance, then by value per hour, then by item number.
 | X01.2  | any  | S    | owner | -     | Two fleet notes: the `.golangci.yml` template ships `gci.sections` with the local prefix; `nix flake check` builds nothing on Nix 2.35, so the gate is `nix build` of the checks                                                                                                                                          |
 | X01.3  | any  | S    | owner | -     | go-error-family: a wrap whose message does not repeat the cause's prefix, or a note that it is intended                                                                                                                                                                                                                   |
 | C02.1  | 6    | M    | code  | -     | `nix flake check --all-systems --no-build`: the flake evaluates on the two other systems                                                                                                                                                                                                                                  |
+
+Update 2026-12-30, 00:58 CET: row D04.2 names the fifth decision record by a file name it never had; the record is `docs/adr/0005-one-contract-rejections-at-the-boundary-and-shared-helpers.md` (T173).
 
 148 items: 51 for the documents, 79 for the code, 15 to ship, 3 outside the repository
 (five notes). The ceiling of the skill is 150. The items of C01 were done by the code manager between

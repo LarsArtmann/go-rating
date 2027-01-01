@@ -220,6 +220,8 @@ measured set; M05 re-measures after the splits and adds or drops rows.
 | M18 **→ routed to TODO_LIST High impact T07 row**                                                                                                                                                               | 30       | M     | -      | Tag `v0.1.0` through the release skill, only after M15 is clean                                                                                                                                                                                                | 10          | T17     |
 | M19 **→ routed to TODO_LIST Low impact T19 row**                                                                                                                                                                | 30       | M     | -      | Follow-up entry in the seeding platform's backlog (its own repository)                                                                                                                                                                                         | 5           | T17     |
 
+Update 2026-12-30, 00:58 CET: row G34 names the first decision record by a file name it never had; the record is `docs/adr/0001-typed-skill-cores-and-the-erased-seam.md` (T173).
+
 119 items: 19 manager commands and 100 subagent items; eight of those (X01 to X08) are
 reserved for review findings.
 
