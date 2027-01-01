@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- **Breaking:** `davidson.Fit` returns the skills of every competitor and the tie parameter as two values, `(map[K]Skill, float64, error)`, and `davidson.LogLikelihood` takes the skills and the tie parameter. The exported `davidson.Result` is removed, and `whr.Ratings` stays the one result type of a fit. Every fitted value is unchanged.
 - `internal/architecture`: `TestImportsRunDownward` names the line of a forbidden import, in the form `path:line`.
 - `bradleyterry`: the two fit-time rejections state what was found. A nil dataset and an empty one return different messages, and a disconnected dataset names its counts; the sentinels, their codes and the rejection order are unchanged.
 - `v0.1.0` is a full release since 2026-12-30, and GitHub shows it as the latest release; it had been a pre-release since 2026-12-27.

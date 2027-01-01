@@ -69,10 +69,11 @@ decisions in [ADR-0005](docs/adr/0005-one-contract-rejections-at-the-boundary-an
   receives it, with one sentinel per kind of value and a message that names
   the value. Design note of 2026-12-27:
   `docs/planning/2026-12-27_04-10_one-rule-for-rejected-input.md`; ruled in ADR-0008 on 2026-12-30; the work is row T178 of `TODO_LIST.md`.
-- One shape for the result of a fit: today `map[K]Skill`, `Result[K]` with its
-  `Skills` and `Tie`, and `*Ratings[K]`. Design note of 2026-12-27:
-  `docs/planning/2026-12-27_04-10_one-shape-for-the-result-of-a-fit.md`; the
-  ruling is `TODO_LIST.md` T137.
+- One shape for the result of a fit: done on 2026-12-30. `davidson.Fit` returns the
+  skills of every competitor and the tie parameter as two values, `Result[K]` is
+  gone, and `whr.Ratings` stays the one result type. Design note of 2026-12-27:
+  `docs/planning/2026-12-27_04-10_one-shape-for-the-result-of-a-fit.md`; ruled in
+  ADR-0008.
 - One home for the errors the four datasets share (`ErrNoGames`,
   `ErrNoConvergence`, `ErrSelfComparison`), or one per package as ADR 0004
   decides the codes.
