@@ -39,10 +39,10 @@
 
 ## b) PARTIALLY DONE
 
-| Item | State                                                                                                                                                   | What remains                                                 |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Item     | State                                                                                                                                                                                                                                                                            | What remains                                                     |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | ~~T101~~ | ~~The annotator died twice on the rolling Z.ai limit (resets stated 09:06:34 and 14:09:42, zones unstated); the session is kept and the task is unchanged~~ done — closed on 2026-12-27: both archived reports of 2026-12-07 pass the strict row check (the purge entry of T101) | ~~Resume after the reset, then the strict row check and dprint~~ |
-| ~~T66~~  | ~~The inline health report is printed with this stretch's final message, grounded in the docs-gates battery and the verified stale-claim list~~ done — the inline health report was delivered in the conversation of 2026-12-24 and never written to a file | ~~None; the row closes with the report below~~ |
+| ~~T66~~  | ~~The inline health report is printed with this stretch's final message, grounded in the docs-gates battery and the verified stale-claim list~~ done — the inline health report was delivered in the conversation of 2026-12-24 and never written to a file                      | ~~None; the row closes with the report below~~                   |
 
 ## c) NOT STARTED
 
