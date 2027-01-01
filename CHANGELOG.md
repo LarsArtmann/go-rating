@@ -136,6 +136,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - TODO_LIST purge (2027-01-01): T188 — done — the doc comment of `Weights` in `rating/rating.go` states the relative reading of OpenSkill and the participation reading of TrueSkill; `openskill/weights_test.go` pins the hand-derived example of the note as a numeric table of four rows, and two corner cases of the golden weights scenario, a team of equal weights and a one-member team against two, with vectors from an executed reference run
 
+- TODO_LIST purge (2027-01-01): T162 — done — the five notes were checked at the head of their repositories: the purge that drops the verdict of a writer-struck row, the manifest that no gate reads and the index that no gate counts hold in docs-gates at its head f146f34 and are filed as its issues 25, 26 and 27, each with a reproduction; the writer that strikes a row of another cell count than its table holds in SKILLS at its head 2877ffd and is filed as its issue 15; the freshness flip is docs-gates issue 21, which now carries the instance of go-rating as a comment
+
 ### Fixed
 
 - `openskill`: the error message test built a skill with `Sigma: 25 / 3`, an integer division that made the sigma 8 where the default is 25 over 3; the four literals read `25.0 / 3` and the pinned message names the real sigma.
