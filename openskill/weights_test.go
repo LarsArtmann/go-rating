@@ -214,7 +214,10 @@ func TestRateTeams_WeightsNoteExample(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
-			within(t, posteriors[tc.member:tc.member+1], []Skill{{Mu: tc.mu, Sigma: tc.sigma}}, handDerivedTolerance)
+			got := posteriors[tc.member]
+			if math.Abs(got.Mu-tc.mu) > handDerivedTolerance || math.Abs(got.Sigma-tc.sigma) > handDerivedTolerance {
+				t.Errorf("member %d: got (%v, %v), want (%v, %v)", tc.member, got.Mu, got.Sigma, tc.mu, tc.sigma)
+			}
 		})
 	}
 }
