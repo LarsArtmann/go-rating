@@ -34,6 +34,38 @@ func BenchmarkDuel(b *testing.B) {
 	}
 }
 
+// BenchmarkDuel_Scheduled measures Duel of two newcomers under a K schedule:
+// the scheduled update with its band lookup, including the checks the system
+// runs first.
+func BenchmarkDuel_Scheduled(b *testing.B) {
+	b.ReportAllocs()
+
+	system, err := New(K(32), Schedule(Band{From: 1600, K: 16}))
+	if err != nil {
+		b.Fatalf("New returned error: %v", err)
+	}
+
+	a := system.Newcomer()
+	opponent := system.Newcomer()
+	outcome := rating.Win
+
+	var winner, loser Skill
+
+	var duelErr error
+
+	for b.Loop() {
+		winner, loser, duelErr = system.Duel(a, opponent, outcome)
+	}
+
+	if duelErr != nil {
+		b.Fatalf("Duel returned error: %v", duelErr)
+	}
+
+	if winner.Rating <= loser.Rating || winner.Rating <= a.Rating {
+		b.Fatalf("Duel produced %v and %v, want a win to raise the winner above 1500", winner, loser)
+	}
+}
+
 // BenchmarkRate_ThreeSides measures Rate of three newcomers on a match whose
 // ranks name side 1 of three the winner, side 2 second, and side 0 last: the
 // pairwise replay of a three-sided match as one duel per ordered pair of
