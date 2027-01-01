@@ -46,6 +46,11 @@ func rejections() []rejectionCase {
 
 			return err
 		}},
+		{"PredictWin", func(system *trueskill.TrueSkill) error {
+			_, err := system.PredictWin(teams)
+
+			return err
+		}},
 	}
 }
 

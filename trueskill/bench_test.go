@@ -1,6 +1,6 @@
 // This file holds the benchmarks of the public entry points: rating a match
-// of teams, the win probability of two competitors and the quality of a
-// pairing of teams.
+// of teams, the win probability of two competitors, the quality of a pairing
+// of teams and the first-place prediction of a free-for-all.
 
 package trueskill
 
@@ -77,5 +77,30 @@ func BenchmarkQuality(b *testing.B) {
 
 	if last <= 0 || last > 1 {
 		b.Fatalf("Quality = %v, want a value from 0 to 1", last)
+	}
+}
+
+// BenchmarkPredictWin measures how long the first-place prediction of a
+// free-for-all of eight newcomers takes with Microsoft's settings: 128
+// quadrature points times 8 teams of distribution-function evaluations.
+func BenchmarkPredictWin(b *testing.B) {
+	b.ReportAllocs()
+
+	system := Default()
+	teams := freeForAll(8)
+
+	var last []float64
+
+	for b.Loop() {
+		predicted, err := system.PredictWin(teams)
+		if err != nil {
+			b.Fatalf("PredictWin returned an error: %v", err)
+		}
+
+		last = predicted
+	}
+
+	if len(last) != len(teams) {
+		b.Fatalf("PredictWin returned the wrong shape: %v", last)
 	}
 }
