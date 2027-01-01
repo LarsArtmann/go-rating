@@ -167,8 +167,16 @@ func TestRatePeriods_RejectsKeys(t *testing.T) {
 		call      func() (map[float64]Skill, error)
 		wantError error
 	}{
-		{"NaN player key", play(PeriodGame[float64]{Player: math.NaN(), Opponent: 2, Outcome: rating.Win}), rating.ErrInvalidKey},
-		{"NaN opponent key", play(PeriodGame[float64]{Player: 2, Opponent: math.NaN(), Outcome: rating.Win}), rating.ErrInvalidKey},
+		{
+			"NaN player key",
+			play(PeriodGame[float64]{Player: math.NaN(), Opponent: 2, Outcome: rating.Win}),
+			rating.ErrInvalidKey,
+		},
+		{
+			"NaN opponent key",
+			play(PeriodGame[float64]{Player: 2, Opponent: math.NaN(), Outcome: rating.Win}),
+			rating.ErrInvalidKey,
+		},
 		{
 			"NaN priors key",
 			func() (map[float64]Skill, error) {
