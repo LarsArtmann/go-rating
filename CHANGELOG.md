@@ -43,59 +43,64 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - TODO_LIST purge (2026-12-28): T164 — done 2026-12-28: the four reports of 2026-12-09 (12:37, 15:56, 16:14 and 23:04) are annotated with a verdict on every work item, strict-complete and archived; nine reports are live and fifteen archived
 - TODO_LIST purge (2026-12-28): T149 — done 2026-12-28: measured again with `go test ./... -race -count=1 -cover` and `-coverpkg=./...`, every number equal to the table of `FEATURES.md`, whose snapshot sentence now says so
 
-- TODO_LIST purge (2027-01-01): T03 — done — ruled on 2026-12-30 in ADR-0008: the warning groups are triaged, and the freshness advisory names the installed binary against its own repository, not this one; `nix develop --command buildflow` is green with that one advisory
+- TODO_LIST purge (2027-01-01): T03 — ruled on 2026-12-30 in ADR-0008: the warning groups are triaged, and the freshness advisory names the installed binary against its own repository, not this one; `nix develop --command buildflow` is green with that one advisory
 
-- TODO_LIST purge (2027-01-01): T144 — done — ruled on 2026-12-30 in ADR-0008: subagents run on Z.ai only, at most three at once, one item per prompt, and after one provider failure the session stops and asks; the rule stands in AGENTS.md
+- TODO_LIST purge (2027-01-01): T144 — ruled on 2026-12-30 in ADR-0008: subagents run on Z.ai only, at most three at once, one item per prompt, and after one provider failure the session stops and asks; the rule stands in AGENTS.md
 
-- TODO_LIST purge (2027-01-01): T147 — done — done — `gh release edit v0.1.0 --prerelease=false` ran on 2026-12-30, and `gh release list` shows `v0.1.0` as the latest full release (ADR-0008)
+- TODO_LIST purge (2027-01-01): T147 — done 2027-01-01: `gh release edit v0.1.0 --prerelease=false` ran on 2026-12-30, and `gh release list` shows `v0.1.0` as the latest full release (ADR-0008)
 
-- TODO_LIST purge (2027-01-01): T175 — done — done — measured on 2026-12-30: the host runs Go 1.27.5, and `govulncheck ./...` on the host finds nothing, so GO-2026-7052 is gone (ADR-0008)
+- TODO_LIST purge (2027-01-01): T175 — done 2027-01-01: measured on 2026-12-30: the host runs Go 1.27.5, and `govulncheck ./...` on the host finds nothing, so GO-2026-7052 is gone (ADR-0008)
 
-- TODO_LIST purge (2027-01-01): T169 — done — done — measured on 2026-12-30 on `39b80fa`: `nix flake check` passed and `nix develop --command buildflow` exited 0 with one advisory; the `[0.1.0]` entry is compared with its tag, three numbers corrected in place, and the four later non-auto commits touch documents only
+- TODO_LIST purge (2027-01-01): T169 — done 2027-01-01: measured on 2026-12-30 on `39b80fa`: `nix flake check` passed and `nix develop --command buildflow` exited 0 with one advisory; the `[0.1.0]` entry is compared with its tag, three numbers corrected in place, and the four later non-auto commits touch documents only
 
-- TODO_LIST purge (2027-01-01): T167 — done — done — the layer guard names the line of a forbidden import as `file:line imports ...`, with its control (`2595d8c`, `64af365`)
+- TODO_LIST purge (2027-01-01): T167 — done 2027-01-01: the layer guard names the line of a forbidden import as `file:line imports ...`, with its control (`2595d8c`, `64af365`)
 
-- TODO_LIST purge (2027-01-01): T170 — done — done — `TestCitedDocumentPathsExist` in `internal/architecture` checks every `docs/` path in inline code under `docs/adr/` and `docs/planning/` and every relative link of the HTML snapshots, and the plan of 2026-12-08 carries two inline corrections
+- TODO_LIST purge (2027-01-01): T170 — done 2027-01-01: `TestCitedDocumentPathsExist` in `internal/architecture` checks every `docs/` path in inline code under `docs/adr/` and `docs/planning/` and every relative link of the HTML snapshots, and the plan of 2026-12-08 carries two inline corrections
 
-- TODO_LIST purge (2027-01-01): T173 — done — done — a dated note under the table of each of the two plans corrects the record names their rows cite
+- TODO_LIST purge (2027-01-01): T173 — done 2027-01-01: a dated note under the table of each of the two plans corrects the record names their rows cite
 
 - TODO_LIST purge (2027-01-01): T163 — done 2027-01-01: three lessons appended to the lessons file of the crush-config repository, commit `b426d84` there
 
-- TODO_LIST purge (2027-01-01): T136 — done — ruled on 2026-12-30 in ADR-0008: the clause moves, not the code; with more than two sides a system answers with its own forecast and the doc comment of each system names it; the work is row T176
+- TODO_LIST purge (2027-01-01): T136 — ruled on 2026-12-30 in ADR-0008: the clause moves, not the code; with more than two sides a system answers with its own forecast and the doc comment of each system names it; the work is row T176
 
-- TODO_LIST purge (2027-01-01): T137 — done — ruled on 2026-12-30 in ADR-0008 and done the same day as row T177: `davidson.Fit` returns the skills and the tie parameter, and `Result[K]` is removed
+- TODO_LIST purge (2027-01-01): T137 — ruled on 2026-12-30 in ADR-0008 and done the same day as row T177: `davidson.Fit` returns the skills and the tie parameter, and `Result[K]` is removed
 
-- TODO_LIST purge (2027-01-01): T138 — done — ruled on 2026-12-30 in ADR-0008: the six fit-time statements of the note get an error context that states what was found; the work is row T178
+- TODO_LIST purge (2027-01-01): T138 — ruled on 2026-12-30 in ADR-0008: the six fit-time statements of the note get an error context that states what was found; the work is row T178
 
-- TODO_LIST purge (2027-01-01): T139 — done — ruled on 2026-12-30 in ADR-0008: `TrueSkill.PredictWin(teams)` is built from the conditional one-dimensional integral on a fixed quadrature; the work is row T179
+- TODO_LIST purge (2027-01-01): T139 — ruled on 2026-12-30 in ADR-0008: `TrueSkill.PredictWin(teams)` is built from the conditional one-dimensional integral on a fixed quadrature; the work is row T179
 
-- TODO_LIST purge (2027-01-01): T140 — done — ruled on 2026-12-30 in ADR-0008: a rating floor and a rating-keyed K-factor schedule as two additive options with preset functions; the work is row T180
+- TODO_LIST purge (2027-01-01): T140 — ruled on 2026-12-30 in ADR-0008: a rating floor and a rating-keyed K-factor schedule as two additive options with preset functions; the work is row T180
 
-- TODO_LIST purge (2027-01-01): T141 — done — ruled on 2026-12-30 in ADR-0008: the three-slot message rule is written into CONTRIBUTING.md and no existing message is rewritten; the work is row T181
+- TODO_LIST purge (2027-01-01): T141 — ruled on 2026-12-30 in ADR-0008: the three-slot message rule is written into CONTRIBUTING.md and no existing message is rewritten; the work is row T181
 
-- TODO_LIST purge (2027-01-01): T148 — done — ruled on 2026-12-30 in ADR-0008: the five filings and the comment are reviewed at the head of each repository and their banners ticked with a sentence that names the delegation; the work is row T182
+- TODO_LIST purge (2027-01-01): T148 — ruled on 2026-12-30 in ADR-0008: the five filings and the comment are reviewed at the head of each repository and their banners ticked with a sentence that names the delegation; the work is row T182
 
-- TODO_LIST purge (2027-01-01): T151 — done — ruled on 2026-12-30 in ADR-0008: the site lives at `go-rating.lars.software` in a repository of its own on Firebase with generated pages only; the work is row T183
+- TODO_LIST purge (2027-01-01): T151 — ruled on 2026-12-30 in ADR-0008: the site lives at `go-rating.lars.software` in a repository of its own on Firebase with generated pages only; the work is row T183
 
-- TODO_LIST purge (2027-01-01): T152 — done — ruled on 2026-12-30 in ADR-0008: no change to the arithmetic; two test-only pins, and where a reference run disagrees at a weight of exactly zero the reference wins; the work is row T184
+- TODO_LIST purge (2027-01-01): T152 — ruled on 2026-12-30 in ADR-0008: no change to the arithmetic; two test-only pins, and where a reference run disagrees at a weight of exactly zero the reference wins; the work is row T184
 
-- TODO_LIST purge (2027-01-01): T153 — done — ruled on 2026-12-30 in ADR-0008: the package `trueskill2` waits for a consumer, the reference run starts now and the Infer.NET repository is not run; the work is row T185
+- TODO_LIST purge (2027-01-01): T153 — ruled on 2026-12-30 in ADR-0008: the package `trueskill2` waits for a consumer, the reference run starts now and the Infer.NET repository is not run; the work is row T185
 
-- TODO_LIST purge (2027-01-01): T154 — done — ruled on 2026-12-30 in ADR-0008: the memoryless Elo-MMR of an infinite rho is entered through the reference runs and a probe outside the tree; the work is row T185
+- TODO_LIST purge (2027-01-01): T154 — ruled on 2026-12-30 in ADR-0008: the memoryless Elo-MMR of an infinite rho is entered through the reference runs and a probe outside the tree; the work is row T185
 
-- TODO_LIST purge (2027-01-01): T157 — done — ruled on 2026-12-30 in ADR-0008: `glicko2.RatePeriods` beside `RatePeriod`, with `PeriodGame[K]`; a nil map of priors makes every player a newcomer; the work is row T186
+- TODO_LIST purge (2027-01-01): T157 — ruled on 2026-12-30 in ADR-0008: `glicko2.RatePeriods` beside `RatePeriod`, with `PeriodGame[K]`; a nil map of priors makes every player a newcomer; the work is row T186
 
-- TODO_LIST purge (2027-01-01): T158 — done — ruled on 2026-12-30 in ADR-0008: the options `Epsilon` and `PairingWindow`, and `New` rejects an option on a model that never reads it; the work is row T187
+- TODO_LIST purge (2027-01-01): T158 — ruled on 2026-12-30 in ADR-0008: the options `Epsilon` and `PairingWindow`, and `New` rejects an option on a model that never reads it; the work is row T187
 
-- TODO_LIST purge (2027-01-01): T159 — done — ruled on 2026-12-30 in ADR-0008: the relative reading of the weights stays, with a rider in the weight clause and two test-only pins; the work is row T188
+- TODO_LIST purge (2027-01-01): T159 — ruled on 2026-12-30 in ADR-0008: the relative reading of the weights stays, with a rider in the weight clause and two test-only pins; the work is row T188
 
-- TODO_LIST purge (2027-01-01): T160 — done — ruled on 2026-12-30 in ADR-0008: one sentinel per package stays, the recipe for a shared recognizer goes into CONTRIBUTING.md, and no error code is renamed; the work is row T189
+- TODO_LIST purge (2027-01-01): T160 — ruled on 2026-12-30 in ADR-0008: one sentinel per package stays, the recipe for a shared recognizer goes into CONTRIBUTING.md, and no error code is renamed; the work is row T189
 
-- TODO_LIST purge (2027-01-01): T174 — done — ruled on 2026-12-30 in ADR-0008: the dated incident narratives of AGENTS.md move to one dated document under a new  directory of ; the work is row T190
+- TODO_LIST purge (2027-01-01): T174 — ruled on 2026-12-30 in ADR-0008: the dated incident narratives of AGENTS.md move to one dated document under a new  directory of ; the work is row T190
 
-- TODO_LIST purge (2027-01-01): T106 — done — ruled on 2026-12-30 in ADR-0008: the owner does not recognize the platform, so the search became the open question "The name of the seeding platform" of `ROADMAP.md`
+- TODO_LIST purge (2027-01-01): T106 — ruled on 2026-12-30 in ADR-0008: the owner does not recognize the platform, so the search became the open question "The name of the seeding platform" of `ROADMAP.md`
 
-- TODO_LIST purge (2027-01-01): T19 — done — ruled on 2026-12-30 in ADR-0008: with T106 it became the open question "The name of the seeding platform" of `ROADMAP.md`
+- TODO_LIST purge (2027-01-01): T19 — ruled on 2026-12-30 in ADR-0008: with T106 it became the open question "The name of the seeding platform" of `ROADMAP.md`
+- TODO_LIST purge (2027-01-01): T18, T50 — recorded 2027-01-01: both rows left `TODO_LIST.md` without an entry, T50 at `b3c39a8` on 2026-12-22 and T18 at `42bd57c` on 2026-12-23; two live reports cite them, and this line is the record
+
+- TODO_LIST purge (2027-01-01): T165 — done — done — the tool close-row under the cache directory of this project closes one row in one step: the strike of the writer, the purge, the repair of the purge entry, the re-pointing of what the freshness audit flags, and the gates; its self-test passes, and it closed the twenty-seven rows of 2027-01-01
+
+- TODO_LIST purge (2027-01-01): T177 — done — done — `davidson.Fit` returns the skills of every competitor and the tie parameter, `Result[K]` is removed, the surface oracle counts 286 lines, and the glossary, the roadmap, the feature inventory and this changelog say so
 
 ### Fixed
 
