@@ -1,5 +1,7 @@
 # Manager closeout: fuzz wave, gates and corrections, status of 2026-12-24
 
+> **Live remainder:** none open as of 2027-01-01: every item is struck or carries its verdict, and the strict row check says complete
+
 > **Scope.** This report covers the manager stretch from 2026-12-23 21:46 CET (`1bd7b11`) to 2026-12-24 04:50 CET, on a tree the daemon kept committing file by file through the night; the code state at the code checks below is `6044d42` (04:30) plus the edits of this report. It resumes the run whose closeout is the report of 2026-12-23 20:29 and executes its section f. Verified with: `date`; `git log`, `git status`, per-file `git log`; build, vet and `go test ./... -count=1` (16 packages `ok`) on the clean tree at `6044d42`; per-package test, lint and gofmt runs after every edit; `nix build .#checks.x86_64-linux.function-budget`; `art-dupl` at `-t 5` with and without `--include-tests`; `docs-gates cadence .`; the cache probes `volmargin` and the overlay boundary probe; and the Glickman documents through a research agent with the sources named in section a, item 9.
 
 ## Time facts
