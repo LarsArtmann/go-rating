@@ -139,7 +139,9 @@ func markdownViolations(root, file, content string) []string {
 			}
 		}
 
-		for _, target := range markdownLinkTargets(line) {
+		for _, target := range markdownLinkTargets(reCodeSpan.ReplaceAllStringFunc(line, func(span string) string {
+			return strings.Repeat(" ", len(span))
+		})) {
 			resolved := filepath.Join(filepath.Dir(file), target)
 			if !pathExists(filepath.Join(root, resolved)) {
 				found = append(found, file+":"+strconv.Itoa(number+1)+": "+target)
@@ -186,15 +188,19 @@ func codeSpanTargets(line string) []string {
 	var targets []string
 
 	for _, span := range reCodeSpan.FindAllStringSubmatch(unstruck, -1) {
-		path := span[1]
-		if !strings.HasPrefix(path, "docs/") {
+		raw := span[1]
+		if !strings.HasPrefix(raw, "docs/") {
 			continue
 		}
 
-		path = reAnchor.ReplaceAllString(path, "")
+		if slices.ContainsFunc(citationPlaceholders, func(marker string) bool { return strings.Contains(raw, marker) }) {
+			continue
+		}
+
+		path := reAnchor.ReplaceAllString(raw, "")
 		path = reLineReference.ReplaceAllString(path, "")
 		path = strings.TrimRight(path, ".,;:!?)")
-		if path == "" || slices.ContainsFunc(citationPlaceholders, func(marker string) bool { return strings.Contains(path, marker) }) {
+		if path == "" {
 			continue
 		}
 
