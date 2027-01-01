@@ -40,12 +40,12 @@ type TeamSystem[S Skill] interface {
 // Predictor estimates the expected score before a match.
 type Predictor[S Skill] interface {
 	// ExpectedScore returns, for each side, its expected score from playing
-	// every other side once: a win is one point and a draw half a point, and
-	// with more than two sides the value is averaged over those games. Two
+	// every other side once: a win is one point and a draw half a point. Two
 	// sides of a system without an uncertainty model sum to one; a system with
 	// uncertainty can return values that sum to less than one when the sides'
-	// uncertainties differ. A shape the system cannot predict returns
-	// ErrUnsupported.
+	// uncertainties differ. With more than two sides a system answers with its
+	// own forecast of the match, so the quantity is the one the system's doc
+	// comment names. A shape the system cannot predict returns ErrUnsupported.
 	ExpectedScore(skills []S) ([]float64, error)
 }
 
