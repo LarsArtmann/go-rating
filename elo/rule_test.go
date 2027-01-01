@@ -121,17 +121,16 @@ func TestDuel_Floor(t *testing.T) {
 		}
 
 		// The loser falls to -1.7e308 + 1e308*(0-0.5) = -2.2e308, past the
-		// smallest finite rating, and the floor holds it at 100, while the
-		// winner rises to -1.7e308 + 1e308*(1-0.5) = -1.2e308.
-		winner := -1.7e308 + 5e307
-
-		loser, gotWinner, err := system.Duel(skill(-1.7e308), skill(-1.7e308), rating.Loss)
+		// smallest finite rating, and the winner rises to -1.7e308 +
+		// 1e308*(1-0.5) = -1.2e308. Both sit below the floor, so both come
+		// back at 100, and the duel comes back without the overflow error.
+		loser, winner, err := system.Duel(skill(-1.7e308), skill(-1.7e308), rating.Loss)
 		if err != nil {
 			t.Fatalf("Duel rescued by the floor error: %v", err)
 		}
 
-		if loser.Rating != 100 || gotWinner.Rating != winner {
-			t.Errorf("Duel rescued by the floor = %v, %v, want 100 and %v", loser.Rating, gotWinner.Rating, winner)
+		if loser.Rating != 100 || winner.Rating != 100 {
+			t.Errorf("Duel rescued by the floor = %v, %v, want both at the floor of 100", loser.Rating, winner.Rating)
 		}
 	})
 
