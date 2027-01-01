@@ -173,7 +173,7 @@ rated, err := system.Rate(teams, rating.Match{Ranks: []int{0, 1, 2}})
 // 21.41
 ```
 
-`PredictWin` and `PredictDraw` forecast a match before it is played.
+`PredictWin` and `PredictDraw` forecast a match before it is played, and `ExpectedScore` returns each side's expected points; with more than two sides the quantity is the one the system's doc comment names, here the probability of winning the match.
 
 ### A batch fit
 
