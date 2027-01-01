@@ -6,19 +6,9 @@ import "math"
 // shift omega and the variance shrinkage delta of team i.
 type pairFunc func(cfg *modelConfig, ti, tq side) (float64, float64)
 
-// Named constants of the pair approximations, as the reference implementation
-// defaults them.
-const (
-	// pairTieScore is the outcome score of two teams that share a rank: a tie
-	// counts half a win.
-	pairTieScore = 0.5
-	// tmEpsilon is the draw margin of the Thurstone-Mosteller models: half the
-	// width of the performance difference within which two teams count as level.
-	tmEpsilon = 0.1
-	// pairingWindow is the window size of a partial pairing: each team is
-	// compared only with the teams this many places away or closer in rank order.
-	pairingWindow = 4
-)
+// pairTieScore is the outcome score of two teams that share a rank: a tie
+// counts half a win.
+const pairTieScore = 0.5
 
 // pairC returns the square root of the variances of the two teams plus twice
 // the squared beta: the scale of their difference in performance.
@@ -68,10 +58,11 @@ func btPairSum(cfg *modelConfig, teamI, teamQ side) (float64, float64) {
 // tmPairSum returns the pair's contribution to omega and delta of team i in
 // the Thurstone-Mosteller models, with ciq the scale of the pair as the model
 // computes it: v and w when team q ranks better, their mirrors when team q
-// ranks worse, and the tilde forms when the ranks are equal.
-func tmPairSum(teamI, teamQ side, ciq float64) (float64, float64) {
+// ranks worse, and the tilde forms when the ranks are equal. The margin that
+// separates a tie is the configuration's draw margin over the scale.
+func tmPairSum(cfg *modelConfig, teamI, teamQ side, ciq float64) (float64, float64) {
 	meanDifference := (teamI.mu - teamQ.mu) / ciq
-	epsilonOverC := tmEpsilon / ciq
+	epsilonOverC := cfg.epsilon / ciq
 	sigmaSquaredToCiq := teamI.sigmaSquared / ciq
 
 	scale := math.Sqrt(teamI.sigmaSquared) / ciq * sigmaSquaredToCiq / ciq
@@ -103,12 +94,12 @@ func fullOmegaDelta(cfg *modelConfig, sides []side, i int, pair pairFunc) (float
 	return omega, delta
 }
 
-// windowOmegaDelta averages, over the teams within pairingWindow places of
-// team i, the contributions pair gives to the mean shift omega and the
-// variance shrinkage delta of team i. A match has at least two sides, so the
-// window of every team holds at least one other team to compare it with.
+// windowOmegaDelta averages, over the teams within the configuration's window
+// places of team i, the contributions pair gives to the mean shift omega and
+// the variance shrinkage delta of team i. A match has at least two sides, so
+// the window of every team holds at least one other team to compare it with.
 func windowOmegaDelta(cfg *modelConfig, sides []side, i int, pair pairFunc) (float64, float64) {
-	start, end := max(0, i-pairingWindow), min(len(sides), i+pairingWindow+1)
+	start, end := max(0, i-cfg.window), min(len(sides), i+cfg.window+1)
 
 	var omega, delta float64
 
@@ -138,6 +129,6 @@ func tmPairing(factor float64) pairFunc {
 	return func(cfg *modelConfig, teamI, teamQ side) (float64, float64) {
 		scale := factor * pairC(cfg, teamI.teamRating, teamQ.teamRating)
 
-		return tmPairSum(teamI, teamQ, scale)
+		return tmPairSum(cfg, teamI, teamQ, scale)
 	}
 }

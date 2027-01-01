@@ -22,10 +22,15 @@ func (s Skill) Score() float64 { return s.Mu }
 // Uncertainty returns the standard deviation of the skill.
 func (s Skill) Uncertainty() float64 { return s.Sigma }
 
-// modelConfig holds the two numbers every Weng-Lin model shares.
+// modelConfig holds the numbers every Weng-Lin model shares, the performance
+// noise and the variance floor, and the two numbers only some models read,
+// the draw margin of the two Thurstone-Mosteller models and the window size
+// of the two partial pairings.
 type modelConfig struct {
-	beta  float64 // the performance noise shared by every model
-	kappa float64 // the floor that keeps variances positive
+	beta    float64 // the performance noise shared by every model
+	kappa   float64 // the floor that keeps variances positive
+	epsilon float64 // the draw margin of the two Thurstone-Mosteller models
+	window  int     // the window size of the two partial pairings
 }
 
 // side is one side of a match as every Weng-Lin model sees it: its members'
