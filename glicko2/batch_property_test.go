@@ -37,10 +37,13 @@ func TestRatePeriods_GlickmanExample(t *testing.T) {
 		t.Errorf("anna = %v, want RatePeriod's %v", got["anna"], want)
 	}
 
+	// ExampleDefault's printed line, the paper's numbers to two decimals.
+	const examplePrint = "rating 1563.56, deviation 175.40, volatility 0.06"
+
 	printed := fmt.Sprintf("rating %.2f, deviation %.2f, volatility %.2f",
 		got["anna"].Rating, got["anna"].Deviation, got["anna"].Volatility)
-	if printed != "rating 1563.56, deviation 175.40, volatility 0.06" {
-		t.Errorf("anna prints %q, want ExampleDefault's %q", printed, "rating 1563.56, deviation 175.40, volatility 0.06")
+	if printed != examplePrint {
+		t.Errorf("anna prints %q, want ExampleDefault's %q", printed, examplePrint)
 	}
 }
 
@@ -186,9 +189,9 @@ func posteriorOf(system *Glicko2, prior Skill, played []Game) (Skill, error) {
 	return system.RatePeriod(prior, played...)
 }
 
-// TestRatePeriods_Roster checks how RatePeriods builds its roster: the
-// newcomer for a key the priors map lacks, Idle for a key without a game,
-// and an empty or nil priors map.
+// TestRatePeriods_Roster checks the priors map of RatePeriods: a key the map
+// holds keeps the skill stored there, a key it lacks rates from the
+// newcomer, and a key without a game idles one period.
 func TestRatePeriods_Roster(t *testing.T) {
 	t.Parallel()
 
@@ -215,12 +218,8 @@ func TestRatePeriods_Roster(t *testing.T) {
 			t.Fatalf("RatePeriod of bela: %v", err)
 		}
 
-		if got["anna"] != wantAnna {
-			t.Errorf("anna = %v, want the newcomer's period %v", got["anna"], wantAnna)
-		}
-
-		if got["bela"] != wantBela {
-			t.Errorf("bela = %v, want the newcomer's period %v", got["bela"], wantBela)
+		if got["anna"] != wantAnna || got["bela"] != wantBela {
+			t.Errorf("RatePeriods() = %v, want anna %v and bela %v", got, wantAnna, wantBela)
 		}
 	})
 	t.Run("a priors key without a game idles", func(t *testing.T) {
@@ -243,6 +242,18 @@ func TestRatePeriods_Roster(t *testing.T) {
 			t.Errorf("cara = %v, want the idle skill %v", got["cara"], want)
 		}
 	})
+}
+
+// TestRatePeriods_QuietRoster checks the quiet shapes of RatePeriods: no
+// games idle the whole roster through Idle, a nil priors map makes every
+// player a newcomer and an empty roster comes back empty.
+func TestRatePeriods_QuietRoster(t *testing.T) {
+	t.Parallel()
+
+	system := Default()
+	comer := system.Newcomer()
+	other := Skill{Rating: 1400, Deviation: 30, Volatility: 0.06}
+
 	t.Run("no games idle the whole roster", func(t *testing.T) {
 		t.Parallel()
 
