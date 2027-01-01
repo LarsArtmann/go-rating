@@ -233,7 +233,7 @@ func fileImports(set *token.FileSet, root, path string) (imports, error) {
 	for _, imported := range file.Imports {
 		single, ok := moduleImport(set, dir, filepath.ToSlash(relative), imported)
 		if ok {
-		found.found = append(found.found, single)
+			found.found = append(found.found, single)
 		}
 	}
 

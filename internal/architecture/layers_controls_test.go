@@ -8,12 +8,12 @@ import (
 
 // production is one import of a production file, as the rule reads it.
 func production(from, to string) edge {
-	return edge{from: from, to: to, file: from + "/x.go", test: false}
+	return edge{from: from, to: to, file: from + "/x.go", line: 3, test: false}
 }
 
 // inTest is one import of a test file, as the rule reads it.
 func inTest(from, to string) edge {
-	return edge{from: from, to: to, file: from + "/x_test.go", test: true}
+	return edge{from: from, to: to, file: from + "/x_test.go", line: 3, test: true}
 }
 
 // plantedImports feeds the rule known imports: reason is empty where the table
@@ -145,13 +145,13 @@ func TestLayerRulesCatchPlantedImports(t *testing.T) {
 }
 
 // TestViolationsNameTheFile requires the report of the rule to name the file
-// and the import, so a failure says where to look.
+// with its line and the import, so a failure says where to look.
 func TestViolationsNameTheFile(t *testing.T) {
 	t.Parallel()
 
 	got := violations([]edge{production("rating", "elo"), production("elo", "rating")})
 	want := []string{
-		"rating/x.go imports " + modulePath + "elo: 1 (contract) does not import 3 (algorithms)",
+		"rating/x.go:3 imports " + modulePath + "elo: 1 (contract) does not import 3 (algorithms)",
 	}
 
 	if !slices.Equal(got, want) {

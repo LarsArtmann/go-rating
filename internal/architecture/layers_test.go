@@ -97,7 +97,8 @@ func violations(edges []edge) []string {
 
 	for _, current := range edges {
 		if reason, allowed := forbidden(current); !allowed {
-			found = append(found, current.file+" imports "+modulePath+current.to+": "+reason)
+			where := current.file + ":" + strconv.Itoa(current.line)
+			found = append(found, where+" imports "+modulePath+current.to+": "+reason)
 		}
 	}
 
