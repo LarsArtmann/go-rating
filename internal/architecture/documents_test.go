@@ -307,7 +307,7 @@ func TestCitedDocumentPathsExistControls(t *testing.T) {
 	}
 
 	want := []string{
-		"docs/adr/record.md:2: docs/adr/missing.md",
+		"docs/adr/record.md:3: docs/adr/missing.md",
 		"1 cited document paths do not exist",
 	}
 
