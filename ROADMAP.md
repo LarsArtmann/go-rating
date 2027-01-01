@@ -12,19 +12,19 @@ the ones whose reference material has to be collected and executed first,
 because nothing ships without expected values from a published source or an
 executed reference implementation.
 
-- Rating-rule presets (FIDE, USCF, five-thirty-eight) on top of `elo`: K-factor schedules and rating floors as ready-made settings. Design note of 2026-12-27: `docs/planning/2026-12-27_04-25_elo-rating-rule-presets.md`; the ruling is `TODO_LIST.md` T140.
-- TrueSkill 2 research: the published successor of TrueSkill. Research note of 2026-12-27: `docs/planning/2026-12-27_19-15_trueskill-2-research.md`; the ruling is `TODO_LIST.md` T153.
-- Elo-MMR research: a rating system built for massive multiplayer competitions. Research note of 2026-12-27: `docs/planning/2026-12-27_19-51_elo-mmr-research.md`; the ruling is `TODO_LIST.md` T154.
+- Rating-rule presets (FIDE, USCF, five-thirty-eight) on top of `elo`: K-factor schedules and rating floors as ready-made settings. Design note of 2026-12-27: `docs/planning/2026-12-27_04-25_elo-rating-rule-presets.md`; ruled in ADR-0008 on 2026-12-30; the work is row T180 of `TODO_LIST.md`.
+- TrueSkill 2 research: the published successor of TrueSkill. Research note of 2026-12-27: `docs/planning/2026-12-27_19-15_trueskill-2-research.md`; ruled in ADR-0008 on 2026-12-30; the work is row T185 of `TODO_LIST.md`.
+- Elo-MMR research: a rating system built for massive multiplayer competitions. Research note of 2026-12-27: `docs/planning/2026-12-27_19-51_elo-mmr-research.md`; ruled in ADR-0008 on 2026-12-30; the work is row T185 of `TODO_LIST.md`.
 - A Glicko-2 rating-period batching helper that groups games by period and rates every player's period at once. Design note of 2026-12-26: `docs/planning/2026-12-26_15-36_glicko2-rating-period-batching-helper.md`, the request for its own plan.
-  The ruling on its design note is `TODO_LIST.md` T157.
-- N-sided TrueSkill prediction: an expected score for more than two sides. Design note of 2026-12-27: `docs/planning/2026-12-27_04-10_trueskill-n-sided-prediction.md`; the ruling is `TODO_LIST.md` T139.
+  Ruled in ADR-0008 on 2026-12-30; the work is row T186 of `TODO_LIST.md`.
+- N-sided TrueSkill prediction: an expected score for more than two sides. Design note of 2026-12-27: `docs/planning/2026-12-27_04-10_trueskill-n-sided-prediction.md`; ruled in ADR-0008 on 2026-12-30; the work is row T179 of `TODO_LIST.md`.
 
 ### 2. OpenSkill completeness
 
-- OpenSkill scores and balance: the reference implementation's extra outputs for ranking and matchmaking. Research note of 2026-12-27: `docs/planning/2026-12-27_04-40_openskill-scores-and-balance.md`; the ruling is `TODO_LIST.md` T152.
+- OpenSkill scores and balance: the reference implementation's extra outputs for ranking and matchmaking. Research note of 2026-12-27: `docs/planning/2026-12-27_04-40_openskill-scores-and-balance.md`; ruled in ADR-0008 on 2026-12-30; the work is row T184 of `TODO_LIST.md`.
 - Make OpenSkill's draw margin and pairing window options; today they are the
   reference's fixed constants.
-  Design note of 2026-12-26: `docs/planning/2026-12-26_15-57_openskill-draw-margin-and-pairing-window-options.md`; the ruling is `TODO_LIST.md` T158.
+  Design note of 2026-12-26: `docs/planning/2026-12-26_15-57_openskill-draw-margin-and-pairing-window-options.md`; ruled in ADR-0008 on 2026-12-30; the work is row T187 of `TODO_LIST.md`.
 - Absolute weights in OpenSkill. `rating.Match.Weights` says how much of a
   match a member played, and `trueskill` reads them that way; OpenSkill reads
   the weights of a team relative to each other and rescales them onto 1 to 2,
@@ -32,7 +32,7 @@ executed reference implementation.
   member did not play. Reading them as participation would part from the
   reference and need reference values of our own. The relative reading is
   documented and pinned by a property test since 2026-12-23.
-  Design note of 2026-12-26: `docs/planning/2026-12-26_17-17_openskill-weights-absolute-or-relative.md`; the ruling is `TODO_LIST.md` T159.
+  Design note of 2026-12-26: `docs/planning/2026-12-26_17-17_openskill-weights-absolute-or-relative.md`; ruled in ADR-0008 on 2026-12-30; the work is row T188 of `TODO_LIST.md`.
 
 ### 3. Reach
 
@@ -60,15 +60,15 @@ executed reference implementation.
 ### 5. Data model
 
 The shape of a match, a game and a rejected value. The bounded work is in
-`TODO_LIST.md` (rows T137 and T138 for the two notes of 2026-12-27) and the
-decisions in [ADR-0005](docs/adr/0005-one-contract-rejections-at-the-boundary-and-shared-helpers.md)
-and [ADR-0007](docs/adr/0007-the-questions-of-the-roadmap-decided-under-the-delegation.md).
+`TODO_LIST.md` (rows T177 and T178 for the two notes of 2026-12-27) and the
+decisions in [ADR-0005](docs/adr/0005-one-contract-rejections-at-the-boundary-and-shared-helpers.md),
+[ADR-0007](docs/adr/0007-the-questions-of-the-roadmap-decided-under-the-delegation.md) and
+[ADR-0008](docs/adr/0008-the-twenty-one-blocked-rows-ruled-under-the-delegation.md).
 
 - One rule for rejected input: every value is rejected at the call that
   receives it, with one sentinel per kind of value and a message that names
   the value. Design note of 2026-12-27:
-  `docs/planning/2026-12-27_04-10_one-rule-for-rejected-input.md`; the ruling
-  is `TODO_LIST.md` T138.
+  `docs/planning/2026-12-27_04-10_one-rule-for-rejected-input.md`; ruled in ADR-0008 on 2026-12-30; the work is row T178 of `TODO_LIST.md`.
 - One shape for the result of a fit: today `map[K]Skill`, `Result[K]` with its
   `Skills` and `Tie`, and `*Ratings[K]`. Design note of 2026-12-27:
   `docs/planning/2026-12-27_04-10_one-shape-for-the-result-of-a-fit.md`; the
@@ -76,7 +76,7 @@ and [ADR-0007](docs/adr/0007-the-questions-of-the-roadmap-decided-under-the-dele
 - One home for the errors the four datasets share (`ErrNoGames`,
   `ErrNoConvergence`, `ErrSelfComparison`), or one per package as ADR 0004
   decides the codes.
-  Design note of 2026-12-26: `docs/planning/2026-12-26_17-45_one-home-for-the-dataset-errors.md`; the ruling is `TODO_LIST.md` T160.
+  Design note of 2026-12-26: `docs/planning/2026-12-26_17-45_one-home-for-the-dataset-errors.md`; ruled in ADR-0008 on 2026-12-30; the work is row T189 of `TODO_LIST.md`.
 
 ## Open questions
 
