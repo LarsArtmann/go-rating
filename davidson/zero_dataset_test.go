@@ -29,17 +29,17 @@ func TestDatasetZeroValueRecords(t *testing.T) {
 		t.Fatalf("AddTie on the zero value = %v, want nil", err)
 	}
 
-	result, err := davidson.Fit(&data)
+	skills, tie, err := davidson.Fit(&data)
 	if err != nil {
 		t.Fatalf("Fit of the zero-value dataset = %v, want a result", err)
 	}
 
-	if len(result.Skills) != 3 {
-		t.Errorf("len(result.Skills) = %d, want 3", len(result.Skills))
+	if len(skills) != 3 {
+		t.Errorf("len(skills) = %d, want 3", len(skills))
 	}
 
-	if result.Tie <= 0 {
-		t.Errorf("result.Tie = %v, want a positive tie parameter", result.Tie)
+	if tie <= 0 {
+		t.Errorf("tie = %v, want a positive tie parameter", tie)
 	}
 }
 

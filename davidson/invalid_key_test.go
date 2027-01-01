@@ -159,13 +159,13 @@ func assertStillRecords[K comparable](t *testing.T, data *davidson.Dataset[K], w
 		t.Errorf("Games(), Competitors() = %d, %v, want 3 and %v", games, competitors, well)
 	}
 
-	result, err := davidson.Fit(data)
+	skills, tie, err := davidson.Fit(data)
 	if err != nil {
 		t.Fatalf("Fit of the recorded games: %v", err)
 	}
 
-	if len(result.Skills) != 2 || result.Tie <= 0 {
+	if len(skills) != 2 || tie <= 0 {
 		t.Errorf("Fit returned %d skills and the tie parameter %v, want 2 and a positive one",
-			len(result.Skills), result.Tie)
+			len(skills), tie)
 	}
 }

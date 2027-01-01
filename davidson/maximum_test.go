@@ -65,7 +65,7 @@ func positions(data *Dataset[string]) map[string]int {
 }
 
 // checkOptimizer runs the independent optimizer and compares it with the fit after removing the constant the abilities are identified up to.
-func checkOptimizer(t *testing.T, result Result[string]) {
+func checkOptimizer(t *testing.T, skills map[string]Skill, tie float64) {
 	t.Helper()
 
 	solution := ascend(fourWay)
@@ -76,10 +76,10 @@ func checkOptimizer(t *testing.T, result Result[string]) {
 	}
 
 	for i, name := range fourWay.Competitors() {
-		assertClose(t, "optimizer ability of "+name, solution[i]-shift, result.Skills[name].Ability, 1e-6)
+		assertClose(t, "optimizer ability of "+name, solution[i]-shift, skills[name].Ability, 1e-6)
 	}
 
-	assertClose(t, "optimizer tie parameter", math.Exp(solution[len(solution)-1]), result.Tie, 1e-6)
+	assertClose(t, "optimizer tie parameter", math.Exp(solution[len(solution)-1]), tie, 1e-6)
 }
 
 // checkPartialFits runs the iteration Fit uses for 1 to 20 updates. With the default tolerance Fit reports ErrNoConvergence for every one of these limits on this dataset, so the partial values are read from the iteration itself.
@@ -108,7 +108,7 @@ func checkPartialFits(t *testing.T, full float64) {
 	}
 
 	for _, k := range []int{1, 2, 3, 5, 10, 20} {
-		if _, err := Fit(fourWay, MaxIterations(k)); !errors.Is(err, ErrNoConvergence) {
+		if _, _, err := Fit(fourWay, MaxIterations(k)); !errors.Is(err, ErrNoConvergence) {
 			t.Errorf("MaxIterations(%d): got %v, want ErrNoConvergence", k, err)
 		}
 	}
@@ -117,16 +117,16 @@ func checkPartialFits(t *testing.T, full float64) {
 func TestFit_Maximum(t *testing.T) {
 	t.Parallel()
 
-	result := runFit(t, fourWay)
+	skills, tie := runFit(t, fourWay)
 	t.Run("likelihood equations hold", func(t *testing.T) {
 		t.Parallel()
 
 		point := []float64{
-			result.Skills["a"].Ability,
-			result.Skills["b"].Ability,
-			result.Skills["c"].Ability,
-			result.Skills["d"].Ability,
-			math.Log(result.Tie),
+			skills["a"].Ability,
+			skills["b"].Ability,
+			skills["c"].Ability,
+			skills["d"].Ability,
+			math.Log(tie),
 		}
 		for i, residual := range gradient(fourWay, positions(fourWay), point) {
 			assertClose(t, fmt.Sprintf("likelihood equation %d", i), residual, 0, 1e-8)
@@ -137,32 +137,32 @@ func TestFit_Maximum(t *testing.T) {
 		func(t *testing.T) {
 			t.Parallel()
 
-			checkPartialFits(t, logLik(t, result, fourWay))
+			checkPartialFits(t, logLik(t, skills, tie, fourWay))
 		},
 	)
 	t.Run("agrees with an independent optimizer", func(t *testing.T) {
 		t.Parallel()
 
-		checkOptimizer(t, result)
+		checkOptimizer(t, skills, tie)
 	})
 	t.Run("beats the equal model", func(t *testing.T) {
 		t.Parallel()
 
-		equal := Result[string]{Skills: map[string]Skill{"a": {}, "b": {}, "c": {}, "d": {}}, Tie: 1}
-		if full, baseline := logLik(t, result, fourWay), logLik(t, equal, fourWay); full <= baseline {
+		equal := map[string]Skill{"a": {}, "b": {}, "c": {}, "d": {}}
+		if full, baseline := logLik(t, skills, tie, fourWay), logLik(t, equal, 1, fourWay); full <= baseline {
 			t.Errorf("log-likelihood %v does not beat the equal model's %v", full, baseline)
 		}
 	})
 }
 
-func handLikelihood(data *Dataset[string], r Result[string]) float64 {
+func handLikelihood(data *Dataset[string], skills map[string]Skill, tie float64) float64 {
 	names, total := data.Competitors(), 0.0
 	for i, a := range names {
 		for _, b := range names[i+1:] {
 			wij, wji, tij := pairCounts(data, a, b)
-			vi, vj := math.Exp(r.Skills[a].Ability), math.Exp(r.Skills[b].Ability)
-			d := vi + vj + r.Tie*math.Sqrt(vi*vj)
-			total += wij*math.Log(vi/d) + wji*math.Log(vj/d) + tij*math.Log(r.Tie*math.Sqrt(vi*vj)/d)
+			vi, vj := math.Exp(skills[a].Ability), math.Exp(skills[b].Ability)
+			d := vi + vj + tie*math.Sqrt(vi*vj)
+			total += wij*math.Log(vi/d) + wji*math.Log(vj/d) + tij*math.Log(tie*math.Sqrt(vi*vj)/d)
 		}
 	}
 

@@ -46,21 +46,21 @@ func pairCounts(data *Dataset[string], a, b string) (float64, float64, float64) 
 	return float64(data.counts[a][b]), float64(data.counts[b][a]), float64(data.ties[a][b])
 }
 
-func runFit(t *testing.T, data *Dataset[string]) Result[string] {
+func runFit(t *testing.T, data *Dataset[string]) (map[string]Skill, float64) {
 	t.Helper()
 
-	result, err := Fit(data)
+	skills, tie, err := Fit(data)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	return result
+	return skills, tie
 }
 
-func logLik(t *testing.T, result Result[string], data *Dataset[string]) float64 {
+func logLik(t *testing.T, skills map[string]Skill, tie float64, data *Dataset[string]) float64 {
 	t.Helper()
 
-	value, err := LogLikelihood(result, data)
+	value, err := LogLikelihood(skills, tie, data)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -131,11 +131,11 @@ func TestFit_TwoCompetitors(t *testing.T) {
 		t.Run(fmt.Sprintf("(%d,%d,%d)", tc.w, tc.l, tc.t), func(t *testing.T) {
 			t.Parallel()
 
-			result := runFit(t, pairDataset(tc.w, tc.l, tc.t))
+			skills, tie := runFit(t, pairDataset(tc.w, tc.l, tc.t))
 			half := math.Log(float64(tc.w)/float64(tc.l)) / 2
-			assertClose(t, "ability of a", result.Skills["a"].Ability, half, fitTolerance)
-			assertClose(t, "ability of b", result.Skills["b"].Ability, -half, fitTolerance)
-			assertClose(t, "tie parameter", result.Tie, float64(tc.t)/math.Sqrt(float64(tc.w*tc.l)), fitTolerance)
+			assertClose(t, "ability of a", skills["a"].Ability, half, fitTolerance)
+			assertClose(t, "ability of b", skills["b"].Ability, -half, fitTolerance)
+			assertClose(t, "tie parameter", tie, float64(tc.t)/math.Sqrt(float64(tc.w*tc.l)), fitTolerance)
 		})
 	}
 }
@@ -144,12 +144,12 @@ func TestFit_NoTiesIsBradleyTerry(t *testing.T) {
 	t.Parallel()
 
 	// The Bradley-Terry fit of three wins to one is ln(3)/2 and -ln(3)/2, centred like the Davidson abilities.
-	result := runFit(t, pairDataset(3, 1, 0))
-	assertClose(t, "ability of a", result.Skills["a"].Ability, math.Log(3)/2, fitTolerance)
-	assertClose(t, "ability of b", result.Skills["b"].Ability, -math.Log(3)/2, fitTolerance)
+	skills, tie := runFit(t, pairDataset(3, 1, 0))
+	assertClose(t, "ability of a", skills["a"].Ability, math.Log(3)/2, fitTolerance)
+	assertClose(t, "ability of b", skills["b"].Ability, -math.Log(3)/2, fitTolerance)
 
-	if result.Tie != 0 {
-		t.Errorf("tie parameter = %v, want 0", result.Tie)
+	if tie != 0 {
+		t.Errorf("tie parameter = %v, want 0", tie)
 	}
 }
 
@@ -187,7 +187,7 @@ func TestFit_Rejects(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			t.Parallel()
 
-			if _, err := Fit(c.data, c.opts...); !errors.Is(err, c.want) {
+			if _, _, err := Fit(c.data, c.opts...); !errors.Is(err, c.want) {
 				t.Errorf("got %v, want %v", err, c.want)
 			}
 		})
@@ -198,8 +198,8 @@ func TestLogLikelihood(t *testing.T) {
 	t.Parallel()
 
 	decided := pairDataset(3, 1, 0)
-	fitted := runFit(t, decided)
-	a, b := fitted.Skills["a"], fitted.Skills["b"]
+	fitted, fittedTie := runFit(t, decided)
+	a, b := fitted["a"], fitted["b"]
 	// A tie parameter of zero is usable: the tie-free fit's likelihood is the hand-summed logarithms of its win probabilities.
 	probabilities := 3*math.Log(WinProbability(a, b, 0)) + math.Log(WinProbability(b, a, 0))
 
@@ -211,37 +211,25 @@ func TestLogLikelihood(t *testing.T) {
 	t.Run("tie-free fit evaluates", func(t *testing.T) {
 		t.Parallel()
 
-		assertClose(t, "log-likelihood", logLik(t, fitted, decided), probabilities, tolerance)
+		assertClose(t, "log-likelihood", logLik(t, fitted, fittedTie, decided), probabilities, tolerance)
 	})
 	t.Run("hand-written evaluation", func(t *testing.T) {
 		t.Parallel()
 
-		result := runFit(t, fourWay)
-		assertClose(t, "log-likelihood", logLik(t, result, fourWay), handLikelihood(fourWay, result), 1e-12)
+		skills, tie := runFit(t, fourWay)
+		assertClose(t, "log-likelihood", logLik(t, skills, tie, fourWay), handLikelihood(fourWay, skills, tie), 1e-12)
 	})
 	t.Run("negative tie parameter", func(t *testing.T) {
 		t.Parallel()
 
-		if _, err := LogLikelihood(
-			Result[string]{Skills: fitted.Skills, Tie: -1},
-			decided,
-		); !errors.Is(
-			err,
-			ErrInvalidOption,
-		) {
+		if _, err := LogLikelihood(fitted, -1, decided); !errors.Is(err, ErrInvalidOption) {
 			t.Errorf("got %v, want ErrInvalidOption", err)
 		}
 	})
 	t.Run("skill missing", func(t *testing.T) {
 		t.Parallel()
 
-		if _, err := LogLikelihood(
-			Result[string]{Skills: map[string]Skill{"a": fitted.Skills["a"]}, Tie: 1},
-			decided,
-		); !errors.Is(
-			err,
-			ErrMissingSkill,
-		) {
+		if _, err := LogLikelihood(map[string]Skill{"a": fitted["a"]}, 1, decided); !errors.Is(err, ErrMissingSkill) {
 			t.Errorf("got %v, want ErrMissingSkill", err)
 		}
 	})
@@ -269,11 +257,11 @@ func TestProbabilities(t *testing.T) {
 }
 
 func Example() {
-	result, err := Fit(pairDataset(4, 1, 2))
+	skills, tie, err := Fit(pairDataset(4, 1, 2))
 	if err != nil {
 		panic(err)
 	}
 
-	fmt.Printf("a %.4f b %.4f tie %.4f\n", result.Skills["a"].Ability, result.Skills["b"].Ability, result.Tie)
+	fmt.Printf("a %.4f b %.4f tie %.4f\n", skills["a"].Ability, skills["b"].Ability, tie)
 	// Output: a 0.6931 b -0.6931 tie 1.0000
 }

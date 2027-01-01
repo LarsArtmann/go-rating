@@ -36,7 +36,7 @@ func FuzzFit(f *testing.F) {
 			return // a rejected tie, such as a NaN key or a self comparison, has no fit
 		}
 
-		result, err := davidson.Fit(
+		skills, tie, err := davidson.Fit(
 			data,
 			davidson.Tolerance(tolerance),
 			davidson.MaxIterations(int(iterations)),
@@ -45,7 +45,7 @@ func FuzzFit(f *testing.F) {
 			return // any rejection, from invalid options to no convergence, is acceptable
 		}
 
-		checkResult(t, winner, loser, tolerance, iterations, result)
+		checkResult(t, winner, loser, tolerance, iterations, skills, tie)
 	})
 }
 
@@ -55,24 +55,25 @@ func checkResult(
 	t *testing.T,
 	winner, loser, tolerance float64,
 	iterations uint8,
-	result davidson.Result[float64],
+	skills map[float64]davidson.Skill,
+	tie float64,
 ) {
 	t.Helper()
 
-	if nonFinite(result.Tie) || result.Tie <= 0 {
+	if nonFinite(tie) || tie <= 0 {
 		t.Fatalf(
 			"Fit(winner %v, loser %v, tolerance %v, iterations %d) gave the tie parameter %v, "+
-				"want positive and finite; result: %+v",
-			winner, loser, tolerance, iterations, result.Tie, result,
+				"want positive and finite",
+			winner, loser, tolerance, iterations, tie,
 		)
 	}
 
-	for competitor, skill := range result.Skills {
+	for competitor, skill := range skills {
 		if nonFinite(skill.Ability) {
 			t.Fatalf(
 				"Fit(winner %v, loser %v, tolerance %v, iterations %d) gave competitor %v "+
-					"the ability %v, want finite; result: %+v",
-				winner, loser, tolerance, iterations, competitor, skill.Ability, result,
+					"the ability %v, want finite",
+				winner, loser, tolerance, iterations, competitor, skill.Ability,
 			)
 		}
 	}

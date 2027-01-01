@@ -110,10 +110,10 @@ func (c *comparisons[K]) worthRoots(skills map[K]Skill) ([]float64, error) {
 	return roots, nil
 }
 
-// result turns the fitted square roots of worths and the tie parameter into
-// the abilities of the competitors.
-func (c *comparisons[K]) result(roots []float64, tie float64) Result[K] {
-	return Result[K]{Skills: fit.By(c.competitors, abilities(roots), ability), Tie: tie}
+// skills turns the fitted square roots of worths into the abilities of the
+// competitors.
+func (c *comparisons[K]) skills(roots []float64) map[K]Skill {
+	return fit.By(c.competitors, abilities(roots), ability)
 }
 
 // square allocates a size by size matrix of zeros.

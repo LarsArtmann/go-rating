@@ -65,14 +65,14 @@ func BenchmarkFit(b *testing.B) {
 	var fitted map[int]Skill
 
 	for b.Loop() {
-		result, err := Fit(data)
+		skills, _, err := Fit(data)
 		if err != nil {
 			fitted = nil
 
 			break
 		}
 
-		fitted = result.Skills
+		fitted = skills
 	}
 
 	if len(fitted) != benchCompetitors {

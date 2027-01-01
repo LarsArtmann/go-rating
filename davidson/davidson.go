@@ -177,13 +177,6 @@ func (s Skill) Score() float64 {
 	return s.Ability
 }
 
-// Result is a fitted Davidson model: every competitor's ability and the tie
-// parameter.
-type Result[K comparable] struct {
-	Skills map[K]Skill `json:"skills"`
-	Tie    float64     `json:"tie"`
-}
-
 // WinProbability returns the chance that winner beats loser at the tie
 // parameter.
 func WinProbability(winner, loser Skill, tie float64) float64 {
@@ -232,38 +225,38 @@ func ability(a float64) Skill {
 // competitor that has neither a win nor a tie, or neither a loss nor a tie,
 // is rejected with ErrNoFiniteEstimate before the iteration starts. A nil
 // option, or a setting out of range, is an error wrapping ErrInvalidOption.
-func Fit[K comparable](data *Dataset[K], options ...Option) (Result[K], error) {
+func Fit[K comparable](data *Dataset[K], options ...Option) (map[K]Skill, float64, error) {
 	settings, err := fit.Configure(options, ErrInvalidOption)
 	if err != nil {
-		return Result[K]{}, err
+		return nil, 0, err
 	}
 
 	comparisons, err := prepared(data)
 	if err != nil {
-		return Result[K]{}, err
+		return nil, 0, err
 	}
 
 	if err := comparisons.finiteEstimates(); err != nil {
-		return Result[K]{}, err
+		return nil, 0, err
 	}
 
 	roots, tie, converged := comparisons.iterate(settings)
 	if !converged {
-		return Result[K]{}, settings.NoConvergence(ErrNoConvergence)
+		return nil, 0, settings.NoConvergence(ErrNoConvergence)
 	}
 
-	return comparisons.result(roots, tie), nil
+	return comparisons.skills(roots), tie, nil
 }
 
 // LogLikelihood returns the Davidson log-likelihood of a fitted model on
 // data. The tie parameter may be zero but not negative or non-finite. Every
 // competitor of the dataset must have a skill; the error wraps ErrMissingSkill.
-func LogLikelihood[K comparable](result Result[K], data *Dataset[K]) (float64, error) {
-	if result.Tie < 0 || !mathx.Finite(result.Tie) {
+func LogLikelihood[K comparable](skills map[K]Skill, tie float64, data *Dataset[K]) (float64, error) {
+	if tie < 0 || !mathx.Finite(tie) {
 		return 0, errorcontext.Of(
 			ErrInvalidOption,
 			"tie parameter is %v, it must be finite and not negative",
-			result.Tie,
+			tie,
 		)
 	}
 
@@ -272,10 +265,10 @@ func LogLikelihood[K comparable](result Result[K], data *Dataset[K]) (float64, e
 		return 0, err
 	}
 
-	roots, err := comparisons.worthRoots(result.Skills)
+	roots, err := comparisons.worthRoots(skills)
 	if err != nil {
 		return 0, err
 	}
 
-	return comparisons.logLikelihood(roots, result.Tie), nil
+	return comparisons.logLikelihood(roots, tie), nil
 }

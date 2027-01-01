@@ -1,4 +1,4 @@
-// This file pins the JSON of a fit result: the keys are the lower-case names every result type of the library uses.
+// This file pins the JSON of a Skill: the keys are the lower-case names every skill type of the library uses.
 
 package davidson_test
 
@@ -9,21 +9,16 @@ import (
 	"github.com/larsartmann/go-rating/davidson"
 )
 
-// TestResultJSON checks that a fit result marshals under lower-case keys.
-func TestResultJSON(t *testing.T) {
+// TestSkillJSON checks that a skill marshals under lower-case keys.
+func TestSkillJSON(t *testing.T) {
 	t.Parallel()
 
-	result := davidson.Result[string]{
-		Skills: map[string]davidson.Skill{"a": {Ability: 0.5}},
-		Tie:    1,
-	}
-
-	got, err := json.Marshal(result)
+	got, err := json.Marshal(davidson.Skill{Ability: 0.5})
 	if err != nil {
 		t.Fatalf("json.Marshal: %v", err)
 	}
 
-	if want := `{"skills":{"a":{"ability":0.5}},"tie":1}`; string(got) != want {
+	if want := `{"ability":0.5}`; string(got) != want {
 		t.Fatalf("json.Marshal gave %s, want %s", got, want)
 	}
 }
