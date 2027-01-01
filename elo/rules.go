@@ -108,38 +108,63 @@ func (e *Elo) validateFloor() error {
 	return nil
 }
 
-// validateBands rejects a band whose lower bound or K factor Elo cannot use,
-// and bands whose order would leave the band of a rating ambiguous.
+// validateBands rejects every band of the schedule that Elo cannot use.
 func (e *Elo) validateBands() error {
 	for i, band := range e.bands[:e.bandCount] {
-		if !mathx.Finite(band.From) {
-			return errorcontext.Of(
-				ErrInvalidOption,
-				"band %d has From %v, it must be finite, so give every band a finite lower bound",
-				i,
-				band.From,
-			)
+		if err := e.validateBand(i, band); err != nil {
+			return err
 		}
+	}
 
-		if !mathx.Finite(band.K) || band.K <= 0 {
-			return errorcontext.Of(
-				ErrInvalidOption,
-				"band %d has K %v, it must be finite and positive, so give every band a positive K factor",
-				i,
-				band.K,
-			)
-		}
+	return nil
+}
 
-		if i > 0 && band.From <= e.bands[i-1].From {
-			return errorcontext.Of(
-				ErrInvalidOption,
-				"band %d has From %v, it must be greater than band %d's From %v, so list the bands by From from the lowest upward",
-				i,
-				band.From,
-				i-1,
-				e.bands[i-1].From,
-			)
-		}
+// validateBand rejects a band whose lower bound or K factor Elo cannot use,
+// and a band whose order would leave the band of a rating ambiguous.
+func (e *Elo) validateBand(i int, band Band) error {
+	if err := validateBandValues(i, band); err != nil {
+		return err
+	}
+
+	return e.validateBandOrder(i, band)
+}
+
+// validateBandValues rejects a band whose lower bound or K factor Elo cannot
+// use: both must be finite, and the K factor positive.
+func validateBandValues(i int, band Band) error {
+	if !mathx.Finite(band.From) {
+		return errorcontext.Of(
+			ErrInvalidOption,
+			"band %d has From %v, it must be finite, so give every band a finite lower bound",
+			i,
+			band.From,
+		)
+	}
+
+	if !mathx.Finite(band.K) || band.K <= 0 {
+		return errorcontext.Of(
+			ErrInvalidOption,
+			"band %d has K %v, it must be finite and positive, so give every band a positive K factor",
+			i,
+			band.K,
+		)
+	}
+
+	return nil
+}
+
+// validateBandOrder rejects a band whose From does not exceed the From of the
+// band before it, an order that would leave the band of a rating ambiguous.
+func (e *Elo) validateBandOrder(i int, band Band) error {
+	if i > 0 && band.From <= e.bands[i-1].From {
+		return errorcontext.Of(
+			ErrInvalidOption,
+			"band %d has From %v, it must be greater than band %d's From %v, so list the bands by From from the lowest upward",
+			i,
+			band.From,
+			i-1,
+			e.bands[i-1].From,
+		)
 	}
 
 	return nil
