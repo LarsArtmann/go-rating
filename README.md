@@ -99,6 +99,13 @@ winner, loser, err := system.Duel(system.Newcomer(), system.Newcomer(), rating.W
 // Output: 1516.00 1484.00
 ```
 
+Two more options key on the rating: `Floor` sets a rating nobody falls below, and `Schedule` sets a K-factor that follows the prior rating in bands. Two presets return the options of their federation: `elo.FIDEBands` rates with K 20 under 2400 and K 10 from 2400 on, so the system above built with `elo.New(elo.FIDEBands()...)` splits two newcomers by ten points, and `elo.USChessFloor` lets no rating fall below 100.
+
+```go
+winner, loser, err := system.Duel(system.Newcomer(), system.Newcomer(), rating.Win)
+// Output: 1510.00 1490.00
+```
+
 ### Teams, ties and three-sided matches
 
 TrueSkill rates teams of any size, with ties and with members who played only part of the match. A `Match` carries one rank per side; equal ranks tie.
