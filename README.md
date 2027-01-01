@@ -175,6 +175,18 @@ rated, err := system.Rate(teams, rating.Match{Ranks: []int{0, 1, 2}})
 
 `PredictWin` and `PredictDraw` forecast a match before it is played, and `ExpectedScore` returns each side's expected points; with more than two sides the quantity is the one the system's doc comment names, here the probability of winning the match.
 
+Two settings of the reference are options: `Epsilon` sets the draw margin of the two Thurstone-Mosteller models, and `PairingWindow` the window of the two partial pair approximations. Built with `openskill.New(openskill.ThurstoneMostellerPartial, openskill.Epsilon(0.5))`, the same three newcomers rate as follows.
+
+```go
+teams := []openskill.Skill{system.Newcomer(), system.Newcomer(), system.Newcomer()}
+
+rated, err := system.Rate(teams, rating.Match{Ranks: []int{0, 1, 2}})
+// Output:
+// 27.13
+// 25.00
+// 22.87
+```
+
 ### A batch fit
 
 The batch models fit strengths over a whole dataset. This is Bradley-Terry over three wins and one loss:
