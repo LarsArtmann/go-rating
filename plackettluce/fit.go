@@ -87,8 +87,8 @@ func LogLikelihood[K comparable](skills map[K]Skill, data *Dataset[K]) (float64,
 // prepared validates data and returns its competitors, rankings and wins;
 // wins counts per competitor the contests it won.
 func prepared[K comparable](data *Dataset[K]) ([]K, [][]int, []float64, error) {
-	if data == nil || len(data.rankings) == 0 {
-		return nil, nil, nil, ErrNoRankings
+	if err := rejectNoRankings(data); err != nil {
+		return nil, nil, nil, err
 	}
 
 	competitors := data.roster.Competitors()
@@ -112,6 +112,23 @@ func prepared[K comparable](data *Dataset[K]) ([]K, [][]int, []float64, error) {
 	}
 
 	return competitors, data.rankings, wins, nil
+}
+
+// rejectNoRankings returns the rejection of a dataset without rankings, a
+// nil one or an empty one, and nil when the dataset holds a ranking.
+func rejectNoRankings[K comparable](data *Dataset[K]) error {
+	switch {
+	case data == nil:
+		return errorcontext.Of(ErrNoRankings,
+			"no games to fit: the dataset is nil, so there is nothing to estimate; "+
+				"record at least one ranking with AddRanking first")
+	case len(data.rankings) == 0:
+		return errorcontext.Of(ErrNoRankings,
+			"no games to fit: the dataset holds 0 competitors and 0 rankings, "+
+				"so there is nothing to estimate; record at least one ranking with AddRanking first")
+	}
+
+	return nil
 }
 
 // estimable rejects with ErrNeverFirst a competitor that no ranking places
