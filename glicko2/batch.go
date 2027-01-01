@@ -94,20 +94,21 @@ func newPeriod[K comparable](system *Glicko2, priors map[K]Skill, games []Period
 	period := make(map[K]seat, len(priors))
 
 	for key, skill := range priors {
-		period[key] = seat{prior: skill}
+		period[key] = seat{prior: skill, games: nil}
 	}
 
 	for _, game := range games {
 		player, seated := period[game.Player]
 		if !seated {
-			player = seat{prior: priorOf(system, priors, game.Player)}
+			player = seat{prior: priorOf(system, priors, game.Player), games: nil}
 		}
 
-		player.games = append(player.games, Game{Opponent: priorOf(system, priors, game.Opponent), Outcome: game.Outcome})
+		opponent := priorOf(system, priors, game.Opponent)
+		player.games = append(player.games, Game{Opponent: opponent, Outcome: game.Outcome})
 		period[game.Player] = player
 
 		if _, seated := period[game.Opponent]; !seated {
-			period[game.Opponent] = seat{prior: priorOf(system, priors, game.Opponent)}
+			period[game.Opponent] = seat{prior: opponent, games: nil}
 		}
 	}
 
