@@ -83,6 +83,13 @@ func shipped() []systemCase {
 			rating.Erase(new(elo.Elo)),
 			SideAdvantage(),
 		),
+		// The FIDE bands keep the K factor of both newcomers equal, so a tie
+		// between them moves them equally and needs no waiver.
+		both(
+			"Elo FIDE bands",
+			configured(elo.New(elo.FIDEBands()...)),
+			rating.Erase(new(elo.Elo)),
+		),
 		both("Glicko default", glicko.Default(), rating.Erase(new(glicko.Glicko))),
 		both("Glicko-2 default", glicko2.Default(), rating.Erase(new(glicko2.Glicko2))),
 		both("TrueSkill default", trueskill.Default(), rating.Erase(new(trueskill.TrueSkill))),
