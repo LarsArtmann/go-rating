@@ -236,6 +236,49 @@ func FuzzRatePeriod(f *testing.F) {
 	})
 }
 
+// FuzzRatePeriods checks that RatePeriods answers any input, NaN skills,
+// self-games and duplicate pairs included, with an error or usable skills,
+// never a panic.
+func FuzzRatePeriods(f *testing.F) {
+	f.Add("a", "b", 1500.0, 350.0, 0.06, 1500.0, 350.0, 0.06, uint8(rating.Win), false)
+	f.Add("a", "a", 1500.0, 350.0, 0.06, 1500.0, 350.0, 0.06, uint8(rating.Win), false)
+	f.Add("a", "b", math.NaN(), 350.0, 0.06, 1500.0, 350.0, 0.06, uint8(rating.Win), false)
+	f.Add("a", "b", 1500.0, 350.0, 1e155, 135000.0, 131.25, 0.02, uint8(rating.Win), false)
+
+	f.Fuzz(func(t *testing.T, a, b string, pr, pd, pv, or, od, ov float64, outcome uint8, self bool) {
+		priors := map[string]Skill{
+			"a": {Rating: pr, Deviation: pd, Volatility: pv},
+			"b": {Rating: or, Deviation: od, Volatility: ov},
+		}
+
+		second := b
+		if self {
+			second = a
+		}
+
+		games := []PeriodGame[string]{
+			{Player: a, Opponent: b, Outcome: rating.Outcome(outcome)},
+			{Player: second, Opponent: a, Outcome: rating.Outcome(outcome)},
+		}
+
+		got, err := RatePeriods(Default(), priors, games)
+		if err != nil {
+			return // any rejection is a fine outcome
+		}
+
+		for key, skill := range got {
+			switch {
+			case !isUsable(skill.Rating):
+				t.Errorf("the rating of %q is %v, want finite", key, skill.Rating)
+			case !(skill.Deviation > 0) || !isUsable(skill.Deviation):
+				t.Errorf("the deviation of %q is %v, want positive and finite", key, skill.Deviation)
+			case !(skill.Volatility > 0) || !isUsable(skill.Volatility):
+				t.Errorf("the volatility of %q is %v, want positive and finite", key, skill.Volatility)
+			}
+		}
+	})
+}
+
 // Example rates the paper's player (1500/200/0.06) against one 1400/30
 // opponent and prints the updated rating, deviation and volatility.
 func Example() {
