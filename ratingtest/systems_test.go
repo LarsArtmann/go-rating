@@ -98,6 +98,18 @@ func shipped() []systemCase {
 			configured(trueskill.New(trueskill.DrawProbability(0.5))),
 			rating.Erase(new(trueskill.TrueSkill)),
 		),
+		both("OpenSkill ThurstoneMostellerFull at Epsilon 0",
+			configured(openskill.New(openskill.ThurstoneMostellerFull, openskill.Epsilon(0))),
+			rating.Erase(new(openskill.OpenSkill)),
+		),
+		both("OpenSkill ThurstoneMostellerPartial at Epsilon 0.5",
+			configured(openskill.New(openskill.ThurstoneMostellerPartial, openskill.Epsilon(0.5))),
+			rating.Erase(new(openskill.OpenSkill)),
+		),
+		both("OpenSkill BradleyTerryPartial at PairingWindow 1",
+			configured(openskill.New(openskill.BradleyTerryPartial, openskill.PairingWindow(1))),
+			rating.Erase(new(openskill.OpenSkill)),
+		),
 	}
 	models := []openskill.Model{
 		openskill.PlackettLuce, openskill.BradleyTerryFull, openskill.BradleyTerryPartial,
