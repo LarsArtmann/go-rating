@@ -220,7 +220,7 @@ func codeSpanTargets(line string, docNames []string) []string {
 			continue
 		}
 
-		if slices.ContainsFunc(citationPlaceholders, func(marker string) bool { return strings.Contains(raw, marker) }) {
+		if containsPlaceholder(raw) {
 			continue
 		}
 
@@ -236,6 +236,14 @@ func codeSpanTargets(line string, docNames []string) []string {
 	}
 
 	return targets
+}
+
+// containsPlaceholder decides whether a citation carries a marker that names
+// no real path.
+func containsPlaceholder(raw string) bool {
+	return slices.ContainsFunc(citationPlaceholders, func(marker string) bool {
+		return strings.Contains(raw, marker)
+	})
 }
 
 // startsInDocs decides whether a citation starts in docs of the tree: its
@@ -280,6 +288,7 @@ func markdownLinkTargets(line string) []string {
 // pathExists decides whether a path of the tree names a file or a directory.
 func pathExists(path string) bool {
 	_, err := os.Stat(path)
+
 	return err == nil
 }
 
