@@ -245,13 +245,13 @@ Wording.
 
 6. ~~In `internal/fit/fit.go` end `NoConvergence` with "but the change must end no higher than the tolerance %v", because the code stops at a change at most the tolerance.~~ done — the message ends "but the change must end at or below it" (`internal/fit/fit.go`)
 7. ~~Update the "no convergence" row in `bradleyterry`, `plackettluce` and `davidson` `errors_test.go` and the substring in `internal/fit/fit_test.go` to the text of item 6.~~ done — the three errors_test.go rows and the message of NoConvergence carry the same text, which later became 'but the change must end at or below it' (read 2026-12-27)
-8. Decide, sentinel by sentinel, whether "the dataset holds no games", "a competitor was compared with itself", "the comparison graph is not connected" and "the dataset holds no rankings" get a requirement. A changed sentinel text is a changed prefix, so every path that carries it changes in the same batch. **→ routed to TODO_LIST Low impact, the "Rule on the rejected-input rule" row**
-9. Align the OpenSkill overflow message with the other messages, or record it as accepted in ADR-0004. **→ routed to TODO_LIST Low impact, the "Rule on one template for the message of every sentinel error" row**
+8. ~~Decide, sentinel by sentinel, whether "the dataset holds no games", "a competitor was compared with itself", "the comparison graph is not connected" and "the dataset holds no rankings" get a requirement. A changed sentinel text is a changed prefix, so every path that carries it changes in the same batch. ~~ done — closed 2027-01-01: ruled on 2026-12-30 in ADR-0008: the six fit-time statements of the note get an error context that states what was found; the work is row T178 (the purge of T138 in `CHANGELOG.md`)
+9. ~~Align the OpenSkill overflow message with the other messages, or record it as accepted in ADR-0004. ~~ done — closed 2027-01-01: ruled on 2026-12-30 in ADR-0008: the three-slot message rule is written into CONTRIBUTING.md and no existing message is rewritten; the work is row T181 (the purge of T141 in `CHANGELOG.md`)
 
 Review of what the tables protect.
 
-10. Read all 110 `Message` values line by line. Checklist: says what happened, states the requirement, names the side or competitor, gives the fix, prints numbers with at most three significant digits. **→ routed to TODO_LIST Low impact, the "Rule on one template for the message of every sentinel error" row**
-11. For every weak message of item 10: production change and row update, dispatched as one batch. **→ routed to TODO_LIST Low impact, the "Rule on the rejected-input rule" row**
+10. ~~Read all 110 `Message` values line by line. Checklist: says what happened, states the requirement, names the side or competitor, gives the fix, prints numbers with at most three significant digits. ~~ done — closed 2027-01-01: ruled on 2026-12-30 in ADR-0008: the three-slot message rule is written into CONTRIBUTING.md and no existing message is rewritten; the work is row T181 (the purge of T141 in `CHANGELOG.md`)
+11. ~~For every weak message of item 10: production change and row update, dispatched as one batch. ~~ done — closed 2027-01-01: ruled on 2026-12-30 in ADR-0008: the six fit-time statements of the note get an error context that states what was found; the work is row T178 (the purge of T138 in `CHANGELOG.md`)
 12. ~~Raise that `bradleyterry` and `davidson` cannot name the competitor of a self comparison with the data-model work (question 3), instead of patching it aside.~~ done at `d20e625`
 
 Coverage.
@@ -276,7 +276,7 @@ Gates, one command each, run by the manager.
 27. ~~`nix flake check`: format, line budget, build, test, race, vet and lint.~~ done — `nix flake check --all-systems --no-build` passed on 2026-12-27 (the purge of T122)
 28. ~~Measure `paths()` in the ten `errors_test.go` files against the 30-line rule, decide whether a table literal counts as a function, and record the decision in `AGENTS.md`.~~ done — decided: a test's table may run longer, the `function-budget` check of the flake reads production files only (`AGENTS.md`)
 29. ~~Run the Go version drift guard once: `go.mod`, `.golangci.yml`, `AGENTS.md` and `flake.nix`. None was touched by this run.~~ done — a CI drift guard compares the Go version of `go.mod`, `.golangci.yml` and `AGENTS.md`, and the flake pins Go 1.27.5
-30. Grep the tree for the name of the seeding platform before the push. **→ routed to TODO_LIST Low impact, the "The seeding-name grep at push time" row**
+30. ~~Grep the tree for the name of the seeding platform before the push. ~~ done — closed 2027-01-01: ruled on 2026-12-30 in ADR-0008: the owner does not recognize the platform, so the search became the open question "The name of the seeding platform" of `ROADMAP.md` (the purge of T106 in `CHANGELOG.md`)
 
 Documents.
 
