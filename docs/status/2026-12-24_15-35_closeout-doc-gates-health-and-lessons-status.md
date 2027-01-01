@@ -4,6 +4,8 @@
 
 ## Time facts
 
+<!-- check-rows:ledger -->
+
 | Event                                                                                          | CET              |
 | ---------------------------------------------------------------------------------------------- | ---------------- |
 | Session start (the owner order after the 12-15 report)                                         | 2026-12-23 21:46 |
@@ -38,9 +40,9 @@
 
 ## b) PARTIALLY DONE
 
-| Item | State                                                                                                                                                                  | What remains                                                                 | Blocker                            | Effort |
-| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------- | ------ |
-| T101 | The annotator holds a 71-call session of git archaeology for the 45 rows of the archived migration report; it died twice on the rolling limit and was resumed at 15:00 | Its report, then the strict row check, dprint and a spot-check of its hashes | The Z.ai rolling window (now past) | S      |
+| Item     | State                                                                                                                                                                                                                                                                                           | What remains                                                                     | Blocker                                | Effort |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------- | ------ |
+| ~~T101~~ | ~~The annotator holds a 71-call session of git archaeology for the 45 rows of the archived migration report; it died twice on the rolling limit and was resumed at 15:00~~ done — closed on 2026-12-27: both archived reports of 2026-12-07 pass the strict row check (the purge entry of T101) | ~~Its report, then the strict row check, dprint and a spot-check of its hashes~~ | ~~The Z.ai rolling window (now past)~~ | ~~S~~  |
 
 ## c) NOT STARTED
 
