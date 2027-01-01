@@ -36,7 +36,7 @@ executed reference implementation.
 
 ### 3. Reach
 
-- Documentation website: a pkg.go.dev companion with the verification story per algorithm. Design note of 2026-12-27: `docs/planning/2026-12-27_05-00_documentation-website-decision.md`; ruled in [ADR-0008](docs/adr/0008-the-twenty-one-blocked-rows-ruled-under-the-delegation.md) on 2026-12-30, with the subdomain `go-rating.lars.software`, a repository of its own and generated pages first; the first slice is row T183 of `TODO_LIST.md`.
+- Documentation website: a pkg.go.dev companion with the verification story per algorithm. Design note of 2026-12-27: `docs/planning/2026-12-27_05-00_documentation-website-decision.md`; ruled in [ADR-0008](docs/adr/0008-the-twenty-one-blocked-rows-ruled-under-the-delegation.md) on 2026-12-30, with the subdomain `go-rating.lars.software`, a repository of its own and generated pages first. The first slice is built (2027-01-01): the site repository `go-rating.lars.software` holds the scaffold of the fleet's Go template and a generator that writes every page from the published source of v0.1.0 (the examples with their asserted output, the verified values, the README's choosing table, the error reference by erraudit), so no number on the site is typed by hand. Its go-live is row T191 of `TODO_LIST.md`, blocked on a Firebase site ID: the ruled `go-rating` is reserved by a project outside the owner's.
 - The second release: its theme is the follow-up work of the rulings of 2026-12-30,
   rows T176 to T190 of `TODO_LIST.md`
   ([ADR-0008](docs/adr/0008-the-twenty-one-blocked-rows-ruled-under-the-delegation.md)),
