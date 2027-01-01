@@ -105,5 +105,13 @@ func zeroCases() []zeroCase {
 				return err
 			},
 		},
+		{
+			"RatePeriods",
+			func(system *glicko2.Glicko2) error {
+				_, err := glicko2.RatePeriods[string](system, nil, nil)
+
+				return err
+			},
+		},
 	}
 }
