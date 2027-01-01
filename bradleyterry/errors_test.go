@@ -102,7 +102,7 @@ func paths() []errcontract.Path {
 
 				return err
 			},
-			Message: "the dataset holds no games",
+			Message: "no games to fit: the dataset holds 0 competitors and 0 comparisons, so there is nothing to estimate; record at least one comparison with Add first",
 		},
 		{
 			Name:     "self comparison",
@@ -139,7 +139,7 @@ func paths() []errcontract.Path {
 
 				return err
 			},
-			Message: "the comparison graph is not connected",
+			Message: "the comparison graph over 4 competitors and 2 comparisons is not connected, so the abilities cannot all be estimated; record comparisons that connect every competitor to the others",
 		},
 		{
 			Name:     "competitor that never wins",
