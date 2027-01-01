@@ -23,17 +23,18 @@ type PeriodGame[K comparable] struct {
 }
 
 // RatePeriods rates one rating period for every player of a roster at once:
-// games holds each game once, from one player's side, and the return holds
-// one posterior Skill per key. Every game is rated against the skills at the
-// end of the previous period: a key of priors keeps the skill stored there
-// and any other key rates from the system's newcomer skill, so a nil priors
-// map rates every player as a newcomer; a key without a game idles one period
-// through Idle, so no games idle the whole roster. The zero value of a system
-// is an error wrapping ErrInvalidOption, an unusable skill in the priors one
-// wrapping rating.ErrInvalidSkill, a key that does not compare equal to
-// itself one wrapping rating.ErrInvalidKey, a game whose two keys are equal
-// one wrapping ErrSelfGame, an outcome other than win, draw or loss one
-// wrapping rating.ErrUnsupported and a period without a finite float64
+// games holds each game once, from one player's side, and both of its sides
+// are rated, the opponent's side with the opposite outcome, as Duel does; the
+// return holds one posterior Skill per key. Every game is rated against the
+// skills at the end of the previous period: a key of priors keeps the skill
+// stored there and any other key rates from the system's newcomer skill, so a
+// nil priors map rates every player as a newcomer; a key without a game idles
+// one period through Idle, so no games idle the whole roster. The zero value
+// of a system is an error wrapping ErrInvalidOption, an unusable skill in the
+// priors one wrapping rating.ErrInvalidSkill, a key that does not compare
+// equal to itself one wrapping rating.ErrInvalidKey, a game whose two keys
+// are equal one wrapping ErrSelfGame, an outcome other than win, draw or loss
+// one wrapping rating.ErrUnsupported and a period without a finite float64
 // result one wrapping ErrNoConvergence, each naming its key or game index.
 // Every rejection happens before the first player is rated, returns a nil
 // map and leaves the inputs unchanged.
@@ -67,8 +68,8 @@ func RatePeriods[K comparable](system *Glicko2, priors map[K]Skill, games []Peri
 }
 
 // seat is one player's place in a rating period: the skill it brought into
-// the period and the games it plays from its own side, each against the
-// skill its opponent brought into the same period.
+// the period and the games it plays, each against the skill its opponent
+// brought into the same period.
 type seat struct {
 	prior Skill
 	games []Game
@@ -87,9 +88,9 @@ func (s seat) rate(system *Glicko2) (Skill, error) {
 
 // newPeriod gives every key of the period its seat: a key of priors keeps
 // the skill stored there, any other key starts from the system's newcomer
-// skill, and every game joins the seat of its player against the skill its
-// opponent brought into the period, never against a posterior computed
-// inside the call.
+// skill, and each game joins the seat of both of its sides, the opponent's
+// with the opposite outcome, against the skills both brought into the period,
+// never against a posterior computed inside the call.
 func newPeriod[K comparable](system *Glicko2, priors map[K]Skill, games []PeriodGame[K]) map[K]seat {
 	period := make(map[K]seat, len(priors))
 
@@ -98,18 +99,24 @@ func newPeriod[K comparable](system *Glicko2, priors map[K]Skill, games []Period
 	}
 
 	for _, game := range games {
-		player, seated := period[game.Player]
-		if !seated {
-			player = seat{prior: priorOf(system, priors, game.Player), games: nil}
-		}
-
+		player := priorOf(system, priors, game.Player)
 		opponent := priorOf(system, priors, game.Opponent)
-		player.games = append(player.games, Game{Opponent: opponent, Outcome: game.Outcome})
-		period[game.Player] = player
 
-		if _, seated := period[game.Opponent]; !seated {
-			period[game.Opponent] = seat{prior: opponent, games: nil}
+		playerSeat, seated := period[game.Player]
+		if !seated {
+			playerSeat = seat{prior: player, games: nil}
 		}
+
+		playerSeat.games = append(playerSeat.games, Game{Opponent: opponent, Outcome: game.Outcome})
+		period[game.Player] = playerSeat
+
+		rivalSeat, seated := period[game.Opponent]
+		if !seated {
+			rivalSeat = seat{prior: opponent, games: nil}
+		}
+
+		rivalSeat.games = append(rivalSeat.games, Game{Opponent: player, Outcome: game.Outcome.Opposite()})
+		period[game.Opponent] = rivalSeat
 	}
 
 	return period
