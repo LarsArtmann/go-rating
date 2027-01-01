@@ -162,11 +162,28 @@ func Fit[K comparable](data *Dataset[K], options ...Option) (*Ratings[K], error)
 		return nil, err
 	}
 
-	if data == nil || len(data.games) == 0 {
-		return nil, ErrNoGames
+	if err := rejectNoGames(data); err != nil {
+		return nil, err
 	}
 
 	return newRatings(data, config), nil
+}
+
+// rejectNoGames returns the rejection of a dataset without games, a nil one
+// or an empty one, and nil when the dataset holds a game.
+func rejectNoGames[K comparable](data *Dataset[K]) error {
+	switch {
+	case data == nil:
+		return errorcontext.Of(ErrNoGames,
+			"no games to fit: the dataset is nil, so there is nothing to estimate; "+
+				"record at least one game with AddGame first")
+	case len(data.games) == 0:
+		return errorcontext.Of(ErrNoGames,
+			"no games to fit: the dataset holds 0 competitors and 0 games, "+
+				"so there is nothing to estimate; record at least one game with AddGame first")
+	}
+
+	return nil
 }
 
 // newRatings fits every game of data with the settings and returns the
