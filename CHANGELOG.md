@@ -140,6 +140,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - TODO_LIST purge (2027-01-01): T166 — done — the three notes were checked at the head of SKILLS, 2877ffd, and hold: the status-report skill names a script and an index its checkout does not have, the health report format lets a grouped score stand without the pre-grouping count, and no template of an annotation brief exists beside the writer; the three are filed as one issue of that repository
 
+- TODO_LIST purge (2027-01-01): T184 — done — the arithmetic of OpenSkill is pinned with two tests and no change to it: the invariant test of a weight of zero holds on all five models, bitwise, with the vectors of an executed reference run, and one row of `Kappa` at 0.9 on the full-pairing Bradley-Terry model carries the vector of its own reference run
+
 ### Fixed
 
 - `openskill`: the error message test built a skill with `Sigma: 25 / 3`, an integer division that made the sigma 8 where the default is 25 over 3; the four literals read `25.0 / 3` and the pinned message names the real sigma.
