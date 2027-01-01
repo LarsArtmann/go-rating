@@ -129,6 +129,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - TODO_LIST purge (2027-01-01): T187 — done — `openskill.Epsilon(epsilon)` sets the draw margin of the two Thurstone-Mosteller models and `openskill.PairingWindow(window)` the window of the two partial pair approximations, with the values of the reference as defaults; `New` rejects the option on a model that never reads the value, an epsilon that is negative or not finite and a window below one; seven pinned rejections, eight reference-run cases at 17 significant digits, an example, three systems of the conformance suite, the oracle lines, the glossary, the feature inventory, the README and this changelog say so
 
+- TODO_LIST purge (2027-01-01): T172 — done — the four HTML snapshots were checked claim by claim against the tree and the commits they name: 135 claims, of which 125 hold now or held at their date, three cannot be checked, six are stale and one is false; each document carries a dated amendment note of 2027-01-01 in its own callout form for what moved, and the evidence tables are kept under the cache directory of this run
+
 ### Fixed
 
 - `openskill`: the error message test built a skill with `Sigma: 25 / 3`, an integer division that made the sigma 8 where the default is 25 over 3; the four literals read `25.0 / 3` and the pinned message names the real sigma.
