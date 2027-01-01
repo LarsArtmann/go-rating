@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - `internal/architecture`: `TestCitedDocumentPathsExist`, the gate for the paths the decision records and the plans cite. A path in inline code under `docs/` in a file of `docs/adr/` or `docs/planning/`, and every relative link of the HTML snapshots under `docs/modularization/` and `docs/reviews/`, must name a file or directory of the tree; a struck span, a placeholder and a path of another repository are skipped.
 - The eighth decision record, `docs/adr/0008-the-twenty-one-blocked-rows-ruled-under-the-delegation.md`: the twenty-one blocked rows of the backlog, ruled on 2026-12-30 under the owner's delegation.
+- `trueskill.PredictWin(teams)`: the first-place probability of each team for any number of teams, from the conditional one-dimensional integral on a fixed quadrature of 128 nodes; two teams give `WinProbability`. Verified against constants from an executed independent script and against a seeded Monte Carlo cross-check. `ExpectedScore`, `Quality`, `WinProbability` and `DrawProbability` are unchanged, and the probability of a draw among more than two sides stays out of scope.
 - `bradleyterry`, `plackettluce` and `davidson`: a `BenchmarkFit` over a dataset of one comparison between every two of twenty competitors, a fifth of the rounds as ties for Davidson.
 - `openskill`: `BenchmarkRateTeams_EveryModel`, one sub-benchmark per Weng-Lin model on the same four-side match.
 - The seventh decision record, `docs/adr/0007-the-questions-of-the-roadmap-decided-under-the-delegation.md`: the seventeen questions that stood under Open questions of `ROADMAP.md` are decided under the delegation of 2026-12-26, and the roadmap keeps its two open questions, direction and raw ideas.
@@ -101,6 +102,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - TODO_LIST purge (2027-01-01): T165 — done 2027-01-01: the tool close-row under the cache directory of this project closes one row in one step: the strike of the writer, the purge, the repair of the purge entry, the re-pointing of what the freshness audit flags, and the gates; its self-test passes, and it closed the twenty-seven rows of 2027-01-01
 
 - TODO_LIST purge (2027-01-01): T177 — done 2027-01-01: `davidson.Fit` returns the skills of every competitor and the tie parameter, `Result[K]` is removed, the surface oracle counts 286 lines, and the glossary, the roadmap, the feature inventory and this changelog say so
+
+- TODO_LIST purge (2027-01-01): T179 — done 2027-01-01: `TrueSkill.PredictWin(teams)` returns the first-place probability of each team for any number of teams from the conditional integral on a fixed quadrature of 128 nodes; constants from an executed independent script and a seeded Monte Carlo cross-check pin it, and the oracle, the README, the glossary, the feature inventory and this changelog say so
 
 ### Fixed
 
