@@ -84,6 +84,47 @@ tight where it prints many.
    a diff in a golden value means either a bug or a justified, documented
    change, and reviewers treat it accordingly.
 
+## Error Messages
+
+The message of every error states, in one sentence, what is wrong, why it is
+rejected and how to fix it; the `[family:code]` prefix carries the error code.
+
+- **What is wrong** holds the counts and the values that were found, so the
+  reader can compare them with what they hold; a word like "invalid" never
+  stands where the value belongs.
+- **Why it is rejected** holds the requirement or the domain reason, in the
+  words of `docs/DOMAIN_LANGUAGE.md`; never a code identifier of the
+  implementation where a domain word exists, never a blame of the caller,
+  never a stack word: no "panic", no "nil pointer", no "bug".
+- **How to fix it** holds the fix as an action: "record at least one
+  comparison with Add first", never the requirement restated; when the
+  requirement already tells the caller everything, the sentence ends there
+  and the slot is dropped.
+
+Three messages of the repository, quoted from `bradleyterry/errors_test.go`
+and `rating/errors_table_test.go`, with their slots:
+
+1. `no games to fit: the dataset holds 0 competitors and 0 comparisons, so
+   there is nothing to estimate; record at least one comparison with Add
+   first` — what: the counts of the empty dataset; why: there is nothing
+   to estimate; fix: record at least one comparison with Add first
+2. `the comparison graph over 4 competitors and 2 comparisons is not
+   connected, so the abilities cannot all be estimated; record comparisons
+   that connect every competitor to the others` — what: the counts and the
+   disconnected graph; why: the abilities cannot all be estimated; fix:
+   record comparisons that connect every competitor to the others
+3. `the system returned 1 skill, but the match has 2 sides` — what: the
+   system returned 1 skill; why: the match has 2 sides; fix: none, the
+   program owns the repair
+
+In code the sentinel carries the generic message of its condition, and the
+call site replaces it with `errorcontext.Of(cause, format, args...)` and
+names the place with `errorcontext.In` when the place matters. `errors.New`,
+`fmt.Errorf` and `errors.Join` stay out of production code.
+
+No existing message is rewritten by this rule; a message changes only with
+the `Message` row of the message table that pins it.
+
 ## Adding a Rating System
 
 1. **Implement the core contract.** Create a package (say `myalgo/`) with a
