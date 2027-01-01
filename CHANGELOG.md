@@ -21,7 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - **Breaking:** `davidson.Fit` returns the skills of every competitor and the tie parameter as two values, `(map[K]Skill, float64, error)`, and `davidson.LogLikelihood` takes the skills and the tie parameter. The exported `davidson.Result` is removed, and `whr.Ratings` stays the one result type of a fit. Every fitted value is unchanged.
 - `internal/architecture`: `TestImportsRunDownward` names the line of a forbidden import, in the form `path:line`.
-- `bradleyterry`: the two fit-time rejections state what was found. A nil dataset and an empty one return different messages, and a disconnected dataset names its counts; the sentinels, their codes and the rejection order are unchanged.
+- `bradleyterry`, `davidson`, `plackettluce` and `whr`: the six fit-time rejections state what was found. A nil dataset and an empty one return different messages, and a disconnected dataset names its counts; the sentinels, their codes and the rejection order are unchanged.
 - `v0.1.0` is a full release since 2026-12-30, and GitHub shows it as the latest release; it had been a pre-release since 2026-12-27.
 - TODO_LIST purge (2026-12-27): T06 — closed: closed on the record 2026-12-27: the `trueskill` name was ruled on 2026-12-26 (kept, with a trademark note in the package comment), and the first release was tagged on `3ecff4d` without the seeding-name search, which no session can run until the owner names the platform (ruling under Open questions in `ROADMAP.md`)
 - TODO_LIST purge (2026-12-27): T07 — closed: done: `v0.1.0` is an annotated tag on `3ecff4d`, pushed on 2026-12-27; CI run 52033513048 on that commit is green with its nine fuzz jobs, the proxy serves the version and a clean `go get` builds and runs, pkg.go.dev renders `type Game = duel.Game[Skill]` of `glicko2` with its doc comment, and the GitHub release is a pre-release
@@ -120,6 +120,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - TODO_LIST purge (2027-01-01): T182 — done — the three filings of docs-gates (22, 23, 24) hold at the head of their repository, and their review banners carry the tick of 2027-01-01 under ADR-0008; the two of BuildFlow (131 and 152) no longer hold and are closed with a comment that names the fixing commits; SKILLS 14 was closed by its fix, which is at the head
 
 - TODO_LIST purge (2027-01-01): T181 — done — `CONTRIBUTING.md` states the wording rule in its section Error Messages: what is wrong, why it is rejected and how to fix it, each slot with what it holds and what it must not hold, three messages quoted character-exact from the pinned rows of `bradleyterry/errors_test.go` and `rating/errors_table_test.go`, the code that builds a message, and the sentence that no existing message is rewritten
+
+- TODO_LIST purge (2027-01-01): T178 — done — the six bare fit-time returns of the batch models carry an error context that states what was found, nil against empty and the counts: two in `bradleyterry/fit.go`, two in `davidson/fit.go`, one in `plackettluce/fit.go` and one in `whr/whr.go`, each with its message row in the errors_test.go of its package, taken from an executed run
 
 ### Fixed
 
