@@ -116,6 +116,78 @@ func paths() []errcontract.Path {
 			Message: "sigma is 0, it must be positive; kappa is 1, it must be below 1",
 		},
 		{
+			Name:     "NaN epsilon",
+			Sentinel: openskill.ErrInvalidOption,
+			Trigger: func() error {
+				_, err := openskill.New(openskill.ThurstoneMostellerFull, openskill.Epsilon(math.NaN()))
+
+				return err
+			},
+			Message: "epsilon is NaN, it must be finite",
+		},
+		{
+			Name:     "infinite epsilon",
+			Sentinel: openskill.ErrInvalidOption,
+			Trigger: func() error {
+				_, err := openskill.New(openskill.ThurstoneMostellerFull, openskill.Epsilon(math.Inf(1)))
+
+				return err
+			},
+			Message: "epsilon is +Inf, it must be finite",
+		},
+		{
+			Name:     "negative epsilon",
+			Sentinel: openskill.ErrInvalidOption,
+			Trigger: func() error {
+				_, err := openskill.New(openskill.ThurstoneMostellerPartial, openskill.Epsilon(-0.1))
+
+				return err
+			},
+			Message: "epsilon is -0.1, it must not be negative",
+		},
+		{
+			Name:     "zero window",
+			Sentinel: openskill.ErrInvalidOption,
+			Trigger: func() error {
+				_, err := openskill.New(openskill.BradleyTerryPartial, openskill.PairingWindow(0))
+
+				return err
+			},
+			Message: "window is 0, it must be at least 1",
+		},
+		{
+			Name:     "negative window",
+			Sentinel: openskill.ErrInvalidOption,
+			Trigger: func() error {
+				_, err := openskill.New(openskill.BradleyTerryPartial, openskill.PairingWindow(-1))
+
+				return err
+			},
+			Message: "window is -1, it must be at least 1",
+		},
+		{
+			Name:     "epsilon on a model that never reads it",
+			Sentinel: openskill.ErrInvalidOption,
+			Trigger: func() error {
+				_, err := openskill.New(openskill.PlackettLuce, openskill.Epsilon(0.1))
+
+				return err
+			},
+			Message: "the model never reads the draw margin, so the option would change no " +
+				"result, build the system with ThurstoneMostellerFull or ThurstoneMostellerPartial",
+		},
+		{
+			Name:     "window on a model that never reads it",
+			Sentinel: openskill.ErrInvalidOption,
+			Trigger: func() error {
+				_, err := openskill.New(openskill.ThurstoneMostellerFull, openskill.PairingWindow(1))
+
+				return err
+			},
+			Message: "the model never reads the pairing window, so the option would change " +
+				"no result, build the system with BradleyTerryPartial or ThurstoneMostellerPartial",
+		},
+		{
 			Name:     "NaN skill",
 			Sentinel: rating.ErrInvalidSkill,
 			Trigger: func() error {

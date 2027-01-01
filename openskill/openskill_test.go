@@ -81,6 +81,41 @@ var invalidOptionCalls = map[string]func() error{
 
 		return err
 	},
+	"nan epsilon": func() error {
+		_, err := New(ThurstoneMostellerPartial, Epsilon(math.NaN()))
+
+		return err
+	},
+	"negative epsilon": func() error {
+		_, err := New(ThurstoneMostellerPartial, Epsilon(-0.1))
+
+		return err
+	},
+	"infinite epsilon": func() error {
+		_, err := New(ThurstoneMostellerPartial, Epsilon(math.Inf(1)))
+
+		return err
+	},
+	"zero window": func() error {
+		_, err := New(BradleyTerryPartial, PairingWindow(0))
+
+		return err
+	},
+	"negative window": func() error {
+		_, err := New(BradleyTerryPartial, PairingWindow(-1))
+
+		return err
+	},
+	"epsilon on a model that never reads it": func() error {
+		_, err := New(PlackettLuce, Epsilon(0.5))
+
+		return err
+	},
+	"window on a model that never reads it": func() error {
+		_, err := New(ThurstoneMostellerFull, PairingWindow(1))
+
+		return err
+	},
 }
 
 // TestNew checks that valid options are applied and broken ones rejected.
