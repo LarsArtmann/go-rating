@@ -25,17 +25,9 @@ type comparisons[K comparable] struct {
 // prepared validates data and spreads its counts over the first-seen order:
 // wins, ties, per-competitor totals, and the comparison graph.
 func prepared[K comparable](data *Dataset[K]) (*comparisons[K], error) {
-	switch {
-	case data == nil:
-		return nil, errorcontext.Of(ErrNoGames,
-			"no games to fit: the dataset is nil, so there is nothing to estimate; "+
-				"record at least one game with Add or AddTie first")
-	case data.games == 0:
-		return nil, errorcontext.Of(ErrNoGames,
-			"no games to fit: the dataset holds 0 competitors and 0 games, "+
-				"so there is nothing to estimate; record at least one game with Add or AddTie first")
+	if err := rejectNoGames(data); err != nil {
+		return nil, err
 	}
-
 	size := len(data.roster.Competitors())
 	counts := &comparisons[K]{
 		competitors: data.roster.Competitors(),
@@ -47,16 +39,40 @@ func prepared[K comparable](data *Dataset[K]) (*comparisons[K], error) {
 		gamesAll:    float64(data.games),
 	}
 	counts.spread(data)
-
-	if !counts.connected() {
-		return nil, errorcontext.Of(ErrDisconnected,
-			"the comparison graph over %d competitors and %d games (%d ties) is not connected, "+
-				"so the abilities cannot all be estimated; record games that connect "+
-				"every competitor to the others",
-			size, data.games, data.tieCount)
+	if err := counts.rejectDisconnected(data); err != nil {
+		return nil, err
 	}
-
 	return counts, nil
+}
+
+// rejectNoGames returns the rejection of a dataset without games, a nil one
+// or an empty one, and nil when the dataset holds a game.
+func rejectNoGames[K comparable](data *Dataset[K]) error {
+	switch {
+	case data == nil:
+		return errorcontext.Of(ErrNoGames,
+			"no games to fit: the dataset is nil, so there is nothing to estimate; "+
+				"record at least one game with Add or AddTie first")
+	case data.games == 0:
+		return errorcontext.Of(ErrNoGames,
+			"no games to fit: the dataset holds 0 competitors and 0 games, "+
+				"so there is nothing to estimate; record at least one game with Add or AddTie first")
+	}
+	return nil
+}
+
+// rejectDisconnected returns the rejection of a comparison graph that does
+// not link every competitor to every other, and nil when the graph is
+// connected.
+func (c *comparisons[K]) rejectDisconnected(data *Dataset[K]) error {
+	if c.connected() {
+		return nil
+	}
+	return errorcontext.Of(ErrDisconnected,
+		"the comparison graph over %d competitors and %d games (%d ties) is not connected, "+
+			"so the abilities cannot all be estimated; record games that connect "+
+			"every competitor to the others",
+		len(c.competitors), data.games, data.tieCount)
 }
 
 // spread fills the win and tie matrices and the per-competitor totals from
