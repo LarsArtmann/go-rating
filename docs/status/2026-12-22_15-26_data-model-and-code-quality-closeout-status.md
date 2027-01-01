@@ -58,20 +58,20 @@ for the last whitespace fix, the later commits hold documents only):
 
 ## Not verified here
 
-1. The six warning groups of BuildFlow were counted, not triaged (T03). Triaged
-   in the update of 2026-12-23 below.
-2. The CI run that carries `.gitleaks.toml` was not seen: the last two runs
+1. ~~The six warning groups of BuildFlow were counted, not triaged (T03). Triaged
+   in the update of 2026-12-23 below.~~ done — triaged on 2026-12-23, and the last warning, the freshness of the installed binary, was ruled on 2026-12-30 in ADR-0008 as no finding of this repository (T03)
+2. ~~The CI run that carries `.gitleaks.toml` was not seen: the last two runs
    I read (2026-12-22) were red on the secret scan for two full commit
    hashes in a report; the allowlist is committed since `1cf3093`, and the
    next push shows whether CI is green. Seen green since: the runs of
-   2026-12-23 pass the secret scan.
-3. The README snippets were not compared with the example tests by a
+   2026-12-23 pass the secret scan.~~ done — the secret scan passed on the runs of 2026-12-23 and on the release commit `3ecff4d`
+3. ~~The README snippets were not compared with the example tests by a
    program (T58); they were read. Pinned by
-   `TestReadmeSnippetsMatchExamples` since `39f38c1`.
-4. The flake was not checked on `aarch64-linux` and `aarch64-darwin` (T60).
-5. The preflight warnings of BuildFlow (a binary older than its repository,
+   `TestReadmeSnippetsMatchExamples` since `39f38c1`.~~ done — `TestReadmeSnippetsMatchExamples` pins the snippets (`39f38c1`)
+4. ~~The flake was not checked on `aarch64-linux` and `aarch64-darwin` (T60).~~ done — ruled 2026-12-26: the two other systems are dropped until one is in use; `nix flake check --all-systems --no-build` evaluated them and passed
+5. ~~The preflight warnings of BuildFlow (a binary older than its repository,
    an I/O history ratchet, five failed `nix-build-verify` runs of earlier
-   days) were read, not resolved (T03).
+   days) were read, not resolved (T03).~~ done — ruled on 2026-12-30 in ADR-0008: the ratchet and the tidy warnings are gone, and the freshness of the installed binary is an advisory that names the binary, not this repository (T03)
 
 ## Summary
 
@@ -154,24 +154,24 @@ independent reviews, benchmarks, the first release.
 
 | #     | Item                                                                                                                                                                                                                                                                                                                                                     | Impact  | Effort | Kind     | TODO     |
 | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------ | -------- | -------- |
-| 1     | The BuildFlow gate is green with warnings: triage every warning group of the six that remain as real or noise, fix what is real, baseline the rest with a reason (T03)                                                                                                                                                                                   | High    | 3h     | Quality  | T03      |
-| 2     | CI: the secret scan went red on two full commit hashes in a report; `.gitleaks.toml` allows a hash that a git command names, and the next push shows whether CI is green                                                                                                                                                                                 | High    | S      | CI       | T06      |
+| ~~1~~     | ~~The BuildFlow gate is green with warnings: triage every warning group of the six that remain as real or noise, fix what is real, baseline the rest with a reason (T03)~~ done — triaged on 2026-12-23, and the last warning was ruled on 2026-12-30 in ADR-0008 as no finding of this repository: `nix develop --command buildflow` on `39b80fa` ended with exit 0, the findings gate green and one advisory (T03) | ~~High~~ | ~~3h~~ | ~~Quality~~ | ~~T03~~ |
+| ~~2~~     | ~~CI: the secret scan went red on two full commit hashes in a report; `.gitleaks.toml` allows a hash that a git command names, and the next push shows whether CI is green~~ done — closed — the `trueskill` name was ruled 2026-12-26 (ADR-0007) and `v0.1.0` was tagged at `3ecff4d`; the secret scan is green since the allowlist | ~~High~~ | ~~S~~ | ~~CI~~ | ~~T06~~ |
 | ~~3~~ | ~~Annotate the report of 2026-12-07 in place, strike the done rows of the older reports with their hashes, so more reports pass `check-rows --strict` and can be archived (T101)~~ done — the two archived reports of 2026-12-07 are complete by check-rows --strict and bare-rows, and the oldest live report is archived since 2026-12-27 (2026-12-27) | ~~Low~~ | ~~2h~~ | ~~Docs~~ | ~~T101~~ |
 
 ## c) NOT STARTED
 
 | #  | Item                                                                                                                                                                                           | Impact | Effort | Kind     | TODO |
 | -- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | -------- | ---- |
-| 1  | Independent review of the core (`rating`, `ratingtest`, `whr`): read-only, then fix the findings (T04)                                                                                         | High   | 2h     | Quality  | T04  |
-| 2  | Independent review of the algorithm packages, read-only, then fix the findings (T05)                                                                                                           | High   | 3h     | Quality  | T05  |
-| 3  | Name gate before the first tag: the owner answers the open question of `ROADMAP.md` on the `trueskill` name (T06)                                                                              | High   | 30m    | Decision | T06  |
-| 4  | Cut the first release through the release skill: tag `v0.1.0` (T07); register the project in the fleet inventory (T08)                                                                         | High   | 1h     | Release  | T07  |
-| 5  | Architecture guard test: no package under `internal/` imports an algorithm package (T111)                                                                                                      | Medium | 1h     | Quality  | T111 |
-| 6  | Document or guard the limit of `NormalCDFInverse` (T11); the `wrapcheck` scope decision (T39); the `skip_steps` warning of `.buildflow.yml` (T17)                                              | Medium | 1h     | Quality  | T11  |
-| 7  | Benchmarks per system (T15); a test that keeps the README snippets equal to the example tests (T58); the flake on the two other systems (T60)                                                  | Medium | 4h     | Quality  | T15  |
-| 8  | `.config/metadata.yaml`: identify the tool that wrote it, then document it or ignore it (T110)                                                                                                 | Low    | 20m    | Cleanup  | T110 |
-| 9  | The owner's decisions: the `art-dupl` standard (T32), the session-concurrency rule (T34), the open questions of `ROADMAP.md` (T72), the catalogue program (T105), the seeding-name grep (T106) | High   | -      | Decision | T72  |
-| 10 | The smaller rows: T18, T19, T37, T41, T44, T49, T50, T53, T66, T67, T71, T89, T93, each named in `TODO_LIST.md` with its evidence                                                              | Low    | -      | Mixed    | T93  |
+| ~~1~~  | ~~Independent review of the core (`rating`, `ratingtest`, `whr`): read-only, then fix the findings (T04)~~ done — the core review ran and its 12 findings are closed (closeout of 2026-12-22 and self-review of 2026-12-25) | ~~High~~ | ~~2h~~ | ~~Quality~~ | ~~T04~~ |
+| ~~2~~  | ~~Independent review of the algorithm packages, read-only, then fix the findings (T05)~~ done — the algorithm-package review ran and its 13 findings are closed | ~~High~~ | ~~3h~~ | ~~Quality~~ | ~~T05~~ |
+| ~~3~~  | ~~Name gate before the first tag: the owner answers the open question of `ROADMAP.md` on the `trueskill` name (T06)~~ done — ruled 2026-12-26: the `trueskill` name stays, with a trademark note in the package comment | ~~High~~ | ~~30m~~ | ~~Decision~~ | ~~T06~~ |
+| ~~4~~  | ~~Cut the first release through the release skill: tag `v0.1.0` (T07); register the project in the fleet inventory (T08)~~ done — `v0.1.0` is an annotated tag on `3ecff4d` with a green CI run; the project is known to `meta` since `.config/metadata.yaml` (`8b33516`) | ~~High~~ | ~~1h~~ | ~~Release~~ | ~~T07~~ |
+| ~~5~~  | ~~Architecture guard test: no package under `internal/` imports an algorithm package (T111)~~ done — the layer guard of `internal/architecture` forbids the import | ~~Medium~~ | ~~1h~~ | ~~Quality~~ | ~~T111~~ |
+| ~~6~~  | ~~Document or guard the limit of `NormalCDFInverse` (T11); the `wrapcheck` scope decision (T39); the `skip_steps` warning of `.buildflow.yml` (T17)~~ done — the `NormalCDFInverse` limits are documented and pinned (`internal/mathx/limits_test.go`); the wrapcheck scope and the `skip_steps` rule stand in `AGENTS.md` | ~~Medium~~ | ~~1h~~ | ~~Quality~~ | ~~T11~~ |
+| ~~7~~  | ~~Benchmarks per system (T15); a test that keeps the README snippets equal to the example tests (T58); the flake on the two other systems (T60)~~ done — a `bench_test.go` per system; `TestReadmeSnippetsMatchExamples` pins the snippets; the two other systems are ruled dropped until one is in use | ~~Medium~~ | ~~4h~~ | ~~Quality~~ | ~~T15~~ |
+| ~~8~~  | ~~`.config/metadata.yaml`: identify the tool that wrote it, then document it or ignore it (T110)~~ done — `.config/metadata.yaml` is documented in `AGENTS.md` | ~~Low~~ | ~~20m~~ | ~~Cleanup~~ | ~~T110~~ |
+| ~~9~~  | ~~The owner's decisions: the `art-dupl` standard (T32), the session-concurrency rule (T34), the open questions of `ROADMAP.md` (T72), the catalogue program (T105), the seeding-name grep (T106)~~ done — ruled 2026-12-26: `art-dupl -t 5 .` is the standard, one session per document, the ROADMAP questions decided under delegation, the catalogue program stays untracked; the seeding-name grep stays routed | ~~High~~ | ~~-~~ | ~~Decision~~ | ~~T72~~ |
+| ~~10~~ | ~~The smaller rows: T18, T19, T37, T41, T44, T49, T50, T53, T66, T67, T71, T89, T93, each named in `TODO_LIST.md` with its evidence~~ done — T37, T41, T44, T49, T53, T66, T67, T71, T89 and T93 each carry a `TODO_LIST.md` purge verdict in `CHANGELOG.md`; T18 and T50 left the list at `42bd57c` and `b3c39a8`; T19 went to `ROADMAP.md` on 2026-12-30 (ADR-0008) | ~~Low~~ | ~~-~~ | ~~Mixed~~ | ~~T93~~ |
 
 ## d) TOTALLY FUCKED UP
 
@@ -213,50 +213,50 @@ independent reviews, benchmarks, the first release.
 
 ## e) WHAT WE SHOULD IMPROVE
 
-1. The verification command of every code item ends with
+1. ~~The verification command of every code item ends with
    `golangci-lint run <package> --timeout 20m` and, when a test file grew,
-   with the flake's format check.
-2. A report is prepared for the archive only after
+   with the flake's format check.~~ done — the rule is in `AGENTS.md` (Rules, the manager and subagent rule): the verification of a code item ends with `golangci-lint run <package> --timeout 20m` and with the format check of the flake when a test file grew (ADR-0008, T144)
+2. ~~A report is prepared for the archive only after
    `check-rows --strict` says complete; facts tables get the ledger marker
-   first.
-3. `gh run list --limit 3` is read after every push wave, and the gate
-   script of a close-out ends with it.
-4. A session that meets the usage limit writes the remaining items as rows
+   first.~~ done — the rule stands in `AGENTS.md`: a report is archivable only when check-rows --strict says complete, and facts tables carry the `check-rows:ledger` marker
+3. ~~`gh run list --limit 3` is read after every push wave, and the gate
+   script of a close-out ends with it.~~ done — the rule stands in `AGENTS.md`: read `gh run list` after every push wave
+4. ~~A session that meets the usage limit writes the remaining items as rows
    at once, so the next session starts from `TODO_LIST.md` and not from a
-   transcript.
-5. The provider policy for subagents when Z.ai is over its limit
-   (question 1).
+   transcript.~~ done — the rule is in `AGENTS.md`: a session that meets the usage limit writes the remaining items as rows in `TODO_LIST.md` at once (ADR-0008, T144)
+5. ~~The provider policy for subagents when Z.ai is over its limit
+   (question 1).~~ done — ruled on 2026-12-30 in ADR-0008 (T144): subagents on Z.ai only, at most three at once, one item per prompt, and after one provider failure the session stops and asks; the rule is in `AGENTS.md`
 
 ## f) Next things, in execution order
 
 | #     | Item                                                                                                                                                                                                                                                                                 | Impact  | Effort | Kind     | TODO     |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- | ------ | -------- | -------- |
-| 1     | Triage the warning groups of the green BuildFlow gate: `branching-flow` 247, `go-auto-upgrade` 20, `govulncheck` 14, `art-dupl` 10, `lychee` 2 and `nix-checker` 2 findings (T03)                                                                                                    | High    | 3h     | Quality  | T03      |
-| 2     | Read the next CI run: the secret scan with `.gitleaks.toml` must be green (T06)                                                                                                                                                                                                      | High    | S      | CI       | T06      |
-| 3     | Architecture guard test: no package under `internal/` imports an algorithm package (T111)                                                                                                                                                                                            | Medium  | 1h     | Quality  | T111     |
-| 4     | `.config/metadata.yaml`: identify the tool that wrote it, then document it or add its path to `.gitignore` (T110)                                                                                                                                                                    | Low     | 20m    | Cleanup  | T110     |
-| 5     | Independent review of the core (`rating`, `ratingtest`, `whr`), then of the algorithm packages (T04, T05)                                                                                                                                                                            | High    | 5h     | Quality  | T04      |
-| 6     | Document or guard the limit of `NormalCDFInverse` (T11); decide the `wrapcheck` scope in `.golangci.yml` (T39)                                                                                                                                                                       | Medium  | 1h     | Quality  | T11      |
-| 7     | A test that keeps the README snippets equal to the example tests (T58); benchmarks per system (T15)                                                                                                                                                                                  | Medium  | 4h     | Quality  | T58      |
+| ~~1~~     | ~~Triage the warning groups of the green BuildFlow gate: `branching-flow` 247, `go-auto-upgrade` 20, `govulncheck` 14, `art-dupl` 10, `lychee` 2 and `nix-checker` 2 findings (T03)~~ done — triaged on 2026-12-23, and `nix develop --command buildflow` on 2026-12-30 on `39b80fa` ended with exit 0, the findings gate green and one advisory, ruled no finding of this repository (ADR-0008, T03) | ~~High~~ | ~~3h~~ | ~~Quality~~ | ~~T03~~ |
+| ~~2~~     | ~~Read the next CI run: the secret scan with `.gitleaks.toml` must be green (T06)~~ done at `done at `3ecff4d`` | ~~High~~ | ~~S~~ | ~~CI~~ | ~~T06~~ |
+| ~~3~~     | ~~Architecture guard test: no package under `internal/` imports an algorithm package (T111)~~ done — the layer guard of `internal/architecture` forbids the import | ~~Medium~~ | ~~1h~~ | ~~Quality~~ | ~~T111~~ |
+| ~~4~~     | ~~`.config/metadata.yaml`: identify the tool that wrote it, then document it or add its path to `.gitignore` (T110)~~ done — `.config/metadata.yaml` is documented as the file contract of the `meta` tool in `AGENTS.md` | ~~Low~~ | ~~20m~~ | ~~Cleanup~~ | ~~T110~~ |
+| ~~5~~     | ~~Independent review of the core (`rating`, `ratingtest`, `whr`), then of the algorithm packages (T04, T05)~~ done — the reviews of the core and of the algorithm packages ran (closeout of 2026-12-22, self-review of 2026-12-25) | ~~High~~ | ~~5h~~ | ~~Quality~~ | ~~T04~~ |
+| ~~6~~     | ~~Document or guard the limit of `NormalCDFInverse` (T11); decide the `wrapcheck` scope in `.golangci.yml` (T39)~~ done — the `NormalCDFInverse` limit is documented and pinned in `internal/mathx/limits_test.go`, and the `wrapcheck` scope is decided in `AGENTS.md` and `.golangci.yml` | ~~Medium~~ | ~~1h~~ | ~~Quality~~ | ~~T11~~ |
+| ~~7~~     | ~~A test that keeps the README snippets equal to the example tests (T58); benchmarks per system (T15)~~ done — `rating/readme_test.go` keeps the README snippets equal to the examples, and every system package has a `bench_test.go` | ~~Medium~~ | ~~4h~~ | ~~Quality~~ | ~~T58~~ |
 | ~~8~~ | ~~Annotate the report of 2026-12-07 in place and archive the reports that then pass `check-rows --strict` (T101)~~ done — the two archived reports of 2026-12-07 are complete by check-rows --strict and bare-rows (2026-12-27); the oldest live report is archived since 2026-12-27 | ~~Low~~ | ~~2h~~ | ~~Docs~~ | ~~T101~~ |
-| 9     | The owner answers the open questions of `ROADMAP.md`: the `trueskill` name before the first tag, the `art-dupl` standard, the session-concurrency rule, the catalogue program, the seeding-name grep (T72)                                                                           | High    | -      | Decision | T72      |
-| 10    | Cut the first release through the release skill, tag `v0.1.0`, and register the project in the fleet inventory (T07, T08)                                                                                                                                                            | High    | 1h     | Release  | T07      |
+| ~~9~~     | ~~The owner answers the open questions of `ROADMAP.md`: the `trueskill` name before the first tag, the `art-dupl` standard, the session-concurrency rule, the catalogue program, the seeding-name grep (T72)~~ done — ruled 2026-12-26 under the owner's delegation, decided in ADR-0007: the `trueskill` name kept, `art-dupl -t 5` the standard, one session per document, the catalogue program stays in the cache; the seeding-name question went to `ROADMAP.md` on 2026-12-30 (ADR-0008) | ~~High~~ | ~~-~~ | ~~Decision~~ | ~~T72~~ |
+| ~~10~~    | ~~Cut the first release through the release skill, tag `v0.1.0`, and register the project in the fleet inventory (T07, T08)~~ done — `v0.1.0` is an annotated tag on `3ecff4d` with its CI run green, and the project is known to `meta` since `.config/metadata.yaml` at `8b33516` | ~~High~~ | ~~1h~~ | ~~Release~~ | ~~T07~~ |
 
 ## g) Questions I cannot answer myself
 
-1. **Subagents when Z.ai is over its limit.** Seven dispatches died on the
+1. ~~**Subagents when Z.ai is over its limit.** Seven dispatches died on the
    five-hour usage limit in this stretch, and the run stood still for
    about a day in total until a "resume" came. May a session switch the
    subagents to another provider when that limit stops them, or does it
-   wait for the reset and tell you at once?
-2. **Four decisions I took in your name.** A nil system is a coded error,
+   wait for the reset and tell you at once?~~ done — ruled on 2026-12-30 in ADR-0008 (T144): subagents on Z.ai only, at most three at once, one item per prompt, and after one provider failure the session stops and asks; the rule is in `AGENTS.md`
+2. ~~**Four decisions I took in your name.** A nil system is a coded error,
    `rating.ErrNilSystem`, where the report of 2026-12-09 leaned to a
    documented panic; the zero value of `Table` is ready without a
    constructor; `.gitleaks.toml` allows a commit hash that a git command
    names; `.buildflow-baseline.json` accepts `go-humanize-linter:H004`
    because the module takes no dependency for a plural s. Keep each, or
-   name the one to revert.
-3. **Two gates before the first tag.** The name of the seeding platform
+   name the one to revert.~~ done — the four decisions stand recorded and nothing was reverted: the zero value and the nil rejection in ADR-0005, the gitleaks allowlist for a hash a git command names, and the `go-humanize-linter:H004` baseline reason
+3. **Two gates before the first tag.** The name of the seeding platform **→ routed to `ROADMAP.md`, the open question "The name of the seeding platform": the `trueskill` name is ruled kept in ADR-0007, and the name question went to the roadmap on 2026-12-30 (ADR-0008, T106 and T19)**
    for the search that `AGENTS.md` asks for before a push (T106), and your
    answer on the `trueskill` name (T06): who runs the search, and does the
    package keep its name?
@@ -345,14 +345,14 @@ a function in `ratingtest/cases.go`):
 
 ### Not verified here, or waiting for the owner
 
-1. The lint job of CI on the final tree: the last two runs saw intermediate
-   commits; the next push shows it.
-2. The first release (T06, T07): the name question and the tag need the
+1. ~~The lint job of CI on the final tree: the last two runs saw intermediate
+   commits; the next push shows it.~~ done — the CI runs after the fix wave are green: the first run after `2ee0df5` was the push of `701921b`, success
+2. ~~The first release (T06, T07): the name question and the tag need the
    owner; the gate condition "no error or warning line" still meets two
    preflight warnings of the installed BuildFlow binary (T03), `art-dupl`
-   (T32) and `govulncheck` (T112).
-3. The Glicko-2 deviation cap against the paper (T113), the OpenSkill
-   weights (roadmap), the 30-line gate for production functions (T114).
+   (T32) and `govulncheck` (T112).~~ done — `v0.1.0` tagged at `3ecff4d` on 2026-12-27 and a full release since 2026-12-30 (ADR-0008, T147); `art-dupl` ruled (ADR-0007), `govulncheck` found nothing (the T112 purge); the BuildFlow advisory is ruled no finding of this repository (ADR-0008, T03)
+3. ~~The Glicko-2 deviation cap against the paper (T113), the OpenSkill
+   weights (roadmap), the 30-line gate for production functions (T114).~~ done — T113 and T114 carry TODO_LIST purge verdicts (`ef35071`, `258ce54`); the OpenSkill weights stay with the owner
 
 ### Closed after the gates above were run
 
