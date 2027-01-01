@@ -113,6 +113,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - TODO_LIST purge (2027-01-01): T180 — done — `elo.Floor(rating)` and `elo.Schedule(bands...)` with `elo.Band{From, K}` key the classic system on the rating, and the presets `elo.FIDEBands` and `elo.USChessFloor` return the options of their federation (clause 8.3.3 of FIDE Handbook B022024; Glickman, The US Chess Rating System); the default path is unchanged, and seven pinned rejections, two preset tests, two fuzz targets, an example, the suite entry, the seven oracle lines, the README, the glossary, the feature inventory and this changelog say so
 
+- TODO_LIST purge (2027-01-01): T171 — done — archive-report, beside close-row in the docs-tools directory under the cache, archives one live report in one step: the row gates before anything is written, the banner, the manifest row, the index counts, the move, the citation repoints, the battery and one commit; its self-test passes on a scratch clone, and six real archives on 2027-01-01 landed as six commits from e9ecfea to d7835e0
+
+- TODO_LIST purge (2027-01-01): T168 — done — the six live reports were annotated with the writer and archived oldest first on 2027-01-01, one commit each from e9ecfea to d7835e0; the strict row check and bare-rows say complete for every one of them, docs/status/README.md counts 0 live and 25 archived
+
 ### Fixed
 
 - `openskill`: the error message test built a skill with `Sigma: 25 / 3`, an integer division that made the sigma 8 where the default is 25 over 3; the four literals read `25.0 / 3` and the pinned message names the real sigma.
