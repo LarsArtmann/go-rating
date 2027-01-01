@@ -95,6 +95,19 @@ func paths() []errcontract.Path {
 				"but the change must end at or below it",
 		},
 		{
+			Name:     "nil dataset",
+			Sentinel: plackettluce.ErrNoRankings,
+			Trigger: func() error {
+				var data *plackettluce.Dataset[string]
+
+				_, err := plackettluce.Fit(data)
+
+				return err
+			},
+			Message: "no games to fit: the dataset is nil, so there is nothing to estimate; " +
+				"record at least one ranking with AddRanking first",
+		},
+		{
 			Name:     "no rankings",
 			Sentinel: plackettluce.ErrNoRankings,
 			Trigger: func() error {
@@ -102,7 +115,8 @@ func paths() []errcontract.Path {
 
 				return err
 			},
-			Message: "the dataset holds no rankings",
+			Message: "no games to fit: the dataset holds 0 competitors and 0 rankings, " +
+				"so there is nothing to estimate; record at least one ranking with AddRanking first",
 		},
 		{
 			Name:     "ranking of one competitor",
