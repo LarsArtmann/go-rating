@@ -125,6 +125,8 @@ var onlineSurface = map[string][]string{
 		"func Beta(beta float64) Option",
 		"func Tau(tau float64) Option",
 		"func Kappa(kappa float64) Option",
+		"func Epsilon(epsilon float64) Option",
+		"func PairingWindow(window int) Option",
 		"var ErrInvalidOption error",
 		"var ErrOverflow error",
 		"struct OpenSkill",
