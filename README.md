@@ -15,6 +15,8 @@ Rating code is easy to write and hard to trust: an update that looks plausible c
 
 Released as `v0.1.0`. Before 1.0 the API may still change between minor versions, so pin the version your application is tested with. [FEATURES.md](FEATURES.md) holds the honest inventory of what works, what is partial and what is planned.
 
+The documentation website is at <https://go-rating.lars.software>: every page of it is generated from the published source of a release, so it shows no number that a test of this repository does not assert.
+
 ## Installation
 
 ```bash
