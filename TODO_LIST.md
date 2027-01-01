@@ -25,9 +25,8 @@ re-run the named command before working on a row.
 
 ## Medium impact
 
-| ID   | Task                                                                                                                                                                                                                                                                                                                                                                           | Status | Impact | Effort | Evidence                                                                                                                                                 |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ | ------ | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T185 | Run the two references outside the tree: TrueSkill 2 from a reference with a licence, with the anchor, the vectors and a second reading, and Elo-MMR from the authors' reference at a pinned commit on hand-written rounds, with a probe through `ratingtest.Assert` and `ratingtest.Recovery`; the packages wait, TrueSkill 2 for a consumer and Elo-MMR for agreeing vectors | `TODO` | Medium | M      | ADR-0008, the decisions on T153 and T154; `docs/planning/2026-12-27_19-15_trueskill-2-research.md`; `docs/planning/2026-12-27_19-51_elo-mmr-research.md` |
+| ID | Task | Status | Impact | Effort | Evidence |
+| -- | ---- | ------ | ------ | ------ | -------- |
 
 ## Low impact
 
