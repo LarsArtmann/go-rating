@@ -117,6 +117,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - TODO_LIST purge (2027-01-01): T168 — done — the six live reports were annotated with the writer and archived oldest first on 2027-01-01, one commit each from e9ecfea to d7835e0; the strict row check and bare-rows say complete for every one of them, docs/status/README.md counts 0 live and 25 archived
 
+- TODO_LIST purge (2027-01-01): T182 — done — the three filings of docs-gates (22, 23, 24) hold at the head of their repository, and their review banners carry the tick of 2027-01-01 under ADR-0008; the two of BuildFlow (131 and 152) no longer hold and are closed with a comment that names the fixing commits; SKILLS 14 was closed by its fix, which is at the head
+
+- TODO_LIST purge (2027-01-01): T181 — done — `CONTRIBUTING.md` states the wording rule in its section Error Messages: what is wrong, why it is rejected and how to fix it, each slot with what it holds and what it must not hold, three messages quoted character-exact from the pinned rows of `bradleyterry/errors_test.go` and `rating/errors_table_test.go`, the code that builds a message, and the sentence that no existing message is rewritten
+
 ### Fixed
 
 - `openskill`: the error message test built a skill with `Sigma: 25 / 3`, an integer division that made the sigma 8 where the default is 25 over 3; the four literals read `25.0 / 3` and the pinned message names the real sigma.
