@@ -30,13 +30,17 @@ type Band struct {
 // From from the lowest upward, or whose band lower bounds and K factors Elo
 // cannot use.
 func Schedule(bands ...Band) Option {
-	return func(e *Elo) error {
+	return func(system *Elo) error {
 		if len(bands) > maxBands {
-			return errorcontext.Of(ErrInvalidOption, "the schedule has %d bands, at most %d fit, so pass at most %d bands", len(bands), maxBands, maxBands)
+			return errorcontext.Of(
+				ErrInvalidOption,
+				"the schedule has %d bands, at most %d fit, so pass at most %d bands",
+				len(bands), maxBands, maxBands,
+			)
 		}
 
-		copy(e.bands[:], bands)
-		e.bandCount = len(bands)
+		copy(system.bands[:], bands)
+		system.bandCount = len(bands)
 
 		return nil
 	}
