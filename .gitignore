@@ -70,6 +70,7 @@ ehthumbs.db
 audit-log.*
 workflow-audit-log.*
 .buildflow-workflow-baseline.json
+buildflow-fsprobe-*
 
 ## Reports and coverage
 /coverage
@@ -83,19 +84,6 @@ result
 result-*
 .envrc
 .direnv/
-
-## Javascript and typescript
-*.tsbuildinfo
-.next/
-.nuxt/
-.docusaurus/
-.eslintcache
-.cache/
-.parcel-cache/
-pnpm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
 # <<< buildflow-managed (.gitignore) <<<
 
 ## docs-gates pre-flight land-parity ledger (local editor state, never shared)
